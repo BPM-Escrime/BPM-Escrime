@@ -14,6 +14,7 @@ import {
   ASL_TECHNIQUES,
   ASL_ZONES,
   checkChoreography,
+  defaultLevel,
   phraseDifficulty,
   CHOREOGRAPHY_DISCIPLINES,
   MOVE_ROLES,
@@ -26,6 +27,8 @@ import {
   type Choreography,
   type ChoreographyMove,
   type ChoreographySequence,
+  type ChoreographyTerm,
+  type TermKind,
   type HandMove,
 } from '../../../shared/domain/choreography';
 import type { ChoreographyRecord } from '../../../shared/types/choreography';
@@ -66,7 +69,9 @@ const Cell: React.FC<FieldProps> = ({ label, value, onChange, list }) => (
 export const ChoreographyEditor: React.FC<{
   record: ChoreographyRecord;
   onClose: () => void;
-}> = ({ record, onClose }) => {
+  /** Vocabulaire du club, ajouté aux propositions ASL */
+  terms?: readonly ChoreographyTerm[];
+}> = ({ record, onClose, terms = [] }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const api = useClubApi();
@@ -114,7 +119,12 @@ export const ChoreographyEditor: React.FC<{
           label={label}
           list="choreo-techniques"
           value={value.technique}
-          onChange={technique => update({ technique })}
+          onChange={technique => {
+            // Niveau par défaut de la technique, sans remplacer un niveau saisi
+            const level = move.level ?? defaultLevel(terms, technique);
+            const next = { ...move, [side]: { ...value, technique } };
+            onChange(level ? { ...next, level } : next);
+          }}
         />
         <Cell
           label={`${label} · ${t('choreo.zone')}`}
@@ -142,14 +152,17 @@ export const ChoreographyEditor: React.FC<{
   };
 
   const warnings = checkChoreography(doc);
+  const proposals = (kind: TermKind, asl: readonly string[]) => [
+    ...new Set([...terms.filter(x => x.kind === kind).map(x => x.label), ...asl]),
+  ];
 
   return (
     <div className="club-members">
       {(
         [
-          ['choreo-techniques', ASL_TECHNIQUES],
-          ['choreo-footwork', ASL_FOOTWORK],
-          ['choreo-zones', ASL_ZONES],
+          ['choreo-techniques', proposals('technique', ASL_TECHNIQUES)],
+          ['choreo-footwork', proposals('footwork', ASL_FOOTWORK)],
+          ['choreo-zones', proposals('zone', ASL_ZONES)],
         ] as const
       ).map(([id, values]) => (
         <datalist key={id} id={id}>

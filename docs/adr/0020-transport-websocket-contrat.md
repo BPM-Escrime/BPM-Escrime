@@ -1,6 +1,6 @@
 # ADR-0020 — Le contrat passe aussi par Socket.IO : `WsClient`, en lecture seule d'abord
 
-- **Statut** : Acceptée ; amendée le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md) (liste blanche du président du jury : 11 opérations ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone) ; amendée le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md) (socket d'un juré connecté par code : saisie de sa feuille seulement, `/api` ouvert à la Vue DT et au juré ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements) ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : l'application entière dans un navigateur, entrée `web` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-15 par l'[ADR-0029](0029-multi-poste-roles-bail.md) (lecture limitée aux épreuves de la portée du compte ; validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées »))
+- **Statut** : Acceptée ; amendée le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md) (liste blanche du président du jury : 11 opérations ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone) ; amendée le 2026-12-18 par l'[ADR-0098](0098-escrime-artistique-saisie-distante-juges.md) (socket d'un juré connecté par code : saisie de sa feuille seulement, `/api` ouvert à la Vue DT et au juré ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements) ; amendée le 2026-11-30 (compte du multi-poste : données complètes, lecture de toutes les épreuves du poste serveur et écriture sur la portée du compte décidées par `decideAccess`, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-11-30 (mode Client-Serveur : les comptes passent par le serveur unique du poste, plus par le serveur distant de l'épreuve, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (mode serveur : l'application entière dans un navigateur, entrée `web` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-15 par l'[ADR-0029](0029-multi-poste-roles-bail.md) (lecture limitée aux épreuves de la portée du compte ; validé par le mainteneur le 2026-12-15, avant le code (choix « Lecture limitée aux portées »)) ; amendée le 2026-12-24 par l'[ADR-0113](0113-compagnon-mobile-arbitre.md) (téléphones d'arbitre appariés sur `/api` du serveur 8065 ; approche choisie par le mainteneur le 2026-12-24 (réponse « Amender 0020/0029/0060 »), texte validé par le mainteneur le 2026-12-24, avant le code (réponse « Je valide, continue », PR #3001) ; prend effet avec le lot (a) de l'ADR-0113)
 - **Date** : 2026-11-22
 - **Tickets** : #1981 (lot 3), #1982, épique #1978
 
@@ -39,7 +39,7 @@ Faits :
   relancé par le serveur distant, et il gère la reconnexion.
 - On ajoute un espace de noms dédié, `/api`, sur le serveur existant, sans nouveau port. Le
   serveur du mode Client-Serveur ([ADR-0029](0029-multi-poste-roles-bail.md)) porte le même
-  `/api` sur son propre port, pour les seuls comptes du multi-poste. _(Amendé le 2026-11-30 :
+  `/api` sur son propre port, pour les comptes du multi-poste et les téléphones d'arbitre appariés. _(Amendé le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md) : remplace « pour les seuls comptes du multi-poste. »)_ _(Amendé le 2026-11-30 :
   remplace « On ajoute un espace de noms dédié, `/api`, sur le serveur existant, sans nouveau
   port. »)_
 - Trois messages, qui reprennent les trois canaux de l'IPC :
@@ -70,6 +70,7 @@ sans compte, sauf le socket d'un juré connecté par code ; amendé le 2026-12-1
   l'entrée. » ; ADR-0098 ; validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18)_. _(Amendé le 2026-11-30 :
   remplace « Toute commande, et toute opération d'un autre droit, est refusée avec
   `permission_denied`, avant même la validation de l'entrée. »)_
+- _(Ajouté le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md).)_ Le socket d'un téléphone d'arbitre apparié (serveur du mode Client-Serveur) n'accepte que `getRefereeAgenda` et `onRefereeAgenda`, pour l'arbitre de son jeton ; tout autre socket refuse ces deux opérations.
 - La liste des droits admis sans compte est une constante de l'adaptateur, testée. Avec un
   compte, le rôle décide (`decideAccess`, ADR-0029). _(Amendé le 2026-11-30 : remplace « La liste
   des droits admis est une constante de l'adaptateur, testée. #1982 la remplacera par le rôle du
@@ -101,19 +102,19 @@ sans compte, sauf le socket d'un juré connecté par code ; amendé le 2026-12-1
 ### Données
 
 - Chaque sortie vers un socket sans compte du multi-poste passe par le filtre de `publicDto.ts`,
-  comme le reste du serveur distant _(Amendé le 2026-11-30 : remplace « Chaque sortie passe par le
+  comme le reste du serveur distant, sauf vers un téléphone d'arbitre apparié, dont l'agenda est réduit à la source (noms selon le réglage RGPD, ni licence ni date de naissance) _(Amendé le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md) : remplace « comme le reste du serveur distant »)_ _(Amendé le 2026-11-30 : remplace « Chaque sortie passe par le
   filtre de `publicDto.ts`, comme le reste du serveur distant »)_ :
   - les noms suivent le réglage RGPD ;
   - la licence, la date de naissance et l'IP sont retirées.
 - Le filtre est l'analyseur Socket.IO du serveur distant (`createPublicParser`), qui couvre tous
   ses paquets sortants, `/api` compris. Les handlers n'en savent rien : l'IPC, le MCP local et le
-  serveur du mode Client-Serveur gardent les données complètes. _(Amendé le 2026-11-30, mode
+  serveur du mode Client-Serveur gardent les données complètes, sauf l'agenda d'un arbitre apparié. _(Amendé le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md) : remplace « serveur du mode Client-Serveur gardent les données complètes. »)_ _(Amendé le 2026-11-30, mode
   Client-Serveur : remplace « Le filtre est l'analyseur Socket.IO du serveur
   (`createPublicParser`), qui couvre tous les paquets sortants vers un socket sans compte, `/api`
   compris. Les handlers n'en savent rien : l'IPC, le MCP local et les sockets avec compte gardent
   les données complètes. »)_
 - _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ Un compte du multi-poste reçoit les données complètes, comme le poste
-  serveur, par le serveur du mode Client-Serveur, qui n'a pas le filtre `publicDto.ts`. Le
+  serveur, par le serveur du mode Client-Serveur, qui n'a pas le filtre `publicDto.ts`. Sur ce serveur, l'agenda d'un arbitre apparié suit le réglage RGPD des noms, sans licence ni date de naissance. _(Amendé le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md) : ajout.)_ Le
   serveur distant de l'épreuve filtre tous ses paquets, sans exception (Vue DT, écrans,
   kiosque). _(Amendé le 2026-11-30, mode Client-Serveur : remplace « Un socket de `/api` ouvert avec le jeton d'un compte du multi-poste
   reçoit les données complètes, comme le poste serveur. Le filtre reste la règle pour tout socket
@@ -158,7 +159,7 @@ Points de vigilance :
 - La CSP du serveur distant (`csp.ts`) n'autorise aucun script en ligne : la page `dt` charge
   uniquement ses fichiers.
 - Interdit : exposer une commande sur `/api` avant #1982, ou contourner le filtre `publicDto`
-  pour la vue DT ou pour tout socket sans compte du multi-poste. _(Amendé le 2026-11-30 : remplace
+  pour la vue DT ou pour tout socket sans compte du multi-poste ; le téléphone d'arbitre apparié, servi par le serveur du mode Client-Serveur, n'y reçoit que son agenda réduit. _(Amendé le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md) : remplace « pour la vue DT ou pour tout socket sans compte du multi-poste. »)_ _(Amendé le 2026-11-30 : remplace
   « Interdit : exposer une commande sur `/api` avant #1982, ou contourner le filtre `publicDto`
   pour la vue DT. »)_
 - Reste à faire : #2100 (tableaux séparés, équipes) et la suite du lot 2 pour que l'application

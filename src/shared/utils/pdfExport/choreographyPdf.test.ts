@@ -11,12 +11,21 @@ import {
 } from '../../domain/choreography';
 import { exportChoreographyToPDF, generateChoreographyHTML } from './choreographyPdf';
 
+import { setPdfTranslator } from './core';
+
 const output = vi.hoisted(() => ({ savePDF: vi.fn(async () => true) }));
 vi.mock('./output', () => output);
 
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html');
 
 describe('chorégraphie PDF', () => {
+  it('suit la langue : libellés repris de ceux de l’écran', () => {
+    setPdfTranslator(key => (key === 'choreo.fighters' ? 'Fighters' : key), 'en');
+    const page = parse(generateChoreographyHTML(addFighter(emptyChoreography('x'))));
+    expect(page.querySelector('h2')!.textContent).toBe('Fighters');
+    setPdfTranslator(null);
+  });
+
   it('page de garde puis une page par séquence, textes échappés', () => {
     let doc = addFighter(addFighter(emptyChoreography('<script>x</script>')));
     doc = addSequence(addSequence(doc, 'phrase'), 'salute');

@@ -118,7 +118,9 @@ Table `choreographies` (migration 68) : un document JSON par ligne, `club_id` fa
 Opérations : `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
 (`expectedRevision`), `deleteChoreography`, `importChoreography` / `exportChoreography` (`.chore`,
 `.bpchoreo`, en contenu). Chorégraphies du club dans la sauvegarde `.bpclub`, supprimées
-avec le club. Compte limité à des armes : artistique = `A`, sabre laser = `L`, import refusé. Le document porte
+avec le club. Vocabulaire du club : table `choreography_vocabularies` (migration 69),
+`getChoreographyVocabulary`, `updateChoreographyVocabulary` (`expectedRevision`),
+`importChoreographyVocabulary` ; écriture refusée à un compte limité à des armes. Compte limité à des armes : artistique = `A`, sabre laser = `L`, import refusé. Le document porte
 noms et licences des combattants : l'effacement des droits des personnes ne les réécrit pas,
 les corriger dans la chorégraphie (ou la supprimer).
 

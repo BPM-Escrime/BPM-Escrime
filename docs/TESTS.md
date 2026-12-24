@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 96 | 966 |
+| `src/shared/utils/` | 96 | 969 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 44 | 397 |
-| `src/main/` | 277 | 2850 |
+| `src/database/` | 44 | 398 |
+| `src/main/` | 277 | 2854 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 237 | 1637 |
+| `src/renderer/components/` | 237 | 1639 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 75 | 586 |
 | `src/renderer/api/` | 10 | 48 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 187 | 2383 |
+| `src/shared/domain/` | 189 | 2388 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1099** | **9730** |
+| **Total** | **1101** | **9745** |
 
-Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1071 fichiers, 9674 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -318,11 +318,13 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/clubLoanSummary.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/clubLoanSummary.test.ts</code> — 5 tests</summary>
 
 - **clubLoanSummary**
   - regroupe les prêts en cours par élève trié, effacés en dernier
   - construit le tableau élèves × types
+  - ajoute les zones de signature sur chaque fiche
+  - affiche le logo du club, refuse une source non image
   - échappe le HTML des fiches
 
 </details>
@@ -1211,9 +1213,10 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 2 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 3 tests</summary>
 
 - **chorégraphie PDF**
+  - suit la langue : libellés repris de ceux de l’écran
   - page de garde puis une page par séquence, textes échappés
   - nom proposé assaini, sans dossier (ADR-0021)
 
@@ -2456,10 +2459,12 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/migrations/choreography.test.ts</code> — 1 test</summary>
+<summary><code>src/database/migrations/choreography.test.ts</code> — 2 tests</summary>
 
 - **migration 68 : bibliothèque de chorégraphies**
   - part de la version 67 : données gardées, table et index créés
+- **migration 69 : vocabulaire du club**
+  - part de la version 68 : chorégraphies gardées, table créée
 
 </details>
 
@@ -4009,7 +4014,7 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/choreography.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/commands/choreography.test.ts</code> — 16 tests</summary>
 
 - crée, liste, remplace avec la révision attendue, supprime
 - refuse un document invalide à chaque écriture
@@ -4020,9 +4025,13 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - exporte puis réimporte en %s _(each)_
 - fichier illisible : invalid\_file
 - club : sauvegarde, restauration, suppression
+- vocabulaire du club : révision, import CSV, sauvegarde et suppression
+- vocabulaire : aucune écriture au journal, révision lue et écrite dans la transaction
+- vocabulaire : remplacement d’un club présent, document illisible refusé
 - **droits**
   - export : commande en lecture, servie avec club:read seul à un compte limité à des armes
   - import de fichier : refusé à un compte limité à des armes (arme dans le contenu)
+  - vocabulaire : catalogue du club, écriture refusée à un compte limité à des armes
   - portée d’arme : la discipline du document fait l’arme
 
 </details>
@@ -10740,7 +10749,7 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 7 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -10749,6 +10758,7 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - PDF du document complet
   - navigateur sans PDF : bouton masqué (ADR-0021)
   - avertissements affichés, texte libre et enregistrement jamais bloqués
+  - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
 
 </details>
 
@@ -10798,10 +10808,11 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubInventoryPanel.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/club/ClubInventoryPanel.test.tsx</code> — 9 tests</summary>
 
 - **ClubInventoryPanel (inventaire du club)**
   - affiche le matériel actif, la synthèse et le prêt en retard ; les réformés sont masqués
+  - sections pliables : chaque titre plie sa section, état mémorisé
   - colonnes : affiche ou masque, choix mémorisé
   - facture PDF : bouton dans la colonne Facture, il ouvre l’aperçu d’impression
   - prête un exemplaire à un tireur
@@ -15069,6 +15080,16 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/terms.test.ts</code> — 3 tests</summary>
+
+- **vocabulaire**
+  - lit les trois colonnes du CSV, sans vides ni doublons
+  - fusion : le niveau déjà saisi reste
+  - niveau refusé hors des techniques
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/club/birthdays.test.ts</code> — 9 tests</summary>
 
 - **birthdayOffsetDays**
@@ -16936,6 +16957,15 @@ Unitaires : 1069 fichiers, 9659 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - écran (critères + rang) et moteur (distribution) : même tirage
   - rapières : la répartition par le rang du mode spécial et par le niveau du tireur est la même
   - serpentin : distribution absente ou « serpentine » = tirage par défaut
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/pools/poolOrchestration.test.ts</code> — 2 tests</summary>
+
+- **heure injectée**
+  - applyScoreToPool date la poule et le match
+  - applyFencerForfeit date la poule et les matchs perdus
 
 </details>
 

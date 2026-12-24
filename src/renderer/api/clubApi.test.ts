@@ -77,6 +77,9 @@ const choreography = {
 };
 
 const CALLS: Array<[string, () => Promise<unknown>]> = [
+  ['getChoreographyVocabulary', () => api.getChoreographyVocabulary('c1')],
+  ['updateChoreographyVocabulary', () => api.updateChoreographyVocabulary('c1', [], 0)],
+  ['importChoreographyVocabulary', () => api.importChoreographyVocabulary('c1', 'eA==')],
   ['listChoreographies', () => api.listChoreographies('c1')],
   ['getChoreography', () => api.getChoreography('h1')],
   ['createChoreography', () => api.createChoreography(null, choreography)],
