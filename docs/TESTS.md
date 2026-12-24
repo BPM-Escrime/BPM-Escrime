@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 45 | 399 |
-| `src/main/` | 282 | 2937 |
+| `src/main/` | 283 | 2946 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 240 | 1649 |
+| `src/renderer/components/` | 240 | 1650 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 75 | 586 |
+| `src/remote/` | 76 | 590 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 192 | 2406 |
+| `src/shared/domain/` | 193 | 2414 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1113** | **9862** |
+| **Total** | **1116** | **9884** |
 
-Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1086 fichiers, 9813 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4813,8 +4813,9 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 27 tests</summary>
+<summary><code>src/main/engine/commands/refereeAutoRoles.test.ts</code> — 28 tests</summary>
 
+- écrits par le contrat et relus, affectations de poule lues par leur table
 - P puis A et V selon le réglage, écrits dans la table, principal en session et en base
 - jamais deux rencontres simultanées : arbitres en nombre insuffisant, rôles manquants signalés
 - tour %i puis %i : finale et petite finale simultanées (#2931) _(each)_
@@ -7000,6 +7001,21 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - horaire annoncé : null sans session ou en entraînement, jamais mis en cache (docs/adr/0079 §9)
   - horaire annoncé : la version publiée telle quelle, sans auteur
   - plus de route /api/public/eta : la fin estimée a quitté le réseau (docs/adr/0079 §9)
+
+</details>
+
+<details>
+<summary><code>src/main/remote/routes/poolRoutes.exercise.test.ts</code> — 8 tests</summary>
+
+- **exercice de feuille de poule**
+  - proposé : arbitre %s en formation _(each)_
+  - non proposé : %s _(each)_
+  - rend les cases fausses seulement, sans rien écrire
+  - matchs officiels relus à chaque vérification : un score corrigé change la correction
+  - Sabre Laser : classement Quest demandé à la correction
+  - les signatures ne conditionnent pas l’exercice
+  - autre poule que celle de la piste : refusé
+  - sans authentification de la piste : refusé
 
 </details>
 
@@ -10555,13 +10571,14 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/__tests__/RefereeManager.test.tsx</code> — 14 tests</summary>
 
 - **Gestion des arbitres par les commandes du contrat (docs/adr/0018)**
   - ajout par la touche Entrée : prénom et nom séparés, arbitre ajouté à la liste
   - nom vide : message, aucune commande
   - modification : identité envoyée à updateRefereeDetails
   - pointage d’un arbitre : setRefereeAvailability
+  - arbitre en formation coché : liste complète par setRefereeingSettings (#2500)
   - « Tout pointer » : une seule commande pour tous les non pointés
   - suppression : unregisterReferee, arbitre retiré de la liste
   - suppression refusée par le moteur (match en cours) : message, liste inchangée
@@ -14111,6 +14128,17 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/remote/poolExercise.test.ts</code> — 4 tests</summary>
+
+- **/poule : exercice de feuille de poule**
+  - bouton seulement si l’exercice est proposé
+  - cases vierges ; les fausses marquées avec ✗ accessible, puis corrigeables
+  - correction officielle reçue : signalements effacés
+  - signatures inchangées avec ou sans l’exercice
+
+</details>
+
+<details>
 <summary><code>src/remote/poolSplitStrips.test.ts</code> — 2 tests</summary>
 
 - **/poule : poule dédoublée (docs/adr/0074 §8)**
@@ -17285,6 +17313,20 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/pools/sheetExercise.test.ts</code> — 7 tests</summary>
+
+- **checkSheetExercise**
+  - feuille juste : aucune case fausse
+  - victoire sous le maximum notée W : « V » refusé, et « W5 » au maximum aussi
+  - case vide ou fausse signalée, sans la réponse
+  - ex æquo : même rang attendu
+  - match sans résultat joué et tireur retiré : cases non notées
+  - match %s : ses cases ne sont pas notées _(each)_
+  - Sabre Laser : rang du classement Quest, différent du classement classique
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/pools/splitPool.test.ts</code> — 19 tests</summary>
 
 - **pistes au plus (docs/adr/0074 §1)**
@@ -17909,7 +17951,7 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/domain/referees/refereeingSettings.test.ts</code> — 14 tests</summary>
 
 - **réglages d’affectation des arbitres (ADR-0014)**
   - sans réglage : neutralité de club seule, charge équilibrée
@@ -17927,6 +17969,8 @@ Unitaires : 1083 fichiers, 9791 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - jamais, tout le tableau et un tour ; « tout le tableau » s’écrit par un entier
   - relit le réglage enregistré, y compris « all » de la compatibilité
   - « tout le tableau » écrit demande bien le rôle à tous les tours
+- **arbitres en formation (docs/adr/0115)**
+  - liste complète sans doublon, \[\] pour personne, gardée si absente du changement
 
 </details>
 
