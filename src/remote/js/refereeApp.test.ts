@@ -2,7 +2,7 @@
  * Script de page de la tablette arbitre (/js/refereeApp.js, extrait de referee.html, #1600) : exécuté dans jsdom
  * avec les modules referee* réels et un socket factice.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { JSDOM, VirtualConsole } from 'jsdom';
@@ -479,6 +479,77 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     app.updateCardButtons();
     expect(button.hidden).toBe(false);
     expect(errors).toEqual([]);
+  });
+
+  it('correction d’un carton (ADR-0104 § 8) : demandée au serveur, retirée avec ses points', async () => {
+    const { dom, emittedData } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: App & {
+          isTrainingMode: boolean;
+          cardsA: string[];
+          scoreB: number;
+          _effectiveFencer: (f: string) => string;
+          isModernFencing: boolean;
+          cardsB: string[];
+          scoreA: number;
+          socket: { connected: boolean };
+          confirmCardCancel: () => void;
+          onCardCancelled: (r: unknown) => void;
+        };
+      }
+    ).refereeApp;
+    const cancels = () =>
+      emittedData.filter(d => (d as { action?: string } | undefined)?.action === 'card_cancel');
+    app.currentMatch = { id: 'm1' };
+    app.matchStatus = 'in_progress';
+    app.isTrainingMode = false;
+    app.socket.connected = true;
+    app._effectiveFencer = f => f; // côtés : couverts par les tests d’inversion
+    app.cardsA = ['red'];
+    app.scoreB = 5;
+    const config = { fencer: 'A', cardType: 'red' };
+
+    app.removeCardFromButton(config);
+    app.confirmCardCancel();
+    expect(cancels()).toHaveLength(0);
+
+    app.handleArenaUpdate({ cardCorrection: true });
+    app.removeCardFromButton(config);
+    app.confirmCardCancel();
+    expect(cancels()).toEqual([expect.objectContaining({ side: 'A', passivity: false })]);
+    expect(app.cardsA).toEqual(['red']);
+
+    app.onCardCancelled({ matchId: 'm1', side: 'A', card: { type: 'red', group: null } });
+    expect(app.cardsA).toEqual([]);
+    expect(app.scoreB).toBe(0);
+
+    // Carton P : la paire et le point de chacun
+    app.isModernFencing = true;
+    app.cardsA = ['p-red'];
+    app.cardsB = ['p-red'];
+    app.scoreA = 1;
+    app.scoreB = 1;
+    const p = { type: 'p-red', group: null };
+    app.onCardCancelled({ matchId: 'm1', side: 'A', passivity: true, card: p });
+    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([[], [], 0, 0]);
+
+    // Entraînement, inchangé (ADR-0104 § 7) : retrait direct, sans demande au serveur
+    const sent = cancels().length;
+    app.isTrainingMode = true;
+    app.isModernFencing = false;
+    app.cardsA = ['red'];
+    app.scoreB = 5;
+    app.removeCardFromButton(config);
+    expect([app.cardsA, app.scoreB, cancels().length]).toEqual([[], 0, sent]);
+
+    // Appui long réel sur le bouton de carton
+    const asked = vi.fn();
+    app.removeCardFromButton = asked;
+    const button = dom.window.document.getElementById('btn-card-yellow-a')!;
+    button.dispatchEvent(new dom.window.MouseEvent('mousedown'));
+    await new Promise(resolve => dom.window.setTimeout(resolve, 1500));
+    expect(asked).toHaveBeenCalledWith(expect.objectContaining({ fencer: 'A' }));
   });
 
   it('pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)', async () => {

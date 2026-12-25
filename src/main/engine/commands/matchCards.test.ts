@@ -137,12 +137,25 @@ d('cartons des matchs individuels (ADR-0104)', () => {
     });
   });
 
-  it('annulation : DT seulement, MatchCardCancelled', async () => {
+  it('annulation par la tablette : dernier carton du tireur seulement (§ 8)', async () => {
+    const first = (await give({ type: 'yellow' })).card;
+    const last = (await give({ type: 'red' })).card;
+    const tablet = { ...ctx, actor: { source: 'tablet' } as never };
+    const cancel = (cardId: string, as = tablet) =>
+      call('cancelMatchCard', { matchId: poolMatchId, cardId }, as);
+    await expect(cancel(first.id)).rejects.toMatchObject({ code: 'permission_denied' });
+    for (const source of ['cyrano', 'opp2']) {
+      await expect(cancel(last.id, { ...ctx, actor: { source } as never })).rejects.toMatchObject({
+        code: 'permission_denied',
+      });
+    }
+    await cancel(last.id);
+    expect(db.getCards(poolMatchId).map(c => c.id)).toEqual([first.id]);
+  });
+
+  it('annulation : Directoire technique, MatchCardCancelled', async () => {
     const { card } = await give({ type: 'yellow' });
     const input = { matchId: poolMatchId, cardId: card.id };
-    await expect(
-      call('cancelMatchCard', input, { ...ctx, actor: { source: 'tablet' } as never })
-    ).rejects.toMatchObject({ code: 'permission_denied' });
     await call('cancelMatchCard', input);
     expect(db.getCards(poolMatchId)).toHaveLength(0);
     expect(events()[events().length - 1]).toMatchObject({

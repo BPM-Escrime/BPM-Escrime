@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { releaseExtraDevices } from './refereeSeat';
+import { broadcastTeamArena } from './teamArena';
 import {
   RemoteSession,
   DisplayTheme,
@@ -42,6 +43,9 @@ export interface SessionSettingsContext {
   readonly session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
+  sessionCardCorrection: S['sessionCardCorrection'];
+  readonly teamArenaCtx: S['teamArenaCtx'];
+  readonly teamArenaState: S['teamArenaState'];
   sessionMultiAccess: S['sessionMultiAccess'];
   sessionKioskViews: S['sessionKioskViews'];
   sessionModernRules: S['sessionModernRules'];
@@ -223,6 +227,21 @@ export function updateCardAnnounce(ctx: SessionSettingsContext, value: boolean):
   }
 }
 
+export function updateCardCorrection(ctx: SessionSettingsContext, value: boolean): void {
+  if (!ctx.session) throw new Error('Aucune session active');
+  ctx.sessionCardCorrection = value;
+  for (const [arenaId, arena] of ctx.arenas.entries()) {
+    ctx.broadcastArenaUpdate(arenaId, {
+      arenaId,
+      match: arena.currentMatch,
+      scoreA: arena.currentMatch?.scoreA,
+      scoreB: arena.currentMatch?.scoreB,
+      status: arena.status,
+    });
+  }
+  for (const arenaId of ctx.teamArenaState.keys()) broadcastTeamArena(ctx.teamArenaCtx, arenaId);
+}
+
 export function updateTheme(ctx: SessionSettingsContext, theme: DisplayTheme): void {
   if (!ctx.session) throw new Error('Aucune session active');
   ctx.sessionTheme = theme;
@@ -363,6 +382,9 @@ export const SESSION_SETTINGS_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionCardCorrection',
+    'teamArenaCtx',
+    'teamArenaState',
     'sessionMultiAccess',
     'sessionKioskViews',
     'sessionModernRules',

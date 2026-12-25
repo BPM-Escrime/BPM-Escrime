@@ -36,6 +36,7 @@ export interface ArenaBroadcastContext extends ArenaRulesContext {
   readonly session: S['session'];
   readonly sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   readonly sessionCardAnnounce: S['sessionCardAnnounce'];
+  readonly sessionCardCorrection: S['sessionCardCorrection'];
   readonly sessionModernRules: S['sessionModernRules'];
   readonly sessionPoolTimerSeconds: S['sessionPoolTimerSeconds'];
   readonly sessionRefereeFeatureEnabled: S['sessionRefereeFeatureEnabled'];
@@ -146,6 +147,7 @@ export function broadcastArenaUpdate(
     // Heure annoncée de la piste, jamais l'estimée (docs/adr/0079 §9)
     announced: ctx.announced.forArena(arena),
     cardAnnounce: ctx.sessionCardAnnounce,
+    cardCorrection: ctx.sessionCardCorrection,
     theme: override?.theme ?? ctx.sessionTheme,
     customTheme: override?.customTheme,
     screenThemes: ctx.arenaScreenThemes.get(arenaId),
@@ -239,6 +241,7 @@ export const ARENA_BROADCAST_CONTEXT_KEYS = {
     'announced',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionCardCorrection',
     'sessionModernRules',
     'sessionPoolTimerSeconds',
     'sessionRefereeFeatureEnabled',

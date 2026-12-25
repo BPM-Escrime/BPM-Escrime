@@ -1862,7 +1862,7 @@ Aucun argument.
 
 ### `cancel_match_card` — Annuler un carton de match
 
-*⚠️ écriture, destructif.* Directoire technique (écran, MCP) : annule un carton d’un match individuel. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, already_withdrawn (noir). Journal : MatchCardCancelled.
+*⚠️ écriture, destructif.* Annule un carton d’un match individuel : Directoire technique (écran, MCP) ; tablette : le dernier du tireur seulement. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (appareil ; tablette : carton plus ancien), match_not_found, card_not_found, already_withdrawn (noir). Journal : MatchCardCancelled.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2369,7 +2369,7 @@ Aucun argument.
 
 ### `cancel_team_card` — Annuler un carton E
 
-*⚠️ écriture, destructif.* Directoire technique (écran, MCP) : annule un carton E, ou un carton P autre que le noir (le noir P a décidé la rencontre). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, match_finished (noir P). Journal : TeamCardCancelled.
+*⚠️ écriture, destructif.* Annule un carton E, ou un carton P autre que le noir (le noir P a décidé la rencontre) : Directoire technique (écran, MCP) ; tablette : le dernier, noir exclu, rencontre non terminée. Refus : permission_denied (appareil ; tablette : noir ou carton plus ancien), match_not_found, card_not_found, match_finished. Journal : TeamCardCancelled.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2382,7 +2382,7 @@ Aucun argument.
 
 ### `cancel_relay_card` — Annuler un carton de relais
 
-*⚠️ écriture, destructif.* Directoire technique (écran, MCP) : annule un carton individuel d’un relais. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, already_withdrawn (noir). Journal : RelayCardCancelled.
+*⚠️ écriture, destructif.* Annule un carton individuel d’un relais : Directoire technique (écran, MCP) ; tablette : le dernier du tireur, rencontre non terminée. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (appareil ; tablette : carton plus ancien), match_not_found, card_not_found, already_withdrawn (noir), match_finished (tablette). Journal : RelayCardCancelled.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

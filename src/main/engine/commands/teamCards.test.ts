@@ -459,7 +459,7 @@ d('giveTeamCard : arène Sabre Laser (docs/adr/0028, lot C1)', () => {
     ]);
     expect(divergences(comp.id)).toEqual([]);
 
-    // Annulation : Directoire technique (écran, MCP), jamais la tablette ni l'appareil
+    // Noir : jamais à la tablette ni à l'appareil ; le Directoire technique le retire
     const cancel = { competitionId: comp.id, matchId: m.id, cardId: black.card.id };
     for (const source of ['tablet', 'cyrano', 'opp2'] as const) {
       await reject('cancelTeamCard', cancel, { ...ctx, actor: { source } }).toMatchObject({
@@ -573,16 +573,13 @@ d('cancelRelayCard et épreuves antérieures (docs/adr/0028 §§ 1, 10)', () => 
     };
     const red = await call('giveRelayCard', card);
     expect(red.card.type).toBe('RED');
-    await reject(
-      'cancelRelayCard',
-      { competitionId: comp.id, matchId: id, cardId: red.card.id },
-      { ...ctx, actor: { source: 'tablet' } }
-    ).toMatchObject({ code: 'permission_denied' });
-    const out = await call('cancelRelayCard', {
-      competitionId: comp.id,
-      matchId: id,
-      cardId: red.card.id,
-    });
+    const cancel = { competitionId: comp.id, matchId: id, cardId: red.card.id };
+    for (const source of ['cyrano', 'opp2'] as const) {
+      await reject('cancelRelayCard', cancel, { ...ctx, actor: { source } }).toMatchObject({
+        code: 'permission_denied',
+      });
+    }
+    const out = await call('cancelRelayCard', cancel, { ...ctx, actor: { source: 'tablet' } });
     expect(out).toMatchObject({ relayId: `${id}-r1`, cardId: red.card.id });
     await expect(relayScore(comp.id, id, 1, 6, 0)).rejects.toMatchObject({
       code: 'score_above_max',
@@ -640,5 +637,65 @@ d('outils MCP des cartons d’équipe', () => {
     const teamCard = CONTRACT_MCP_TOOLS.write.find(t => t.name === 'give_team_card');
     expect(Object.keys(teamCard?.inputSchema.properties ?? {})).not.toContain('reason');
     expect(Object.keys(teamCard?.inputSchema.properties ?? {})).toContain('type');
+  });
+});
+
+d('correction par la tablette (docs/adr/0028 § 1, amendé)', () => {
+  const tablet = () => ({ ...ctx, actor: { source: 'tablet' as const } });
+
+  it('relais : dernier carton du tireur seulement, pas après la fin de la rencontre', async () => {
+    const comp = competition(Weapon.SABRE);
+    await teamsRegistered(comp.id, ['A', 'B']);
+    await call('generateTeamPools', { competitionId: comp.id });
+    const id = `${comp.id}-p1-1`;
+    const give = () =>
+      call('giveRelayCard', {
+        competitionId: comp.id,
+        matchId: id,
+        relayId: `${id}-r1`,
+        side: 'B',
+        reason: CardReason.FIE_UNARMED_ARM,
+      });
+    const first = (await give()).card;
+    const last = (await give()).card;
+    const input = (cardId: string) => ({ competitionId: comp.id, matchId: id, cardId });
+    await reject('cancelRelayCard', input(first.id), tablet()).toMatchObject({
+      code: 'permission_denied',
+    });
+    const raw = (
+      db as unknown as { db: { prepare(sql: string): { run(...p: unknown[]): unknown } } }
+    ).db;
+    raw.prepare("UPDATE team_matches SET status = 'finished' WHERE id = ?").run(id);
+    await reject('cancelRelayCard', input(last.id), tablet()).toMatchObject({
+      code: 'match_finished',
+    });
+  });
+
+  it('carton E : la tablette annule le dernier de l’équipe seulement', async () => {
+    const comp = competition(Weapon.LASER, { teamFormat: 'laser-arena' });
+
+    await teamsRegistered(comp.id, ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']);
+    await call('generateTeamPools', { competitionId: comp.id });
+    const m = db.getTeamMatchesByCompetition(comp.id)[0];
+    const give = () =>
+      call('giveTeamCard', { competitionId: comp.id, matchId: m.id, teamId: m.teamAId });
+    const first = (await give()).card;
+    const last = (await give()).card;
+    const input = (cardId: string) => ({ competitionId: comp.id, matchId: m.id, cardId });
+    await reject('cancelTeamCard', input(first.id), tablet()).toMatchObject({
+      code: 'permission_denied',
+    });
+    const raw = (
+      db as unknown as { db: { prepare(sql: string): { run(...p: unknown[]): unknown } } }
+    ).db;
+    const setStatus = (status: string) =>
+      raw.prepare('UPDATE team_matches SET status = ? WHERE id = ?').run(status, m.id);
+    setStatus('finished');
+    await reject('cancelTeamCard', input(last.id), tablet()).toMatchObject({
+      code: 'match_finished',
+    });
+    setStatus('in_progress');
+    await call('cancelTeamCard', input(last.id), tablet());
+    expect(db.teams.getTeamMatchCards(m.id).map(c => c.id)).toEqual([first.id]);
   });
 });

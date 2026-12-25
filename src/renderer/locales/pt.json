@@ -1596,6 +1596,7 @@
     "fw_default_allow": "Ligações de entrada permitidas por predefinição (perfil {{profile}}).",
     "show_photos_long": "Mostrar as fotos dos esgrimistas antes do combate",
     "card_announce_long": "Cartão avançado (mostrar faixa + motivo nos ecrãs)",
+    "card_correction": "O árbitro pode corrigir um cartão (toque longo)",
     "display_theme": "Tema de visualização:",
     "theme_dark": "Escuro",
     "theme_light": "Claro",

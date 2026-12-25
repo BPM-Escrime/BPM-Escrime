@@ -72,6 +72,8 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
     setMultiAccess,
     cardAnnounce,
     setCardAnnounce,
+    cardCorrection,
+    setCardCorrection,
     commonArenaPassword,
     setCommonArenaPassword,
     handleApplyCommonPassword,
@@ -308,6 +310,17 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
                     }}
                   />
                   {t('rsm.card_announce_long')}
+                </label>
+                <label className="rsm-toggle-row">
+                  <input
+                    type="checkbox"
+                    checked={cardCorrection}
+                    onChange={async e => {
+                      setCardCorrection(e.target.checked);
+                      await remote.updateCardCorrection(competition.id, e.target.checked);
+                    }}
+                  />
+                  {t('rsm.card_correction')}
                 </label>
               </div>
             </div>

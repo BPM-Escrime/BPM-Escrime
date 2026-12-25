@@ -35,6 +35,7 @@ type LifecycleOps =
   | 'setRemoteStripCount'
   | 'setRemoteShowPhotos'
   | 'setRemoteCardAnnounce'
+  | 'setRemoteCardCorrection'
   | 'setRemoteMultiAccess'
   | 'setActiveWave'
   | 'moveMatchToArena'
@@ -108,6 +109,10 @@ export const remoteHandlers: { [N in LifecycleOps]: RemoteHandler<N> } = {
   setRemoteCardAnnounce: (ctx, { competitionId, value }) =>
     refuseLogged('Error updating cardAnnounce:', () =>
       serverOf(ctx, competitionId).updateCardAnnounce(value)
+    ),
+  setRemoteCardCorrection: (ctx, { competitionId, value }) =>
+    refuseLogged('Error updating cardCorrection:', () =>
+      serverOf(ctx, competitionId).updateCardCorrection(value)
     ),
   setRemoteMultiAccess: (ctx, { competitionId, value }) =>
     refuseLogged('Error updating multiAccess:', () =>

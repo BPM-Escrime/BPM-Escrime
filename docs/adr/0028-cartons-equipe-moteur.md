@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22) ; amendée le 2026-12-25 (§§ 1, 8, 9 et question 3 : correction du dernier carton par l'arbitre, réglage désactivé par défaut ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
@@ -186,11 +186,16 @@ l'outil MCP ambigu (même argument que l'ADR-0024 contre `recordScore` pour les 
 résout le tireur (remplaçant compris) sans faire confiance au client.
 
 **Annulation** : `cancelTeamCard` / `cancelRelayCard` (`TeamCardCancelled` /
-`RelayCardCancelled`), écran et MCP seulement : c'est la forme que le logiciel donne à
+`RelayCardCancelled`), à l'écran et par MCP : c'est la forme que le logiciel donne à
 l'intervention d'office du Directoire technique (t.139, t.164) ou à la suite donnée à une
 réclamation (t.172 à t.174) _(Amendé le 2026-12-09 : remplace « c'est la décision du Directoire
-technique sur réclamation ou d'office (t.164, t.172) »)_. Ni la tablette ni l'appareil
-n'annulent. Le noir individuel ne s'annule pas ainsi (§ 4).
+technique sur réclamation ou d'office (t.164, t.172) »)_. _(Amendé le 2026-12-25, remplace
+« écran et MCP seulement » et « Ni la tablette ni l'appareil n'annulent »)_ Avec le réglage
+« L'arbitre peut corriger un carton » ([ADR-0104](0104-cartons-individuels-moteur.md) § 8,
+désactivé par défaut), la tablette annule aussi, après un appui long confirmé, le **dernier**
+carton de l'équipe (cartons E), du tireur en piste (relais) ou de la rencontre (cartons P),
+rencontre non terminée. Jamais un carton noir (E, individuel ou P). L'appareil de piste
+n'annule pas. Le noir individuel ne s'annule pas ainsi (§ 4).
 
 ### 2. La règle dans le domaine, pure
 
@@ -360,7 +365,9 @@ individuels hors équipes sont au journal (`MatchCardGiven`,
 | MCP                         | rien                               | `give_team_card`, `give_relay_card` (écriture sportive)                                                                             |
 
 Après chaque commande, l'arène relit la rencontre et diffuse `team_arena_state`, comme pour
-`recordRelayScore`. Pas de changement de protocole des pages `/equipe{N}` ni de `teamRelayPiste`.
+`recordRelayScore`. Pas de changement de `teamRelayPiste`. Les pages `/equipe{N}` envoient en plus
+`team_card_cancel` (correction par l'arbitre, § 1) et reçoivent `cardCorrection` dans l'état
+_(Amendé le 2026-12-25, remplace « Pas de changement de protocole des pages `/equipe{N}` »)_.
 
 ### 9. Schéma : `team_id` nullable (migration 49), `reason` nullable (#2184)
 
@@ -389,7 +396,8 @@ ticket, choisie par le mainteneur) :
   logiciel ne connaît aucun motif de carton E autre que la désignation tardive ;
 - **tablette** : ses boutons envoient toujours un `type` (`team_card`), ses cartons E ont donc
   un motif `null`, désignation tardive comprise. Conséquence assumée par le mainteneur : pas de
-  changement du protocole `/equipe{N}` (§ 8). Seul le bouton « Escalade » de l'écran (et le MCP
+  changement du protocole `/equipe{N}` pour ce motif (§ 8) _(Amendé le 2026-12-25, remplace
+  « pas de changement du protocole `/equipe{N}` »)_. Seul le bouton « Escalade » de l'écran (et le MCP
   sans `type`) pose `late_designation` ;
 - **escalade** : `determineTeamCardEscalation` compte tous les cartons E de l'équipe dans la
   rencontre, motif `null` compris (comportement inchangé, question 5) ;
@@ -472,7 +480,9 @@ avaient déjà été abaissés par les lots C2 et C3.
 2. **Noir individuel** (relais FIE, escrime olympique) : rencontre perdue et équipe exclue sans classement final (o.99.7.b),
    tireur seul suspendu (t.160), pas de remplacement. Abandon sans remplaçant : `withdrawTeam`,
    l'équipe garde sa place (o.99.7.a) (§ 4).
-3. **Annulation** : oui, dès C1, par le Directoire technique seulement (t.139, t.164 ;
+3. **Annulation** : oui, dès C1, par le Directoire technique ; le dernier carton aussi par l'arbitre
+   si le réglage l'autorise _(Amendé le 2026-12-25, § 1 : remplace « par le Directoire technique
+   seulement »)_ (t.139, t.164 ;
    réclamation : t.172 à t.174) (§ 1) _(Amendé le 2026-12-09 : remplace « (t.164, t.172) »)_.
 4. **Noir et `blackCardEnabled`** : aucun règlement ne permet de désactiver le carton noir
    (FIE t.167 à t.169, Livret 2 VIII.7). `blackCardEnabled` reste un réglage d'**affichage** de

@@ -25,6 +25,7 @@ export interface TrainingSessionContext {
   session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
+  sessionCardCorrection: S['sessionCardCorrection'];
   sessionCustomScoring: S['sessionCustomScoring'];
   sessionKioskViews: S['sessionKioskViews'];
   sessionMatches: S['sessionMatches'];
@@ -95,6 +96,7 @@ export async function startTrainingSession(
   };
   ctx.sessionShowPhotos = false;
   ctx.sessionCardAnnounce = false;
+  ctx.sessionCardCorrection = false;
   ctx.sessionRefereeFeatureEnabled = false;
   ctx.sessionBlackCardEnabled = false;
   ctx.sessionBlackCards.clear();
@@ -159,6 +161,7 @@ export const TRAINING_SESSION_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionCardCorrection',
     'sessionCustomScoring',
     'sessionKioskViews',
     'sessionMatches',

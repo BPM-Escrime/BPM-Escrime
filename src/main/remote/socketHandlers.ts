@@ -16,6 +16,8 @@ import { isCyranoMasterOnline } from './cyranoLock';
 import {
   advanceTeamBout,
   broadcastTeamArena,
+  cancelTeamArenaCard,
+  type TeamCardTarget,
   giveTeamArenaCard,
   giveTeamArenaRelayCard,
   giveTeamArenaPassivityCard,
@@ -59,6 +61,7 @@ export interface SocketHandlersContext extends ArenaRulesContext {
   readonly session: S['session'];
   readonly sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   readonly sessionCardAnnounce: S['sessionCardAnnounce'];
+  readonly sessionCardCorrection: S['sessionCardCorrection'];
   readonly sessionMultiAccess: S['sessionMultiAccess'];
   readonly sessionPoolTimerSeconds: S['sessionPoolTimerSeconds'];
   readonly sessionRefereeFeatureEnabled: S['sessionRefereeFeatureEnabled'];
@@ -189,6 +192,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
             status: 'idle',
             showPhotos: ctx.sessionShowPhotos,
             cardAnnounce: ctx.sessionCardAnnounce,
+            cardCorrection: ctx.sessionCardCorrection,
             theme: ctx.sessionTheme,
             refereeFeatureEnabled: ctx.sessionRefereeFeatureEnabled,
             blackCardEnabled: ctx.sessionBlackCardEnabled,
@@ -228,6 +232,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
             leftHanded: arena.leftHanded ?? false,
             showPhotos: ctx.sessionShowPhotos,
             cardAnnounce: ctx.sessionCardAnnounce,
+            cardCorrection: ctx.sessionCardCorrection,
             theme: override?.theme ?? ctx.sessionTheme,
             customTheme: override?.customTheme,
             screenThemes: ctx.arenaScreenThemes.get(data.arenaId),
@@ -477,6 +482,19 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
       }
     );
 
+    // Correction d'un carton par l'arbitre (docs/adr/0028 § 1, amendé)
+    socket.on('team_card_cancel', (data: { arenaId: string; target: TeamCardTarget }) => {
+      if (!ctx.checkSocketArenaAuth(socket, data?.arenaId)) return;
+      const t = data.target;
+      const valid =
+        (t?.kind === 'team' && typeof t.teamId === 'string') ||
+        (t?.kind === 'fencer' && (t.side === 'A' || t.side === 'B')) ||
+        t?.kind === 'passivity';
+      if (!valid || teamDeviceLocked(data.arenaId, 'team_card_cancel')) return;
+      const outcome = cancelTeamArenaCard(ctx, data.arenaId, t);
+      if (outcome && !outcome.ok) socket.emit('team_arena_error', cardRefusal(outcome));
+    });
+
     // Carton P (non-combativité, t.124) aux deux équipes par givePassivityCard (#2227) : relais
     // FIE seulement (le moteur refuse le Sabre Laser). Noir P : il décide la rencontre, la
     // tablette le fait confirmer (essai à blanc du moteur, puis `confirmBlack`).
@@ -556,6 +574,7 @@ export const SOCKET_HANDLERS_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionCardCorrection',
     'sessionMultiAccess',
     'sessionPoolTimerSeconds',
     'sessionRefereeFeatureEnabled',

@@ -73,6 +73,7 @@ describe('broadcastArenaUpdate : heure annoncée de la piste (docs/adr/0079 §9)
       session: { competitionId: 'c1' },
       sessionBlackCardEnabled: false,
       sessionCardAnnounce: false,
+      sessionCardCorrection: false,
       sessionMatches: [],
       sessionModernRules: false,
       sessionPoolTimerSeconds: 180,

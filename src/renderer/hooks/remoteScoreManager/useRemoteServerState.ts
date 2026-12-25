@@ -123,6 +123,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setShowPhotos: setShowPhotosState,
     cardAnnounce,
     setCardAnnounce: setCardAnnounceState,
+    cardCorrection,
+    setCardCorrection: setCardCorrectionState,
     multiAccess,
     setMultiAccess: setMultiAccessState,
   } = useStateGroup({
@@ -138,6 +140,7 @@ export function useRemoteServerState(ctx: Ctx) {
     // Options d'affichage mémorisées par compétition : conservées en changeant d'onglet (#1826)
     showPhotos: readFlag(`${DISPLAY_FLAG_PREFIX}show-photos-${competition.id}`),
     cardAnnounce: readFlag(`${DISPLAY_FLAG_PREFIX}card-announce-${competition.id}`),
+    cardCorrection: readFlag(`${DISPLAY_FLAG_PREFIX}card-correction-${competition.id}`),
     multiAccess: readFlag(`${DISPLAY_FLAG_PREFIX}multi-access-${competition.id}`),
   });
   const setMultiAccess = (value: boolean) => {
@@ -151,6 +154,10 @@ export function useRemoteServerState(ctx: Ctx) {
   const setCardAnnounce = (value: boolean) => {
     setCardAnnounceState(value);
     writeFlag(`${DISPLAY_FLAG_PREFIX}card-announce-${competition.id}`, value);
+  };
+  const setCardCorrection = (value: boolean) => {
+    setCardCorrectionState(value);
+    writeFlag(`${DISPLAY_FLAG_PREFIX}card-correction-${competition.id}`, value);
   };
   // Thèmes, kiosque et éditeur de thème : état et actions (#1241)
   const {
@@ -381,6 +388,7 @@ export function useRemoteServerState(ctx: Ctx) {
         setSession(result.session);
         // Le serveur démarre à un appareil par piste (ADR-0101) : renvoyer le réglage retenu
         if (multiAccess) void remote.updateMultiAccess(competition.id, true);
+        if (cardCorrection) void remote.updateCardCorrection(competition.id, true);
         const existingCount = result.session.strips.length;
         setPendingCount(existingCount);
         setCommittedCount(existingCount);
@@ -466,6 +474,7 @@ export function useRemoteServerState(ctx: Ctx) {
         setSession(result.session);
         // La séance démarre à un appareil par piste (ADR-0101) : renvoyer le réglage retenu
         if (multiAccess) void remote.updateMultiAccess(competition.id, true);
+        if (cardCorrection) void remote.updateCardCorrection(competition.id, true);
         // Appareils de piste Cyrano : démarrage automatique avec la séance (#1829), pas sur un
         // poste client (salle de l'épreuve sur le poste serveur, #2725)
         if (!clientStation) void autoStartCyrano(competition.id);
@@ -549,6 +558,8 @@ export function useRemoteServerState(ctx: Ctx) {
     setMultiAccess,
     cardAnnounce,
     setCardAnnounce,
+    cardCorrection,
+    setCardCorrection,
     displayTheme,
     setDisplayTheme,
     arenaWallpaper,

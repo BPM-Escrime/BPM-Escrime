@@ -60,8 +60,8 @@ export const matchCardOperations = {
 
   cancelMatchCard: command({
     description:
-      'Directoire technique (écran, MCP) : annule un carton d’un match individuel. Le noir ne s’annule pas ainsi (reinstateFencer). ' +
-      'Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, already_withdrawn (noir). Journal : MatchCardCancelled.',
+      'Annule un carton d’un match individuel : Directoire technique (écran, MCP) ; tablette : le dernier du tireur seulement. Le noir ne s’annule pas ainsi (reinstateFencer). ' +
+      'Refus : permission_denied (appareil ; tablette : carton plus ancien), match_not_found, card_not_found, already_withdrawn (noir). Journal : MatchCardCancelled.',
     input: z.object({ ...Base, cardId: Id.describe('Carton (getMatchCards)') }),
     output: z.object({
       dryRun: z.boolean(),

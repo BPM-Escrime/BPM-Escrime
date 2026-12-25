@@ -214,6 +214,7 @@ import {
   refreshCompetitionSettings,
   updateBlackCardEnabled,
   updateCardAnnounce,
+  updateCardCorrection,
   updateMultiAccess,
   updateTheme,
   updateArenaTheme,
@@ -298,6 +299,7 @@ export class RemoteScoreServer {
   private sessionMultiAccess = false; // ADR-0101
   private sessionShowPhotos: boolean = false; // Afficher les photos des combattants avant le combat
   private sessionCardAnnounce: boolean = false; // Annoncer les cartons avec raison sur les affichages
+  private sessionCardCorrection: boolean = false; // Correction d’un carton par l’arbitre (ADR-0104 § 8)
   private sessionRefereeFeatureEnabled: boolean = false; // Fonctionnalité gestion arbitres activée
   // Système de score de la formule personnalisée (arme CUSTOM) : tablettes poules / tableau (#1125)
   private sessionCustomScoring: { pool?: CustomScoringConfig; de?: CustomScoringConfig } | null =
@@ -707,10 +709,7 @@ export class RemoteScoreServer {
     return setupMiddleware(this.middlewareCtx);
   }
 
-  /**
-   * État exposé aux modules de routes (src/main/remote/routes/), en accesseurs : un seul contexte
-   * pour tous les modules (chacun n'utilise que la partie de son interface).
-   */
+  /** État des modules de routes (src/main/remote/routes/) : un seul contexte en accesseurs */
   private routeContext(): ApiRouteContext {
     return (this._routeCtx ??= Object.assign(
       liveContext<ApiRouteContext>(
@@ -820,11 +819,7 @@ export class RemoteScoreServer {
     return m.poolId || m.pool?.id || (m.poolNumber ? `pool-${m.poolNumber}` : null);
   }
 
-  /**
-   * Cartons noirs annulables visibles depuis une arène : ceux donnés sur cette arène
-   * ou dans la poule qu'elle affiche. Les exclusions persistées (redémarrage de session)
-   * sont reconstituées depuis les matchs de poule de la session.
-   */
+  /** Cartons noirs annulables d'une arène (ou de sa poule), exclusions persistées comprises */
   private getArenaBlackCards(arenaId: string): BlackCardRecord[] {
     return getArenaBlackCards(this.blackCardsCtx, arenaId);
   }
@@ -843,10 +838,7 @@ export class RemoteScoreServer {
     return this.activeWaveMatchIds === null || this.activeWaveMatchIds.has(m.id);
   }
 
-  /**
-   * Définit les matchs de la vague active (`null` : tous les matchs, hors tour en vagues).
-   * `poolsClosed` : vagues terminées, les matchs de poule restants ne sont plus joués (#1118).
-   */
+  /** Matchs de la vague active (`null` : tous) ; `poolsClosed` : vagues terminées (#1118) */
   public setActiveWaveMatchIds(ids: string[] | null, poolsClosed = false): void {
     if (poolsClosed && !this.poolsClosed) this.dropPendingPoolMatches();
     this.poolsClosed = poolsClosed;
@@ -1333,6 +1325,10 @@ export class RemoteScoreServer {
 
   public updateMultiAccess(value: boolean): void {
     return updateMultiAccess(this.sessionSettingsCtx, value);
+  }
+
+  public updateCardCorrection(value: boolean): void {
+    return updateCardCorrection(this.sessionSettingsCtx, value);
   }
 
   public updateCardAnnounce(value: boolean): void {

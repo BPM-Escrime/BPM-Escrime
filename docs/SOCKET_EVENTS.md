@@ -22,6 +22,7 @@ Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE
 | `join_team_arena` | ✓ | `teamArena.html`, `teamReferee.html` |
 | `team_advance_bout` | ✓ | `teamReferee.html` |
 | `team_card` | ✓ | `teamReferee.html` |
+| `team_card_cancel` | ✓ | `teamReferee.html` |
 | `team_fencer_card` | ✓ | `teamReferee.html` |
 | `team_passivity_card` | ✓ | `teamReferee.html` |
 | `team_reset_bout` | ✓ | `teamReferee.html` |
@@ -32,13 +33,14 @@ Guide fonctionnel : [ARBITRAGE.md](ARBITRAGE.md), [REMOTE_SCORE_GUIDE.md](REMOTE
 ### Actions `arena_control`
 
 Champ `action` de l'événement `arena_control` (`handleArenaControl`) :
-`add_card`, `arena_exit`, `card_announcement`, `card_given`, `card_history`, `change_referee`, `coin_flip`, `dt_call`, `dt_cancel`, `exit_announcement`, `finish`, `next`, `pause`, `pause_timer`, `prev`, `release_match`, `reset_scores`, `reset_timer`, `resume_incident`, `salve`, `select_match`, `start`, `toggle_swap`, `update_score`, `update_timer`, `waiting_overtime`.
+`add_card`, `arena_exit`, `card_announcement`, `card_cancel`, `card_given`, `card_history`, `change_referee`, `coin_flip`, `dt_call`, `dt_cancel`, `exit_announcement`, `finish`, `next`, `pause`, `pause_timer`, `prev`, `release_match`, `reset_scores`, `reset_timer`, `resume_incident`, `salve`, `select_match`, `start`, `toggle_swap`, `update_score`, `update_timer`, `waiting_overtime`.
 
 ## Serveur → client
 
 | Événement | Émis par le serveur | Écouté par |
 |---|:---:|---|
 | `arena:{…}:card_announcement` | ✓ | `arena.html`, `public.html` |
+| `arena:{…}:card_cancelled` | ✓ | — |
 | `arena:{…}:card_history` | ✓ | — |
 | `arena:{…}:coin_flip` | ✓ | `arena.html`, `public.html` |
 | `arena:{…}:dt_call_ack` | ✓ | `referee.html` |

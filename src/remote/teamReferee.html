@@ -229,6 +229,13 @@
         </div>
       </div>
 
+        <div class="passivity-confirm" id="card-cancel" role="alertdialog" aria-labelledby="card-cancel-text" hidden>
+          <div id="card-cancel-text" data-i18n="referee.card_cancel_confirm">Annuler le dernier carton ?</div>
+          <div class="passivity-confirm-buttons">
+            <button id="card-cancel-no" data-i18n="referee.card_cancel_no">Non</button>
+            <button id="card-cancel-yes" data-i18n="referee.card_cancel_yes">Annuler le carton</button>
+          </div>
+        </div>
       <div class="passivity-section" id="passivity-section" hidden>
         <div class="cards-label" data-i18n="team.passivity_cards_label">Cartons P de la rencontre (aux deux équipes)</div>
         <div class="passivity-row">
@@ -363,6 +370,39 @@
           container.appendChild(minus);
         }
 
+        // Appui long : annuler le dernier carton (réglage de la saisie distante, ADR-0028 § 1)
+        let cancelTarget = null;
+        let pressTimer = null;
+        let pressFired = false;
+        const endPress = () => clearTimeout(pressTimer);
+        window.addEventListener('pointerup', endPress);
+        window.addEventListener('pointercancel', endPress);
+        function cardButton(btn, target, give) {
+          btn.addEventListener('pointerdown', () => {
+            endPress();
+            pressFired = false;
+            if (!lastState.cardCorrection) return;
+            pressTimer = setTimeout(() => {
+              pressFired = true;
+              if (locked('referee.cyrano_master_card_lock')) return;
+              cancelTarget = target;
+              document.getElementById('card-cancel').hidden = false;
+            }, 800);
+          });
+          btn.addEventListener('contextmenu', e => e.preventDefault());
+          btn.onclick = () => {
+            if (pressFired) pressFired = false;
+            else give();
+          };
+        }
+        function closeCardCancel(confirmed) {
+          if (confirmed && cancelTarget) socket.emit('team_card_cancel', { arenaId, target: cancelTarget });
+          cancelTarget = null;
+          document.getElementById('card-cancel').hidden = true;
+        }
+        document.getElementById('card-cancel-no').onclick = () => closeCardCancel(false);
+        document.getElementById('card-cancel-yes').onclick = () => closeCardCancel(true);
+
         function renderCardButtons(container, teamId) {
           container.innerHTML = '';
           CARD_TYPES.filter(type => type !== 'black' || lastState.blackCardEnabled).forEach(type => {
@@ -370,9 +410,9 @@
             btn.className = 'card-btn';
             btn.innerHTML = bpCard(type);
             btn.title = tk('team.card_title', { type });
-            btn.onclick = () => {
+            cardButton(btn, { kind: 'team', teamId }, () => {
               if (!locked('referee.cyrano_master_card_lock')) socket.emit('team_card', { arenaId, teamId, type });
-            };
+            });
             container.appendChild(btn);
           });
         }
@@ -395,9 +435,9 @@
           btn.className = 'card-btn';
           btn.textContent = tk('team.fencer_card');
           btn.disabled = !lastState.currentBout;
-          btn.onclick = () => {
+          cardButton(btn, { kind: 'fencer', side }, () => {
             if (!locked('referee.cyrano_master_card_lock')) socket.emit('team_fencer_card', { arenaId, side, reason: select.value });
-          };
+          });
           container.appendChild(select);
           container.appendChild(btn);
         }
@@ -547,11 +587,11 @@
             winner ? tk('team.passivity_black_winner', { team: winner }) : '',
           ].filter(Boolean).join(' ');
         }
-        document.getElementById('passivity-btn').onclick = () => {
+        cardButton(document.getElementById('passivity-btn'), { kind: 'passivity' }, () => {
           if (locked('referee.cyrano_master_card_lock')) return;
           passivityAsk = null;
           socket.emit('team_passivity_card', { arenaId });
-        };
+        });
         document.getElementById('passivity-confirm-cancel').onclick = () => {
           passivityAsk = null;
           render();
