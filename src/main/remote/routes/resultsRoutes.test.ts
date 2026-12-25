@@ -132,3 +132,20 @@ describe('routes du classement final : épreuve transmise', () => {
     expect(call('/api/bracket')).toEqual(['b', 'c', 'a']);
   });
 });
+
+describe('journal de piste : match de tableau', () => {
+  it('lit les événements sous l’id en base, pas sous l’id de l’arène', () => {
+    const handlers: Record<string, (req: any, res: any) => unknown> = {};
+    const getMatchTimeline = vi.fn(() => [{ eventType: 'score_change' }]);
+    registerResultsRoutes({
+      app: { get: (path: string, h: any) => (handlers[path] = h), post: vi.fn() },
+      arenas: new Map([['arena1', { currentMatch: { id: '2-0' } }]]),
+      resolveDbMatchId: () => 'c1-2-0',
+      db: { getMatchTimeline },
+    } as any);
+    const res: any = { json: (b: unknown) => (res.body = b) };
+    handlers['/api/arena/:arenaId/current-match/events']({ params: { arenaId: 'arena1' } }, res);
+    expect(getMatchTimeline).toHaveBeenCalledWith('c1-2-0');
+    expect(res.body.events).toHaveLength(1);
+  });
+});
