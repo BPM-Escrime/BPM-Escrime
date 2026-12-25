@@ -144,9 +144,11 @@ const EXCLUDED: Record<string, OperationName[]> = {
   ],
 };
 
-/** Déjà faites par un outil écrit à la main, sous un autre nom : opération → outil */
+/**
+ * Déjà faites par un outil écrit à la main, sous un autre nom (réponse parfois réduite) :
+ * opération → outil. Une opération couverte en partie reste dans PENDING.
+ */
 const COVERED: Partial<Record<OperationName, string>> = {
-  createCompetition: 'create_competition',
   deleteCompetition: 'delete_competition',
   listCompetitions: 'list_competitions',
   getCompetition: 'get_competition',
@@ -156,18 +158,14 @@ const COVERED: Partial<Record<OperationName, string>> = {
   getEventDayOverview: 'day_overview',
   getDayStripOccupation: 'strip_occupation',
   listVenues: 'list_venues',
-  setDefaultVenue: 'set_default_venue',
   getStationSettings: 'get_settings',
-  startRemoteServer: 'start_remote_server',
   stopRemoteServer: 'stop_remote_server',
   listClubs: 'list_clubs',
   listClubSessions: 'list_club_sessions',
   getClubSession: 'get_club_session',
-  planClubSession: 'create_club_session',
   startClubSession: 'start_club_session',
   closeClubSession: 'close_club_session',
   reopenClubSession: 'reopen_club_session',
-  updateClubSessionDetails: 'update_club_session',
   setClubAttendance: 'check_in_club_members',
 };
 
@@ -190,6 +188,7 @@ const PENDING: OperationName[] = [
   'configureRegistration',
   'createChoreography',
   'createClub',
+  'createCompetition',
   'createEventDay',
   'createRole',
   'deleteChoreography',
@@ -256,6 +255,7 @@ const PENDING: OperationName[] = [
   'listVenueStripControl',
   'moveMatchToArena',
   'openDemoScreens',
+  'planClubSession',
   'planClubSessionSeries',
   'pushMatchFinishToStrips',
   'pushMatchResetToStrips',
@@ -289,6 +289,7 @@ const PENDING: OperationName[] = [
   'setDayRefereeCompetitions',
   'setDayStripRule',
   'setDefaultAccountRole',
+  'setDefaultVenue',
   'setKioskTheme',
   'setKioskViews',
   'setOrgNote',
@@ -309,6 +310,7 @@ const PENDING: OperationName[] = [
   'simulateClubSeason',
   'startCyranoServer',
   'startOpp2Broker',
+  'startRemoteServer',
   'startRemoteSession',
   'startTrainingServer',
   'startTrainingSession',
@@ -324,6 +326,7 @@ const PENDING: OperationName[] = [
   'updateChoreography',
   'updateChoreographyVocabulary',
   'updateClubDetails',
+  'updateClubSessionDetails',
   'updateEventDayDetails',
   'updateEventDayRefereeDetails',
   'updateLogoLibrary',
