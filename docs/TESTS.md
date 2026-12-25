@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 285 | 2956 |
+| `src/main/` | 286 | 2961 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1652 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1123** | **9910** |
+| **Total** | **1124** | **9915** |
 
-Unitaires : 1093 fichiers, 9839 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1094 fichiers, 9844 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5850,6 +5850,18 @@ Unitaires : 1093 fichiers, 9839 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **jeton illisible (#1880)**
   - autre trousseau : jamais remplacé en silence, régénération explicite
   - fichier corrompu : erreur, pas de nouveau jeton
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpStripStatusTools.test.ts</code> — 5 tests</summary>
+
+- **pistes et écrans lus par l’agent**
+  - arènes : ni mot de passe, ni motif, ni licence, ni naissance, ni photo
+  - écrans connectés : ni adresse IP ni navigateur
+  - appareils : état lu, adresses des appareils lisibles
+  - serveur d’entraînement : refusé
+  - aucune écriture sur le serveur distant ni sur les appareils
 
 </details>
 
