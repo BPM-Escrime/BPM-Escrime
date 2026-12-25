@@ -3561,6 +3561,8 @@
     "assign_apply": "Assign",
     "assign_done": "Referees assigned",
     "assign_line": "Pool {{pool}} ({{role}}): {{name}}",
+    "replay_button": "Export for replay",
+    "replay_hint": "Anonymised day (no names, clubs or date) to assess the planner",
     "export_title": "Export the event",
     "export_hint": "Days, competitions, referees, schedule and venues in one .bpm file. Contains personal data.",
     "export_password": "Password (optional)",

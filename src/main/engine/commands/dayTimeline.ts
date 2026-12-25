@@ -43,6 +43,7 @@ import {
   type TableauRoundFact,
 } from '../../../shared/domain/dayTimeline/dayTimeline';
 import {
+  blockMatchIdsOf,
   matchScheduleOf,
   type ScheduleMatches,
 } from '../../../shared/domain/dayTimeline/matchSchedule';
@@ -70,6 +71,7 @@ import {
   type CompetitionProgress,
 } from '../../../shared/domain/progress/competitionProgress';
 import { CommandError, type CommandContext } from './context';
+import { buildReplayDay } from '../../../shared/domain/dayTimeline/dayReplay';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
 import {
@@ -369,6 +371,40 @@ export function getDayTimeline(
 export function dayDraft(ctx: CommandContext, day: StoredDay, now: number) {
   const { dayFacts } = readDayFacts(ctx, day, now);
   return dayPlanOf(dayFacts).plan;
+}
+
+/**
+ * Épreuves terminées d'une journée, anonymisées pour le rejeu (#2705) : mêmes faits que l'onglet Salle,
+ * fin de chaque match = sa première saisie au journal (score, décision ou forfait)
+ */
+export function dayReplayOf(ctx: CommandContext, day: StoredDay, now: number = Date.now()) {
+  const { dayFacts } = readDayFacts(ctx, day, now);
+  const times = new Map<string, number[]>();
+  for (const { id } of dayFacts.competitions) {
+    const comp = ctx.db.getCompetition(id);
+    if (!comp) continue;
+    const state = competitionState(readSession(ctx, id), comp, teamsState(ctx, comp));
+    const blocks = blockMatchIdsOf(id, {
+      pools: (state?.pools ?? []) as ScheduleMatches['pools'],
+      tableau: (state?.tableauMatches ?? []) as ScheduleMatches['tableau'],
+    });
+    const endAt = new Map<string, number>();
+    const settling = ['ScoreRecorded', 'TableauMatchDecided', 'FencerWithdrawn'];
+    for (const e of ctx.db.eventLog.getByTypes(id, settling)) {
+      const p = e.payload as { matchId?: unknown; forfeitedMatchIds?: unknown };
+      // Retrait : ses matchs réglés par forfait n'ont pas de saisie
+      const settled = Array.isArray(p.forfeitedMatchIds) ? p.forfeitedMatchIds : [p.matchId];
+      const at = Date.parse(e.at);
+      if (!Number.isFinite(at)) continue;
+      for (const m of settled) if (typeof m === 'string' && !endAt.has(m)) endAt.set(m, at);
+    }
+    for (const [blockId, ids] of blocks)
+      times.set(
+        blockId,
+        ids.flatMap(m => endAt.get(m) ?? [])
+      );
+  }
+  return buildReplayDay(dayFacts, times);
 }
 
 /** Plan servi par la requête : instants ISO, pistes et leurs fenêtres (docs/adr/0069 §2) */
