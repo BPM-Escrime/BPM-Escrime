@@ -33,6 +33,7 @@ export interface TeamArenaContext {
   readonly db: S['db'];
   readonly io: S['io'];
   readonly teamArenaState: S['teamArenaState'];
+  readonly sessionCardCorrection: S['sessionCardCorrection'];
   /** Appareil de piste relié à l'arène équipe (#1829) */
   readonly cyranoTeamHook: S['cyranoTeamHook'];
 }
@@ -294,6 +295,50 @@ export function giveTeamArenaPassivityCard(
   return outcome;
 }
 
+export type TeamCardTarget =
+  { kind: 'team'; teamId: string } | { kind: 'fencer'; side: 'A' | 'B' } | { kind: 'passivity' };
+
+/**
+ * Annule le dernier carton de la cible à la demande de l'arbitre (ADR-0028 § 1, amendé). Null :
+ * réglage coupé, aucun carton ; sinon le résultat du moteur.
+ */
+export function cancelTeamArenaCard(
+  ctx: TeamArenaContext,
+  arenaId: string,
+  target: TeamCardTarget
+): TeamCommandOutcome<'cancelTeamCard' | 'cancelRelayCard'> | null {
+  const state = ctx.teamArenaState.get(arenaId);
+  if (!state || !ctx.sessionCardCorrection) return null;
+  const relay = target.kind === 'fencer' ? cardRelayOf(state) : null;
+  const fencerId =
+    target.kind === 'fencer' && relay
+      ? target.side === 'A'
+        ? relay.fencerAId
+        : relay.fencerBId
+      : null;
+  const cards =
+    target.kind === 'team'
+      ? ctx.db.teams.getTeamMatchCards(state.matchId).filter(c => c.teamId === target.teamId)
+      : target.kind === 'passivity'
+        ? ctx.db.teams.getPassivityCards(state.matchId)
+        : ctx.db.teams
+            .getTeamBoutCards(state.matchId)
+            .map(c => c.card)
+            .filter(c => c.fencerId === fencerId);
+  const last = cards[cards.length - 1];
+  if (!last) return null;
+  const outcome = runTeamCommand(
+    ctx.db,
+    target.kind === 'fencer' ? 'cancelRelayCard' : 'cancelTeamCard',
+    { competitionId: state.competitionId, matchId: state.matchId, cardId: last.id },
+    'tablet'
+  );
+  if (!outcome.ok) return outcome;
+  reloadTeamArenaMatch(ctx, state);
+  broadcastTeamArena(ctx, arenaId);
+  return outcome;
+}
+
 // ── Format arène Sabre Laser équipe : saisie temps réel ──────────────────────
 // API publique appelée depuis les IPC handlers (renderer → main → ici), suivant
 // le même modèle que les arènes individuelles mais sur un état séparé.
@@ -439,6 +484,7 @@ export function getPublicTeamArenaState(ctx: TeamArenaContext, arenaId: string):
     withdrawnTeams: state.withdrawnTeams ?? [],
     deviceCards: state.deviceCards ?? {},
     cyrano: state.cyrano ?? null,
+    cardCorrection: ctx.sessionCardCorrection,
     blackCardEnabled:
       ctx.db.getCompetition(state.competitionId)?.settings?.blackCardEnabled === true,
   };
@@ -446,6 +492,6 @@ export function getPublicTeamArenaState(ctx: TeamArenaContext, arenaId: string):
 
 /** Champs et méthodes du serveur exposés à ce contexte via liveContext (#1896) */
 export const TEAM_ARENA_CONTEXT_KEYS = {
-  state: ['cyranoTeamHook', 'db', 'io', 'teamArenaState'],
+  state: ['cyranoTeamHook', 'db', 'io', 'sessionCardCorrection', 'teamArenaState'],
   methods: [],
 } as const;

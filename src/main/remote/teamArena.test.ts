@@ -478,4 +478,18 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(team().relayRule).toEqual({ stepSize: 5, target: 10 });
     expect(getPublicTeamArenaState(remote.teamArenaCtx, '1')).toMatchObject({ target: 10 });
   });
+
+  it('team_card_cancel : refusé réglage coupé ; activé, le dernier carton (ADR-0028 § 1)', async () => {
+    const { handlers, errors } = await setup();
+    handlers.team_passivity_card({ arenaId: '1' });
+    const types = () => fx.db.teams.getPassivityCards(fx.matchId).map(c => c.type);
+    const cancel = () => handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
+    cancel();
+    expect(types()).toEqual(['red']);
+    (remote as unknown as { sessionCardCorrection: boolean }).sessionCardCorrection = true;
+    cancel();
+    expect(errors()).toEqual([]);
+    expect(types()).toEqual([]);
+    expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
+  });
 });

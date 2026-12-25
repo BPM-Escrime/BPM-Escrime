@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Cartons des matchs individuels par le moteur (docs/adr/0104)
- * giveMatchCard, cancelMatchCard (Directoire technique). Écrit match_cards dans la transaction de
+ * giveMatchCard, cancelMatchCard (Directoire technique, tablette pour le dernier carton). Écrit match_cards dans la transaction de
  * la commande, identifiant et heure fournis ; journal MatchCardGiven, MatchCardCancelled. Aucun
  * effet sur le score. Noir : tireur retiré (ADR-0016). Règle : shared/domain/penalties/matchCards.
  * Licensed under GPL-3.0
@@ -15,6 +15,7 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
 import { withdrawFencer } from './withdrawal';
+import { refereeMayCancel } from '../../../shared/domain/penalties/refereeCorrection';
 import { recordScore, listMatches } from './sport';
 
 type Ops = typeof matchCardOperations;
@@ -181,13 +182,13 @@ export function giveMatchCard(
   return { dryRun: false, ...out };
 }
 
-/** Annulation : décision du Directoire technique, pas de la tablette ni de l'appareil */
+/** Annulation : Directoire technique ; tablette : dernier carton (ADR-0104 § 8) ; jamais l'appareil */
 export function cancelMatchCard(
   ctx: CommandContext,
   input: { competitionId: string; matchId: string; cardId: string; dryRun?: boolean }
 ) {
   const source = ctx.actor?.source;
-  if (source === 'tablet' || source === 'cyrano' || source === 'opp2') {
+  if (source === 'cyrano' || source === 'opp2') {
     throw new CommandError(
       'permission_denied',
       'Annulation d’un carton : Directoire technique seulement (écran, MCP)'
@@ -195,7 +196,8 @@ export function cancelMatchCard(
   }
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const { id: matchId } = matchOrThrow(ctx, comp.id, input.matchId);
-  const found = ctx.db.getCards(matchId).find(c => c.id === input.cardId);
+  const cards = ctx.db.getCards(matchId);
+  const found = cards.find(c => c.id === input.cardId);
   if (!found) {
     throw new CommandError('card_not_found', `Carton inconnu dans le match : ${input.cardId}`);
   }
@@ -204,6 +206,17 @@ export function cancelMatchCard(
       'already_withdrawn',
       'Carton noir : le tireur est retiré ; annuler par la réintégration (reinstateFencer)'
     );
+  }
+  // Tablette : le dernier carton du tireur seulement, cartons P à part (ADR-0104 § 8)
+  if (source === 'tablet') {
+    const held = cards.map(c => ({
+      id: c.id,
+      holder: `${c.fencerId}:${c.cardType.startsWith('p-')}`,
+      black: c.cardType === 'black' || c.cardType === 'p-black',
+    }));
+    if (!refereeMayCancel(held, input.cardId)) {
+      throw new CommandError('permission_denied', 'Carton plus ancien : au Directoire technique');
+    }
   }
   const out = { matchId, cardId: input.cardId };
   if (input.dryRun) return { dryRun: true, ...out };

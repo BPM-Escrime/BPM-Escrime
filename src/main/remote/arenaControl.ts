@@ -17,7 +17,12 @@ import { toArenaReferee } from './types';
 import { assignMatchRefereeByCommand } from './scoreCommand';
 import { isArenaBusy, siblingArenas } from './arenaSlots';
 import { takeFromQueue } from './matchQueue';
-import { giveArenaCard, matchFaultHistory, recordDeviceMatchCards } from './arenaCards';
+import {
+  cancelLastArenaCard,
+  giveArenaCard,
+  matchFaultHistory,
+  recordDeviceMatchCards,
+} from './arenaCards';
 import type { CardReason } from '../../shared/types';
 import { MATCH_CARD_TYPES, type MatchCardType } from '../../shared/domain/penalties/matchCards';
 import { isInterruptionMotive } from '../../shared/domain/arena/interruption';
@@ -55,6 +60,7 @@ export interface ArenaControlContext {
   readonly logDiag: S['logDiag'];
   readonly session: S['session'];
   readonly sessionCardAnnounce: S['sessionCardAnnounce'];
+  readonly sessionCardCorrection: S['sessionCardCorrection'];
   readonly sessionMatches: S['sessionMatches'];
   readonly stampArenaEvents: S['stampArenaEvents'];
   readonly startArenaMatch: S['startArenaMatch'];
@@ -102,6 +108,8 @@ export function handleArenaControl(
     resting?: boolean;
     fencer?: 'A' | 'B';
     cardType?: 'white' | 'yellow' | 'red';
+    /** `card_cancel` : annuler la paire de cartons P */
+    passivity?: boolean;
     /** Carton donné (action `card_given`, docs/adr/0104) */
     side?: 'A' | 'B';
     reason?: string;
@@ -526,6 +534,24 @@ export function handleArenaControl(
       });
       break;
     }
+    case 'card_cancel': {
+      // Correction par l'arbitre (docs/adr/0104 § 8) : réponse à la tablette, qui ajuste ensuite
+      const competitionId = ctx.session?.competitionId;
+      const matchId = arena.currentMatch?.id;
+      if (ctx.isTrainingMode || !competitionId || !matchId) break;
+      if (data.side !== 'A' && data.side !== 'B') break;
+      const passivity = data.passivity === true;
+      const allowed = ctx.sessionCardCorrection && !cardLock && arena.status !== 'finished';
+      socket.emit(`arena:${data.arenaId}:card_cancelled`, {
+        matchId,
+        side: data.side,
+        passivity,
+        card: allowed
+          ? cancelLastArenaCard(ctx.db, { competitionId, matchId }, data.side, passivity)
+          : null,
+      });
+      break;
+    }
     case 'card_history': {
       const competitionId = ctx.session?.competitionId;
       const matchId = (data as { matchId?: unknown }).matchId;
@@ -778,6 +804,7 @@ export const ARENA_CONTROL_CONTEXT_KEYS = {
     'scoreUpdateDebounce',
     'session',
     'sessionCardAnnounce',
+    'sessionCardCorrection',
     'sessionMatches',
     'trainingCustomRules',
   ],

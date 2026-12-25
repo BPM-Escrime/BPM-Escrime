@@ -23,7 +23,9 @@ type TeamCommand =
   | 'substituteTeamFencer'
   | 'giveTeamCard'
   | 'giveRelayCard'
-  | 'givePassivityCard';
+  | 'givePassivityCard'
+  | 'cancelTeamCard'
+  | 'cancelRelayCard';
 
 export type TeamCommandOutcome<N extends TeamCommand> =
   { ok: true; out: Output<N> } | { ok: false; code: string; message: string };

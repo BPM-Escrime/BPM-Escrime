@@ -1596,6 +1596,7 @@
     "fw_default_allow": "Conexiones entrantes permitidas por defecto (perfil {{profile}}).",
     "show_photos_long": "Mostrar las fotos de los tiradores antes del combate",
     "card_announce_long": "Tarjeta avanzada (mostrar banda + motivo en las pantallas)",
+    "card_correction": "El árbitro puede corregir una tarjeta (pulsación larga)",
     "display_theme": "Tema de visualización:",
     "theme_dark": "Oscuro",
     "theme_light": "Claro",

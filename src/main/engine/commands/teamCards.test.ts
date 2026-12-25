@@ -459,7 +459,7 @@ d('giveTeamCard : arène Sabre Laser (docs/adr/0028, lot C1)', () => {
     ]);
     expect(divergences(comp.id)).toEqual([]);
 
-    // Annulation : Directoire technique (écran, MCP), jamais la tablette ni l'appareil
+    // Noir : jamais à la tablette ni à l'appareil ; le Directoire technique le retire
     const cancel = { competitionId: comp.id, matchId: m.id, cardId: black.card.id };
     for (const source of ['tablet', 'cyrano', 'opp2'] as const) {
       await reject('cancelTeamCard', cancel, { ...ctx, actor: { source } }).toMatchObject({
@@ -573,16 +573,13 @@ d('cancelRelayCard et épreuves antérieures (docs/adr/0028 §§ 1, 10)', () => 
     };
     const red = await call('giveRelayCard', card);
     expect(red.card.type).toBe('RED');
-    await reject(
-      'cancelRelayCard',
-      { competitionId: comp.id, matchId: id, cardId: red.card.id },
-      { ...ctx, actor: { source: 'tablet' } }
-    ).toMatchObject({ code: 'permission_denied' });
-    const out = await call('cancelRelayCard', {
-      competitionId: comp.id,
-      matchId: id,
-      cardId: red.card.id,
-    });
+    const cancel = { competitionId: comp.id, matchId: id, cardId: red.card.id };
+    for (const source of ['cyrano', 'opp2'] as const) {
+      await reject('cancelRelayCard', cancel, { ...ctx, actor: { source } }).toMatchObject({
+        code: 'permission_denied',
+      });
+    }
+    const out = await call('cancelRelayCard', cancel, { ...ctx, actor: { source: 'tablet' } });
     expect(out).toMatchObject({ relayId: `${id}-r1`, cardId: red.card.id });
     await expect(relayScore(comp.id, id, 1, 6, 0)).rejects.toMatchObject({
       code: 'score_above_max',

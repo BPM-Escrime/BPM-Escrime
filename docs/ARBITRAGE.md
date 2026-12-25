@@ -139,6 +139,10 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
   plus (appui long, **Annuler**). Le Directoire technique l'annule au poste (saisie du score du
   match) ; le carton noir s'annule en réintégrant le tireur. Au serveur d'entraînement, l'appui
   long retire encore le dernier carton et restitue les points.
+- **Correction par l'arbitre** : option « L'arbitre peut corriger un carton » (panneau Saisie
+  distante, désactivée par défaut). Appui long sur le bouton de carton, puis confirmation : le
+  dernier carton est annulé et ses points retirés. Carton noir, match terminé, carton plus
+  ancien : Directoire technique. Arène équipe : même geste.
 - **Vainqueur du P-noir** : meilleur score ; à égalité, le mieux classé au départ ; sinon
   tirage au sort. Au tableau, dès M15 (FFE, règlement de l'arbitrage 4.3.2), « au départ »
   désigne le rang du tirage du tableau en cours ; en poule, en M13 et moins, ou sans rang du

@@ -40,6 +40,7 @@ function fakeServer() {
       updateStripCount: spy('updateStripCount', { competitionId: 'c1', strips: [1, 2] }),
       updateShowPhotos: spy('updateShowPhotos'),
       updateCardAnnounce: spy('updateCardAnnounce'),
+      updateCardCorrection: spy('updateCardCorrection'),
       updateMultiAccess: spy('updateMultiAccess'),
       updateTheme: spy('updateTheme'),
       updateArenaTheme: spy('updateArenaTheme'),

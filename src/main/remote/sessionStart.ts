@@ -32,6 +32,7 @@ export interface SessionStartContext {
   session: S['session'];
   sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
   sessionCardAnnounce: S['sessionCardAnnounce'];
+  sessionCardCorrection: S['sessionCardCorrection'];
   sessionMultiAccess: S['sessionMultiAccess'];
   sessionCustomScoring: S['sessionCustomScoring'];
   sessionKioskViews: S['sessionKioskViews'];
@@ -64,6 +65,7 @@ export async function startSession(
 
   // Stocker le réglage d'annonce de carton
   ctx.sessionCardAnnounce = cardAnnounce ?? false;
+  ctx.sessionCardCorrection = false;
 
   // Un appareil par piste par défaut (ADR-0101) : l'écran renvoie son réglage après le démarrage
   ctx.sessionMultiAccess = false;
@@ -497,6 +499,7 @@ export const SESSION_START_CONTEXT_KEYS = {
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',
+    'sessionCardCorrection',
     'sessionMultiAccess',
     'sessionCustomScoring',
     'sessionKioskViews',

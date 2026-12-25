@@ -1596,6 +1596,7 @@
     "fw_default_allow": "預設允許傳入連線（{{profile}} 設定檔）。",
     "show_photos_long": "比賽前顯示劍手相片",
     "card_announce_long": "進階出牌（於螢幕顯示橫幅及原因）",
+    "card_correction": "裁判可更正紅黃牌（長按）",
     "display_theme": "顯示主題：",
     "theme_dark": "深色",
     "theme_light": "淺色",

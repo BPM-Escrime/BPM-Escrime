@@ -1596,6 +1596,7 @@
     "fw_default_allow": "Connexions entrantes autorisées par défaut (profil {{profile}}).",
     "show_photos_long": "Afficher les photos des combattants avant le combat",
     "card_announce_long": "Carton avancé (afficher bandeau + raison sur les écrans)",
+    "card_correction": "L’arbitre peut corriger un carton (appui long)",
     "display_theme": "Thème de l'affichage :",
     "theme_dark": "Sombre",
     "theme_light": "Clair",

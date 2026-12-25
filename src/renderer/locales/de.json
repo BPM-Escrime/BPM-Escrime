@@ -1596,6 +1596,7 @@
     "fw_default_allow": "Eingehende Verbindungen standardmäßig erlaubt (Profil {{profile}}).",
     "show_photos_long": "Fechterfotos vor dem Gefecht anzeigen",
     "card_announce_long": "Erweiterte Karte (Banner + Grund auf den Bildschirmen anzeigen)",
+    "card_correction": "Der Kampfrichter kann eine Karte korrigieren (lang drücken)",
     "display_theme": "Anzeigethema:",
     "theme_dark": "Dunkel",
     "theme_light": "Hell",

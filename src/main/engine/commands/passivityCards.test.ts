@@ -229,19 +229,20 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
     }
   });
 
-  it('annulation : Directoire technique seulement, rouge P ; noir P refusé ; rejeu', async () => {
+  it('annulation : jamais l’appareil, rouge P ; noir P refusé ; rejeu', async () => {
     const comp = competition(Weapon.EPEE);
     await teamsRegistered(comp.id, ['A', 'B']);
     await call('generateTeamPools', { competitionId: comp.id });
     const id = `${comp.id}-p1-1`;
     const red = await giveP(comp.id, id);
     const cancel = { competitionId: comp.id, matchId: id, cardId: red.card.id };
-    for (const source of ['tablet', 'cyrano', 'opp2'] as const) {
+    for (const source of ['cyrano', 'opp2'] as const) {
       await reject('cancelTeamCard', cancel, { ...ctx, actor: { source } }).toMatchObject({
         code: 'permission_denied',
       });
     }
-    await call('cancelTeamCard', cancel, { ...ctx, actor: { source: 'mcp' } });
+    // Tablette : dernier carton P (ADR-0028 § 1, amendé)
+    await call('cancelTeamCard', cancel, { ...ctx, actor: { source: 'tablet' } });
     expect(db.teams.getPassivityCards(id)).toEqual([]);
     expect(divergences(comp.id)).toEqual([]);
 

@@ -263,6 +263,13 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
+  setRemoteCardCorrection: command({
+    description:
+      'Autorise l’arbitre à annuler le dernier carton d’un tireur depuis sa tablette (ADR-0104 § 8).',
+    input: z.object({ competitionId: CompetitionId, value: z.boolean() }),
+    output: Nothing,
+    permissions: ['remote:admin'],
+  }),
   setRemoteMultiAccess: command({
     description:
       'Accès multi-points : autorise plusieurs appareils d’arbitrage sur une même piste (coupé par défaut ; couper déconnecte les appareils en trop).',

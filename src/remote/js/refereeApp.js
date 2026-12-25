@@ -72,13 +72,13 @@ class RefereeApp extends RefereeAppBase {
   // Appui long sur un bouton carton : P retire un carton de passivité (escrime olympique)
   removeCardFromButton(config) {
     // Carton enregistré : seul le Directoire technique l'annule (ADR-0104)
-    if (!this.isTrainingMode) return this.showNotification(window.T('referee.card_cancel_dt'));
+    if (!this.isTrainingMode) return this.askCardCancel(config);
     if (this.isModernFencing && config.cardType === 'white') this.removeLastPassivityCard();
     else this.removeLastCard(config.fencer);
   }
 
   // Retirer le dernier carton (appui long sur n'importe quel bouton carton)
-  removeLastCard(fencer) {
+  removeLastCard(fencer, given) {
     if (!this.currentMatch) return;
     if (this.matchStatus === 'not_started') return;
     if (this.matchStatus === 'finished') return;
@@ -88,7 +88,8 @@ class RefereeApp extends RefereeAppBase {
     const history = ef === 'A' ? this.faultHistoryA : this.faultHistoryB;
 
     // Les cartons de passivité sont hors cumul : ignorés ici (#1026)
-    const lastIdx = lastIndexWhere(cards, isStandardCard);
+    const same = given ? lastIndexWhere(cards, c => c === given.type) : -1;
+    const lastIdx = same === -1 ? lastIndexWhere(cards, isStandardCard) : same;
     if (lastIdx === -1) {
       this.showNotification(window.T('referee.no_card_to_remove'));
       return;
@@ -111,8 +112,10 @@ class RefereeApp extends RefereeAppBase {
       else this.scoreA = Math.max(0, this.scoreA - 5);
     }
 
-    // Décrémenter l'historique des fautes (meilleure approximation par type)
-    if (this.isModernFencing) {
+    // Historique des fautes : groupe enregistré, sinon meilleure approximation par type
+    if (given?.group && history[given.group] > 0) {
+      history[given.group]--;
+    } else if (this.isModernFencing) {
       // Numérotation FIE (#2207) : jaune = 1er groupe ; rouge = 3e, 2e ou 1er groupe
       const g = lastCard === 'yellow' ? [1] : lastCard === 'red' ? [3, 2, 1] : [];
       const hit = g.find(n => history[n] > 0);
@@ -1128,6 +1131,7 @@ class RefereeApp extends RefereeAppBase {
     }
 
     if (data.match) window.BPRefereeSalve.sync(this, data.match); // salves du combat (serveur)
+    if (data.cardCorrection !== undefined) this.cardCorrection = data.cardCorrection === true;
     if (data.cardAnnounce !== undefined) {
       this.cardAnnounceEnabled = data.cardAnnounce;
     }
@@ -1469,6 +1473,7 @@ window.BPTimer.withTenths(RefereeApp.prototype);
 window.BPPriorityDraw.installReferee(RefereeApp.prototype);
 window.BPDemoMirror.install(RefereeApp.prototype); // démo autonome (?demo=1)
 window.BPRefereePrevBreak.install(RefereeApp.prototype); // PREV et pause sabre à 8 touches (#2001)
+window.BPRefereeCardCancel.install(RefereeApp.prototype); // correction d’un carton (ADR-0104)
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     await window.initRemoteI18n();

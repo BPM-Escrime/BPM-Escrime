@@ -8,7 +8,13 @@ import { DatabaseManager } from '../../database';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon, type Fencer } from '../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../shared/domain/formula/defaults';
-import { giveArenaCard, matchFaultHistory, recordDeviceMatchCards } from './arenaCards';
+import {
+  cancelLastArenaCard,
+  giveArenaCard,
+  matchFaultHistory,
+  recordDeviceMatchCards,
+} from './arenaCards';
+import { handleArenaControl, type ArenaControlContext } from './arenaControl';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -109,5 +115,46 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     give();
     give();
     expect(types()).toEqual(['yellow']);
+  });
+
+  it('correction par l’arbitre : dernier carton du tireur, puis le précédent (§ 8)', () => {
+    const match = { competitionId, matchId };
+    giveArenaCard(db, match, 'A', { type: 'yellow' });
+    giveArenaCard(db, match, 'A', { type: 'red' });
+    expect(cancelLastArenaCard(db, match, 'B', false)).toBeNull();
+    expect(cancelLastArenaCard(db, match, 'A', false)).toMatchObject({ type: 'red' });
+    expect(types()).toEqual(['yellow']);
+  });
+
+  it('card_cancel : réglage coupé ou match terminé, rien d’annulé (§ 8)', () => {
+    giveArenaCard(db, { competitionId, matchId }, 'A', { type: 'yellow' });
+    const arena = { status: 'in_progress', currentMatch: { id: matchId } };
+    const ctx = {
+      db,
+      session: { competitionId },
+      getArena: () => arena,
+      isTrainingMode: false,
+      sessionCardCorrection: false,
+    };
+    const socket = { id: 't1', emit: vi.fn() };
+    const cancel = () =>
+      handleArenaControl(ctx as unknown as ArenaControlContext, socket as never, {
+        arenaId: 'arena1',
+        action: 'card_cancel',
+        side: 'A',
+      });
+    cancel();
+    ctx.sessionCardCorrection = true;
+    arena.status = 'finished';
+    cancel();
+    expect(types()).toEqual(['yellow']);
+    arena.status = 'in_progress';
+    cancel();
+    expect(types()).toEqual([]);
+    expect(socket.emit.mock.calls.map(c => c[1].card?.type ?? null)).toEqual([
+      null,
+      null,
+      'yellow',
+    ]);
   });
 });

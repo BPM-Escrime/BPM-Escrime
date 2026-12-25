@@ -34,6 +34,10 @@ import {
   withoutWithdrawnTeams,
 } from '../../../shared/domain/teams/teamWithdrawal';
 import { getWeaponCardConfig } from '../../../shared/domain/penalties/cards';
+import {
+  refereeMayCancel,
+  type HeldCard,
+} from '../../../shared/domain/penalties/refereeCorrection';
 import { CardType } from '../../../shared/domain/penalties/penalty.types';
 import { planWithdrawal } from '../../../shared/domain/fencers/withdrawal';
 import type { NewJournalEvent } from '../../../database/repos/eventLogRepo';
@@ -91,9 +95,25 @@ const sideOf = (m: MatchRow, teamId: string): 'A' | 'B' | null =>
   teamId === m.teamAId ? 'A' : teamId === m.teamBId ? 'B' : null;
 
 /** Annulation : décision du Directoire technique, pas de la tablette ni de l'appareil (§ 1) */
+/** Tablette : dernier carton, rencontre non terminée (ADR-0028 § 1, amendé) */
+function assertTabletCancel(
+  ctx: CommandContext,
+  status: string,
+  held: readonly HeldCard[],
+  cardId: string
+) {
+  if (ctx.actor?.source !== 'tablet') return;
+  if (status === 'finished') {
+    throw new CommandError('match_finished', 'Rencontre terminée : au Directoire technique');
+  }
+  if (!refereeMayCancel(held, cardId)) {
+    throw new CommandError('permission_denied', 'Carton plus ancien : au Directoire technique');
+  }
+}
+
 function assertDirectorate(ctx: CommandContext) {
   const source = ctx.actor?.source;
-  if (source === 'tablet' || source === 'cyrano' || source === 'opp2') {
+  if (source === 'cyrano' || source === 'opp2') {
     throw new CommandError(
       'permission_denied',
       'Annulation d’un carton : Directoire technique seulement (écran, MCP)'
@@ -451,7 +471,7 @@ function refuseP(code: keyof typeof PASSIVITY_REFUSAL): never {
   throw new CommandError(code, PASSIVITY_REFUSAL[code]);
 }
 
-// ─── Annulation (Directoire technique) ──────────────────────────────────────
+// ─── Annulation (Directoire technique ; tablette : dernier carton) ──────────
 
 export function cancelTeamCard(
   ctx: CommandContext,
@@ -460,8 +480,10 @@ export function cancelTeamCard(
   assertDirectorate(ctx);
   const comp = teamCompetitionOrThrow(ctx, input.competitionId);
   const m = matchOrThrow(ctx, comp.id, input.matchId);
-  const passivity = ctx.db.teams.getPassivityCards(m.id).find(c => c.id === input.cardId);
-  if (!passivity && !ctx.db.teams.getTeamMatchCards(m.id).some(c => c.id === input.cardId)) {
+  const passivities = ctx.db.teams.getPassivityCards(m.id);
+  const passivity = passivities.find(c => c.id === input.cardId);
+  const teamCards = ctx.db.teams.getTeamMatchCards(m.id);
+  if (!passivity && !teamCards.some(c => c.id === input.cardId)) {
     throw new CommandError(
       'card_not_found',
       `Carton E ou P inconnu dans la rencontre : ${input.cardId}`
@@ -474,6 +496,10 @@ export function cancelTeamCard(
       'Noir P : la rencontre est décidée ; le résultat se corrige d’abord (Directoire technique)'
     );
   }
+  const held = passivity
+    ? passivities.map(c => ({ id: c.id, holder: 'p', black: c.type === 'black' }))
+    : teamCards.map(c => ({ id: c.id, holder: c.teamId, black: c.type === 'black' }));
+  assertTabletCancel(ctx, m.status, held, input.cardId);
   const out = { matchId: m.id, cardId: input.cardId };
   if (input.dryRun) return { dryRun: true, ...out };
   ctx.db.teams.deleteTeamMatchCard(input.cardId);
@@ -489,7 +515,8 @@ export function cancelRelayCard(
   assertDirectorate(ctx);
   const comp = teamCompetitionOrThrow(ctx, input.competitionId);
   const m = matchOrThrow(ctx, comp.id, input.matchId);
-  const found = ctx.db.teams.getTeamBoutCards(m.id).find(c => c.card.id === input.cardId);
+  const boutCards = ctx.db.teams.getTeamBoutCards(m.id);
+  const found = boutCards.find(c => c.card.id === input.cardId);
   if (!found) {
     throw new CommandError('card_not_found', `Carton inconnu dans la rencontre : ${input.cardId}`);
   }
@@ -500,6 +527,12 @@ export function cancelRelayCard(
       'Carton noir : le tireur est retiré ; annuler par la réintégration (reinstateFencer)'
     );
   }
+  const held = boutCards.map(({ card }) => ({
+    id: card.id,
+    holder: card.fencerId,
+    black: card.type === CardType.BLACK,
+  }));
+  assertTabletCancel(ctx, m.status, held, input.cardId);
   const out = { matchId: m.id, relayId: found.boutId, cardId: input.cardId };
   if (input.dryRun) return { dryRun: true, ...out };
   ctx.db.teams.deleteTeamBoutCard(input.cardId);

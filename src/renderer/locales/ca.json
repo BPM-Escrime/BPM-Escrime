@@ -1596,6 +1596,7 @@
     "fw_default_allow": "Connexions entrants permeses per defecte (perfil {{profile}}).",
     "show_photos_long": "Mostra les fotos dels tiradors abans del combat",
     "card_announce_long": "Targeta avançada (mostra bàner + motiu a les pantalles)",
+    "card_correction": "L’àrbitre pot corregir una targeta (pulsació llarga)",
     "display_theme": "Tema de visualització:",
     "theme_dark": "Fosc",
     "theme_light": "Clar",

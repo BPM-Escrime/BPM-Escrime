@@ -481,6 +481,47 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     expect(errors).toEqual([]);
   });
 
+  it('correction d’un carton (ADR-0104 § 8) : demandée au serveur, retirée avec ses points', async () => {
+    const { dom, emittedData } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: App & {
+          isTrainingMode: boolean;
+          cardsA: string[];
+          scoreB: number;
+          _effectiveFencer: (f: string) => string;
+          socket: { connected: boolean };
+          confirmCardCancel: () => void;
+          onCardCancelled: (r: unknown) => void;
+        };
+      }
+    ).refereeApp;
+    const cancels = () =>
+      emittedData.filter(d => (d as { action?: string } | undefined)?.action === 'card_cancel');
+    app.currentMatch = { id: 'm1' };
+    app.matchStatus = 'in_progress';
+    app.isTrainingMode = false;
+    app.socket.connected = true;
+    app._effectiveFencer = f => f; // côtés : couverts par les tests d’inversion
+    app.cardsA = ['red'];
+    app.scoreB = 5;
+    const config = { fencer: 'A', cardType: 'red' };
+
+    app.removeCardFromButton(config);
+    app.confirmCardCancel();
+    expect(cancels()).toHaveLength(0);
+
+    app.handleArenaUpdate({ cardCorrection: true });
+    app.removeCardFromButton(config);
+    app.confirmCardCancel();
+    expect(cancels()).toEqual([expect.objectContaining({ side: 'A', passivity: false })]);
+    expect(app.cardsA).toEqual(['red']);
+
+    app.onCardCancelled({ matchId: 'm1', side: 'A', card: { type: 'red', group: null } });
+    expect(app.cardsA).toEqual([]);
+    expect(app.scoreB).toBe(0);
+  });
+
   it('pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)', async () => {
     const { dom, errors } = await loadReferee();
     const app = (

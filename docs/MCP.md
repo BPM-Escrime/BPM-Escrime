@@ -1862,7 +1862,7 @@ Aucun argument.
 
 ### `cancel_match_card` — Annuler un carton de match
 
-*⚠️ écriture, destructif.* Directoire technique (écran, MCP) : annule un carton d’un match individuel. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, already_withdrawn (noir). Journal : MatchCardCancelled.
+*⚠️ écriture, destructif.* Annule un carton d’un match individuel : Directoire technique (écran, MCP) ; tablette : le dernier du tireur seulement. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (appareil ; tablette : carton plus ancien), match_not_found, card_not_found, already_withdrawn (noir). Journal : MatchCardCancelled.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

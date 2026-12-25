@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§ 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -58,6 +58,17 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    tablette et de l'appareil)_ Celui-ci part avec le score (§ 4).
    `recordMatchEvents` ne porte plus que touches, sorties et chrono.
    `replaceSimulatedMatchEvents` et l'entraînement ne changent pas.
+
+8. **Correction par l'arbitre** _(amendé le 2026-12-25, ajout ; remplace « `cancelMatchCard`,
+   écran et MCP seulement » du § 1)_ : réglage de la saisie distante « L'arbitre peut corriger un
+   carton » (`cardCorrection`), **désactivé par défaut**. Activé, un appui long sur un bouton de
+   carton de la tablette, confirmé, annule le **dernier** carton du tireur par `cancelMatchCard`
+   (`source: 'tablet'`), match non terminé seulement. Carton P : les deux cartons P de la paire
+   sont annulés. La tablette retire les points que le carton avait donnés, après l'accord du
+   serveur. Restent au Directoire technique : carton noir (`reinstateFencer`), match terminé,
+   carton plus ancien. Appareil de piste maître : annulation refusée sur la tablette, comme le
+   carton. Les appareils de piste n'annulent jamais. Le journal garde `MatchCardCancelled`. Le
+   réglage est vérifié par le serveur distant ; « dernier carton » et carton noir, par le moteur.
 
 ## Questions tranchées (le 2026-12-22, choix recommandés retenus)
 

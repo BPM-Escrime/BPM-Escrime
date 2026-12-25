@@ -1596,6 +1596,7 @@
     "fw_default_allow": "Incoming connections allowed by default ({{profile}} profile).",
     "show_photos_long": "Show fencer photos before the bout",
     "card_announce_long": "Advanced card (show banner + reason on screens)",
+    "card_correction": "The referee can correct a card (long press)",
     "display_theme": "Display theme:",
     "theme_dark": "Dark",
     "theme_light": "Light",
