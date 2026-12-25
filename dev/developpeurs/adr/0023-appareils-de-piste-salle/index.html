@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0023--les-appareils-de-piste-se-déclarent-sur-la-salle--lépreuve-peut-seulement-passer-une-piste-en-manuel">ADR-0023 — Les appareils de piste se déclarent sur la salle ; l'épreuve peut seulement passer une piste en manuel<a class="headerlink" href="#adr-0023--les-appareils-de-piste-se-déclarent-sur-la-salle--lépreuve-peut-seulement-passer-une-piste-en-manuel" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (opérations <code>remote:admin</code> servies au rôle <code>admin</code> d'un poste en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)</li>
+<li><strong>Statut</strong> : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'<a href="../0060-mode-serveur-application-web/">ADR-0060</a> (opérations <code>remote:admin</code> servies au rôle <code>admin</code> d'un poste en <code>--server</code> ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-25 par l'<a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> (« Une épreuve trouve sa salle » : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #2117, #1981 (ADR-0022, groupe appareils), #1829, #1960, #1878, #2033, #2075 ; s'appuie sur
   l'<a href="../0019-plan-arene-salle/">ADR-0019</a></li>
@@ -3111,7 +3111,7 @@ l'appareil.</p>
 <ol>
 <li>Par sa salle propre, <code>competitions.venue_id</code> : décision 2 de l'<a href="../0019-plan-arene-salle/">ADR-0019</a>,
    reprise ici.</li>
-<li>Sinon, par la salle de sa journée multi-épreuves (<code>event_days.venue_id</code>, qui existe déjà).</li>
+<li>Sinon, par la salle de sa journée multi-épreuves (<code>event_days.venue_id</code>, qui existe déjà). <em>(Amendé le 2026-12-25, <a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> §10 : pour une épreuve répartie, la journée lue par la résolution de salle est celle du jour, sinon la première.)</em></li>
 <li>Sinon, par la salle par défaut du poste.</li>
 </ol>
 <p><strong>L'organisation ne porte pas d'appareils</strong></p>

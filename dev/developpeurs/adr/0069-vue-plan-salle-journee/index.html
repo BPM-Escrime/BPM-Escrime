@@ -3030,7 +3030,7 @@
   <em>(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 :
   heures des alertes estimées « ≈ HH:MM », §1 — <a href="../0079-plan-publie-journee/">ADR-0079</a> §7.)</em>
   <em>(Amendé le 2026-12-24, validé par le mainteneur avant le code : troisième vue, §1 —
-  <a href="../0111-vue-ressources-salle/">ADR-0111</a>.)</em></li>
+  <a href="../0111-vue-ressources-salle/">ADR-0111</a>.)</em> ; amendée le 2026-12-25 par l'<a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> (§2 : un calcul du planificateur par date ; validé par le mainteneur le 2026-12-25 (PR #3018), à effet avec le lot qui la livre)</li>
 <li><strong>Date</strong> : 2026-12-12</li>
 <li><strong>Tickets</strong> : #1958 (lots 2 et 3, partie écran) ; s'appuie sur
   l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> (onglet Salle, <code>getDayTimeline</code>,
@@ -3078,7 +3078,7 @@
 <h3 id="2-contrat--getdaytimeline-gagne-un-champ-plan-réponse-2">2. Contrat : <code>getDayTimeline</code> gagne un champ <code>plan</code> (réponse 2)<a class="headerlink" href="#2-contrat--getdaytimeline-gagne-un-champ-plan-réponse-2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>On étend la sortie de <code>getDayTimeline</code> d'un champ <code>plan</code>, calculé par <strong>le même appel</strong> du
-  planificateur que <code>estimatedEnd</code> (une seule estimation de la journée, ADR-0067 Conséquences) :</li>
+  planificateur que <code>estimatedEnd</code> (une seule estimation de la journée, ADR-0067 Conséquences) <em>(amendé le 2026-12-25, <a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> §4, validé par le mainteneur le 2026-12-25 (PR #3018) : une estimation par date ; la fin d'une épreuve répartie vient du calcul de sa dernière journée)</em> :</li>
 <li><code>restMinutes</code> : repos appliqué ;</li>
 <li><code>stripCount</code> et <code>stripWindows[]</code> : <code>{ id, strip, start, end, reason }</code>, pistes de la journée
     et leurs fenêtres d'indisponibilité (ADR-0068), lues par la même requête (ADR-0067 §1) ;</li>

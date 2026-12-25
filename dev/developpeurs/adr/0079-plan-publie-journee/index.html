@@ -3166,17 +3166,7 @@
 
 <h1 id="adr-0079--plan-publié-de-la-journée--versions-figées-sur-le-serveur-blocs-déplacés-heure-annoncée-contre-heure-estimée">ADR-0079 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés, heure annoncée contre heure estimée<a class="headerlink" href="#adr-0079--plan-publié-de-la-journée--versions-figées-sur-le-serveur-blocs-déplacés-heure-annoncée-contre-heure-estimée" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
-  Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
-  l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> §2, §4 et §6 et de
-  l'<a href="../0069-vue-plan-salle-journee/">ADR-0069</a> §2 (§8), écrits sur place avec le code du lot 1 ;
-  précisions de l'ADR-0069 §1 et de l'<a href="../0070-heure-prevue-par-match/">ADR-0070</a> §2 validées le
-  2026-12-15 après le contrôle ADR (§8).
-  <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
-  <code>getAnnouncedSchedule</code>, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
-  l'<a href="../0064-suivi-des-impressions/">ADR-0064</a> ; Conséquences.)</em>
-  <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet,
-  documents sans bloc, aperçu des modèles.)</em></li>
+<li><strong>Statut</strong> : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788). Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de l'<a href="../0067-onglet-salle-etat-temporel-journee/">ADR-0067</a> §2, §4 et §6 et de l'<a href="../0069-vue-plan-salle-journee/">ADR-0069</a> §2 (§8), écrits sur place avec le code du lot 1 ; précisions de l'ADR-0069 §1 et de l'<a href="../0070-heure-prevue-par-match/">ADR-0070</a> §2 validées le 2026-12-15 après le contrôle ADR (§8). <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête <code>getAnnouncedSchedule</code>, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de l'<a href="../0064-suivi-des-impressions/">ADR-0064</a> ; Conséquences.)</em> <em>(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet, documents sans bloc, aperçu des modèles.)</em> ; amendée le 2026-12-25 par l'<a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> (§1, §3 et §9 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)</li>
 <li><strong>Date</strong> : 2026-12-14</li>
 <li><strong>Tickets</strong> : #2702, #2813 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'<a href="../0068-indisponibilites-datees-journee/">ADR-0068</a> (données de la journée sans journal),
@@ -3209,6 +3199,7 @@
   le plus grand de ses blocs ; épreuve, sur la fin. Un bloc absent de la version publiée est
   « non publié ».</li>
 </ul>
+<p><em>(Amendé le 2026-12-25, <a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> §4 et §9, validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018) : épreuve répartie : les versions restent par journée ; la fin annoncée et la fin estimée d'une épreuve, donc son retard, sont celles de sa dernière journée.)</em></p>
 <h3 id="2-stockage--migration-60-sur-le-serveur-réponses-3-et-5-adr-0011">2. Stockage : migration 60, sur le serveur (réponses 3 et 5, <a href="../0011-migrations-schema-3-0/">ADR-0011</a>)<a class="headerlink" href="#2-stockage--migration-60-sur-le-serveur-réponses-3-et-5-adr-0011" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">event_day_plan_versions</span><span class="w"> </span><span class="p">(</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="n">event_day_id</span><span class="w"> </span><span class="nb">TEXT</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="w"> </span><span class="k">REFERENCES</span><span class="w"> </span><span class="n">event_days</span><span class="p">(</span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">DELETE</span><span class="w"> </span><span class="k">CASCADE</span><span class="p">,</span>
@@ -3294,7 +3285,7 @@ propre »)</em> :</p>
   client. Sortie : version (numéro, instant) ; blocs de l'épreuve (nature, numéro, pistes, début,
   fin) ; épreuve (début, fin des poules, début du tableau, finale, fin) ; ni auteur ni nom ; null
   sans version ou hors journée. <em>(Amendé le 2026-12-15, lot 2 : ligne ajoutée au tableau et
-  paragraphe ajouté.)</em></li>
+  paragraphe ajouté.)</em> <em>(Amendé le 2026-12-25, <a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> §9 : épreuve répartie : chaque bloc porte l'heure de la version publiée de sa journée ; numéro et instant sont ceux de la journée du jour.)</em></li>
 <li>Outils MCP pour les six opérations : <code>get_published_day_plan</code>, <code>list_day_plan_versions</code>,
   <code>get_announced_schedule</code> en lecture ; <code>pin_day_plan_block</code>, <code>unpin_day_plan_block</code>,
   <code>publish_day_plan</code> en écriture, sur autorisation (<code>--mcp-write</code>), comme l'ADR-0068 §3. L'agent
@@ -3408,7 +3399,7 @@ rien. » et « Le serveur distant lit la version par un port du moteur, sans rie
   et <code>eta:update</code> sont supprimés ; l'outil MCP garde sa lecture locale.</li>
 <li>À chaque publication, le serveur distant rediffuse (<code>kiosk:data</code>, arènes).</li>
 <li>Le serveur distant lit l'horaire comme <code>getAnnouncedSchedule</code> (§3), par un port du moteur,
-  sans rien calculer (<code>publicDto</code>).</li>
+  sans rien calculer (<code>publicDto</code>). <em>(Amendé le 2026-12-25, <a href="../0119-epreuve-sur-plusieurs-journees/">ADR-0119</a> §9 : le réseau suit la même réunion des journées.)</em></li>
 <li>Pas de convocation imprimée à part : la feuille de poule (date et heure), la feuille de match
   du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
   l'empreinte (<a href="../0064-suivi-des-impressions/">ADR-0064</a>, amendée) : une republication qui change
