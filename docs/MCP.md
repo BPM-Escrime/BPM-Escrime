@@ -203,6 +203,9 @@ Sans outil :
   `replaceSimulatedMatchEvents` (relevés de l'arène, simulation) ;
 - `registerFencers`, `registerReferees` : déjà couverts par `import_fencers` et `import_referees`.
 
+Couverture : `src/main/mcp/mcpCoverage.test.ts` échoue pour toute opération du contrat sans outil
+qui n'est ni exclue avec son motif, ni dans la liste restant à traiter.
+
 ## Exercices et matériel du club (#2689, lot 2)
 
 Opérations du contrat exposées telles quelles. Lecture : `list_club_exercises`,
