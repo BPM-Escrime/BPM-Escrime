@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 289 | 2978 |
+| `src/main/` | 289 | 2989 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1653 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 77 | 597 |
+| `src/remote/` | 77 | 600 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 197 | 2423 |
+| `src/shared/domain/` | 198 | 2425 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1129** | **9944** |
+| **Total** | **1130** | **9960** |
 
-Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1100 fichiers, 9889 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4527,7 +4527,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/matchCards.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/matchCards.test.ts</code> — 16 tests</summary>
 
 - motif : escalade sur le match, groupe enregistré, MatchCardGiven sans nom
 - type d’appareil : motif et groupe absents
@@ -4535,7 +4535,8 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - noir : tireur retiré dans la même commande ; second noir refusé sans écriture
 - carton P : tableau accepté, poule refusée
 - refus : motif et type ensemble ou absents, match d’une autre épreuve
-- annulation : DT seulement, MatchCardCancelled
+- annulation par la tablette : dernier carton du tireur seulement (§ 8)
+- annulation : Directoire technique, MatchCardCancelled
 - aucun effet sur le score ; les cartons survivent à un rejeu
 - noir avec score, tireur déjà retiré : carton et score enregistrés, retrait gardé
 - match hors base (consolante, classement) : noir et cartons enregistrés (ADR-0104 § 6)
@@ -4623,7 +4624,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - noir P à égalité de score : meilleur classement (rang du tableau), rencontre suivante formée
 - rencontre tirée jusqu’au bout : noir P accepté sans changer le résultat, ou qui décide l’égalité de poule
 - Sabre Laser (relais ou arène) : unsupported\_format, rien d’écrit
-- annulation : Directoire technique seulement, rouge P ; noir P refusé ; rejeu
+- annulation : jamais l’appareil, rouge P ; noir P refusé ; rejeu
 - jaune P d’avant le 2026-12-09 : lu, rejoué sans écart, hors de la suite ; carton suivant rouge P (ADR-0028 § 5 bis)
 - dépôt : cartons E et cartons P de la même table lus séparément (même milliseconde)
 - outil MCP give\_passivity\_card (écriture sportive)
@@ -4920,7 +4921,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/remote.test.ts</code> — 35 tests</summary>
+<summary><code>src/main/engine/commands/remote.test.ts</code> — 36 tests</summary>
 
 - **cycle de vie du serveur**
   - démarre, rend l’adresse, puis arrête (commandes asynchrones, sans journal)
@@ -4930,6 +4931,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - empreinte du certificat et diagnostic du pare-feu
   - sans port du poste (MCP, tests) : unavailable
 - **session et pistes**
+  - correction d’un carton : le réglage arrive au serveur (ADR-0104 § 8)
   - session : démarrage, lecture, nombre de pistes, arrêt
   - serveur sans session : getRemoteSession rend null
   - pistes et rencontres d’équipe
@@ -5387,7 +5389,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/teamCards.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/engine/commands/teamCards.test.ts</code> — 14 tests</summary>
 
 - jaune puis rouge (t.165), palier + 1 seulement avec le rouge (t.41.1), état, rejeu
 - entrée : exactement un de reason/type ; motif hors arme, relais inconnu, type d’appareil
@@ -5401,6 +5403,8 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - annulation d’un rouge : escalade recalculée, palier de nouveau strict
 - épreuve antérieure : cartons en table sans événement, pas de faux écart
 - give\_team\_card, give\_relay\_card, cancel\_\*, withdraw\_team (écriture sportive)
+- relais : dernier carton du tireur seulement, pas après la fin de la rencontre
+- carton E : la tablette annule le dernier de l’équipe seulement
 
 </details>
 
@@ -6425,7 +6429,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaCards.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/arenaCards.test.ts</code> — 10 tests</summary>
 
 - appareil : seuls les nouveaux cartons sont enregistrés ; P ignoré en poule
 - carton P d’appareil au tableau : enregistré des deux côtés (ADR-0104 § 5)
@@ -6433,6 +6437,10 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - fautes du match par côté et par groupe, pour une tablette rafraîchie (ADR-0104)
 - OPP2 : journalisé « opp2 » ; tablette : « tablet »
 - tablette : même commandId rejoué (file hors ligne), un seul carton
+- correction par l’arbitre : dernier carton du tireur, puis le précédent (§ 8)
+- card\_cancel : réglage coupé ou match terminé, rien d’annulé (§ 8)
+- carton P : la paire est annulée (§ 8)
+- card\_cancel : appareil de piste maître en ligne, rien d’annulé (§ 8)
 
 </details>
 
@@ -7301,7 +7309,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/teamArena.test.ts</code> — 11 tests</summary>
+<summary><code>src/main/remote/teamArena.test.ts</code> — 14 tests</summary>
 
 - relais FIE complet : 9 relais par la tablette, rencontre terminée, rejeu sans écart
 - relais au-delà du palier : refusé par le moteur, motif rendu à la tablette, rien d’écrit
@@ -7314,6 +7322,9 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - carton P : refusé quand l’appareil maître fait foi, absent en Sabre Laser (#2227)
 - matchs à suivre (ADR-0044 amendée le 2026-12-11, #2667) : 2 relais à 2 touches, cible 4 lue dans la rencontre
 - mode « points » du Sabre Laser : cible de la règle générale, palier × nombre de relais (ADR-0044 amendée)
+- team\_card\_cancel : refusé réglage coupé ; activé, le dernier carton (ADR-0028 § 1)
+- réglage activé par le serveur : état envoyé et rediffusé après annulation (§ 8)
+- team\_card\_cancel : tireur en piste du relais (ADR-0028 § 1)
 
 </details>
 
@@ -13702,7 +13713,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 42 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 43 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -13730,6 +13741,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - non-combativité au tableau : rouge P (+1 chacun), puis noir P (t.124 d’août 2026, ADR-0028 § 5 bis)
   - poule individuelle : pas de carton P, bouton masqué (t.124.1 : élimination directe seulement)
   - hors escrime olympique (arme à la carte) : pas de carton P, bouton masqué, même au tableau
+  - correction d’un carton (ADR-0104 § 8) : demandée au serveur, retirée avec ses points
   - pas de carton P à 14:14 : score limite reçu du serveur (t.124.3, #2214)
   - noir P à égalité : rang du tableau en cours reçu du serveur (FFE dès M15, #2214)
   - carton noir refusé par le serveur (409, appareil maître devenu en ligne) : le combat continue
@@ -14412,7 +14424,7 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/teamRefereeLock.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/teamRefereeLock.test.ts</code> — 11 tests</summary>
 
 - **tablette équipe — verrou appareil maître**
   - maître et en ligne : bandeau, ajouts bloqués avec notification, retrait permis
@@ -14427,6 +14439,9 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **tablette équipe — démo et inactivité (ADR-0101)**
   - démo : spectatrice, elle ne prend pas la piste
   - 5 minutes sans action, chrono arrêté : déconnexion et voile
+  - **tablette équipe — correction d’un carton (ADR-0028 § 1)**
+    - appui long puis confirmation : annulation demandée
+    - refus, ou réglage coupé : rien d’envoyé
 
 </details>
 
@@ -17087,6 +17102,15 @@ Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - type de l’appareil : sans motif ni groupe
   - carton P : élimination directe en escrime olympique seulement
   - refus : motif d’un autre règlement, blanc en escrime olympique
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/penalties/refereeCorrection.test.ts</code> — 2 tests</summary>
+
+- **refereeMayCancel (docs/adr/0104 § 8)**
+  - dernier carton de son porteur seulement
+  - jamais un noir
 
 </details>
 
