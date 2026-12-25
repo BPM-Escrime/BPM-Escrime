@@ -33,6 +33,7 @@ import { createClubStation } from './clubPort';
 import { createStationPort } from './stationPort';
 import { applyStoredPrivacySettings, createPrivacyHandlers } from './ipc/privacyHandlers';
 import { startRemoteServer } from './remoteLifecycle';
+import type { CommandContext } from './engine/commands/context';
 import { announcedScheduleChanged, createRemoteAdminPort } from './remotePort';
 import type { RemoteScoreServer } from './remoteScoreServer';
 import { registerUpdaterHandlers } from './ipc/updaterHandlers';
@@ -251,38 +252,41 @@ const clientConnection = createClientConnection({
   userDataDir: () => app.getPath('userData'),
   discover: () => lanAnnouncer.discover(),
 });
+// Épreuve supprimée ou réglages changés : tablettes de la saisie distante (docs/adr/0018)
+// Partagé avec les lectures de l'agent MCP (docs/adr/0117)
+const apiRemote: NonNullable<CommandContext['remote']> = {
+  stop: id => void stopRemoteServer(id),
+  settingsChanged: (id, patch) => {
+    // Pistes passées en manuel par l'épreuve (docs/adr/0023) : modes des appareils renvoyés
+    if (patch.manualStrips !== undefined) pisteHub.refreshManualStrips();
+    const server = remoteServers.get(id)?.server;
+    if (!server) return;
+    if (patch.blackCardEnabled !== undefined) {
+      server.updateBlackCardEnabled(patch.blackCardEnabled === true);
+    }
+    server.refreshCompetitionSettings();
+  },
+  // Espace Vue DT du serveur de l'épreuve (docs/adr/0020)
+  dtView: id => remoteServers.get(id)?.server.dtView,
+  juryAccess: id => remoteServers.get(id)?.server.juryAccess,
+  // Pilotage du serveur par l'écran : démarrage, session, réglages (docs/adr/0022)
+  admin: createRemoteAdminPort({
+    lifecycle: {
+      db,
+      getMainWindow: () => mainWindow,
+      // remoteServerContext est défini plus bas (PisteHub) : lu à l'appel
+      onServerCreated: server => remoteServerContext.onServerCreated?.(server),
+    },
+    userDataDir: () => app.getPath('userData'),
+  }),
+};
+
 // Contrat d'API unique (#1981) : api:invoke / api:subscribe
 registerApiHandlers({
   db,
   actor: { source: 'screen' },
   emitChange: emitChangeVia((type, competitionId) => emitCompetitionEvent(type, competitionId)),
-  // Épreuve supprimée ou réglages changés : tablettes de la saisie distante (docs/adr/0018)
-  remote: {
-    stop: id => void stopRemoteServer(id),
-    settingsChanged: (id, patch) => {
-      // Pistes passées en manuel par l'épreuve (docs/adr/0023) : modes des appareils renvoyés
-      if (patch.manualStrips !== undefined) pisteHub.refreshManualStrips();
-      const server = remoteServers.get(id)?.server;
-      if (!server) return;
-      if (patch.blackCardEnabled !== undefined) {
-        server.updateBlackCardEnabled(patch.blackCardEnabled === true);
-      }
-      server.refreshCompetitionSettings();
-    },
-    // Espace Vue DT du serveur de l'épreuve (docs/adr/0020)
-    dtView: id => remoteServers.get(id)?.server.dtView,
-    juryAccess: id => remoteServers.get(id)?.server.juryAccess,
-    // Pilotage du serveur par l'écran : démarrage, session, réglages (docs/adr/0022)
-    admin: createRemoteAdminPort({
-      lifecycle: {
-        db,
-        getMainWindow: () => mainWindow,
-        // remoteServerContext est défini plus bas (PisteHub) : lu à l'appel
-        onServerCreated: server => remoteServerContext.onServerCreated?.(server),
-      },
-      userDataDir: () => app.getPath('userData'),
-    }),
-  },
+  remote: apiRemote,
   // Horaire annoncé republié : kiosque et arènes des serveurs actifs (docs/adr/0079 §9)
   announced: { changed: announcedScheduleChanged },
   club: clubStation.port,
@@ -405,6 +409,7 @@ const mcpDeps: McpWriteDeps = {
   // Écritures de l'agent : écran rafraîchi (#1880, lots 2 et 3)
   notify: (type, competitionId) => emitCompetitionEvent(type, competitionId),
   remoteServers: () => [...remoteServers.entries()],
+  ports: () => ({ remote: apiRemote, devices: devicesPort }),
   cyranoStatus: () => {
     const alerts = pisteHub.getAlerts();
     return {

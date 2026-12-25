@@ -6,6 +6,7 @@
  * Licensed under GPL-3.0
  */
 
+import type { CommandContext } from '../engine/commands/context';
 import type { DatabaseManager } from '../../database';
 import type { RemoteScoreServer } from '../remoteScoreServer';
 import { MatchStatus, type Fencer, type Pool } from '../../shared/types';
@@ -18,6 +19,8 @@ export interface McpDeps {
   remoteServers: () => Iterable<[string, { server: RemoteScoreServer }]>;
   /** État des appareils de piste Cyrano */
   cyranoStatus: () => unknown;
+  /** Ports du poste pour les lectures du contrat (serveur distant, appareils : docs/adr/0117) */
+  ports?: () => Pick<CommandContext, 'remote' | 'devices'>;
 }
 
 type Args = Record<string, unknown>;

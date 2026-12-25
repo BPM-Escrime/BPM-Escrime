@@ -168,6 +168,15 @@ describe('opérations du poste : pas d’outil MCP', () => {
       'renameClubBrand',
       'deleteClubBrand',
     ];
+    // État des pistes, des appareils et des écrans connectés, en lecture (docs/adr/0117)
+    const STATUS_EXCEPTIONS = [
+      'listStripDevices',
+      'getCompetitionStripDevices',
+      'getOpp2Status',
+      'listStripDeviceRoutes',
+      'listRemoteArenas',
+      'listRemoteClients',
+    ];
     // En écriture, sur autorisation (--mcp-write) : présences et fenêtres datées, ni secret,
     // ni donnée personnelle, ni effet externe (docs/adr/0068 §3) ; déplacement d'un bloc et
     // publication du plan, planification par l'agent (docs/adr/0079 §3)
@@ -181,7 +190,7 @@ describe('opérations du poste : pas d’outil MCP', () => {
     ];
     const exposed = localOps.filter(n => (contract[n] as { mcp?: unknown }).mcp);
     expect([...exposed].sort()).toEqual(
-      [...READ_EXCEPTIONS, ...WRITE_EXCEPTIONS, ...CLUB_EXCEPTIONS].sort()
+      [...READ_EXCEPTIONS, ...WRITE_EXCEPTIONS, ...CLUB_EXCEPTIONS, ...STATUS_EXCEPTIONS].sort()
     );
     for (const n of READ_EXCEPTIONS)
       expect(contract[n as keyof typeof contract].kind).toBe('query');

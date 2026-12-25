@@ -14,7 +14,7 @@ import type { McpWriteDeps } from './mcpWriteTools';
 type Args = Record<string, unknown>;
 
 /** Contexte de domaine en lecture */
-export const readDomain = (deps: McpDeps): CommandContext => ({ db: deps.db });
+export const readDomain = (deps: McpDeps): CommandContext => ({ db: deps.db, ...deps.ports?.() });
 
 /** Écriture hors écran → événement competition:event de l'écran (MCP, IPC du contrat) */
 export function emitChangeVia(notify: McpWriteDeps['notify']): CommandContext['emitChange'] {

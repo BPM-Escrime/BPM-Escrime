@@ -56,6 +56,9 @@ export interface McpExposure {
   title: string;
   destructive?: boolean;
   idempotent?: boolean;
+  /** Champs retirés de la réponse rendue à l'agent, à toute profondeur (secret, donnée
+   * personnelle : docs/adr/0117) */
+  omit?: readonly string[];
 }
 
 export interface OperationDef<
