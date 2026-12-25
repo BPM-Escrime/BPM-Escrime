@@ -27,6 +27,7 @@ export function createFilesApi(client: BpmClient) {
     /** Fichier d'un événement (docs/adr/0117), chiffré si un mot de passe est donné */
     eventFile: (dayIds: string[], password?: string) =>
       password ? q('getEncryptedEventFile', { dayIds, password }) : q('getEventFile', { dayIds }),
+    dayReplayFile: (dayId: string) => q('getDayReplayFile', { dayId }),
     openCompetitionFile: (content: string, password?: string) =>
       c('openCompetitionFile', password ? { content, password } : { content }),
     fencersArchive: (competitionId: string) => q('getFencersArchive', { competitionId }),

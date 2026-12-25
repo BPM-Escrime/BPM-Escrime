@@ -170,3 +170,7 @@ Sur l'écran d'une épreuve de la journée, chaque match à venir porte aussi so
 Les heures prévues ne sont pas encore affichées sur le kiosque, l'écran public, les tablettes ni les feuilles imprimées : elles viendront avec le plan publié de la journée.
 
 ![Vue Plan de l'onglet Salle](screenshots/40-salle-plan.png)
+
+## 6. Rejouer la journée
+
+Journée terminée : **Exporter pour le rejeu** enregistre un fichier JSON anonymisé (effectifs, formules, pistes, arbitres par arme, heure de fin de chaque match ; ni nom, ni club, ni licence, ni date). Joignez ce fichier à une demande auprès des développeurs : ils comparent l'heure de fin prévue (au scratch, puis 1 h, 2 h, 4 h avant la fin) à la réelle. Seules les épreuves terminées sont exportées ; les épreuves par équipes sont écartées. Limites : l'heure de fin d'un match est celle de sa saisie (une feuille saisie d'un bloc fausse la mesure), seul le dernier tour de poules est rejoué, et les tireurs communs, arbitres qui tirent et blocs déplacés sont ignorés.

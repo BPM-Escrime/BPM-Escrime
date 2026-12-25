@@ -3561,6 +3561,8 @@
     "assign_apply": "Assigna",
     "assign_done": "Àrbitres assignats",
     "assign_line": "Poule {{pool}} ({{role}}): {{name}}",
+    "replay_button": "Exportar per a la reproducció",
+    "replay_hint": "Jornada anonimitzada (sense noms, clubs ni data) per avaluar el planificador",
     "export_title": "Exporta l’esdeveniment",
     "export_hint": "Jornades, proves, àrbitres, planificació i sales en un fitxer .bpm. Conté dades personals.",
     "export_password": "Contrasenya (opcional)",

@@ -60,6 +60,7 @@ const EXCLUDED: Record<string, OperationName[]> = {
     'importFencerPhotos',
     'getCompetitionFile',
     'getEventFile',
+    'getDayReplayFile',
     'getFencerPhotosArchive',
     'getFencersArchive',
   ],

@@ -24,12 +24,15 @@ export const EventArchiveExport: React.FC<Props> = ({ days, dayId }) => {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const run = async () => {
+  const run = async (replay = false) => {
     setBusy(true);
     setMessage('');
     try {
-      const file = await api.eventFile([...checked], password || undefined);
-      const saved = await saveDataFile(platform, file, { filters: DATA_FILE_FILTERS.bpm });
+      const file = replay
+        ? await api.dayReplayFile(dayId)
+        : await api.eventFile([...checked], password || undefined);
+      const filters = replay ? DATA_FILE_FILTERS.json : DATA_FILE_FILTERS.bpm;
+      const saved = await saveDataFile(platform, file, { filters });
       if (saved) setMessage(t('eventDay.export_done'));
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error));
@@ -71,6 +74,14 @@ export const EventArchiveExport: React.FC<Props> = ({ days, dayId }) => {
       <div>
         <Button variant="secondary" disabled={busy || !checked.size} onClick={() => void run()}>
           {t('eventDay.export_button')}
+        </Button>{' '}
+        <Button
+          variant="secondary"
+          disabled={busy}
+          title={t('eventDay.replay_hint')}
+          onClick={() => void run(true)}
+        >
+          {t('eventDay.replay_button')}
         </Button>
       </div>
       <p role="status">{message}</p>

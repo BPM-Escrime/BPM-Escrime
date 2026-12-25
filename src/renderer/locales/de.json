@@ -3561,6 +3561,8 @@
     "assign_apply": "Einteilen",
     "assign_done": "Kampfrichter eingeteilt",
     "assign_line": "Runde {{pool}} ({{role}}): {{name}}",
+    "replay_button": "Für Wiedergabe exportieren",
+    "replay_hint": "Anonymisierter Tag (ohne Namen, Vereine, Datum) zur Bewertung der Planung",
     "export_title": "Veranstaltung exportieren",
     "export_hint": "Tage, Wettbewerbe, Kampfrichter, Zeitplan und Hallen in einer .bpm-Datei. Enthält personenbezogene Daten.",
     "export_password": "Passwort (optional)",

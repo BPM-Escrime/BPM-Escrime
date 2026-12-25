@@ -3561,6 +3561,8 @@
     "assign_apply": "Lakaat",
     "assign_done": "Arbitred lakaet",
     "assign_line": "Poulenn {{pool}} ({{role}}) : {{name}}",
+    "replay_button": "Ezporzhiañ evit adc’hoari",
+    "replay_hint": "Devezh dizanv (hep anv, klub na deiziad) evit priziañ ar steuñver",
     "export_title": "Ezporzhiañ an abadenn",
     "export_hint": "Devezhioù, kevezadegoù, barnerien, steuñv ha salioù en ur restr .bpm. Roadennoù personel enni.",
     "export_password": "Ger-tremen (diret)",
