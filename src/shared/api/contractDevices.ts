@@ -84,6 +84,7 @@ export const devicesOperations = {
       'Pistes de la salle et leur appareil (null : saisie manuelle). Salle inconnue : venue_not_found.',
     input: z.strictObject({ venueId: VenueId }),
     output: z.custom<StripDeviceEntry[]>(),
+    mcp: { name: 'list_strip_devices', station: true, title: 'Lister les appareils d’une salle' },
     permissions: ['remote:admin'],
   }),
   getCompetitionStripDevices: query({
@@ -91,6 +92,11 @@ export const devicesOperations = {
       'Appareils effectifs d’une épreuve : salle résolue (la sienne, sinon celle de sa journée, sinon la salle par défaut), appareils de ses pistes, pistes passées en manuel par l’épreuve (`settings.manualStrips`).',
     input: z.strictObject({ competitionId: CompetitionId }),
     output: z.custom<CompetitionStripDevices>(),
+    mcp: {
+      name: 'get_competition_strip_devices',
+      station: true,
+      title: 'Appareils de piste d’une épreuve',
+    },
     permissions: ['remote:admin'],
   }),
   setCompetitionVenue: command({
@@ -154,6 +160,7 @@ export const devicesOperations = {
       'Broker OPP2 : en marche, port, clients MQTT, pistes vues mais non déclarées, pistes chargées et leur liaison.',
     input: z.strictObject({}),
     output: z.custom<Opp2Status>(),
+    mcp: { name: 'get_opp2_status', station: true, title: 'État du broker OPP2' },
     permissions: ['remote:admin'],
   }),
 
@@ -163,6 +170,11 @@ export const devicesOperations = {
       'Épreuve suivie par chaque piste du pilote (identifiant de compétition, null : aucune) : celle dont la tablette occupe l’arène.',
     input: z.strictObject({}),
     output: z.custom<Record<string, string | null>>(),
+    mcp: {
+      name: 'list_strip_device_routes',
+      station: true,
+      title: 'Épreuve suivie par chaque piste',
+    },
     permissions: ['remote:admin'],
   }),
   setStripDeviceOptions: command({

@@ -10,11 +10,24 @@ import { invokeSync, toApiError } from '../engine/api/engine';
 import type { Input, OperationName, Output } from '../../shared/api/contract';
 import { McpToolError, type McpDeps } from './mcpTools';
 import type { McpWriteDeps } from './mcpWriteTools';
+import { TRAINING_ID } from '../trainingServer';
 
 type Args = Record<string, unknown>;
 
 /** Contexte de domaine en lecture */
 export const readDomain = (deps: McpDeps): CommandContext => ({ db: deps.db });
+
+/**
+ * Lecture de l'état du poste (docs/adr/0118). Le serveur d'entraînement (tablettes du Mode Club,
+ * membres en combat) n'est pas une épreuve : refusé (docs/adr/0116).
+ */
+export function stationDomain(deps: McpDeps, args: Args): CommandContext {
+  // Espaces retirés comme par le contrat (`Id` : z.string().trim())
+  if (typeof args.competitionId === 'string' && args.competitionId.trim() === TRAINING_ID) {
+    throw new CommandError('unavailable', 'Serveur d’entraînement : hors de portée de l’agent');
+  }
+  return { ...readDomain(deps), ...deps.ports?.() };
+}
 
 /** Écriture hors écran → événement competition:event de l'écran (MCP, IPC du contrat) */
 export function emitChangeVia(notify: McpWriteDeps['notify']): CommandContext['emitChange'] {
