@@ -1,6 +1,6 @@
 # ADR-0070 — Heure prévue de chaque match : requête `getMatchSchedule`, même appel du planificateur que l'onglet Salle, écran du DT seul
 
-- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous), avant le code ; acceptée au merge de la PR de #2473 (revue du mainteneur) _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 : les épingles du plan publié lues par `getMatchSchedule`, §2 — [ADR-0079](0079-plan-publie-journee.md).)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
+- **Statut** : Proposée. Principes validés par le mainteneur le 2026-12-12 (réponses ci-dessous), avant le code ; acceptée au merge de la PR de #2473 (revue du mainteneur) _(Amendé le 2026-12-15, validé par le mainteneur après le contrôle ADR du lot 1 de #2702 : les épingles du plan publié lues par `getMatchSchedule`, §2 — [ADR-0079](0079-plan-publie-journee.md).)_ ; amendée le 2026-12-25 par l'[ADR-0119](0119-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-12
 - **Tickets** : #2473 ; s'appuie sur l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md)
   (planificateur recalé, `getDayTimeline`) et l'[ADR-0069](0069-vue-plan-salle-journee.md) (plan
@@ -44,7 +44,7 @@
 
 - Nouvelle requête du contrat (`contractStation.ts`) : entrée `{ competitionId }`, sortie
   `{ dayId: string | null, now, matches: Record<matchId, ISO> }`. Nommage ADR-0008 (`get…`).
-- Le moteur lit les mêmes faits que `getDayTimeline` pour la journée de l'épreuve _(amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §4, validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018) : épreuve répartie : la journée du jour, sinon la première ; `dayId` est le sien)_ (un seul
+- Le moteur lit les mêmes faits que `getDayTimeline` pour la journée de l'épreuve _(amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §4, validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018) : épreuve répartie : la journée du jour, sinon la première ; `dayId` est le sien)_ (un seul
   chemin de lecture, partagé), appelle le planificateur une fois (deux passes quand un arbitre
   de la journée tire, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 : la seconde, seule servie, est la même que celle de
   `getDayTimeline`), puis la règle du §1 pour l'épreuve demandée.

@@ -1,6 +1,6 @@
 # ADR-0114 — Arbitres d'une journée : résolution commune de plusieurs épreuves
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur avant le code) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (Périmètre : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur avant le code) ; amendée le 2026-12-25 par l'[ADR-0119](0119-epreuve-sur-plusieurs-journees.md) (Périmètre : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-24
 - **Tickets** : #2427 (suite de #1959)
 
@@ -14,7 +14,7 @@ garde les meilleurs : une répartition sans manque peut exister sans être trouv
 
 - **Créneau commun** : les épreuves de la journée **cochées par le DT**. Aucune heure n'est lue.
 - **Périmètre** : les poules (principaux, puis assistants selon le réglage des rôles de chaque
-  épreuve, [ADR-0084](0084-arbitres-multiples-roles.md)). Le tableau n'est pas couvert. _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §5 : épreuve répartie : la commande ne l'affecte que sur sa première journée, qui seule a des poules.)_
+  épreuve, [ADR-0084](0084-arbitres-multiples-roles.md)). Le tableau n'est pas couvert. _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §5 : épreuve répartie : la commande ne l'affecte que sur sa première journée, qui seule a des poules.)_
 - **Commande** `assignEventDayReferees` ([ADR-0008](0008-nommage-contrat.md)) :
   `{ dayId, competitionIds, replace?, lockedMatchIds?, dryRun }`, droit `station:admin`, une
   seule transaction ([ADR-0005](0005-journal-un-fait-un-chemin.md)). Elle écrit les arbitres de

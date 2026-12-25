@@ -1,10 +1,10 @@
-# ADR-0118 : Épreuve répartie sur plusieurs journées
+# ADR-0119 : Épreuve répartie sur plusieurs journées
 
 - **Statut** : Proposée — validée par le mainteneur le 2026-12-25, avant le code (« Valider et merger ») ;
   acceptée au merge de la PR #3018. Les amendements ci-dessous prennent effet avec le lot de code.
 - **Date** : 2026-12-25
 - **Ticket** : #2703
-- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3 et §4, ADR-0069 §2, ADR-0070 §2, [ADR-0079](0079-plan-publie-journee.md) §1, §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
+- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3, §4 et Conséquences, ADR-0069 §2, ADR-0070 §2, [ADR-0079](0079-plan-publie-journee.md) §1, §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
 - **Complète** : [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md), [ADR-0079](0079-plan-publie-journee.md), [ADR-0117](0117-archive-evenement-journees.md)
 
 ## Contexte

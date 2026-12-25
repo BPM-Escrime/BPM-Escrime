@@ -196,7 +196,7 @@ Sans outil :
 - réglages et plan de salle de l'épreuve (`updateCompetitionSettings` : ADR-0033 ;
   `saveArenaPlan`, `getArenaPlan` : ADR-0025) ;
 - espace « Vue DT » (`configureDtView` porte un mot de passe, ADR-0022 ; `getDtViewStatus` lit
-  le serveur distant, absent du contexte de l'agent) ;
+  le port du serveur distant, non fourni à cet outil) ;
 - signatures (`signPoolSheet`, `signMatchSheet` : elles engagent l'arbitre ou le tireur ;
   `getPoolSignatures`, `getTableauSignatures` : images) ;
 - `resetSeason` (efface le classement de saison), `recordMatchEvents` et
@@ -205,6 +205,13 @@ Sans outil :
 
 Couverture : `src/main/mcp/mcpCoverage.test.ts` échoue pour toute opération du contrat sans outil
 qui n'est ni exclue avec son motif, ni dans la liste restant à traiter.
+
+## Pistes, appareils et écrans (#2689, lot 3)
+
+Lecture seule : `list_strip_devices`, `get_competition_strip_devices`, `get_opp2_status`,
+`list_strip_device_routes`, `list_remote_arenas`, `list_remote_clients` (et `cyrano_status`).
+Ni mot de passe, ni motif d'interruption ; d'un tireur, les champs de `list_fencers` seuls ; ni
+adresse IP des écrans connectés. Serveur d'entraînement refusé (ADR-0118).
 
 ## Exercices et matériel du club (#2689, lot 2)
 
@@ -264,11 +271,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (173)
+## Référence des outils (179)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (63)
+### En lecture (69)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -675,6 +682,22 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
+### `list_remote_arenas` — État des pistes de la saisie distante
+
+*lecture.* Arènes (pistes) du serveur distant avec leur match en cours. Non démarré : remote_not_running.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_remote_clients` — Écrans et tablettes connectés
+
+*lecture.* Écrans et tablettes connectés au serveur distant de l’épreuve (vide si le serveur n’est pas démarré).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
 ### `list_dt_calls` — Appels du DT en cours
 
 *lecture.* Appels du DT en cours dans l’épreuve (carton noir, abandon, interruption signalés par la tablette ou l’appareil de piste), du plus ancien au plus récent : arène, numéro de piste et de match, motif, tireur (identifiant), heure. Identifiants seulement.
@@ -682,6 +705,34 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `list_strip_devices` — Lister les appareils d’une salle
+
+*lecture.* Pistes de la salle et leur appareil (null : saisie manuelle). Salle inconnue : venue_not_found.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `venueId` | string | oui | Identifiant de la salle (listVenues) |
+
+### `get_competition_strip_devices` — Appareils de piste d’une épreuve
+
+*lecture.* Appareils effectifs d’une épreuve : salle résolue (la sienne, sinon celle de sa journée, sinon la salle par défaut), appareils de ses pistes, pistes passées en manuel par l’épreuve (`settings.manualStrips`).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
+### `get_opp2_status` — État du broker OPP2
+
+*lecture.* Broker OPP2 : en marche, port, clients MQTT, pistes vues mais non déclarées, pistes chargées et leur liaison.
+
+Aucun argument.
+
+### `list_strip_device_routes` — Épreuve suivie par chaque piste
+
+*lecture.* Épreuve suivie par chaque piste du pilote (identifiant de compétition, null : aucune) : celle dont la tablette occupe l’arène.
+
+Aucun argument.
 
 ### `get_strip_plan` — Plan des pistes
 

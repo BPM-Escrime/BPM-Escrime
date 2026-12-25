@@ -1,6 +1,6 @@
 # ADR-0117 : Archive `.bpm` d'un événement (journées choisies)
 
-- **Statut** : Acceptée (2026-12-25, validée par le mainteneur avant le code ; précisée le même jour après contrôle — chorégraphies exclues, salle par défaut emportée, indisponibilités gardées — sous la délégation de décision du mainteneur) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
+- **Statut** : Acceptée (2026-12-25, validée par le mainteneur avant le code ; précisée le même jour après contrôle — chorégraphies exclues, salle par défaut emportée, indisponibilités gardées — sous la délégation de décision du mainteneur) ; amendée le 2026-12-25 par l'[ADR-0119](0119-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Ticket** : #2707
 - **Complète** : [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0108](0108-archive-bpm-reglages-du-poste.md)
 
@@ -18,7 +18,7 @@ tout ce qui les fait tourner.
    indisponibilités, règles de pistes ; salles référencées et leurs appareils. Exclus :
    `app_settings` (comptes, mots de passe, jetons, historique des durées) et Mode Club (ADR-0108),
    chorégraphies comprises (ADR-0027). Une journée sans salle désignée emporte la salle par défaut,
-   qu'elle désigne dans le fichier. _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §8 : exporter une journée d'une épreuve répartie emporte toutes ses journées, la première comprise.)_
+   qu'elle désigne dans le fichier. _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §8 : exporter une journée d'une épreuve répartie emporte toutes ses journées, la première comprise.)_
 3. **Contrat** : `getEventFile { dayIds }` et `getEncryptedEventFile { dayIds, password }`, droit
    `station:admin`, contenu base64. L'ouverture reste `openCompetitionFile` (Fichier → Ouvrir
    compris), qui reconnaît le manifeste.

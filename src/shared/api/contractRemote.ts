@@ -231,6 +231,17 @@ export const remoteOperations = {
       'Arènes (pistes) du serveur distant avec leur match en cours. Non démarré : remote_not_running.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<Arena[]>(),
+    mcp: {
+      name: 'list_remote_arenas',
+      title: 'État des pistes de la saisie distante',
+      station: true,
+      omit: ['password', 'interruption', 'interruptionMatchId'],
+      // Champs de list_fencers : ni naissance, ni licence, ni photo, ni handicap
+      keep: {
+        fencerA: ['id', 'ref', 'lastName', 'firstName', 'club', 'nationality', 'status', 'ranking'],
+        fencerB: ['id', 'ref', 'lastName', 'firstName', 'club', 'nationality', 'status', 'ranking'],
+      },
+    },
     permissions: ['remote:admin'],
   }),
   setRemoteStripCount: command({
@@ -549,6 +560,12 @@ export const remoteOperations = {
       'Écrans et tablettes connectés au serveur distant de l’épreuve (vide si le serveur n’est pas démarré).',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<ConnectedClient[]>(),
+    mcp: {
+      name: 'list_remote_clients',
+      station: true,
+      title: 'Écrans et tablettes connectés',
+      omit: ['ip', 'userAgent'],
+    },
     permissions: ['remote:admin'],
   }),
   sendClientCommand: command({

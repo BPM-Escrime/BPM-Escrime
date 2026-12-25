@@ -1,6 +1,6 @@
 # ADR-0112 — Journée : épreuves de chaque arbitre et pointage unique
 
-- **Statut** : Acceptée — texte validé par le mainteneur le 2026-12-24, avant le merge (« Oui » à « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? ») ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
+- **Statut** : Acceptée — texte validé par le mainteneur le 2026-12-24, avant le merge (« Oui » à « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? ») ; amendée le 2026-12-25 par l'[ADR-0119](0119-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-24
 - **Tickets** : #2497 (sous-issue de #2496), #2300 point 5
 - **S'appuie sur** : [ADR-0014](0014-affectation-arbitres-moteur-unique.md),
@@ -21,7 +21,7 @@ se refait dans chaque épreuve.
    `setDayRefereeCheckIn`, recopiée dans les fiches liées des épreuves choisies. Un pointage
    corrigé dans une de ces épreuves **sur le poste** (`setRefereeAvailability`, écran ou agent)
    remonte à la journée puis redescend ; la recopie écrit la base sans repasser par une commande :
-   pas de boucle. _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §5 : épreuve répartie : la recopie ne vise que la fiche liée à la journée du jour ; pointer d'avance une autre journée n'y touche pas.)_ Un compte réseau ou l'appel distant ne change que son épreuve : sa portée et son
+   pas de boucle. _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §5 : épreuve répartie : la recopie ne vise que la fiche liée à la journée du jour ; pointer d'avance une autre journée n'y touche pas.)_ Un compte réseau ou l'appel distant ne change que son épreuve : sa portée et son
    bail ne couvrent pas les autres (ADR-0029, ADR-0054).
 3. `setDayRefereeCompetitions` : dans une épreuve retirée, affectation en cours ou à venir =
    refus (`referee_busy`), rien n'est écrit ; fiche avec historique gardée, non pointée ; fiche
