@@ -33,6 +33,10 @@
       a.navigate(cmd.url);
       return true;
     }
+    if (cmd.type === 'swap') {
+      a.swap(cmd.swapped === true);
+      return true;
+    }
     if (cmd.type === 'ping') {
       a.pong();
       return true;

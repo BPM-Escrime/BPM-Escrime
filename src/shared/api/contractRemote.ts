@@ -595,6 +595,13 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
+  setRemoteClientSwapped: command({
+    description:
+      'Inverse ou rétablit les couleurs rouge/vert d’un seul écran connecté (afficheur, tablette ou écran public), sans toucher à la piste.',
+    input: z.object({ competitionId: CompetitionId, socketId: SocketId, swapped: z.boolean() }),
+    output: Nothing,
+    permissions: ['remote:admin'],
+  }),
   identifyRemoteClient: command({
     description: 'Fait afficher son nom un instant par un écran connecté, pour le repérer.',
     input: z.object({ competitionId: CompetitionId, socketId: SocketId }),

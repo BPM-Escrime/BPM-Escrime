@@ -334,6 +334,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   renameClubBrand: 'club:write',
   renameClubCategory: 'club:write',
   renameRemoteClient: 'remote:admin',
+  setRemoteClientSwapped: 'remote:admin',
   reopenClubSession: 'club:write',
   reopenRelay: 'score:write',
   replaceSimulatedMatchEvents: 'score:write',

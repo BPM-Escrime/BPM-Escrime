@@ -1653,7 +1653,7 @@
     "error": "Error",
     "set_pwd": "Set password",
     "swap_colors": "Swap red/green",
-    "swap_colors_strip": "Swap red/green for strip {{number}}",
+    "swap_colors_screen": "Swap red/green on screen {{name}}",
     "global_theme": "Global theme",
     "gt_all": "All sources",
     "gt_arena": "Strip display",

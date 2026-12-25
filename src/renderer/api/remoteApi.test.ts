@@ -155,6 +155,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
     () => api.broadcastCommand('c1', { type: 'message', text: 'Pause', duration: 5000 }),
   ],
   ['renameClient', () => api.renameClient('c1', 's1', 'Entrée')],
+  ['setClientSwapped', () => api.setClientSwapped('c1', 's1', true)],
   ['identifyClient', () => api.identifyClient('c1', 's1')],
   ['setClientKioskMode', () => api.setClientKioskMode('c1', 's1', kiosk)],
   [

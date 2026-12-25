@@ -16,6 +16,8 @@ export interface ConnectedClient {
   label?: string;
   screenId?: string;
   battery?: { level: number; charging: boolean; updatedAt: string };
+  /** Rouge/vert inversé sur cet écran seul */
+  swapped?: boolean;
 }
 
 /** Commande envoyée à un écran (`server:command`) */
@@ -24,6 +26,7 @@ export interface ClientCommand {
   url?: string;
   text?: string;
   duration?: number;
+  swapped?: boolean;
 }
 
 export interface KioskModeConfig {
@@ -41,6 +44,9 @@ export class ClientRegistry {
   readonly clients = new Map<string, ConnectedClient>();
   /** Libellés persistants par screenId (survivent aux reconnexions) */
   readonly screenLabels = new Map<string, string>();
+
+  /** screenId des écrans inversés (survit aux reconnexions) */
+  readonly screenSwaps = new Set<string>();
 
   constructor(
     private readonly io: () => SocketIOServer,
@@ -70,6 +76,19 @@ export class ClientRegistry {
     this.io()
       .to(socketId)
       .emit('server:command', { type: 'identify', screenLabel: label, duration: 3000 });
+  }
+
+  /** Inverse les couleurs d'un seul écran, sans toucher à la piste */
+  setSwapped(socketId: string, swapped: boolean): void {
+    const client = this.clients.get(socketId);
+    if (!client) return;
+    client.swapped = swapped;
+    if (client.screenId) {
+      if (swapped) this.screenSwaps.add(client.screenId);
+      else this.screenSwaps.delete(client.screenId);
+    }
+    this.send(socketId, { type: 'swap', swapped });
+    this.onChange();
   }
 
   identify(socketId: string): void {

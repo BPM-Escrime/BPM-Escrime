@@ -129,6 +129,7 @@ class ArenaDisplay {
           navigate: url => {
             location.href = url;
           },
+          swap: on => this.setScreenSwapped(on),
           pong: () => this.socket.emit('client:pong'),
           identify: (label, ms) => this.showIdentifyOverlay(label, ms),
           message: (text, ms) => this.showRemoteMessage(text, ms),
@@ -311,6 +312,7 @@ class ArenaDisplay {
         matchStatus: this.matchStatus,
         showPhotos: this.showPhotos,
         inversionEnabled: this.inversionEnabled,
+        screenSwapped: this.screenSwapped,
         leftHanded: this.leftHanded,
         currentMatch: this.currentMatch,
       },
@@ -375,9 +377,29 @@ class ArenaDisplay {
     });
   }
 
-  /** Tireur A à gauche : inversion de vue XOR gaucher (#1439) */
+  /** Vue inversée : inversion de la piste XOR inversion de cet écran */
+  viewInverted() {
+    return !!this.inversionEnabled !== !!this.screenSwapped;
+  }
+
+  setScreenSwapped(on) {
+    if (on === !!this.screenSwapped) return;
+    this.screenSwapped = on;
+    this.applyInversionColors();
+    this.updateMatchDisplay();
+    this.updateCardsDisplay();
+    this.updateNextMatchPanel();
+    this.updatePhotoIntro();
+    this.updateIdleNextMatchDisplay();
+    // Scores : replacés depuis l'état du serveur
+    const a = document.getElementById('score-a');
+    const b = document.getElementById('score-b');
+    if (a && b) [a.textContent, b.textContent] = [b.textContent, a.textContent];
+  }
+
+  /** Tireur A à gauche : vue inversée XOR gaucher (#1439) */
   aOnLeft() {
-    return !!this.inversionEnabled !== !!this.leftHanded;
+    return this.viewInverted() !== !!this.leftHanded;
   }
 
   updateMatchDisplay() {
@@ -385,13 +407,13 @@ class ArenaDisplay {
       document,
       this.currentMatch,
       this.aOnLeft(),
-      this.inversionEnabled
+      this.viewInverted()
     );
     if (this._prioSide) this.applyPriorityFrame(this._prioSide);
   }
 
   applyInversionColors() {
-    BPArenaRender.applyInversionColors(document, this.inversionEnabled);
+    BPArenaRender.applyInversionColors(document, this.viewInverted());
     window.BPPriorityDraw.refreshFrame(this); // #1442
   }
 
@@ -440,12 +462,12 @@ class ArenaDisplay {
     BPArenaPanels.updateNextMatchPanel(
       document,
       this.nextMatch,
-      this.inversionEnabled,
+      this.viewInverted(),
       this.refereeFeatureEnabled
     );
     document
       .getElementById('next-match-panel')
-      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
+      ?.classList.toggle('colors-swapped', !!this.viewInverted());
   }
 
   setNextFencerPhoto(side, photo) {
@@ -456,7 +478,7 @@ class ArenaDisplay {
     BPArenaPanels.updatePhotoIntro(document, this.currentMatch, this.aOnLeft());
     document
       .getElementById('photo-intro')
-      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
+      ?.classList.toggle('colors-swapped', !!this.viewInverted());
   }
 
   setFencerPhoto(side, photo) {
@@ -469,12 +491,12 @@ class ArenaDisplay {
       this.currentMatch,
       this.nextMatch,
       this.aOnLeft(),
-      this.inversionEnabled
+      this.viewInverted()
     );
     BPArenaPanels.updateIdleNextMatchDisplay(document, match, aLeft);
     document
       .getElementById('next-idle-preview')
-      ?.classList.toggle('colors-swapped', !!this.inversionEnabled);
+      ?.classList.toggle('colors-swapped', !!this.viewInverted());
   }
 
   setIdleFencerPhoto(side, photo) {

@@ -173,7 +173,7 @@ export type RemoteServerHandle = Pick<
 > & {
   clients: Pick<
     RemoteScoreServer['clients'],
-    'list' | 'send' | 'broadcast' | 'rename' | 'identify' | 'setKioskMode'
+    'list' | 'send' | 'broadcast' | 'rename' | 'identify' | 'setKioskMode' | 'setSwapped'
   >;
 };
 

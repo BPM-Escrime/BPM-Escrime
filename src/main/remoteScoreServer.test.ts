@@ -1749,3 +1749,23 @@ describe('inversion rouge/vert pilotée par le poste (#2908)', () => {
     srv.stopSession();
   });
 });
+
+describe('inversion rouge/vert d’un seul écran', () => {
+  it('commande envoyée à l’écran visé, mémorisée par screenId, piste inchangée', () => {
+    const srv = new RemoteScoreServer({} as any, 0);
+    const emit = vi.fn();
+    const to = vi.fn().mockReturnValue({ emit });
+    (srv as any).io = { to, emit: vi.fn() };
+    const registry = (srv as any).clients;
+    registry.clients.set('s1', { socketId: 's1', clientType: 'arena', screenId: 'scr1' });
+
+    registry.setSwapped('s1', true);
+    expect(to).toHaveBeenCalledWith('s1');
+    expect(emit).toHaveBeenCalledWith('server:command', { type: 'swap', swapped: true });
+    expect(registry.screenSwaps.has('scr1')).toBe(true);
+    expect(registry.clients.get('s1').swapped).toBe(true);
+
+    registry.setSwapped('s1', false);
+    expect(registry.screenSwaps.has('scr1')).toBe(false);
+  });
+});

@@ -133,6 +133,10 @@ class PublicDisplay {
         location.href = cmd.url;
         return;
       }
+      if (cmd.type === 'swap') {
+        this.setScreenSwapped(cmd.swapped === true);
+        return;
+      }
       if (cmd.type === 'ping') {
         this.socket.emit('client:pong');
         return;
@@ -418,13 +422,18 @@ class PublicDisplay {
     this.applyInversionColors();
   }
 
-  /** Tireur A à gauche : inversion locale XOR gaucher (#1439) */
+  /** Vue inversée : case « Inverser » de l'écran XOR inversion demandée par le poste */
+  viewInverted() {
+    return !!this.inversionEnabled !== !!this.screenSwapped;
+  }
+
+  /** Tireur A à gauche : vue inversée XOR gaucher (#1439) */
   aOnLeft() {
-    return !!this.inversionEnabled !== !!this.leftHanded;
+    return this.viewInverted() !== !!this.leftHanded;
   }
 
   applyInversionColors() {
-    const inv = this.inversionEnabled;
+    const inv = this.viewInverted();
     const dispA = document.getElementById('fencer-a-display');
     const dispB = document.getElementById('fencer-b-display');
     if (dispA) dispA.className = `fencer-display ${inv ? 'green-side' : 'red-side'}`;

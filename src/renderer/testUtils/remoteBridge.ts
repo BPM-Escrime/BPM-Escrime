@@ -90,6 +90,7 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[], ou
   listRemoteClients: ['getConnectedClients', i => [i.competitionId], 'clients'],
   sendClientCommand: ['sendClientCommand', i => [i.competitionId, i.socketId, i.command]],
   broadcastClientCommand: ['broadcastCommand', i => [i.competitionId, i.command]],
+  setRemoteClientSwapped: ['setClientSwapped', i => [i.competitionId, i.socketId, i.swapped]],
   renameRemoteClient: ['renameClient', i => [i.competitionId, i.socketId, i.label]],
   identifyRemoteClient: ['identifyClient', i => [i.competitionId, i.socketId]],
   setClientKioskMode: ['setClientKioskMode', i => [i.competitionId, i.socketId, i.config]],

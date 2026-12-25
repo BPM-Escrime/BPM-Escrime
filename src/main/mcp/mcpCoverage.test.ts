@@ -275,6 +275,7 @@ const PENDING: OperationName[] = [
   'setArenaSwapped',
   'setArenaTheme',
   'setClientKioskMode',
+  'setRemoteClientSwapped',
   'setClubMemberFeedback',
   'setCompetitionVenue',
   'setDayAutoAssign',
