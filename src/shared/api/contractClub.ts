@@ -469,24 +469,28 @@ export const clubOperations = {
     description: 'Bibliothèque d’exercices d’un club (propre à chaque club, ADR-0085).',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubExercise[]>(),
+    mcp: { name: 'list_club_exercises', title: 'Lister les exercices d’un club' },
     permissions: ['club:read'],
   }),
   createClubExercise: command({
     description: 'Ajoute un exercice à la bibliothèque du club.',
     input: z.object({ clubId: ClubId, details: ClubExerciseInputSchema }),
     output: z.custom<ClubExercise>(),
+    mcp: { name: 'create_club_exercise', title: 'Ajouter un exercice' },
     permissions: ['club:write'],
   }),
   updateClubExerciseDetails: command({
     description: 'Modifie un exercice de la bibliothèque.',
     input: z.object({ exerciseId: ExerciseId, details: ClubExercisePatchSchema }),
     output: z.custom<ClubExercise | null>(),
+    mcp: { name: 'update_club_exercise_details', title: 'Modifier un exercice', idempotent: true },
     permissions: ['club:write'],
   }),
   deleteClubExercise: command({
     description: 'Supprime un exercice de la bibliothèque.',
     input: z.object({ exerciseId: ExerciseId }),
     output: Nothing,
+    mcp: { name: 'delete_club_exercise', title: 'Supprimer un exercice', destructive: true },
     permissions: ['club:write'],
   }),
   importClubExercises: command({
@@ -587,12 +591,14 @@ export const clubOperations = {
     description: 'Matériel du club ; réformés inclus sauf includeRetired false.',
     input: z.object({ clubId: ClubId, includeRetired: z.boolean().optional() }),
     output: z.custom<ClubItem[]>(),
+    mcp: { name: 'list_club_items', title: 'Lister le matériel d’un club' },
     permissions: ['club:read'],
   }),
   addClubItem: command({
     description: 'Ajoute une fiche de matériel (un modèle, en plusieurs exemplaires possibles).',
     input: z.object({ clubId: ClubId, details: ClubItemInputSchema }),
     output: z.custom<ClubItem>(),
+    mcp: { name: 'add_club_item', title: 'Ajouter un matériel' },
     permissions: ['club:write'],
   }),
   addClubItemSeries: command({
@@ -603,6 +609,7 @@ export const clubOperations = {
       count: z.number().int().min(1).max(1000),
     }),
     output: z.custom<ClubItem[]>(),
+    mcp: { name: 'add_club_item_series', title: 'Ajouter une série de matériels' },
     permissions: ['club:write'],
   }),
   updateClubItemDetails: command({
@@ -610,6 +617,7 @@ export const clubOperations = {
       'Modifie une fiche de matériel ; la quantité ne passe pas sous les exemplaires prêtés.',
     input: z.object({ itemId: ItemId, details: ClubItemPatchSchema }),
     output: z.custom<ClubItem | null>(),
+    mcp: { name: 'update_club_item_details', title: 'Modifier un matériel', idempotent: true },
     permissions: ['club:write'],
   }),
   removeClubItem: command({
@@ -617,6 +625,7 @@ export const clubOperations = {
       'Supprime un matériel (refusé s’il est prêté) et l’historique de ses prêts rendus.',
     input: z.object({ itemId: ItemId }),
     output: Nothing,
+    mcp: { name: 'remove_club_item', title: 'Supprimer un matériel', destructive: true },
     permissions: ['club:write'],
   }),
   listClubLoans: query({
@@ -628,6 +637,7 @@ export const clubOperations = {
       open: z.boolean().optional(),
     }),
     output: z.custom<ClubLoan[]>(),
+    mcp: { name: 'list_club_loans', title: 'Lister les prêts de matériel' },
     permissions: ['club:read'],
   }),
   lendClubItem: command({
@@ -642,6 +652,7 @@ export const clubOperations = {
       notes: Text.optional(),
     }),
     output: z.custom<ClubLoan>(),
+    mcp: { name: 'lend_club_item', title: 'Prêter un matériel' },
     permissions: ['club:write'],
   }),
   returnClubLoan: command({
@@ -654,6 +665,7 @@ export const clubOperations = {
       notes: Text.optional(),
     }),
     output: z.custom<ClubLoan | null>(),
+    mcp: { name: 'return_club_loan', title: 'Enregistrer le retour d’un prêt' },
     permissions: ['club:write'],
   }),
   deleteClubLoan: command({
@@ -661,54 +673,75 @@ export const clubOperations = {
       'Supprime un prêt rendu (correction de saisie) ; un prêt en cours se rend d’abord.',
     input: z.object({ loanId: LoanId }),
     output: Nothing,
+    mcp: { name: 'delete_club_loan', title: 'Supprimer un prêt', destructive: true },
     permissions: ['club:write'],
   }),
   listClubCategories: query({
     description: 'Catégories de matériel créées par le club, triées par nom.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubItemCategoryDef[]>(),
+    mcp: { name: 'list_club_categories', title: 'Lister les catégories de matériel' },
     permissions: ['club:read'],
   }),
   createClubCategory: command({
     description: 'Crée une catégorie de matériel (nom unique dans le club, casse ignorée).',
     input: z.object({ clubId: ClubId, name: Short }),
     output: z.custom<ClubItemCategoryDef>(),
+    mcp: { name: 'create_club_category', title: 'Créer une catégorie de matériel' },
     permissions: ['club:write'],
   }),
   renameClubCategory: command({
     description: 'Renomme une catégorie de matériel.',
     input: z.object({ categoryId: CategoryId, name: Short }),
     output: z.custom<ClubItemCategoryDef | null>(),
+    mcp: {
+      name: 'rename_club_category',
+      title: 'Renommer une catégorie de matériel',
+      idempotent: true,
+    },
     permissions: ['club:write'],
   }),
   deleteClubCategory: command({
     description: 'Supprime une catégorie de matériel (refusé si des fiches l’utilisent).',
     input: z.object({ categoryId: CategoryId }),
     output: Nothing,
+    mcp: {
+      name: 'delete_club_category',
+      title: 'Supprimer une catégorie de matériel',
+      destructive: true,
+    },
     permissions: ['club:write'],
   }),
   listClubBrands: query({
     description: 'Marques du catalogue du club, triées par nom.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ClubItemBrandDef[]>(),
+    mcp: { name: 'list_club_brands', title: 'Lister les marques de matériel' },
     permissions: ['club:read'],
   }),
   createClubBrand: command({
     description: 'Crée une marque du catalogue (nom unique dans le club).',
     input: z.object({ clubId: ClubId, name: Short }),
     output: z.custom<ClubItemBrandDef>(),
+    mcp: { name: 'create_club_brand', title: 'Créer une marque de matériel' },
     permissions: ['club:write'],
   }),
   renameClubBrand: command({
     description: 'Renomme une marque : les fiches qui la portent prennent le nouveau nom.',
     input: z.object({ brandId: BrandId, name: Short }),
     output: z.custom<ClubItemBrandDef | null>(),
+    mcp: { name: 'rename_club_brand', title: 'Renommer une marque de matériel', idempotent: true },
     permissions: ['club:write'],
   }),
   deleteClubBrand: command({
     description: 'Supprime une marque du catalogue (refusé si des fiches la portent).',
     input: z.object({ brandId: BrandId }),
     output: Nothing,
+    mcp: {
+      name: 'delete_club_brand',
+      title: 'Supprimer une marque de matériel',
+      destructive: true,
+    },
     permissions: ['club:write'],
   }),
   getClubInventoryLock: query({
