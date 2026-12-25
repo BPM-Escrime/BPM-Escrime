@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 288 | 2973 |
+| `src/main/` | 289 | 2976 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1653 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1128** | **9935** |
+| **Total** | **1129** | **9938** |
 
-Unitaires : 1098 fichiers, 9864 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1099 fichiers, 9867 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4073,7 +4073,7 @@ Unitaires : 1098 fichiers, 9864 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - onClubSynced : relaie la reprise du fichier ou la sauvegarde restaurée
 - **Mode Club : jamais sur le réseau (docs/adr/0022)**
   - le contrat déclare les opérations du club
-  - outils MCP : les exercices et le matériel seulement (docs/adr/0116)
+  - outils MCP : exercices, matériel, séances, chorégraphies lues (docs/adr/0116, 0122)
 - **erreurs du Mode Club**
   - refus du dépôt : club\_refused avec son message ; panne SQLite : erreur interne
 
@@ -5728,6 +5728,16 @@ Unitaires : 1098 fichiers, 9864 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - verrou d’inventaire et imports : aucun outil
   - suppressions signalées destructives
   - fichiers intégrés retirés des résultats, le reste intact
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpClubSessionTools.test.ts</code> — 3 tests</summary>
+
+- **séances du club par l’agent**
+  - série, archivage, annulation ; aucune remarque par tireur
+  - fiche et chorégraphies lisibles ; aucune écriture de chorégraphie
+  - chorégraphie lue sans licence
 
 </details>
 
