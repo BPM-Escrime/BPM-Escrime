@@ -1,9 +1,13 @@
 /**
  * Garde-fou MCP (#2689, lot 5) : toute opération du contrat a un outil (`mcp:`), une exclusion
- * motivée ou une place dans le reste à traiter. Une opération nouvelle ne passe plus à côté.
+ * motivée, un outil écrit à la main ou une place dans le reste à traiter. Une opération nouvelle ne passe plus à côté.
  */
 import { describe, it, expect } from 'vitest';
 import { contract, type OperationName } from '../../shared/api/contract';
+import { MCP_TOOLS } from './mcpTools';
+import { MCP_WRITE_TOOLS } from './mcpWriteTools';
+import { MCP_ADMIN_READ_TOOLS, MCP_ADMIN_TOOLS } from './mcpAdminTools';
+import { MCP_CLUB_READ_TOOLS, MCP_CLUB_TOOLS } from './mcpClubTools';
 
 /** Sans outil, avec le motif */
 const EXCLUDED: Record<string, OperationName[]> = {
@@ -141,6 +145,31 @@ const EXCLUDED: Record<string, OperationName[]> = {
 };
 
 /**
+ * Déjà faites par un outil écrit à la main, sous un autre nom (réponse parfois réduite) :
+ * opération → outil. Une opération couverte en partie reste dans PENDING.
+ */
+const COVERED: Partial<Record<OperationName, string>> = {
+  deleteCompetition: 'delete_competition',
+  listCompetitions: 'list_competitions',
+  getCompetition: 'get_competition',
+  listFencers: 'list_fencers',
+  listReferees: 'list_referees',
+  listEventDays: 'day_overview',
+  getEventDayOverview: 'day_overview',
+  getDayStripOccupation: 'strip_occupation',
+  listVenues: 'list_venues',
+  getStationSettings: 'get_settings',
+  stopRemoteServer: 'stop_remote_server',
+  listClubs: 'list_clubs',
+  listClubSessions: 'list_club_sessions',
+  getClubSession: 'get_club_session',
+  startClubSession: 'start_club_session',
+  closeClubSession: 'close_club_session',
+  reopenClubSession: 'reopen_club_session',
+  setClubAttendance: 'check_in_club_members',
+};
+
+/**
  * Reste à trancher (#2689) : une opération qu'une ADR écarte va dans `EXCLUDED`, pas ici.
  * Cette liste ne fait que raccourcir : ne rien y ajouter. Une
  * opération nouvelle reçoit `mcp:` ou un motif dans `EXCLUDED`.
@@ -156,7 +185,6 @@ const PENDING: OperationName[] = [
   'clearArenaThemeOverride',
   'clearOrgNote',
   'clearTeamArenaMatch',
-  'closeClubSession',
   'configureRegistration',
   'createChoreography',
   'createClub',
@@ -166,7 +194,6 @@ const PENDING: OperationName[] = [
   'deleteChoreography',
   'deleteClub',
   'deleteClubSession',
-  'deleteCompetition',
   'deleteEventDay',
   'deleteRole',
   'deleteScreenTheme',
@@ -180,14 +207,10 @@ const PENDING: OperationName[] = [
   'getClub',
   'getClubLeaderboard',
   'getClubRemoteStatus',
-  'getClubSession',
-  'getCompetition',
   'getDayStripBoard',
-  'getDayStripOccupation',
   'getDefaultAccountRole',
   'getDiagnosticReport',
   'getDtViewStatus',
-  'getEventDayOverview',
   'getLogoLibrary',
   'getPersonData',
   'getPrivacySettings',
@@ -199,7 +222,6 @@ const PENDING: OperationName[] = [
   'getServerDiskUsage',
   'getSpreadsheetFile',
   'getStationServerStatus',
-  'getStationSettings',
   'getStripDevicesFile',
   'getTrainingServerInfo',
   'getTrainingSession',
@@ -215,20 +237,14 @@ const PENDING: OperationName[] = [
   'listBusyElsewhere',
   'listChoreographies',
   'listClubMemberFeedback',
-  'listClubSessions',
-  'listClubs',
-  'listCompetitions',
   'listCyranoLog',
   'listEventDayReferees',
-  'listEventDays',
   'listFederalFiles',
-  'listFencers',
   'listLanServers',
   'listMcpLog',
   'listNetworkInterfaces',
   'listPermissions',
   'listPrivacyPersons',
-  'listReferees',
   'listRetentionCandidates',
   'listRoles',
   'listScreenThemes',
@@ -237,7 +253,6 @@ const PENDING: OperationName[] = [
   'listTrainingArenas',
   'listTrainingHistory',
   'listVenueStripControl',
-  'listVenues',
   'moveMatchToArena',
   'openDemoScreens',
   'planClubSession',
@@ -253,7 +268,6 @@ const PENDING: OperationName[] = [
   'reloadRemoteServer',
   'removeEventDayReferee',
   'renameRemoteClient',
-  'reopenClubSession',
   'requestMatchSignature',
   'resetPoolSignatures',
   'revokeStationAccount',
@@ -268,7 +282,6 @@ const PENDING: OperationName[] = [
   'setArenaSwapped',
   'setArenaTheme',
   'setClientKioskMode',
-  'setClubAttendance',
   'setClubMemberFeedback',
   'setCompetitionVenue',
   'setDayAutoAssign',
@@ -295,7 +308,6 @@ const PENDING: OperationName[] = [
   'setTrainingTheme',
   'setTtsConfig',
   'simulateClubSeason',
-  'startClubSession',
   'startCyranoServer',
   'startOpp2Broker',
   'startRemoteServer',
@@ -304,7 +316,6 @@ const PENDING: OperationName[] = [
   'startTrainingSession',
   'stopCyranoServer',
   'stopOpp2Broker',
-  'stopRemoteServer',
   'stopRemoteSession',
   'stopTrainingServer',
   'stopTrainingSession',
@@ -329,7 +340,19 @@ const PENDING: OperationName[] = [
 const withoutTool = (Object.keys(contract) as OperationName[]).filter(
   n => contract[n].kind !== 'subscription' && !(contract[n] as { mcp?: unknown }).mcp
 );
-const listed = [...Object.values(EXCLUDED).flat(), ...PENDING];
+const listed = [
+  ...Object.values(EXCLUDED).flat(),
+  ...(Object.keys(COVERED) as OperationName[]),
+  ...PENDING,
+];
+const handwritten = [
+  ...MCP_TOOLS,
+  ...MCP_WRITE_TOOLS,
+  ...MCP_ADMIN_READ_TOOLS,
+  ...MCP_ADMIN_TOOLS,
+  ...MCP_CLUB_READ_TOOLS,
+  ...MCP_CLUB_TOOLS,
+].map(t => t.name);
 
 describe('couverture MCP du contrat (#2689)', () => {
   it('opération sans outil : exclusion motivée ou reste à traiter', () => {
@@ -339,5 +362,9 @@ describe('couverture MCP du contrat (#2689)', () => {
   it('listes à jour : ni opération disparue, ni opération pourvue d’un outil, ni doublon', () => {
     expect(listed.filter(n => !withoutTool.includes(n))).toEqual([]);
     expect(listed.filter((n, i) => listed.indexOf(n) !== i)).toEqual([]);
+  });
+
+  it('opération couverte : l’outil écrit à la main existe', () => {
+    expect(Object.values(COVERED).filter(t => !handwritten.includes(t!))).toEqual([]);
   });
 });
