@@ -7590,6 +7590,8 @@ Lecture : <code>get_competition_state</code>, <code>get_competition_stats</code>
   <code>replaceSimulatedMatchEvents</code> (relevés de l'arène, simulation) ;</li>
 <li><code>registerFencers</code>, <code>registerReferees</code> : déjà couverts par <code>import_fencers</code> et <code>import_referees</code>.</li>
 </ul>
+<p>Couverture : <code>src/main/mcp/mcpCoverage.test.ts</code> échoue pour toute opération du contrat sans outil
+qui n'est ni exclue avec son motif, ni dans la liste restant à traiter.</p>
 <h2 id="exercices-et-matériel-du-club-2689-lot-2">Exercices et matériel du club (#2689, lot 2)<a class="headerlink" href="#exercices-et-matériel-du-club-2689-lot-2" title="Permanent link">&para;</a></h2>
 <p>Opérations du contrat exposées telles quelles. Lecture : <code>list_club_exercises</code>,
 <code>list_club_items</code>, <code>list_club_loans</code>, <code>list_club_categories</code>, <code>list_club_brands</code>. Écriture, sur
