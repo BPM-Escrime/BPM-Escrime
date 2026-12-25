@@ -16,6 +16,7 @@ type ClientOps =
   | 'sendClientCommand'
   | 'broadcastClientCommand'
   | 'renameRemoteClient'
+  | 'setRemoteClientSwapped'
   | 'identifyRemoteClient'
   | 'setClientKioskMode';
 
@@ -29,6 +30,8 @@ export const remoteClientsHandlers: { [N in ClientOps]: RemoteHandler<N> } = {
     refuse(() => serverOf(ctx, competitionId).clients.broadcast(command)),
   renameRemoteClient: (ctx, { competitionId, socketId, label }) =>
     refuse(() => serverOf(ctx, competitionId).clients.rename(socketId, label)),
+  setRemoteClientSwapped: (ctx, { competitionId, socketId, swapped }) =>
+    refuse(() => serverOf(ctx, competitionId).clients.setSwapped(socketId, swapped)),
   identifyRemoteClient: (ctx, { competitionId, socketId }) =>
     refuse(() => serverOf(ctx, competitionId).clients.identify(socketId)),
   setClientKioskMode: (ctx, { competitionId, socketId, config }) =>

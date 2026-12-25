@@ -54,10 +54,6 @@ function fakeServer() {
         }
         if (arenaId === 'arena9') throw new Error('Arène arena9 introuvable');
       }),
-      setArenaSwapped: vi.fn((arenaId: string, swapped: boolean) => {
-        calls('setArenaSwapped', arenaId, swapped);
-        if (arenaId === 'arena9') throw new Error('Arène arena9 introuvable');
-      }),
       setOrgNote: spy('setOrgNote'),
       clearOrgNote: spy('clearOrgNote'),
       requestMatchSignature: vi.fn((arenaId: string) => arenaId === 'arena1'),
@@ -82,6 +78,7 @@ function fakeServer() {
         broadcast: spy('clients.broadcast'),
         rename: spy('clients.rename'),
         identify: spy('clients.identify'),
+        setSwapped: vi.fn((id: string, on: boolean) => calls('setSwapped', id, on)),
         setKioskMode: spy('clients.setKioskMode'),
       },
     },
@@ -426,7 +423,6 @@ describe('mots de passe, inscription, pointage, espace formateurs', () => {
     const input = { competitionId: 'c1' };
     const cases: Array<[string, Record<string, unknown>]> = [
       ['setArenaPassword', { ...input, arenaId: 'arena1', password: '' }],
-      ['setArenaSwapped', { ...input, arenaId: 'arena1', swapped: true }],
       ['configureCheckin', { ...input, enabled: true }],
       ['configureTrainerSpace', { ...input, enabled: true }],
       ['configureRegistration', { ...input, enabled: true }],
@@ -482,23 +478,13 @@ describe('thèmes, kiosque, fond d’écran', () => {
     ]);
   });
 
-  it('inversion rouge/vert d’une piste (#2908)', async () => {
-    await invoke(ctx, 'setArenaSwapped', {
+  it('inversion rouge/vert d’un seul écran, sans journal', async () => {
+    await invoke(ctx, 'setRemoteClientSwapped', {
       competitionId: 'c1',
-      arenaId: 'arena2',
+      socketId: 's1',
       swapped: true,
     });
-    expect(fake.calls.mock.calls).toEqual([['setArenaSwapped', 'arena2', true]]);
-    await expect(
-      invoke(ctx, 'setArenaSwapped', { competitionId: 'c1', arenaId: 'arena9', swapped: false })
-    ).rejects.toMatchObject({ code: 'remote_refused' });
-    expect(
-      await refusal('setArenaSwapped', {
-        competitionId: 'c1',
-        arenaId: 'arena1',
-        swapped: 'yes',
-      })
-    ).toBe('invalid_input');
+    expect(fake.calls.mock.calls).toEqual([['setSwapped', 's1', true]]);
   });
 
   it('un thème invalide est refusé par le schéma', async () => {
@@ -729,5 +715,17 @@ describe('accès multi-points et message au webhook (ADR-0101, ADR-0102)', () =>
     expect(send).toHaveBeenCalledWith(input.url, input.text);
     ctx.remote!.admin!.sendWebhookMessage = async () => ({ success: false, error: 'invalid_url' });
     expect(await refusal('sendRemoteWebhookMessage', input)).toBe('invalid_url');
+  });
+});
+
+describe('setRemoteClientSwapped : documentation du contrat (ADR-0008)', () => {
+  it('docs/API_CONTRACT.md liste l’opération', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const doc = fs.readFileSync(
+      path.resolve(__dirname, '../../../../docs/API_CONTRACT.md'),
+      'utf8'
+    );
+    expect(doc).toContain('`setRemoteClientSwapped`');
   });
 });

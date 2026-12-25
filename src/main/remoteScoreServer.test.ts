@@ -1707,27 +1707,7 @@ describe('acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)',
   });
 });
 
-describe('inversion rouge/vert pilotée par le poste (#2908)', () => {
-  it('setArenaSwapped met à jour l’arène et diffuse swapped vers l’afficheur et la tablette', () => {
-    const srv = new RemoteScoreServer(mockDb as any, 8066);
-    srv.startSession('comp-1', 2, []);
-    const io = (srv as any).io;
-    io.emit.mockClear();
-
-    srv.setArenaSwapped('arena2', true);
-    expect(srv.getArena('arena2')?.swapped).toBe(true);
-    expect(io.to).toHaveBeenCalledWith('arena:arena2');
-    expect(io.emit).toHaveBeenCalledWith(
-      'arena:arena2:update',
-      expect.objectContaining({ arenaId: 'arena2', swapped: true })
-    );
-
-    srv.setArenaSwapped('2', false);
-    expect(srv.getArena('arena2')?.swapped).toBe(false);
-    expect(() => srv.setArenaSwapped('arena99', true)).toThrow(/introuvable/);
-    srv.stopSession();
-  });
-
+describe('inversion rouge/vert de la piste (tablette, afficheur)', () => {
   it('toggle_swap accepte un booléen explicite (tablette) ou bascule (afficheur)', () => {
     const srv = new RemoteScoreServer(mockDb as any, 8066);
     srv.startSession('comp-1', 1, []);
@@ -1747,5 +1727,25 @@ describe('inversion rouge/vert pilotée par le poste (#2908)', () => {
     (srv as any).handleArenaControl(sock, { arenaId: 'arena1', action: 'toggle_swap' });
     expect(srv.getArena('arena1')?.swapped).toBe(false);
     srv.stopSession();
+  });
+});
+
+describe('inversion rouge/vert d’un seul écran', () => {
+  it('commande envoyée à l’écran visé, mémorisée par screenId, piste inchangée', () => {
+    const srv = new RemoteScoreServer({} as any, 0);
+    const emit = vi.fn();
+    const to = vi.fn().mockReturnValue({ emit });
+    (srv as any).io = { to, emit: vi.fn() };
+    const registry = (srv as any).clients;
+    registry.clients.set('s1', { socketId: 's1', clientType: 'arena', screenId: 'scr1' });
+
+    registry.setSwapped('s1', true);
+    expect(to).toHaveBeenCalledWith('s1');
+    expect(emit).toHaveBeenCalledWith('server:command', { type: 'swap', swapped: true });
+    expect(registry.screenSwaps.has('scr1')).toBe(true);
+    expect(registry.clients.get('s1').swapped).toBe(true);
+
+    registry.setSwapped('s1', false);
+    expect(registry.screenSwaps.has('scr1')).toBe(false);
   });
 });

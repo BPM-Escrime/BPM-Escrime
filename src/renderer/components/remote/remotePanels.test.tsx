@@ -17,8 +17,6 @@ vi.mock('../../hooks/useTranslation', () => ({
 vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
 import { OrgNotePanel } from './OrgNotePanel';
 import { ConnectedScreensPanel } from './ConnectedScreensPanel';
-import { RemoteArenaGrid } from './RemoteArenaGrid';
-import type { RemoteScoreManagerCtx } from './remoteScoreManagerCtx';
 import { remoteElectron } from '../../testUtils/remoteBridge';
 
 let remote: Record<string, ReturnType<typeof vi.fn>>;
@@ -80,6 +78,23 @@ describe('ConnectedScreensPanel', () => {
     expect(screen.queryByText('Autre')).not.toBeInTheDocument();
     act(() => push([{ socketId: 'zzzzzzzz1', clientType: 'kiosk', label: 'Propre' }], 'c1'));
     expect(screen.getByText('Propre')).toBeInTheDocument();
+  });
+
+  it('inverse rouge/vert d’un seul écran (afficheur, pas kiosque)', async () => {
+    remote.setClientSwapped = vi.fn().mockResolvedValue({ success: true });
+    remote.getConnectedClients.mockResolvedValueOnce({
+      success: true,
+      clients: [
+        { socketId: 's1', clientType: 'arena', label: 'Piste', ip: '10.0.0.3' },
+        { socketId: 's2', clientType: 'kiosk', label: 'Hall', ip: '10.0.0.2' },
+      ],
+    });
+    (window as any).electronAPI = remoteElectron(remote);
+    render(<ConnectedScreensPanel competitionId="c1" isRemoteActive arenaCount={3} />);
+    const btn = await screen.findByLabelText('rsm.swap_colors_screen {"name":"Piste"}');
+    expect(screen.queryByLabelText('rsm.swap_colors_screen {"name":"Hall"}')).toBeNull();
+    fireEvent.click(btn);
+    await waitFor(() => expect(remote.setClientSwapped).toHaveBeenCalledWith('c1', 's1', true));
   });
 
   it('liste les écrans, renomme et envoie le mode kiosk', async () => {
@@ -147,65 +162,5 @@ describe('ConnectedScreensPanel', () => {
     await waitFor(() =>
       expect((screen.getByTitle('xiaomi.tablet_role') as HTMLSelectElement).value).toBe('kiosk')
     );
-  });
-});
-
-describe('RemoteArenaGrid', () => {
-  it('affiche le bouton d’inversion rouge/vert par piste et déclenche toggleArenaSwap (#2908)', () => {
-    const toggleArenaSwap = vi.fn().mockResolvedValue(undefined);
-    const ctx = {
-      arenaUrls: [
-        {
-          number: 1,
-          refereeUrl: 'http://x/arene1/arbitre',
-          displayUrl: 'http://x/arene1',
-          poolUrl: 'http://x/poule1',
-          matchOrderUrl: 'http://x/matchs1',
-          publicUrl: 'http://x/public1',
-          overlayUrl: 'http://x/overlay1',
-        },
-        {
-          number: 2,
-          refereeUrl: 'http://x/arene2/arbitre',
-          displayUrl: 'http://x/arene2',
-          poolUrl: 'http://x/poule2',
-          matchOrderUrl: 'http://x/matchs2',
-          publicUrl: 'http://x/public2',
-          overlayUrl: 'http://x/overlay2',
-        },
-      ],
-      arenaThemes: {},
-      arenaScreenTab: {},
-      t: (k: string, p?: Record<string, unknown>) => (p ? `${k} ${JSON.stringify(p)}` : k),
-      savedThemes: [],
-      setArenaScreenTab: vi.fn(),
-      handleArenaThemeChange: vi.fn(),
-      setThemeEditorScreenType: vi.fn(),
-      setThemeEditorTarget: vi.fn(),
-      handleClearArenaThemeOverride: vi.fn(),
-      handleClearArenaScreenTheme: vi.fn(),
-      handleArenaScreenThemeChange: vi.fn(),
-      copyToClipboard: vi.fn(),
-      copiedIndex: null,
-      setActiveQR: vi.fn(),
-      arenaPasswords: {},
-      setArenaPasswords: vi.fn(),
-      applyArenaPassword: vi.fn(),
-      arenaSwapped: { arena1: false, arena2: true },
-      toggleArenaSwap,
-    } as unknown as RemoteScoreManagerCtx;
-
-    render(<RemoteArenaGrid ctx={ctx} />);
-    const btn1 = screen.getByLabelText('rsm.swap_colors_strip {"number":1}');
-    const btn2 = screen.getByLabelText('rsm.swap_colors_strip {"number":2}');
-    expect(btn1).toHaveAttribute('aria-pressed', 'false');
-    expect(btn1.className).not.toContain('active');
-    expect(btn2).toHaveAttribute('aria-pressed', 'true');
-    expect(btn2.className).toContain('active');
-
-    fireEvent.click(btn1);
-    expect(toggleArenaSwap).toHaveBeenCalledWith(1);
-    fireEvent.click(btn2);
-    expect(toggleArenaSwap).toHaveBeenCalledWith(2);
   });
 });

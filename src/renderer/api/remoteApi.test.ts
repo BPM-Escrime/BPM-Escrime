@@ -120,7 +120,6 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['updateArenaTheme', () => api.updateArenaTheme('c1', 'arena1', 'custom', theme)],
   ['clearArenaThemeOverride', () => api.clearArenaThemeOverride('c1', 'arena1')],
   ['updateArenaScreenTheme', () => api.updateArenaScreenTheme('c1', 'arena1', 'public', theme)],
-  ['setArenaSwapped', () => api.setArenaSwapped('c1', 'arena1', true)],
   ['updateKioskViews', () => api.updateKioskViews('c1', { poules: true, final: false })],
   ['updateKioskTheme', () => api.updateKioskTheme('c1', { '--k-preset': 'neon' })],
   ['setWallpaper', () => api.setWallpaper('c1', 'data:image/png;base64,AAA')],
@@ -155,6 +154,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
     () => api.broadcastCommand('c1', { type: 'message', text: 'Pause', duration: 5000 }),
   ],
   ['renameClient', () => api.renameClient('c1', 's1', 'Entrée')],
+  ['setClientSwapped', () => api.setClientSwapped('c1', 's1', true)],
   ['identifyClient', () => api.identifyClient('c1', 's1')],
   ['setClientKioskMode', () => api.setClientKioskMode('c1', 's1', kiosk)],
   [

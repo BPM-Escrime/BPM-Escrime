@@ -1653,7 +1653,7 @@
     "error": "Erro",
     "set_pwd": "Definir palavra-passe",
     "swap_colors": "Trocar vermelho/verde",
-    "swap_colors_strip": "Trocar vermelho/verde para a pista {{number}}",
+    "swap_colors_screen": "Trocar vermelho/verde no ecrã {{name}}",
     "global_theme": "Tema global",
     "gt_all": "Todas as fontes",
     "gt_arena": "Visualização da pista",

@@ -7,7 +7,7 @@ import { TipButton } from '../Tooltip';
 import React from 'react';
 import { Icon } from '../common/Icon';
 import { CopyUrlLabel } from './CopyUrlLabel';
-import { ArrowLeftRight, Camera, LockOpen, Moon, Pencil, Smartphone, Sun, Zap } from 'lucide-react';
+import { Camera, LockOpen, Moon, Pencil, Smartphone, Sun, Zap } from 'lucide-react';
 // qrcode chargé à la demande (génération du QR uniquement à l'affichage)
 import type { RemoteScoreManagerCtx } from '../remote/remoteScoreManagerCtx';
 
@@ -33,8 +33,6 @@ export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
     arenaPasswords,
     setArenaPasswords,
     applyArenaPassword,
-    arenaSwapped,
-    toggleArenaSwap,
   } = ctx;
 
   return (
@@ -53,20 +51,10 @@ export function RemoteArenaGrid({ ctx }: { ctx: RemoteScoreManagerCtx }) {
           const filteredForScreen = savedThemes.filter(
             t => (t.targetType ?? 'arena') === screenTab
           );
-          const isSwapped = arenaSwapped[arenaId] ?? false;
           return (
             <div key={arena.number} className="arena-url-card">
               <div className="arena-url-header">
                 <strong>{t('rsm.strip_n', { number: arena.number })}</strong>
-                <TipButton
-                  tip={t('rsm.swap_colors')}
-                  aria-label={t('rsm.swap_colors_strip', { number: arena.number })}
-                  aria-pressed={isSwapped}
-                  className={`arena-theme-btn${isSwapped ? ' active' : ''}`}
-                  onClick={() => void toggleArenaSwap(arena.number)}
-                >
-                  <Icon icon={ArrowLeftRight} />
-                </TipButton>
               </div>
               {/* Onglets type d'écran */}
               <div className="remote-arena-grid-1">

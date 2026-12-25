@@ -317,8 +317,6 @@ export function createRemoteApi(client: BpmClient) {
       customTheme?: CustomTheme
     ) =>
       settle(() => c('setArenaScreenTheme', { competitionId, arenaId, targetType, customTheme })),
-    setArenaSwapped: (competitionId: string, arenaId: string, swapped: boolean) =>
-      settle(() => c('setArenaSwapped', { competitionId, arenaId, swapped })),
     updateKioskViews: (competitionId: string, views: Record<string, boolean>) =>
       settle(() => c('setKioskViews', { competitionId, views })),
     updateKioskTheme: (competitionId: string, variables: Record<string, string>) =>
@@ -355,6 +353,8 @@ export function createRemoteApi(client: BpmClient) {
       settle(() => c('broadcastClientCommand', { competitionId, command })),
     renameClient: (competitionId: string, socketId: string, label: string) =>
       settle(() => c('renameRemoteClient', { competitionId, socketId, label })),
+    setClientSwapped: (competitionId: string, socketId: string, swapped: boolean) =>
+      settle(() => c('setRemoteClientSwapped', { competitionId, socketId, swapped })),
     identifyClient: (competitionId: string, socketId: string) =>
       settle(() => c('identifyRemoteClient', { competitionId, socketId })),
     setClientKioskMode: (competitionId: string, socketId: string, config: KioskScreenConfig) =>
