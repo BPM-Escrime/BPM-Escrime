@@ -1,9 +1,10 @@
 # ADR-0118 : Épreuve répartie sur plusieurs journées
 
-- **Statut** : Acceptée (2026-12-25, validée sous la délégation de décision du mainteneur, avant le code)
+- **Statut** : Proposée — validée par le mainteneur le 2026-12-25, avant le code (« Valider et merger ») ;
+  acceptée au merge de la PR #3018. Les amendements ci-dessous prennent effet avec le lot de code.
 - **Date** : 2026-12-25
 - **Ticket** : #2703
-- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4, [ADR-0079](0079-plan-publie-journee.md) §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
+- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3 et §4, ADR-0070 §2, [ADR-0079](0079-plan-publie-journee.md) §1, §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
 - **Complète** : [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md), [ADR-0079](0079-plan-publie-journee.md), [ADR-0117](0117-archive-evenement-journees.md)
 
 ## Contexte
@@ -38,7 +39,8 @@ deux exports FIE.
    journée suivante. Les journées se suivent dans l'ordre des dates.
 4. **Planificateur** : un calcul par date, avec les pistes, heures, arbitres et indisponibilités de
    cette date ; seuls les tours de la date sont planifiés. Heure annoncée et versions publiées
-   restent par journée (ADR-0079).
+   restent par journée (ADR-0079). La fin d'une épreuve (estimée comme annoncée) est celle de sa
+   dernière journée : le retard sur la fin compare les deux sur cette journée.
 5. **Arbitres, pointage** : la fiche d'arbitre de l'épreuve n'a qu'un lien
    (`referees.day_referee_id`). Il suit la **date du jour** (sinon la première journée) : à
    l'ouverture d'une journée suivante, la fiche est reliée à l'arbitre de cette journée (même
@@ -51,14 +53,15 @@ deux exports FIE.
    si un tour déplacé est déjà commencé. Codes au catalogue (ADR-0009).
 8. **Archive d'événement** : exporter une journée d'une épreuve répartie emporte l'épreuve entière
    et **toutes** ses journées (la première comprise), avec leurs arbitres, plans et salles.
-9. **Alertes et heures annoncées** : une épreuve dont le tour suivant est sur une journée ultérieure
+9. **Alertes et heures annoncées** : début, fin des poules, début du tableau, finale et fin
+   viennent chacun de la journée où ils ont lieu. une épreuve dont le tour suivant est sur une journée ultérieure
    n'est pas « Bloquée » (`phase_settled`, ADR-0067 §4). `getAnnouncedSchedule` rend, par bloc,
    l'heure de la version publiée de la journée de ce bloc ; numéro et instant de version sont ceux
    de la journée du jour (ADR-0079 §3 et §9).
 10. **Salle** : l'ordre de l'ADR-0023 reste (salle de l'épreuve, puis de la journée, puis par
     défaut) ; seule la deuxième étape lit la journée du jour, sinon la première.
-11. **Suppression d'une journée** d'une épreuve répartie : refusée tant que la répartition la
-    désigne. Une panne de piste déclarée pour l'épreuve (ADR-0015) n'est pas datée : elle vaut pour
+11. **Suppression d'une journée** d'une épreuve répartie (la première comprise) : refusée tant que
+    l'épreuve est répartie sur elle. Une panne de piste déclarée pour l'épreuve (ADR-0015) n'est pas datée : elle vaut pour
     toutes ses journées jusqu'à sa levée.
 
 ## Options écartées
