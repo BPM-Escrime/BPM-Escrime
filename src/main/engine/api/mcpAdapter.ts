@@ -43,7 +43,8 @@ export function withoutDataUrls(value: unknown): unknown {
   if (Object.getPrototypeOf(value) !== Object.prototype) return value;
   return Object.fromEntries(
     Object.entries(value)
-      .filter(([, v]) => !isData(v))
+      // Liste faite de seuls fichiers : retirée aussi, une liste vide renvoyée les effacerait
+      .filter(([, v]) => !isData(v) && !(Array.isArray(v) && v.length > 0 && v.every(isData)))
       .map(([k, v]) => [k, withoutDataUrls(v)])
   );
 }

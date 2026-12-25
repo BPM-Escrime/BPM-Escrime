@@ -27,7 +27,13 @@ describe('outils MCP du lot 2 (#2689)', () => {
       .filter(t => t.annotations?.destructiveHint)
       .map(t => t.name);
     expect(destructive).toEqual(
-      expect.arrayContaining(['delete_club_exercise', 'remove_club_item', 'delete_club_loan'])
+      expect.arrayContaining([
+        'delete_club_exercise',
+        'remove_club_item',
+        'delete_club_loan',
+        'delete_club_category',
+        'delete_club_brand',
+      ])
     );
   });
 
@@ -35,7 +41,8 @@ describe('outils MCP du lot 2 (#2689)', () => {
     const when = new Date('2026-12-25');
     expect(
       withoutDataUrls([{ name: 'a', image: 'data:image/png;base64,AA', images: ['data:x'], when }])
-    ).toEqual([{ name: 'a', images: [], when }]);
+    ).toEqual([{ name: 'a', when }]);
+    expect(withoutDataUrls({ images: [] })).toEqual({ images: [] });
   });
 });
 
@@ -57,7 +64,7 @@ afterEach(() => db.close());
 
 d('matériel par l’agent sur base réelle (#2689)', () => {
   it('ajout puis lecture, sans la facture', async () => {
-    await run('add_club_item', {
+    const added = await run('add_club_item', {
       clubId,
       details: {
         name: 'Veste',
@@ -65,10 +72,28 @@ d('matériel par l’agent sur base réelle (#2689)', () => {
         invoicePdf: 'data:application/pdf;base64,AA==',
       },
     });
+    expect(added).not.toHaveProperty('invoicePdf');
     const items = await run('list_club_items', { clubId });
     expect(items).toHaveLength(1);
     expect(items[0].name).toBe('Veste');
     expect(items[0]).not.toHaveProperty('invoicePdf');
+  });
+
+  it('prêts : le nom de l’emprunteur, ni licence ni date de naissance ni photo', async () => {
+    const member = db.club.createMember(clubId, {
+      firstName: 'Ana',
+      lastName: 'Dupont',
+      license: '123456',
+      birthDate: '2012-03-04',
+    });
+    const item = await run('add_club_item', {
+      clubId,
+      details: { name: 'Masque', category: 'mask' },
+    });
+    await run('lend_club_item', { itemId: item.id, memberId: member.id });
+    const [loan] = await run('list_club_loans', { clubId });
+    expect(loan.memberName).toContain('Dupont');
+    expect(JSON.stringify(loan)).not.toMatch(/123456|2012-03-04|photo|license|birth/i);
   });
 
   it('inventaire verrouillé : écriture refusée', async () => {
