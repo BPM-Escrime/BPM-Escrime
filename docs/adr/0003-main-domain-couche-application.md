@@ -32,9 +32,8 @@ si un dossier `domain` en dépend.
   2. appelle des fonctions de `shared/domain` ;
   3. écrit (tables et journal) dans **une** transaction ;
   4. rend un résultat.
-
+  
   Elle ne contient pas la règle elle-même.
-
 - Le renommage se fait **en une seule PR**, sans changement de comportement. Les imports sont
   mis à jour mécaniquement.
 

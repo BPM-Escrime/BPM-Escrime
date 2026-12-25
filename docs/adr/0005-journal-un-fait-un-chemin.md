@@ -10,10 +10,10 @@ La migration 45 (#2023) crée le journal `competition_events`. Seules deux comma
 l'alimentent : `checkIn` et `recordScore` (MCP, `main/domain/sport.ts`). Or les mêmes faits
 s'écrivent aussi par d'autres chemins, qui ne journalisent rien.
 
-| Fait     | Chemin journalisé                                                         | Chemins non journalisés                                                                                       |
-| -------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Fait | Chemin journalisé | Chemins non journalisés |
+|---|---|---|
 | Pointage | `checkIn` : tout pointer ou tout dépointer (`useFencerManagement.ts:208`) | Clic sur un tireur : `db:updateFencer` (`useFencerManagement.ts:130`, `useCompetitionSessionSync.ts:233-241`) |
-| Score    | `recordScore` (MCP)                                                       | Écran (`session_state`), tablettes (`arenaControl`, `matchFinish`), Cyrano/OPP2 (`pisteHub`)                  |
+| Score | `recordScore` (MCP) | Écran (`session_state`), tablettes (`arenaControl`, `matchFinish`), Cyrano/OPP2 (`pisteHub`) |
 
 Conséquences actuelles :
 

@@ -100,7 +100,7 @@
   ne fige que les poules commencées. Sinon tailles de la formule (`poolSizeMax`, défaut 7) sur
   l'effectif (pointés s'il y en a au moins deux, sinon inscrits hors forfaits, exclus, abandons).
 - `estimatedEnd` = fin du dernier bloc de l'épreuve. Null : épreuve terminée, épreuve par équipes
-  (le planificateur ne modélise pas les relais), épreuve sans tireur.
+  (le planificateur ne modélise pas les relais), épreuve sans tireur. _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §4 : épreuve répartie : fin du dernier bloc de la dernière journée ; retard et pastilles se comptent sur elle.)_
 - Règles dans le domaine (`shared/domain/dayTimeline`, ADR-0002) : construction de l'entrée du
   planificateur à partir de faits lus par le moteur. Le moteur lit, le domaine décide.
 

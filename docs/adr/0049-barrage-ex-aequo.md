@@ -99,7 +99,7 @@
 **Journal et état** (ADR-0007, ADR-0017)
 
 - `BarrageGenerated` : `{ barrageId, phase, bar, places, fencerIds, matches: [{ matchId,
-fencerAId, fencerBId }], maxScore }` (`phase` : clé de la phase dont le classement est coupé ;
+  fencerAId, fencerBId }], maxScore }` (`phase` : clé de la phase dont le classement est coupé ;
   `bar` : rang de la barre ; `places` : places à attribuer).
 - `ScoreRecorded` et `ScoreCleared` gagnent le champ facultatif `barrageId` (comme `poolId`).
 - `BarrageCompleted` : `{ barrageId, order, drawn }` (`order` : identifiants dans l'ordre du

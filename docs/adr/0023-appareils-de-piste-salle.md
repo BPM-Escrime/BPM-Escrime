@@ -46,7 +46,7 @@ l'appareil.
 
 1. Par sa salle propre, `competitions.venue_id` : décision 2 de l'[ADR-0019](0019-plan-arene-salle.md),
    reprise ici.
-2. Sinon, par la salle de sa journée multi-épreuves (`event_days.venue_id`, qui existe déjà).
+2. Sinon, par la salle de sa journée multi-épreuves (`event_days.venue_id`, qui existe déjà). _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §10 : pour une épreuve répartie, la journée lue par la résolution de salle est celle du jour, sinon la première.)_
 3. Sinon, par la salle par défaut du poste.
 
 **L'organisation ne porte pas d'appareils**
@@ -76,7 +76,7 @@ avec le droit `remote:admin`, jamais servies sur le réseau, sauf au rôle `admi
 - `setStripDevice({ venueId, strip, device | null })` ;
 - `listStripDevices({ venueId })` ;
 - `getCompetitionStripDevices({ competitionId })` : appareils effectifs, salle résolue et pistes
-  manuelles déduites ; _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §10 : pour une épreuve répartie, la journée lue par la résolution de salle est celle du jour, sinon la première.)_
+  manuelles déduites ;
 - démarrage, arrêt, état et journal des pilotes Cyrano et OPP2 ;
 - `setCompetitionVenue({ competitionId, venueId | null })` (ADR-0019).
 
