@@ -115,6 +115,15 @@
         justify-content: flex-start;
         margin-bottom: 0.5rem;
       }
+      .toolbar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .toolbar a {
+        color: var(--slate-100);
+      }
+      .toolbar input,
       .toolbar select {
         max-width: 100%;
         min-width: 16rem;
@@ -269,6 +278,36 @@
         }
 
         let selectedId = '';
+        let query = '';
+        const fold = s =>
+          String(s)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+        // Masque les noms qui ne contiennent pas la saisie ; un seul restant : sa fiche s'ouvre
+        function filterFencers() {
+          const select = document.getElementById('fencer-select');
+          if (!select) return [];
+          const wanted = fold(query.trim());
+          const shown = [];
+          Array.from(select.options).forEach(o => {
+            const visible = !o.value || !wanted || fold(o.textContent).includes(wanted);
+            o.hidden = !visible;
+            o.disabled = !visible;
+            if (o.value && visible) shown.push(o.value);
+          });
+          return shown;
+        }
+        document.getElementById('app').addEventListener('input', e => {
+          if (!e.target || e.target.id !== 'fencer-search') return;
+          query = e.target.value;
+          const shown = filterFencers();
+          const only = query.trim() && shown.length === 1 ? shown[0] : '';
+          if (only && only !== selectedId && lastData) {
+            selectedId = only;
+            render(lastData);
+          }
+        });
         let lastData = null;
         // Cartes repliées (tours de tableau, poules), conservées entre deux rafraîchissements (#1858)
         const collapsed = new Set();
@@ -590,8 +629,20 @@
             : '';
           const people = participants(data);
           if (selectedId && !people.some(p => p.id === selectedId)) selectedId = '';
+          const fromDay = new URLSearchParams(window.location.search).get('from') === 'journee';
+          const typing = document.activeElement && document.activeElement.id === 'fencer-search';
           let html =
-            '<div class="toolbar"><select id="fencer-select" aria-label="' +
+            '<div class="toolbar">' +
+            (fromDay
+              ? '<a href="/journee">← ' + esc(tk('results.back_to_day')) + '</a>'
+              : '') +
+            '<input type="search" id="fencer-search" value="' +
+            esc(query) +
+            '" placeholder="' +
+            esc(tk('results.search_fencer')) +
+            '" aria-label="' +
+            esc(tk('results.search_fencer')) +
+            '" /><select id="fencer-select" aria-label="' +
             esc(tk('results.select_fencer')) +
             '">' +
             '<option value="">' +
@@ -673,6 +724,12 @@
             }
           }
           document.getElementById('app').innerHTML = html;
+          filterFencers();
+          if (typing) {
+            const input = document.getElementById('fencer-search');
+            input.focus();
+            input.setSelectionRange(query.length, query.length);
+          }
         }
 
         // Sélection d'un tireur : délégation (le select est recréé à chaque rendu)

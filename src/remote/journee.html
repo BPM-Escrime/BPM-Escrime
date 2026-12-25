@@ -80,6 +80,16 @@
         align-items: center;
         gap: 0.75rem;
       }
+      a.competition-row {
+        text-decoration: none;
+        color: inherit;
+        min-height: 2.75rem;
+      }
+      .competition-row .comp-stage {
+        font-size: 0.8rem;
+        color: var(--slate-400);
+        white-space: nowrap;
+      }
       .competition-row .comp-title {
         font-weight: 600;
         color: var(--slate-50);
@@ -111,7 +121,15 @@
     <script>
       const POLL_MS = 10000;
 
+      const tk = (key, params) => (window.T ? window.T(key, params) : key);
       const WEAPON_LABELS = { E: 'Épée', F: 'Fleuret', S: 'Sabre', L: 'Sabre Laser', C: 'Perso.' };
+
+      const STAGES = () => ({
+        waiting: tk('journee.stage_waiting'),
+        pools: tk('journee.stage_pools'),
+        tableau: tk('journee.stage_tableau'),
+        finished: tk('journee.stage_finished'),
+      });
 
       function esc(s) {
         return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -121,29 +139,32 @@
         if (!strips || strips.length === 0) return '';
         const cards = strips.map(s => {
           const busy = !s.free;
-          let statusText = 'Libre';
+          let statusText = esc(tk('journee.free'));
           if (!s.free) {
-            const prefix = s.kind === 'pool' ? 'Poule ' : 'Match ';
-            statusText = prefix + esc(s.number) + (s.competitionTitle ? ' · ' + esc(s.competitionTitle) : '');
+            const key = s.kind === 'pool' ? 'journee.pool_n' : 'journee.match_n';
+            statusText = esc(tk(key, { n: s.number })) + (s.competitionTitle ? ' · ' + esc(s.competitionTitle) : '');
           }
           return '<div class="strip-card' + (busy ? ' busy' : '') + '">'
-            + '<span class="strip-num">Piste ' + esc(s.strip) + '</span>'
+            + '<span class="strip-num">' + esc(tk('journee.strip_n', { n: s.strip })) + '</span>'
             + '<span class="strip-status">' + statusText + '</span>'
             + '</div>';
         }).join('');
-        return '<h2>Pistes</h2><div class="strips-grid">' + cards + '</div>';
+        return '<h2>' + esc(tk('journee.strips')) + '</h2><div class="strips-grid">' + cards + '</div>';
       }
 
       function renderCompetitions(competitions) {
         if (!competitions || competitions.length === 0) return '';
         const rows = competitions.map(c => {
           const weaponLabel = WEAPON_LABELS[c.weapon] || c.weapon || '—';
-          return '<div class="competition-row">'
+          const href = '/competition/' + encodeURIComponent(c.id) + '/results?from=journee';
+          const stage = c.stage ? '<span class="comp-stage">' + esc(STAGES()[c.stage]) + '</span>' : '';
+          return '<a class="competition-row" href="' + esc(href) + '">'
             + '<span class="comp-title">' + esc(c.title) + '</span>'
+            + stage
             + '<span class="comp-weapon">' + esc(weaponLabel) + '</span>'
-            + '</div>';
+            + '</a>';
         }).join('');
-        return '<h2>Épreuves</h2><div class="competitions-list">' + rows + '</div>';
+        return '<h2>' + esc(tk('journee.events')) + '</h2><div class="competitions-list">' + rows + '</div>';
       }
 
       async function refresh() {
@@ -153,7 +174,7 @@
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const data = await resp.json();
           if (!data.day) {
-            root.innerHTML = '<div class="no-day">Aucune journée multi-épreuves configurée pour ce serveur.</div>';
+            root.innerHTML = '<div class="no-day">' + esc(tk('journee.no_day')) + '</div>';
             return;
           }
           const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -162,14 +183,17 @@
           root.innerHTML = '<header><h1>' + esc(data.day.name) + '</h1><p>' + esc(data.day.date) + '</p></header>'
             + competitionsHtml
             + stripsHtml
-            + '<p class="refresh-time">Actualisé à ' + esc(now) + '</p>';
+            + '<p class="refresh-time">' + esc(tk('journee.updated_at', { time: now })) + '</p>';
         } catch (_e) {
-          root.innerHTML = '<div class="no-day">Erreur de chargement.</div>';
+          root.innerHTML = '<div class="no-day">' + esc(tk('journee.load_error')) + '</div>';
         }
       }
 
-      void refresh();
-      setInterval(() => void refresh(), POLL_MS);
+      const ready = window.initRemoteI18n ? window.initRemoteI18n() : Promise.resolve();
+      void ready.then(() => {
+        void refresh();
+        setInterval(() => void refresh(), POLL_MS);
+      });
     </script>
   </body>
 </html>

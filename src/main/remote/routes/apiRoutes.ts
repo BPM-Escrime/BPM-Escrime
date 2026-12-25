@@ -10,6 +10,7 @@ import type { CustomScoringConfig } from '../../../shared/types';
 import type { MatchRouteContext } from './matchRoutes';
 import { registerClubRoutes } from './clubRoutes';
 import { buildObsJson } from '../obsJson';
+import { competitionStage } from './resultsRoutes';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 
 /** État et opérations utilisés par l'API configuration / session / arènes / poules. */
@@ -385,6 +386,7 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
             id: cid,
             title: c?.title ?? cid,
             weapon: weapons[cid] ?? null,
+            stage: competitionStage(ctx.db, cid),
           };
         }) ?? [];
       res.json({ day, strips, competitions });

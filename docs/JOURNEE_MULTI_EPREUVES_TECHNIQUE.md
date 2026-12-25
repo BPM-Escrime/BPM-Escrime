@@ -138,7 +138,7 @@ Page d'affichage public accessible à `/journee` sur le serveur distant (sans se
 Affiche :
 
 - Nom et date de la journée.
-- Liste des épreuves rattachées (titre + arme).
+- Liste des épreuves rattachées (titre, arme, avancement : en attente, poules, tableau, terminée — `shared/domain/competition/publicStage`). Chaque épreuve ouvre sa page publique `/competition/:id/results`, avec retour au portail et recherche d'un tireur par nom (#2499).
 - Grille des pistes : libre ou occupée (poule/match + épreuve).
 
 Rafraîchissement automatique toutes les 10 s.
