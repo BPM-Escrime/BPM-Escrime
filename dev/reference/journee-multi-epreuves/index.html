@@ -3408,7 +3408,7 @@ et <code>stripHandover.ts</code> ; règles pures <code>src/shared/domain/plannin
 Affiche :</p>
 <ul>
 <li>Nom et date de la journée.</li>
-<li>Liste des épreuves rattachées (titre + arme).</li>
+<li>Liste des épreuves rattachées (titre, arme, avancement : en attente, poules, tableau, terminée — <code>shared/domain/competition/publicStage</code>). Chaque épreuve ouvre sa page publique <code>/competition/:id/results</code>, avec retour au portail et recherche d'un tireur par nom (#2499).</li>
 <li>Grille des pistes : libre ou occupée (poule/match + épreuve).</li>
 </ul>
 <p>Rafraîchissement automatique toutes les 10 s.</p>
