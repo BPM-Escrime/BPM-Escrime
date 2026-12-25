@@ -1,6 +1,6 @@
 # ADR-0085 — Les exercices du Mode Club appartiennent à un club (`club_exercises.club_id`, migration 62)
 
-- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872)
+- **Statut** : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872 ; amendée le 2026-12-25 par l'[ADR-0116](0116-club-exercices-materiel-mcp.md) : les exercices sont ouverts à l'agent MCP, validé par le mainteneur le même jour)
 - **Date** : 2026-12-16
 - **Tickets** : Mode Club #1872 (retours du 20/11, point 4) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md), soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -43,7 +43,7 @@ que dans le club où les exercices ont été créés ou importés.
 
 - Un club ne voit plus que ses exercices ; le même exercice peut exister dans deux clubs (copie).
 - La bibliothèque d'un club grossit à l'import de ses propres fichiers seulement.
-- Le MCP n'expose pas les exercices : aucun outil à changer. `docs/API_CONTRACT.md` régénéré.
+- Le MCP expose les exercices ([ADR-0116](0116-club-exercices-materiel-mcp.md)). _(Amendé le 2026-12-25 : remplace « Le MCP n'expose pas les exercices : aucun outil à changer. ».)_ `docs/API_CONTRACT.md` régénéré.
 - Coût : migration 62, `clubRepo`, `clubBackupRepo`, contrat, écrans (liste, éditeur, sélecteur du
   plan de séance), `docs/EXERCICES_CLUB.md`, `docs/MODE_CLUB_TECHNIQUE.md`.
 

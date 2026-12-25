@@ -603,6 +603,31 @@ d('Mode Club : tablettes, synchro et sauvegardes (port du poste)', () => {
   });
 });
 
+/** Seules opérations du club ouvertes à l'agent (docs/adr/0116) */
+const CLUB_MCP = [
+  'listClubExercises',
+  'createClubExercise',
+  'updateClubExerciseDetails',
+  'deleteClubExercise',
+  'listClubItems',
+  'addClubItem',
+  'addClubItemSeries',
+  'updateClubItemDetails',
+  'removeClubItem',
+  'listClubLoans',
+  'lendClubItem',
+  'returnClubLoan',
+  'deleteClubLoan',
+  'listClubCategories',
+  'createClubCategory',
+  'renameClubCategory',
+  'deleteClubCategory',
+  'listClubBrands',
+  'createClubBrand',
+  'renameClubBrand',
+  'deleteClubBrand',
+];
+
 describe('Mode Club : jamais sur le réseau (docs/adr/0022)', () => {
   const clubOps = (Object.keys(contract) as OperationName[]).filter(n =>
     operationPermissions(contract[n]).every(p => p.startsWith('club:'))
@@ -614,8 +639,9 @@ describe('Mode Club : jamais sur le réseau (docs/adr/0022)', () => {
     expect(clubOps).toContain('onClubSynced');
   });
 
-  it('aucune opération club:* n’a d’outil MCP', () => {
-    for (const n of clubOps) expect((contract[n] as { mcp?: unknown }).mcp).toBeUndefined();
+  it('outils MCP : les exercices et le matériel seulement (docs/adr/0116)', () => {
+    const exposed = clubOps.filter(n => (contract[n] as { mcp?: unknown }).mcp);
+    expect([...exposed].sort()).toEqual([...CLUB_MCP].sort());
   });
 });
 

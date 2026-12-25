@@ -31,6 +31,24 @@ export function mcpInputSchema(def: OperationDef): InputSchema {
   };
 }
 
+/**
+ * Résultat sans fichiers intégrés (photos, images d'exercice, facture PDF en `data:`) : ni
+ * donnée personnelle ni contenu lourd vers l'agent (docs/MCP.md). Le champ disparaît, il n'est
+ * pas remplacé : un agent ne peut pas renvoyer un texte de substitution à l'écriture.
+ */
+export function withoutDataUrls(value: unknown): unknown {
+  const isData = (v: unknown) => typeof v === 'string' && v.startsWith('data:');
+  if (Array.isArray(value)) return value.filter(v => !isData(v)).map(withoutDataUrls);
+  if (value === null || typeof value !== 'object') return value;
+  if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      // Liste faite de seuls fichiers : retirée aussi, une liste vide renvoyée les effacerait
+      .filter(([, v]) => !isData(v) && !(Array.isArray(v) && v.length > 0 && v.every(isData)))
+      .map(([k, v]) => [k, withoutDataUrls(v)])
+  );
+}
+
 /** Erreur du moteur → résultat `isError` de l'outil, « message (code) » comme le domaine */
 const asToolError = (e: unknown) => {
   const err = toApiError(e);
@@ -55,7 +73,7 @@ function buildTools() {
         annotations: { readOnlyHint: true },
         run: async (deps, args) => {
           try {
-            return await invoke(readDomain(deps), name, args);
+            return withoutDataUrls(await invoke(readDomain(deps), name, args));
           } catch (e) {
             throw asToolError(e);
           }
@@ -71,7 +89,7 @@ function buildTools() {
         },
         run: async (deps, args) => {
           try {
-            return await invoke(writeDomain(deps), name, args);
+            return withoutDataUrls(await invoke(writeDomain(deps), name, args));
           } catch (e) {
             throw asToolError(e);
           }

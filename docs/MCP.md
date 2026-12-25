@@ -203,6 +203,23 @@ Sans outil :
   `replaceSimulatedMatchEvents` (relevés de l'arène, simulation) ;
 - `registerFencers`, `registerReferees` : déjà couverts par `import_fencers` et `import_referees`.
 
+## Exercices et matériel du club (#2689, lot 2)
+
+Opérations du contrat exposées telles quelles. Lecture : `list_club_exercises`,
+`list_club_items`, `list_club_loans`, `list_club_categories`, `list_club_brands`. Écriture, sur
+autorisation : `create_club_exercise`, `update_club_exercise_details`, `delete_club_exercise`,
+`add_club_item`, `add_club_item_series`, `update_club_item_details`, `remove_club_item`,
+`lend_club_item`, `return_club_loan`, `delete_club_loan`, `create_club_category`,
+`rename_club_category`, `delete_club_category`, `create_club_brand`, `rename_club_brand`,
+`delete_club_brand`.
+
+Les fichiers intégrés (images, facture PDF) sont retirés des réponses. L'inventaire verrouillé
+refuse aussi les écritures de l'agent.
+
+Sans outil : `setClubInventoryLock` (le verrou protège contre les modifications),
+`getClubInventoryLock`, imports de fichiers (`importClubExercises`, `importClubItems`). Membres,
+entraîneurs, combats, synchronisation et sauvegardes : lots suivants.
+
 ## Séances du club (Mode Club, #1872)
 
 Mêmes dépôts que l'onglet Séances (`db.club`). Lecture : `list_clubs`, `list_club_sessions`,
@@ -244,11 +261,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (152)
+## Référence des outils (173)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (58)
+### En lecture (63)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -543,6 +560,50 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
+### `list_club_exercises` — Lister les exercices d’un club
+
+*lecture.* Bibliothèque d’exercices d’un club (propre à chaque club, ADR-0085).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+
+### `list_club_items` — Lister le matériel d’un club
+
+*lecture.* Matériel du club ; réformés inclus sauf includeRetired false.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `includeRetired` | boolean |  |  |
+
+### `list_club_loans` — Lister les prêts de matériel
+
+*lecture.* Prêts de matériel du club, les plus récents d’abord ; open : en cours ou rendus.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `memberId` | string |  | Identifiant du membre (listClubMembers) |
+| `itemId` | string |  | Identifiant du matériel (listClubItems) |
+| `open` | boolean |  |  |
+
+### `list_club_categories` — Lister les catégories de matériel
+
+*lecture.* Catégories de matériel créées par le club, triées par nom.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+
+### `list_club_brands` — Lister les marques de matériel
+
+*lecture.* Marques du catalogue du club, triées par nom.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+
 ### `get_competition_formula` — Lire la formule d’une épreuve
 
 *lecture.* Formule d’une épreuve : phases de la frise (clés pool-0, pool-1…, quest, tableau ; tableau qui suit un tableau arrêté : tableau-1…, docs/adr/0048), réglages, briques autorisées à chaque position (insertOptions[i] : avant la phase i ; dernier : en fin), origine, état standard / adapted / free et écarts au modèle, relevé de cohérence avec la catégorie.
@@ -722,7 +783,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (94)
+### En écriture, sur autorisation (110)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1281,6 +1342,152 @@ Aucun argument.
 | `comment` | string | oui |  |
 | `author` | string / null |  |  |
 | `matchLabel` | string / null |  |  |
+
+### `create_club_exercise` — Ajouter un exercice
+
+*écriture.* Ajoute un exercice à la bibliothèque du club.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `details` | object | oui |  |
+
+### `update_club_exercise_details` — Modifier un exercice
+
+*écriture, idempotent.* Modifie un exercice de la bibliothèque.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `exerciseId` | string | oui | Identifiant de l’exercice (listClubExercises) |
+| `details` | object | oui |  |
+
+### `delete_club_exercise` — Supprimer un exercice
+
+*⚠️ écriture, destructif.* Supprime un exercice de la bibliothèque.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `exerciseId` | string | oui | Identifiant de l’exercice (listClubExercises) |
+
+### `add_club_item` — Ajouter un matériel
+
+*écriture.* Ajoute une fiche de matériel (un modèle, en plusieurs exemplaires possibles).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `details` | object | oui |  |
+
+### `add_club_item_series` — Ajouter une série de matériels
+
+*écriture.* Ajoute count fiches « Nom-01 … » d’un exemplaire chacune, sans doublon de nom.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `details` | object | oui |  |
+| `count` | integer | oui |  |
+
+### `update_club_item_details` — Modifier un matériel
+
+*écriture, idempotent.* Modifie une fiche de matériel ; la quantité ne passe pas sous les exemplaires prêtés.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `itemId` | string | oui | Identifiant du matériel (listClubItems) |
+| `details` | object | oui |  |
+
+### `remove_club_item` — Supprimer un matériel
+
+*⚠️ écriture, destructif.* Supprime un matériel (refusé s’il est prêté) et l’historique de ses prêts rendus.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `itemId` | string | oui | Identifiant du matériel (listClubItems) |
+
+### `lend_club_item` — Prêter un matériel
+
+*écriture.* Prête des exemplaires d’un matériel à un membre, dans la limite des disponibles.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `itemId` | string | oui | Identifiant du matériel (listClubItems) |
+| `memberId` | string | oui | Identifiant du membre (listClubMembers) |
+| `quantity` | integer |  |  |
+| `dueDate` | string |  |  |
+| `conditionOut` | `new`, `good`, `worn`, `damaged`, `out_of_service` |  |  |
+| `notes` | string |  |  |
+
+### `return_club_loan` — Enregistrer le retour d’un prêt
+
+*écriture.* Enregistre le retour d’un prêt ; conditionIn devient l’état du matériel.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `loanId` | string | oui | Identifiant du prêt (listClubLoans) |
+| `returnedAt` | string |  |  |
+| `conditionIn` | `new`, `good`, `worn`, `damaged`, `out_of_service` |  |  |
+| `notes` | string |  |  |
+
+### `delete_club_loan` — Supprimer un prêt
+
+*⚠️ écriture, destructif.* Supprime un prêt rendu (correction de saisie) ; un prêt en cours se rend d’abord.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `loanId` | string | oui | Identifiant du prêt (listClubLoans) |
+
+### `create_club_category` — Créer une catégorie de matériel
+
+*écriture.* Crée une catégorie de matériel (nom unique dans le club, casse ignorée).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `name` | string | oui |  |
+
+### `rename_club_category` — Renommer une catégorie de matériel
+
+*écriture, idempotent.* Renomme une catégorie de matériel.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `categoryId` | string | oui | Identifiant de la catégorie de matériel (listClubCategories) |
+| `name` | string | oui |  |
+
+### `delete_club_category` — Supprimer une catégorie de matériel
+
+*⚠️ écriture, destructif.* Supprime une catégorie de matériel (refusé si des fiches l’utilisent).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `categoryId` | string | oui | Identifiant de la catégorie de matériel (listClubCategories) |
+
+### `create_club_brand` — Créer une marque de matériel
+
+*écriture.* Crée une marque du catalogue (nom unique dans le club).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `name` | string | oui |  |
+
+### `rename_club_brand` — Renommer une marque de matériel
+
+*écriture, idempotent.* Renomme une marque : les fiches qui la portent prennent le nouveau nom.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `brandId` | string | oui | Identifiant de la marque (listClubBrands) |
+| `name` | string | oui |  |
+
+### `delete_club_brand` — Supprimer une marque de matériel
+
+*⚠️ écriture, destructif.* Supprime une marque du catalogue (refusé si des fiches la portent).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `brandId` | string | oui | Identifiant de la marque (listClubBrands) |
 
 ### `apply_formula_template` — Appliquer un modèle de formule
 

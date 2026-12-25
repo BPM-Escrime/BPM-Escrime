@@ -144,6 +144,30 @@ describe('opérations du poste : pas d’outil MCP', () => {
       'getPublishedDayPlan',
       'listDayPlanVersions',
     ];
+    // Exercices et matériel du club, lecture et écriture (docs/adr/0116)
+    const CLUB_EXCEPTIONS = [
+      'listClubExercises',
+      'createClubExercise',
+      'updateClubExerciseDetails',
+      'deleteClubExercise',
+      'listClubItems',
+      'addClubItem',
+      'addClubItemSeries',
+      'updateClubItemDetails',
+      'removeClubItem',
+      'listClubLoans',
+      'lendClubItem',
+      'returnClubLoan',
+      'deleteClubLoan',
+      'listClubCategories',
+      'createClubCategory',
+      'renameClubCategory',
+      'deleteClubCategory',
+      'listClubBrands',
+      'createClubBrand',
+      'renameClubBrand',
+      'deleteClubBrand',
+    ];
     // En écriture, sur autorisation (--mcp-write) : présences et fenêtres datées, ni secret,
     // ni donnée personnelle, ni effet externe (docs/adr/0068 §3) ; déplacement d'un bloc et
     // publication du plan, planification par l'agent (docs/adr/0079 §3)
@@ -156,7 +180,9 @@ describe('opérations du poste : pas d’outil MCP', () => {
       'publishDayPlan',
     ];
     const exposed = localOps.filter(n => (contract[n] as { mcp?: unknown }).mcp);
-    expect([...exposed].sort()).toEqual([...READ_EXCEPTIONS, ...WRITE_EXCEPTIONS].sort());
+    expect([...exposed].sort()).toEqual(
+      [...READ_EXCEPTIONS, ...WRITE_EXCEPTIONS, ...CLUB_EXCEPTIONS].sort()
+    );
     for (const n of READ_EXCEPTIONS)
       expect(contract[n as keyof typeof contract].kind).toBe('query');
     for (const n of WRITE_EXCEPTIONS)
