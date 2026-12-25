@@ -263,7 +263,7 @@ describe('archive d’un événement', () => {
   it('une transaction : une ouverture qui échoue ne laisse rien', async () => {
     const { file } = await source();
     const post = await newDb();
-    // La dernière table copiée refuse : rien de ce qui précède ne doit rester
+    // Une table copiée en cours de route refuse : rien de ce qui précède ne doit rester
     run(
       post,
       `CREATE TRIGGER refuse BEFORE INSERT ON session_state BEGIN SELECT RAISE(ABORT, 'x'); END`
