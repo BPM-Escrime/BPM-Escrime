@@ -841,6 +841,8 @@ button.pv-pill {
 /* Titre + avertissements : se réduit sans déborder ; compteur jamais rogné (#1440) */
 .pool-prep-card-header {
   gap: 0.5rem;
+  /* Carte étroite : pistes et compteur passent sous le titre, sans le recouvrir */
+  flex-wrap: wrap;
 }
 .pool-prep-card-title {
   min-width: 0;
@@ -858,7 +860,8 @@ button.pv-pill {
   white-space: normal;
 }
 .pool-prep-card-meta {
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  margin-left: auto;
 }
 .pool-prep-card-title .pool-prep-conflict-warning {
   min-width: 0;
