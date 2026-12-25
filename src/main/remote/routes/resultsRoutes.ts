@@ -10,6 +10,7 @@ import { originFinalRanking, splitHistoryOf } from '../../../shared/domain/formu
 import { tableauStagesOf } from '../../../shared/domain/tableau/tableauStage';
 import { sessionAbandonLast, sessionLaterIds } from '../../engine/commands/directEntries';
 import type { RouteContext } from './context';
+import { publicStage, type PublicStage } from '../../../shared/domain/competition/publicStage';
 import { registerArtisticPublicRoute } from './artisticPublic';
 import { isoDay } from '../../../shared/utils/birthDate';
 import { matchCodeOf } from '../matchCodeLookup';
@@ -192,6 +193,22 @@ export function kioskFinalResults(
 }
 
 /** Résultats, tableau, historique d'entraînement et journal des matchs. */
+/** Avancement public d'une épreuve : état de la séance, sinon poules enregistrées (#2499) */
+export function competitionStage(db: RouteContext['db'], competitionId: string): PublicStage {
+  const state = db.getSessionState(competitionId) as SessionStateView | null;
+  const rounds = publicTableauRounds(sessionTableauMatches(state));
+  return publicStage({
+    pools: state?.pools?.length || db.getCompetitionPools(competitionId).length,
+    tableau: rounds.flatMap(r => r.matches),
+    results:
+      publicFinalResults(
+        state,
+        db.getFencersByCompetition(competitionId),
+        db.getCompetition(competitionId)
+      )?.length ?? 0,
+  });
+}
+
 export function registerResultsRoutes(ctx: RouteContext): void {
   registerArtisticPublicRoute(ctx);
   // API : données de résultats d'une compétition (classements de poules)
