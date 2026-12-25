@@ -207,6 +207,12 @@ Couverture : `src/main/mcp/mcpCoverage.test.ts` échoue pour toute opération du
 qui n'est ni exclue avec son motif, ni couverte par un outil écrit à la main (correspondance
 vérifiée : l'outil cité existe), ni dans la liste restant à traiter.
 
+## Journées et arbitres (#2689, lot 4)
+
+Lecture : `list_event_day_referees`, `list_busy_elsewhere`. Sur autorisation : créer et modifier
+une journée, y rattacher des épreuves, gérer, pointer et affecter ses arbitres, réserver une
+piste. Aucune suppression, aucune licence dans les réponses (ADR-0121).
+
 ## Pistes, appareils et écrans (#2689, lot 3)
 
 Lecture seule : `list_strip_devices`, `get_competition_strip_devices`, `get_opp2_status`,
@@ -272,11 +278,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (179)
+## Référence des outils (191)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (69)
+### En lecture (71)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -642,6 +648,22 @@ Aucun argument.
 | `federal` | object |  | En-tête fédéral de l’épreuve (import XML de l’extranet) : sert au classement des modèles |
 | `title` | string |  | Titre de l’épreuve (TitreLong) : le motif de championnat d’un modèle y est cherché après le champ « Championnat », qui vaut « FFE » dans les fichiers de l’extranet ; absent : titre de l’en-tête fédéral |
 
+### `list_event_day_referees` — Arbitres d’une journée
+
+*lecture.* Arbitres du groupe de la journée, avec leurs armes d’arbitrage.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+
+### `list_busy_elsewhere` — Arbitres occupés ailleurs dans la journée
+
+*lecture.* Arbitres de l’épreuve occupés dans une autre épreuve de la même journée, par identifiant d’arbitre de l’épreuve.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+
 ### `get_day_timeline` — Salle : état temporel de la journée
 
 *lecture.* Onglet Salle (docs/adr/0067) : par épreuve de la journée, phase, matchs saisis / total, horaire annoncé, fin estimée par le planificateur de journée recalé, pastille (terminée, rouge « blocage » avec ses motifs, grise « sans horaire »). Champ « plan » (docs/adr/0069) : pistes de la journée et leurs fenêtres d’indisponibilité, blocs par piste (poules, tours de tableau, commencés ou à venir), heures prévues des phases par épreuve, alertes (arbitres insuffisants, aucune piste), charge des arbitres par arme, repos entre deux tours. Champ « resources » (docs/adr/0111) : arbitres de la journée (nom court, club, état libre / en match / en pause / absent / tireur, matchs arbitrés, dernier passage) et pistes (libre, occupée, hors service, rencontre en cours ; sans principal : arbitres proposés pour assign_referee).
@@ -838,7 +860,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (110)
+### En écriture, sur autorisation (120)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1580,6 +1602,101 @@ Aucun argument.
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `create_event_day` — Créer une journée
+
+*écriture.* Crée une journée (nom, date, nombre de pistes ; sans pistes, celles de la salle ou de la salle par défaut).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `name` | string | oui |  |
+| `date` | string | oui | AAAA-MM-JJ |
+| `stripCount` | integer |  |  |
+| `venueId` | string / null |  |  |
+
+### `update_event_day_details` — Modifier une journée
+
+*écriture.* Modifie le nom, la date ou le nombre de pistes d’une journée ; null si elle n’existe pas.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `details` | object | oui |  |
+
+### `assign_competition_to_day` — Rattacher une épreuve à une journée
+
+*⚠️ écriture, destructif.* Rattache une épreuve à une journée (dayId null : la détache). Rattachement : arbitres de l’épreuve importés dans la journée puis reportés dans chaque épreuve.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `dayId` | string / null | oui |  |
+
+### `register_event_day_referee` — Ajouter un arbitre à la journée
+
+*écriture.* Ajoute un arbitre au groupe de la journée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `details` | object | oui |  |
+
+### `update_event_day_referee_details` — Modifier un arbitre de la journée
+
+*écriture.* Modifie un arbitre du groupe de la journée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `refereeId` | string | oui | Identifiant de l’arbitre de la journée (listEventDayReferees) |
+| `details` | object | oui |  |
+
+### `set_day_referee_check_in` — Pointer un arbitre de la journée
+
+*écriture.* Pointage unique d’un arbitre de la journée, recopié dans ses épreuves (docs/adr/0112) ; null : chaque épreuve pointe à part. Distinct des heures d’arrivée et de départ (setDayRefereePresence).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayRefereeId` | string | oui | Identifiant de l’arbitre de la journée (listEventDayReferees) |
+| `present` | boolean / null | oui |  |
+
+### `set_day_referee_competitions` — Choisir les épreuves d’un arbitre
+
+*⚠️ écriture, destructif.* Épreuves de la journée d’un arbitre (null : toutes). Refusé si une affectation est en cours dans une épreuve retirée ; une fiche avec historique y est gardée non pointée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayRefereeId` | string | oui | Identifiant de l’arbitre de la journée (listEventDayReferees) |
+| `competitionIds` | string[] / null | oui |  |
+
+### `assign_event_day_referees` — Affecter les arbitres de la journée
+
+*⚠️ écriture, destructif.* Affecte en une seule résolution les arbitres des poules des épreuves cochées d’une journée (neutralité de chaque épreuve ; un arbitre n’est jamais sur deux épreuves). dryRun : aperçu.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `competitionIds` | string[] | oui |  |
+| `replace` | boolean |  |  |
+| `lockedMatchIds` | string[] |  |  |
+| `dryRun` | boolean | oui |  |
+
+### `sync_event_day_referees` — Synchroniser les arbitres de la journée
+
+*⚠️ écriture, destructif.* Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+
+### `set_day_strip_rule` — Réserver une piste de la journée
+
+*écriture.* Réserve une piste (épreuves, poules, tableaux autorisés) ; null : réservation levée. false si la piste n’existe pas.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `dayId` | string | oui | Identifiant de la journée (listEventDays) |
+| `strip` | integer | oui |  |
+| `rule` | object / null | oui |  |
 
 ### `set_day_referee_presence` — Arrivée et départ d’un arbitre
 

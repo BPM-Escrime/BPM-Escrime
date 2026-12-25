@@ -414,10 +414,21 @@ export class EventDayRepo {
             weapons,
           });
           imported++;
-        } else if (dayRef.weapons.length > 0) {
-          const merged = parseWeapons([...dayRef.weapons, ...weapons].join(','));
-          if (merged.length !== dayRef.weapons.length) {
-            this.updateReferee(dayRef.id, { weapons: merged });
+        } else {
+          // Fiche d'épreuve pas encore liée : ce qu'elle sait et que la journée ignore est
+          // repris avant le report, qui sinon l'effacerait
+          const unlinked = g.rows.filter(r => !r.day_referee_id);
+          const missing: DayRefereeInput = {};
+          for (const k of ['club', 'license', 'category'] as const) {
+            const value = dayRef[k] ? undefined : unlinked.find(r => r[k])?.[k];
+            if (value) missing[k] = value;
+          }
+          if (dayRef.weapons.length > 0) {
+            const merged = parseWeapons([...dayRef.weapons, ...weapons].join(','));
+            if (merged.length !== dayRef.weapons.length) missing.weapons = merged;
+          }
+          if (Object.keys(missing).length > 0) {
+            this.updateReferee(dayRef.id, missing);
             updated++;
           }
         }

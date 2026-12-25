@@ -255,9 +255,11 @@ export const ThemeSchema = z.custom<CustomTheme>(isTheme, 'Thème d’écran inv
 // ─── Journée multi-épreuves ──────────────────────────────────────────────────
 
 const DayFields = {
-  name: Short,
-  /** AAAA-MM-JJ */
-  date: z.string().max(10),
+  name: Short.trim().min(1),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .describe('AAAA-MM-JJ'),
   stripCount: z.number().int().min(0).max(999).optional(),
 };
 
@@ -715,6 +717,7 @@ export const stationOperations = {
       'Crée une journée (nom, date, nombre de pistes ; sans pistes, celles de la salle ou de la salle par défaut).',
     input: z.object({ ...DayFields, venueId: VenueId.nullable().optional() }),
     output: z.custom<EventDay>(),
+    mcp: { name: 'create_event_day', title: 'Créer une journée' },
     permissions: ['station:admin'],
   }),
   updateEventDayDetails: command({
@@ -722,6 +725,7 @@ export const stationOperations = {
       'Modifie le nom, la date ou le nombre de pistes d’une journée ; null si elle n’existe pas.',
     input: z.object({ dayId: DayId, details: z.object(DayFields).partial() }),
     output: z.custom<EventDay | null>(),
+    mcp: { name: 'update_event_day_details', title: 'Modifier une journée' },
     permissions: ['station:admin'],
   }),
   deleteEventDay: command({
@@ -736,6 +740,11 @@ export const stationOperations = {
       'Rattache une épreuve à une journée (dayId null : la détache). Rattachement : arbitres de l’épreuve importés dans la journée puis reportés dans chaque épreuve.',
     input: z.object({ competitionId: CompetitionId, dayId: DayId.nullable() }),
     output: z.custom<DaySyncResult>(),
+    mcp: {
+      name: 'assign_competition_to_day',
+      title: 'Rattacher une épreuve à une journée',
+      destructive: true,
+    },
     permissions: ['station:admin'],
   }),
   getEventDayOverview: query({
@@ -748,18 +757,25 @@ export const stationOperations = {
     description: 'Arbitres du groupe de la journée, avec leurs armes d’arbitrage.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DayReferee[]>(),
+    mcp: { name: 'list_event_day_referees', title: 'Arbitres d’une journée', omit: ['license'] },
     permissions: ['station:admin'],
   }),
   registerEventDayReferee: command({
     description: 'Ajoute un arbitre au groupe de la journée.',
     input: z.object({ dayId: DayId, details: z.object(DayRefereeFields) }),
     output: z.custom<DayReferee>(),
+    mcp: {
+      name: 'register_event_day_referee',
+      title: 'Ajouter un arbitre à la journée',
+      omit: ['license'],
+    },
     permissions: ['station:admin'],
   }),
   updateEventDayRefereeDetails: command({
     description: 'Modifie un arbitre du groupe de la journée.',
     input: z.object({ refereeId: DayRefereeId, details: z.object(DayRefereeFields) }),
     output: Nothing,
+    mcp: { name: 'update_event_day_referee_details', title: 'Modifier un arbitre de la journée' },
     permissions: ['station:admin'],
   }),
   removeEventDayReferee: command({
@@ -773,6 +789,7 @@ export const stationOperations = {
       'Pointage unique d’un arbitre de la journée, recopié dans ses épreuves (docs/adr/0112) ; null : chaque épreuve pointe à part. Distinct des heures d’arrivée et de départ (setDayRefereePresence).',
     input: z.object({ dayRefereeId: DayRefereeId, present: z.boolean().nullable() }),
     output: z.object({ competitionIds: z.array(z.string()) }),
+    mcp: { name: 'set_day_referee_check_in', title: 'Pointer un arbitre de la journée' },
     permissions: ['station:admin'],
   }),
   setDayRefereeCompetitions: command({
@@ -783,6 +800,11 @@ export const stationOperations = {
       competitionIds: z.array(CompetitionId).max(100).nullable(),
     }),
     output: z.object({ competitionIds: z.array(z.string()).nullable() }),
+    mcp: {
+      name: 'set_day_referee_competitions',
+      title: 'Choisir les épreuves d’un arbitre',
+      destructive: true,
+    },
     permissions: ['station:admin'],
   }),
   assignEventDayReferees: command({
@@ -796,6 +818,11 @@ export const stationOperations = {
       dryRun: z.boolean(),
     }),
     output: z.custom<EventDayRefereesResult>(),
+    mcp: {
+      name: 'assign_event_day_referees',
+      title: 'Affecter les arbitres de la journée',
+      destructive: true,
+    },
     permissions: ['station:admin'],
   }),
   syncEventDayReferees: command({
@@ -803,6 +830,11 @@ export const stationOperations = {
       'Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DaySyncResult>(),
+    mcp: {
+      name: 'sync_event_day_referees',
+      title: 'Synchroniser les arbitres de la journée',
+      destructive: true,
+    },
     permissions: ['station:admin'],
   }),
   listBusyElsewhere: query({
@@ -810,6 +842,7 @@ export const stationOperations = {
       'Arbitres de l’épreuve occupés dans une autre épreuve de la même journée, par identifiant d’arbitre de l’épreuve.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.custom<Record<string, DayRefereeAssignment[]>>(),
+    mcp: { name: 'list_busy_elsewhere', title: 'Arbitres occupés ailleurs dans la journée' },
     permissions: ['station:admin'],
   }),
   getDayStripBoard: query({
@@ -861,6 +894,7 @@ export const stationOperations = {
       rule: StripRuleSchema.nullable(),
     }),
     output: z.boolean(),
+    mcp: { name: 'set_day_strip_rule', title: 'Réserver une piste de la journée' },
     permissions: ['station:admin'],
   }),
   setDayAutoAssign: command({
