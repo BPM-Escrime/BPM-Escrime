@@ -1,11 +1,12 @@
 # ADR-0120 : Bail par épreuve, précisions avant le lot 5 (postes, déconnexion, redémarrage)
 
-- **Statut** : Proposée — à valider par le mainteneur avant tout code ; acceptée au merge de la PR
+- **Statut** : Proposée — quatre choix validés par le mainteneur le 2026-12-25, avant le code ; acceptée
+  au merge de la PR #3020. Les amendements ci-dessous prennent effet avec le lot de code.
 - **Date** : 2026-12-25
 - **Ticket** : #2456
-- **Amendera, à son acceptation** : [ADR-0029](0029-multi-poste-roles-bail.md) (« Droits », « Comptes », « Bail par
+- **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) (« Droits », « Comptes », « Bail par
   épreuve », « Opérations du contrat », « Journal », « Sécurité du lien »),
-  [ADR-0054](0054-amendement-0029-rbac-granulaire.md) §3, §8 et §9
+  [ADR-0054](0054-amendement-0029-rbac-granulaire.md) §3, §5, §8 et §9
 
 ## Contexte
 
