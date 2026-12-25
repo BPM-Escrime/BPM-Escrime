@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Cartons des épreuves par équipes par le moteur (docs/adr/0028, lot C1) :
- * carton E (arène Sabre Laser), carton individuel d'un relais, annulation par le Directoire
- * technique, retrait d'une équipe (o.99.7.a), carton P (non-combativité, lot C4). Journal :
+ * carton E (arène Sabre Laser), carton individuel d'un relais, annulation (Directoire
+ * technique ; tablette : dernier carton), retrait d'une équipe (o.99.7.a), carton P (non-combativité, lot C4). Journal :
  * TeamCardGiven, RelayCardGiven, PassivityCardGiven, TeamCardCancelled, RelayCardCancelled,
  * TeamWithdrawn. Schémas des cartons du bloc « teams ».
  * Licensed under GPL-3.0

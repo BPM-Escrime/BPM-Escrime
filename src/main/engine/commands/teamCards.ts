@@ -2,7 +2,7 @@
  * BPM - Escrime - Cartons des épreuves par équipes par le moteur (docs/adr/0028, lot C1)
  * giveTeamCard (carton E, arène Sabre Laser), giveRelayCard (carton individuel d'un relais),
  * givePassivityCard (carton P, relais FIE, lot C4), cancelTeamCard / cancelRelayCard (Directoire
- * technique : écran, MCP), withdrawTeam (o.99.7.a).
+ * technique ; tablette : dernier carton), withdrawTeam (o.99.7.a).
  * Écritures de team_match_cards et team_bout_cards dans la transaction de la commande
  * (runCommand), identifiant et heure fournis ; journal TeamCardGiven, RelayCardGiven,
  * PassivityCardGiven, TeamCardCancelled, RelayCardCancelled, TeamWithdrawn. Aucun effet sur le
