@@ -133,6 +133,20 @@ describe('EventDayModal', () => {
     expect(screen.getByText('Aucun conflit.')).toBeInTheDocument();
   });
 
+  it('fenêtre ouverte : arbitres et pistes relus toutes les 10 s, pas la journée (ADR-0121)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+      await screen.findByText('Anne Martin');
+      const [referees, days] = [api.listReferees.mock.calls.length, api.list.mock.calls.length];
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(api.listReferees.mock.calls.length).toBeGreaterThan(referees);
+      expect(api.list.mock.calls.length).toBe(days);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('rattache une épreuve et reporte les arbitres', async () => {
     render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: /M17 Épée/ }));
