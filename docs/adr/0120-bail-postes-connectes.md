@@ -3,7 +3,7 @@
 - **Statut** : Proposée — à valider par le mainteneur avant tout code ; acceptée au merge de la PR
 - **Date** : 2026-12-25
 - **Ticket** : #2456
-- **Amendera, à son acceptation** : [ADR-0029](0029-multi-poste-roles-bail.md) (« Bail par
+- **Amendera, à son acceptation** : [ADR-0029](0029-multi-poste-roles-bail.md) (« Comptes », « Bail par
   épreuve », « Opérations du contrat », « Journal », « Sécurité du lien »),
   [ADR-0054](0054-amendement-0029-rbac-granulaire.md) §3, §8 et §9
 
@@ -42,7 +42,7 @@ L'ADR-0029 décide le bail, les rôles et les opérations ; la règle pure est �
    le login du titulaire. Ni la Vue DT, ni les juges, ni les téléphones d'arbitre.
 5. **Déconnecter** : opération nouvelle `disconnectStation { stationId }`. Les sessions du poste
    sont révoquées et ses baux deviennent **libres** ; le DT les reprend ou les transfère. Le compte
-   reste valable : pour l'écarter, on le désactive ou on change son mot de passe.
+   reste valable : pour l’écarter, on le supprime ou on change son mot de passe.
 6. **Redémarrage du serveur** : sessions et baux sont en mémoire, donc perdus. Le client revient au
    poste seul (ADR-0029) ; après une nouvelle connexion, le bail se prend normalement.
 7. **Traces** : prise forcée par transfert et déconnexion forcée entrent au journal de sécurité du
