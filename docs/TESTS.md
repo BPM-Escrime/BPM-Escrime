@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 289 | 2976 |
+| `src/main/` | 289 | 2977 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1653 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1129** | **9938** |
+| **Total** | **1129** | **9939** |
 
-Unitaires : 1099 fichiers, 9867 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7156,7 +7156,7 @@ Unitaires : 1099 fichiers, 9867 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/resultsRoutes.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/remote/routes/resultsRoutes.test.ts</code> — 5 tests</summary>
 
 - **publicTableauRounds (#1858)**
   - finale en premier, exempts exclus, score et vainqueur exposés
@@ -7165,6 +7165,8 @@ Unitaires : 1099 fichiers, 9867 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - expose le jour AAAA-MM-JJ enregistré (minuit UTC en base), sans décalage de fuseau
 - **routes du classement final : épreuve transmise**
   - page publique et kiosque : abandon classé dernier de la phase
+- **journal de piste : match de tableau**
+  - lit les événements sous l’id en base, pas sous l’id de l’arène
 
 </details>
 
