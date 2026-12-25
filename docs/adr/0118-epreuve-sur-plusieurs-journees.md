@@ -1,7 +1,9 @@
 # ADR-0118 : Épreuve répartie sur plusieurs journées
 
 - **Statut** : Proposée (2026-12-25) — à valider par le mainteneur avant tout code
+- **Date** : 2026-12-25
 - **Ticket** : #2703
+- **Amendera, à son acceptation** : ADR-0023 (salle), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4, [ADR-0079](0079-plan-publie-journee.md) §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
 - **Complète** : [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md), [ADR-0079](0079-plan-publie-journee.md), [ADR-0117](0117-archive-evenement-journees.md)
 
 ## Contexte
@@ -13,8 +15,11 @@ deux exports FIE.
 
 ## Décision
 
-1. **Une épreuve, plusieurs journées**, coupée à une frontière de tour : tour de poules (`pool:<n>`)
-   ou tour de tableau (`T<taille>`). Un tour n'est jamais à cheval sur la nuit (RG-J02).
+1. **Une épreuve, plusieurs journées**, coupée avant un tour de tableau (`T<taille>` ; le premier
+   tour du tableau = coupure entre poules et tableau). Un seul tour de poules est modélisé
+   (ADR-0067) : pas de coupure entre tours de poules dans ce lot. Un tour n'est jamais à cheval sur
+   la nuit (RG-J02). Le ticket parle de « frontière de phase » et laisse RG-J02 à trancher : couper
+   au tour, sans exception, est le choix **à valider**.
 2. **Stockage** : `competitions.event_day_id` reste la **première** journée (aucune donnée à
    reprendre). Table nouvelle, une ligne par journée suivante :
 
@@ -22,7 +27,7 @@ deux exports FIE.
    CREATE TABLE competition_day_splits (
      competition_id TEXT NOT NULL REFERENCES competitions(id) ON DELETE CASCADE,
      event_day_id   TEXT NOT NULL REFERENCES event_days(id) ON DELETE CASCADE,
-     from_round     TEXT NOT NULL,   -- premier tour de cette journée : pool:2, T16…
+     from_round     TEXT NOT NULL,   -- premier tour de cette journée : T64, T16…
      scratch_at     TEXT,            -- heure de reprise, au plus tôt
      PRIMARY KEY (competition_id, event_day_id)
    );
@@ -34,14 +39,22 @@ deux exports FIE.
 4. **Planificateur** : un calcul par date, avec les pistes, heures, arbitres et indisponibilités de
    cette date ; seuls les tours de la date sont planifiés. Heure annoncée et versions publiées
    restent par journée (ADR-0079).
-5. **Arbitres, pointage** : inchangés, par journée (ADR-0112, ADR-0114). L'affectation d'une journée
-   ne touche que les tours de cette journée.
+5. **Arbitres, pointage** : la fiche d'arbitre de l'épreuve n'a qu'un lien
+   (`referees.day_referee_id`). Il suit la journée travaillée : affecter ou pointer sur une journée
+   relie la fiche à l'arbitre de cette journée (même licence, sinon même nom) et recopie son
+   pointage. `assignEventDayReferees` accepte les journées suivantes et ne touche que leurs tours.
+   Amende ADR-0112 §2.
 6. **Un journal, un classement, un export** : rien ne change côté résultats.
 7. **Contrat** : commande `setCompetitionDaySplits { competitionId, splits }`, droit
    `station:admin`. Refus si le tour n'existe pas dans la formule, si les dates ne croissent pas ou
    si un tour déplacé est déjà commencé. Codes au catalogue (ADR-0009).
-8. **Archive d'événement** : exporter une journée emporte l'épreuve entière et les lignes de
-   répartition des journées choisies.
+8. **Archive d'événement** : exporter une journée d'une épreuve répartie emporte l'épreuve entière
+   et **toutes** ses journées (la première comprise), avec leurs arbitres, plans et salles.
+9. **Alertes et heures annoncées** : une épreuve dont le tour suivant est sur une journée ultérieure
+   n'est pas « Bloquée » (`phase_settled`, ADR-0067 §4). `getAnnouncedSchedule` réunit les versions
+   publiées de toutes les journées de l'épreuve (ADR-0079 §9).
+10. **Salle** : chaque journée a la sienne ; l'épreuve prend pistes et appareils de la salle de la
+    journée travaillée (la date du jour, sinon la première).
 
 ## Options écartées
 
