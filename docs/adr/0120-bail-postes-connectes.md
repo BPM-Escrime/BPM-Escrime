@@ -3,7 +3,7 @@
 - **Statut** : Proposée — à valider par le mainteneur avant tout code ; acceptée au merge de la PR
 - **Date** : 2026-12-25
 - **Ticket** : #2456
-- **Amendera, à son acceptation** : [ADR-0029](0029-multi-poste-roles-bail.md) (« Comptes », « Bail par
+- **Amendera, à son acceptation** : [ADR-0029](0029-multi-poste-roles-bail.md) (« Droits », « Comptes », « Bail par
   épreuve », « Opérations du contrat », « Journal », « Sécurité du lien »),
   [ADR-0054](0054-amendement-0029-rbac-granulaire.md) §3, §8 et §9
 
