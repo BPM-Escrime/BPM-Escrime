@@ -587,3 +587,17 @@ describe('salles : pilotes des appareils relus, comme à l’écran (ADR-0022, A
     expect(reload).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('accès du jury : jamais ouvert par l’agent (ADR-0022)', () => {
+  it('configure_artistic_jury_access ne rend aucun code', async () => {
+    const open = vi.fn(() => [{ judgeId: 'j', code: '1234' }]);
+    deps.ports = () =>
+      ({
+        remote: { juryAccess: () => ({ open, status: () => ({ enabled: false, judgeIds: [] }) }) },
+      }) as never;
+    const id = await competition();
+    const out = await ko('configure_artistic_jury_access', { competitionId: id, enabled: true });
+    expect(out).toMatch(/hors de portée|remote_not_running/);
+    expect(open).not.toHaveBeenCalled();
+  });
+});

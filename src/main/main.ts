@@ -66,6 +66,7 @@ import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
 import { invoke, invokeSync } from './engine/api/engine';
+import { ApiError } from '../shared/api/client';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
@@ -452,8 +453,10 @@ const mcpDeps: McpWriteDeps = {
     try {
       invokeSync({ db, remote: apiRemote }, 'stopRemoteServer', { competitionId });
       return true;
-    } catch {
-      return false;
+    } catch (e) {
+      // Seul « non démarré » veut dire « rien à arrêter » : une panne remonte à l'agent
+      if (e instanceof ApiError && e.code === 'remote_not_running') return false;
+      throw e;
     }
   },
   renderPdf: html => renderHtmlToPdfBuffer(html),
