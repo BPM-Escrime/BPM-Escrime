@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22) ; amendée le 2026-12-25 (§§ 1, 8 et question 3 : correction du dernier carton par l'arbitre, réglage désactivé par défaut ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22) ; amendée le 2026-12-25 (§§ 1, 8, 9 et question 3 : correction du dernier carton par l'arbitre, réglage désactivé par défaut ; validé par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
@@ -396,7 +396,8 @@ ticket, choisie par le mainteneur) :
   logiciel ne connaît aucun motif de carton E autre que la désignation tardive ;
 - **tablette** : ses boutons envoient toujours un `type` (`team_card`), ses cartons E ont donc
   un motif `null`, désignation tardive comprise. Conséquence assumée par le mainteneur : pas de
-  changement du protocole `/equipe{N}` pour ce motif (§ 8). Seul le bouton « Escalade » de l'écran (et le MCP
+  changement du protocole `/equipe{N}` pour ce motif (§ 8) _(Amendé le 2026-12-25, remplace
+  « pas de changement du protocole `/equipe{N}` »)_. Seul le bouton « Escalade » de l'écran (et le MCP
   sans `type`) pose `late_designation` ;
 - **escalade** : `determineTeamCardEscalation` compte tous les cartons E de l'équipe dans la
   rencontre, motif `null` compris (comportement inchangé, question 5) ;

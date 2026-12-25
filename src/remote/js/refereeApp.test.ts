@@ -534,6 +534,15 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     app.onCardCancelled({ matchId: 'm1', side: 'A', passivity: true, card: p });
     expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([[], [], 0, 0]);
 
+    // Entraînement, inchangé (ADR-0104 § 7) : retrait direct, sans demande au serveur
+    const sent = cancels().length;
+    app.isTrainingMode = true;
+    app.isModernFencing = false;
+    app.cardsA = ['red'];
+    app.scoreB = 5;
+    app.removeCardFromButton(config);
+    expect([app.cardsA, app.scoreB, cancels().length]).toEqual([[], 0, sent]);
+
     // Appui long réel sur le bouton de carton
     const asked = vi.fn();
     app.removeCardFromButton = asked;

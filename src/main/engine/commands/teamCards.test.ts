@@ -685,6 +685,16 @@ d('correction par la tablette (docs/adr/0028 § 1, amendé)', () => {
     await reject('cancelTeamCard', input(first.id), tablet()).toMatchObject({
       code: 'permission_denied',
     });
+    const raw = (
+      db as unknown as { db: { prepare(sql: string): { run(...p: unknown[]): unknown } } }
+    ).db;
+    const setStatus = (status: string) =>
+      raw.prepare('UPDATE team_matches SET status = ? WHERE id = ?').run(status, m.id);
+    setStatus('finished');
+    await reject('cancelTeamCard', input(last.id), tablet()).toMatchObject({
+      code: 'match_finished',
+    });
+    setStatus('in_progress');
     await call('cancelTeamCard', input(last.id), tablet());
     expect(db.teams.getTeamMatchCards(m.id).map(c => c.id)).toEqual([first.id]);
   });
