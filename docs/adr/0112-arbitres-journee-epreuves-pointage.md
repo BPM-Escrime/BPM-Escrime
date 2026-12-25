@@ -1,7 +1,6 @@
 # ADR-0112 — Journée : épreuves de chaque arbitre et pointage unique
 
-- **Statut** : Acceptée — texte validé par le mainteneur le 2026-12-24, avant le merge (« Oui » à
-  « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? ») ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
+- **Statut** : Acceptée — texte validé par le mainteneur le 2026-12-24, avant le merge (« Oui » à « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? ») ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-24
 - **Tickets** : #2497 (sous-issue de #2496), #2300 point 5
 - **S'appuie sur** : [ADR-0014](0014-affectation-arbitres-moteur-unique.md),

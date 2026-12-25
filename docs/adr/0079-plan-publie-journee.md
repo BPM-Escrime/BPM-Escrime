@@ -1,16 +1,6 @@
 # ADR-0079 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés, heure annoncée contre heure estimée
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
-  Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
-  l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
-  l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1 ;
-  précisions de l'ADR-0069 §1 et de l'[ADR-0070](0070-heure-prevue-par-match.md) §2 validées le
-  2026-12-15 après le contrôle ADR (§8).
-  _(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
-  `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
-  l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_
-  _(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet,
-  documents sans bloc, aperçu des modèles.)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788). Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1 ; précisions de l'ADR-0069 §1 et de l'[ADR-0070](0070-heure-prevue-par-match.md) §2 validées le 2026-12-15 après le contrôle ADR (§8). _(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_ _(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet, documents sans bloc, aperçu des modèles.)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§1, §3 et §9 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-14
 - **Tickets** : #2702, #2813 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),
@@ -43,6 +33,8 @@
 - **Retard** = estimée − annoncée : bloc à venir, sur le début ; bloc commencé, sur la fin ; tour,
   le plus grand de ses blocs ; épreuve, sur la fin. Un bloc absent de la version publiée est
   « non publié ».
+
+_(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §4 et §9, validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018) : épreuve répartie : les versions restent par journée ; la fin annoncée et la fin estimée d'une épreuve, donc son retard, sont celles de sa dernière journée.)_
 
 ### 2. Stockage : migration 60, sur le serveur (réponses 3 et 5, [ADR-0011](0011-migrations-schema-3-0.md))
 

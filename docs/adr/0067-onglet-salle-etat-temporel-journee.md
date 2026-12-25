@@ -1,22 +1,6 @@
 # ADR-0067 — Onglet « Salle » : état temporel des épreuves d'une journée, requête `getDayTimeline`, pastille rouge « blocage »
 
-- **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le
-  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code.
-  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
-  avant tout push : nom court d'un tireur
-  ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
-  lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
-  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2714 : poule commencée sur
-  plusieurs pistes, §3 — [ADR-0074](0074-poule-dedoublee.md) §6.)_
-  _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
-  tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir
-  « Amendements ».)_
-  _(Amendé le 2026-12-14, annoncé par l'[ADR-0079](0079-plan-publie-journee.md) §8 acceptée par le
-  mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ;
-  pastilles orange et
-  bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_
-  _(Amendé le 2026-12-24, validé par le mainteneur avant le code : sortie et données personnelles,
-  §2 — [ADR-0111](0111-vue-ressources-salle.md).)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
+- **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le mainteneur le 2026-12-11 (réponses ci-dessous), avant le code. _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701, avant tout push : nom court d'un tireur ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_ _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2714 : poule commencée sur plusieurs pistes, §3 — [ADR-0074](0074-poule-dedoublee.md) §6.)_ _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir « Amendements ».)_ _(Amendé le 2026-12-14, annoncé par l'[ADR-0079](0079-plan-publie-journee.md) §8 acceptée par le mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ; pastilles orange et bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_ _(Amendé le 2026-12-24, validé par le mainteneur avant le code : sortie et données personnelles, §2 — [ADR-0111](0111-vue-ressources-salle.md).)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§3 et §4 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)

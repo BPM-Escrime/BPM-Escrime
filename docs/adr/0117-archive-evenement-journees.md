@@ -1,7 +1,6 @@
 # ADR-0117 : Archive `.bpm` d'un événement (journées choisies)
 
-- **Statut** : Acceptée (2026-12-25, validée par le mainteneur avant le code ; précisée le même jour après contrôle — chorégraphies exclues,
-  salle par défaut emportée, indisponibilités gardées — sous la délégation de décision du mainteneur) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
+- **Statut** : Acceptée (2026-12-25, validée par le mainteneur avant le code ; précisée le même jour après contrôle — chorégraphies exclues, salle par défaut emportée, indisponibilités gardées — sous la délégation de décision du mainteneur) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (§2 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Ticket** : #2707
 - **Complète** : [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md), [ADR-0108](0108-archive-bpm-reglages-du-poste.md)
 

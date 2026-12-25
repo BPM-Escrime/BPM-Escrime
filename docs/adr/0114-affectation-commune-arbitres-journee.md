@@ -1,6 +1,6 @@
 # ADR-0114 — Arbitres d'une journée : résolution commune de plusieurs épreuves
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur avant le code) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur avant le code) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (Périmètre : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-24
 - **Tickets** : #2427 (suite de #1959)
 
