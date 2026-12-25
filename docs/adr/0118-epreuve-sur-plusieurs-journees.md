@@ -3,7 +3,7 @@
 - **Statut** : Proposée (2026-12-25) — à valider par le mainteneur avant tout code
 - **Date** : 2026-12-25
 - **Ticket** : #2703
-- **Amendera, à son acceptation** : ADR-0023 (salle), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4, [ADR-0079](0079-plan-publie-journee.md) §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
+- **Amendera, à son acceptation** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4, [ADR-0079](0079-plan-publie-journee.md) §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
 - **Complète** : [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md), [ADR-0079](0079-plan-publie-journee.md), [ADR-0117](0117-archive-evenement-journees.md)
 
 ## Contexte
@@ -40,10 +40,11 @@ deux exports FIE.
    cette date ; seuls les tours de la date sont planifiés. Heure annoncée et versions publiées
    restent par journée (ADR-0079).
 5. **Arbitres, pointage** : la fiche d'arbitre de l'épreuve n'a qu'un lien
-   (`referees.day_referee_id`). Il suit la journée travaillée : affecter ou pointer sur une journée
-   relie la fiche à l'arbitre de cette journée (même licence, sinon même nom) et recopie son
-   pointage. `assignEventDayReferees` accepte les journées suivantes et ne touche que leurs tours.
-   Amende ADR-0112 §2.
+   (`referees.day_referee_id`). Il suit la **date du jour** (sinon la première journée) : à
+   l'ouverture d'une journée suivante, la fiche est reliée à l'arbitre de cette journée (même
+   licence, sinon même nom) et reprend son pointage. Pointer d'avance une autre journée n'y touche
+   pas. Amende ADR-0112 §2. L'affectation commune (ADR-0114) ne couvre que les poules : elle reste
+   sur la première journée.
 6. **Un journal, un classement, un export** : rien ne change côté résultats.
 7. **Contrat** : commande `setCompetitionDaySplits { competitionId, splits }`, droit
    `station:admin`. Refus si le tour n'existe pas dans la formule, si les dates ne croissent pas ou
@@ -51,10 +52,14 @@ deux exports FIE.
 8. **Archive d'événement** : exporter une journée d'une épreuve répartie emporte l'épreuve entière
    et **toutes** ses journées (la première comprise), avec leurs arbitres, plans et salles.
 9. **Alertes et heures annoncées** : une épreuve dont le tour suivant est sur une journée ultérieure
-   n'est pas « Bloquée » (`phase_settled`, ADR-0067 §4). `getAnnouncedSchedule` réunit les versions
-   publiées de toutes les journées de l'épreuve (ADR-0079 §9).
-10. **Salle** : chaque journée a la sienne ; l'épreuve prend pistes et appareils de la salle de la
-    journée travaillée (la date du jour, sinon la première).
+   n'est pas « Bloquée » (`phase_settled`, ADR-0067 §4). `getAnnouncedSchedule` rend, par bloc,
+   l'heure de la version publiée de la journée de ce bloc ; numéro et instant de version sont ceux
+   de la journée du jour (ADR-0079 §3 et §9).
+10. **Salle** : l'ordre de l'ADR-0023 reste (salle de l'épreuve, puis de la journée, puis par
+    défaut) ; seule la deuxième étape lit la journée du jour, sinon la première.
+11. **Suppression d'une journée** d'une épreuve répartie : refusée tant que la répartition la
+    désigne. Une panne de piste déclarée pour l'épreuve (ADR-0015) n'est pas datée : elle vaut pour
+    toutes ses journées jusqu'à sa levée.
 
 ## Options écartées
 
