@@ -21,7 +21,7 @@
   `assign_competition_to_day`, `register_event_day_referee`, `update_event_day_referee_details`,
   `set_day_referee_check_in`, `set_day_referee_competitions`, `assign_event_day_referees`,
   `sync_event_day_referees`, `set_day_strip_rule`. Mêmes commandes que l'écran (ADR-0005). Celles
-  qui remplacent des affectations sont marquées destructives.
+  qui remplacent des affectations ou des fiches sont marquées destructives.
 - **Aucune licence vers l'agent** : retirée des réponses.
 - **Sans outil** : suppressions (`deleteEventDay`, `removeEventDayReferee`), pilotage en direct
   des pistes (`getDayStripBoard`, `assignDayStrip`, `setDayAutoAssign`). Toute autre opération
@@ -33,7 +33,8 @@
 
 - L'agent peut monter une journée et répartir ses arbitres.
 - Les noms et clubs des arbitres sont lisibles par l'agent.
-- Un écran ouvert sur la journée se relit à sa prochaine actualisation.
+- La fenêtre Journées ouverte relit arbitres et pistes toutes les 10 s ; nom, date et
+  rattachements à sa réouverture.
 
 ## Alternatives écartées
 

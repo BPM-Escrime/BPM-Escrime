@@ -13,6 +13,7 @@ import {
 } from '../../../shared/utils/eventDay';
 import { normalizeStripRule } from '../../../shared/domain/planning/stripRules';
 import { setDayRefereeCheckIn, setDayRefereeCompetitions } from './dayAttendance';
+import { CommandError } from './context';
 import { portOf, refuse, type StationHandler } from './stationSupport';
 import { getDayTimeline, getMatchSchedule } from './dayTimeline';
 
@@ -78,6 +79,9 @@ export const eventDayHandlers: { [N in EventDayOps]: StationHandler<N> } = {
   deleteEventDay: (ctx, { dayId }) => refuse(() => ctx.db.eventDays.deleteDay(dayId)),
   assignCompetitionToDay: (ctx, { competitionId, dayId }) =>
     refuse(() => {
+      if (dayId && !ctx.db.eventDays.getDay(dayId)) {
+        throw new CommandError('event_day_not_found', 'Journée multi-épreuves introuvable');
+      }
       ctx.db.eventDays.setCompetitionDay(competitionId, dayId);
       // Rattachement : arbitres de l'épreuve importés dans la journée, puis reportés partout
       return dayId ? importAndSyncDay(ctx.db, dayId) : { added: 0, updated: 0 };

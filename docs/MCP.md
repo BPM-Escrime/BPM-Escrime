@@ -1610,7 +1610,7 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `name` | string | oui |  |
-| `date` | string | oui |  |
+| `date` | string | oui | AAAA-MM-JJ |
 | `stripCount` | integer |  |  |
 | `venueId` | string / null |  |  |
 
@@ -1682,7 +1682,7 @@ Aucun argument.
 
 ### `sync_event_day_referees` — Synchroniser les arbitres de la journée
 
-*écriture.* Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.
+*⚠️ écriture, destructif.* Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

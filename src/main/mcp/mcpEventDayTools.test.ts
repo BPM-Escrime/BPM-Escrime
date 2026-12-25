@@ -42,4 +42,56 @@ describe('journée préparée par l’agent', () => {
       expect(names).not.toContain(n);
     }
   });
+
+  it('les écritures qui remplacent sont marquées destructives', () => {
+    for (const n of [
+      'assign_competition_to_day',
+      'set_day_referee_competitions',
+      'assign_event_day_referees',
+      'sync_event_day_referees',
+    ]) {
+      const tool = CONTRACT_MCP_TOOLS.write.find(t => t.name === n)!;
+      expect(tool.annotations.destructiveHint, n).toBe(true);
+    }
+  });
+
+  it('refus : journée inconnue sans écriture partielle, nom vide, date libre', async () => {
+    const competitionId = db.createCompetition({
+      title: 'Épée',
+      date: new Date('2026-12-26'),
+      weapon: 'E',
+      gender: 'M',
+      category: 'SEN',
+    } as never).id;
+    await expect(
+      run('assign_competition_to_day', { competitionId, dayId: 'inconnue' })
+    ).rejects.toThrow(/introuvable/);
+    expect(db.eventDays.getCompetitionDayId(competitionId)).toBeNull();
+    await expect(run('create_event_day', { name: ' ', date: '2026-12-26' })).rejects.toThrow();
+    await expect(run('create_event_day', { name: 'Open', date: 'demain' })).rejects.toThrow();
+  });
+
+  it('rattacher une épreuve garde licence et club de sa fiche', async () => {
+    const competitionId = db.createCompetition({
+      title: 'Épée',
+      date: new Date('2026-12-26'),
+      weapon: 'E',
+      gender: 'M',
+      category: 'SEN',
+    } as never).id;
+    db.createReferee(competitionId, {
+      name: 'Ana Roux',
+      license: '123',
+      club: 'CE',
+    } as never);
+    const day = await run('create_event_day', { name: 'Open', date: '2026-12-26' });
+    await run('register_event_day_referee', {
+      dayId: day.id,
+      details: { firstName: 'Ana', lastName: 'Roux' },
+    });
+    await run('assign_competition_to_day', { competitionId, dayId: day.id });
+    expect(db.getRefereesByCompetition(competitionId)).toMatchObject([
+      { license: '123', club: 'CE' },
+    ]);
+  });
 });

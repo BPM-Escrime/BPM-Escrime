@@ -255,9 +255,11 @@ export const ThemeSchema = z.custom<CustomTheme>(isTheme, 'Thème d’écran inv
 // ─── Journée multi-épreuves ──────────────────────────────────────────────────
 
 const DayFields = {
-  name: Short,
-  /** AAAA-MM-JJ */
-  date: z.string().max(10),
+  name: Short.trim().min(1),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .describe('AAAA-MM-JJ'),
   stripCount: z.number().int().min(0).max(999).optional(),
 };
 
@@ -828,7 +830,11 @@ export const stationOperations = {
       'Importe les arbitres des épreuves dans la journée puis reporte le groupe dans chaque épreuve selon son arme.',
     input: z.object({ dayId: DayId }),
     output: z.custom<DaySyncResult>(),
-    mcp: { name: 'sync_event_day_referees', title: 'Synchroniser les arbitres de la journée' },
+    mcp: {
+      name: 'sync_event_day_referees',
+      title: 'Synchroniser les arbitres de la journée',
+      destructive: true,
+    },
     permissions: ['station:admin'],
   }),
   listBusyElsewhere: query({
