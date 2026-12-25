@@ -124,6 +124,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getCompetitionBackupDir: 'station:admin',
   getCompetitionEvents: 'competition:read',
   getCompetitionFile: 'station:admin',
+  getEventFile: 'station:admin',
+  getEncryptedEventFile: 'station:admin',
   getCompetitionFormula: 'competition:read',
   getCompetitionState: 'competition:read',
   getCompetitionStats: 'competition:read',

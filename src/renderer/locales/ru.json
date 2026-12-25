@@ -3560,7 +3560,12 @@
     "assign_preview": "Предпросмотр",
     "assign_apply": "Назначить",
     "assign_done": "Судьи назначены",
-    "assign_line": "Пул {{pool}} ({{role}}): {{name}}"
+    "assign_line": "Пул {{pool}} ({{role}}): {{name}}",
+    "export_title": "Экспорт мероприятия",
+    "export_hint": "Дни, соревнования, судьи, расписание и залы в одном файле .bpm. Содержит персональные данные.",
+    "export_password": "Пароль (необязательно)",
+    "export_button": "Экспортировать файл",
+    "export_done": "Файл сохранён"
   },
   "organisation": {
     "all_done": "Завершено",

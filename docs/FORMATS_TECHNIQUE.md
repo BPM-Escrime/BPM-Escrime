@@ -348,6 +348,7 @@ Ces fichiers sont échangés par le contrat d'API en base64 : l'application ne m
 Copie d'une base SQLite réduite à une compétition (état d'avancement compris) ou à toute la base (« Enregistrer », sauvegardes automatiques). Le fichier est autonome (pas de journal `-wal`).
 
 - Ouverture : le fichier est copié à part et migré à la version courante ; l'original n'est pas modifié. Ses compétitions sont **fusionnées** dans la base active. Une compétition de même identifiant est remplacée : rouvrir un `.bpm` restaure l'état sauvegardé. Les réglages du poste (`app_settings`) ne sont jamais fusionnés : ceux du poste restent. Le Mode Club et les salles sont fusionnés. Le fichier d'une seule compétition ne contient ni les réglages ni le Mode Club ; une copie de toute la base les contient.
+- **Événement** (ADR-0116) : un `.bpm` des journées choisies (leurs épreuves, journal compris, arbitres, pointage, plan publié, indisponibilités, règles de pistes, salles utilisées), sans réglages ni Mode Club, marqué par la table `bpm_event_manifest`. À l'ouverture : épreuves et journées de même identifiant remplacées ; épreuves et arbitres de journée du poste absents du fichier gardés (même licence : la fiche du fichier) ; une salle déjà présente sur le poste est gardée telle quelle.
 - Extensions proposées à l'ouverture : `.bpm` et `.db`.
 - Un fichier qui n'a pas l'en-tête SQLite est refusé (« Ce fichier n'est pas une sauvegarde BPM - Escrime »).
 

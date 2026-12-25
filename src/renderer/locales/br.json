@@ -3560,7 +3560,12 @@
     "assign_preview": "Rakwelet",
     "assign_apply": "Lakaat",
     "assign_done": "Arbitred lakaet",
-    "assign_line": "Poulenn {{pool}} ({{role}}) : {{name}}"
+    "assign_line": "Poulenn {{pool}} ({{role}}) : {{name}}",
+    "export_title": "Ezporzhiañ an abadenn",
+    "export_hint": "Devezhioù, kevezadegoù, barnerien, steuñv ha salioù en ur restr .bpm. Roadennoù personel enni.",
+    "export_password": "Ger-tremen (diret)",
+    "export_button": "Ezporzhiañ ar restr",
+    "export_done": "Restr enrollet"
   },
   "organisation": {
     "all_done": "Echu",

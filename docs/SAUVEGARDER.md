@@ -61,6 +61,8 @@ Un message « Échec de la sauvegarde automatique » s'affiche. Le plus souvent,
 
 Un fichier `.bpm` contient une compétition entière : tireurs, poules, scores, tableau, état d'avancement. Faites-en un :
 
+Pour emporter un **événement** (le week-end préparé à la maison, ouvert en salle) : écran **Journée**, bloc **Exporter l'événement**, cochez les journées. Le fichier contient les épreuves, les arbitres, le plan et les salles utilisées ; un mot de passe le chiffre. Il s'ouvre par **Fichier → Ouvrir**.
+
 - **avant et après une journée de compétition** ;
 - avant une mise à jour de l'application ;
 - avant de changer d'ordinateur ou de nettoyer l'ancien.

@@ -3560,7 +3560,12 @@
     "assign_preview": "Anteprima",
     "assign_apply": "Assegna",
     "assign_done": "Arbitri assegnati",
-    "assign_line": "Girone {{pool}} ({{role}}): {{name}}"
+    "assign_line": "Girone {{pool}} ({{role}}): {{name}}",
+    "export_title": "Esporta l’evento",
+    "export_hint": "Giornate, gare, arbitri, programma e sale in un file .bpm. Contiene dati personali.",
+    "export_password": "Password (facoltativa)",
+    "export_button": "Esporta il file",
+    "export_done": "File salvato"
   },
   "organisation": {
     "all_done": "Terminato",

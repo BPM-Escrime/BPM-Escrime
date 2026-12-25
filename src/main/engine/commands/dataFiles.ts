@@ -177,6 +177,38 @@ const getEncryptedCompetitionFile: FileHandler<'getEncryptedCompetitionFile'> = 
   };
 };
 
+/** Fichier d'un événement (docs/adr/0116) : journées choisies, chiffré si un mot de passe */
+async function eventFile(ctx: CommandContext, dayIds: string[], password: string | null) {
+  if (password !== null && password.length < MIN_BPM_PASSWORD) {
+    throw new CommandError(
+      'weak_password',
+      `Mot de passe de ${MIN_BPM_PASSWORD} caractères minimum`
+    );
+  }
+  const days = [...new Set(dayIds)].map(id => {
+    const day = ctx.db.eventDays.getDay(id);
+    if (!day) throw new CommandError('event_day_not_found', 'Journée introuvable');
+    return day;
+  });
+  const plain = await withTempFile(ctx, 'export', async tmp => {
+    await ctx.db.exportEventDaysToFile(
+      days.map(d => d.id),
+      tmp
+    );
+    return fs.promises.readFile(tmp);
+  });
+  const content = password === null ? plain : await encryptBpmBuffer(plain, password);
+  return {
+    fileName: eventFileName(null, days.map(d => d.name).join(' '), 'bpm'),
+    content: content.toString('base64'),
+  };
+}
+
+const getEventFile: FileHandler<'getEventFile'> = (ctx, { dayIds }) => eventFile(ctx, dayIds, null);
+
+const getEncryptedEventFile: FileHandler<'getEncryptedEventFile'> = (ctx, { dayIds, password }) =>
+  eventFile(ctx, dayIds, password);
+
 const openCompetitionFile: FileHandler<'openCompetitionFile'> = async (
   ctx,
   { content, password }
@@ -283,6 +315,8 @@ export const dataFileHandlers = {
   listFederalFiles,
   getCompetitionFile,
   getEncryptedCompetitionFile,
+  getEventFile,
+  getEncryptedEventFile,
   openCompetitionFile,
   getFencersArchive,
   getFencerPhotosArchive,
