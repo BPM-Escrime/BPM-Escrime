@@ -1,4 +1,4 @@
-# ADR-0119 — L'agent MCP lit l'état des pistes, des appareils et des écrans connectés
+# ADR-0118 — L'agent MCP lit l'état des pistes, des appareils et des écrans connectés
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-25, avant le merge ; serveur d'entraînement refusé
   et champs des tireurs limités : choix délégué à l'agent par le mainteneur, même jour)
