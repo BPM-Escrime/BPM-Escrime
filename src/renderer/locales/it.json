@@ -1654,7 +1654,7 @@
     "error": "Errore",
     "set_pwd": "Imposta la password",
     "swap_colors": "Inverti rosso/verde",
-    "swap_colors_strip": "Inverti rosso/verde per la pedana {{number}}",
+    "swap_colors_screen": "Inverti rosso/verde sullo schermo {{name}}",
     "global_theme": "Tema globale",
     "gt_all": "Tutte le sorgenti",
     "gt_arena": "Schermo pedana",

@@ -99,7 +99,8 @@
     }
 
     // Scores (respecte l'inversion et le gaucher)
-    const aLeft = !!st.inversionEnabled !== !!st.leftHanded;
+    const viewInverted = !!(data.swapped ?? st.inversionEnabled) !== !!st.screenSwapped;
+    const aLeft = viewInverted !== !!(data.leftHanded ?? st.leftHanded);
     if (data.scoreA !== undefined) {
       ops.push({
         op: 'score',

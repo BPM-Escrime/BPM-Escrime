@@ -531,5 +531,6 @@ export const API_ROUTE_CONTEXT_KEYS = {
     'toPublicArena',
     'updateArenaScore',
     'notifyKioskData',
+    'resolveDbMatchId',
   ],
 } as const;

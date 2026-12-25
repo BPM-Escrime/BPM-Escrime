@@ -69,14 +69,6 @@ class RefereeApp extends RefereeAppBase {
     );
   }
 
-  // Appui long sur un bouton carton : P retire un carton de passivité (escrime olympique)
-  removeCardFromButton(config) {
-    // Carton enregistré : seul le Directoire technique l'annule (ADR-0104)
-    if (!this.isTrainingMode) return this.askCardCancel(config);
-    if (this.isModernFencing && config.cardType === 'white') this.removeLastPassivityCard();
-    else this.removeLastCard(config.fencer);
-  }
-
   // Retirer le dernier carton (appui long sur n'importe quel bouton carton)
   removeLastCard(fencer, given) {
     if (!this.currentMatch) return;
@@ -181,7 +173,16 @@ class RefereeApp extends RefereeAppBase {
   // Tireur A à gauche ? Inversion de vue (⇄) XOR gaucher en rouge (#1439) ; les couleurs des
   // cases suivent seulement l'inversion de vue : gauche = rouge sans inversion.
   _aOnLeft() {
-    return this.swapped !== !!this.leftyRed;
+    return this._viewSwapped() !== !!this.leftyRed;
+  }
+
+  setScreenSwapped(on) {
+    this.screenSwapped = on === true;
+    this.applySwapState();
+  }
+
+  _viewSwapped() {
+    return !!this.swapped !== !!this.screenSwapped;
   }
 
   _effectiveFencer(configFencer) {
@@ -189,14 +190,15 @@ class RefereeApp extends RefereeAppBase {
   }
 
   applySwapState() {
+    const inv = this._viewSwapped();
     const boxA = document.getElementById('fencer-a-box');
     const boxB = document.getElementById('fencer-b-box');
-    if (boxA) boxA.className = `fencer-box ${this.swapped ? 'green-side' : 'red-side'}`;
-    if (boxB) boxB.className = `fencer-box ${this.swapped ? 'red-side' : 'green-side'}`;
+    if (boxA) boxA.className = `fencer-box ${inv ? 'green-side' : 'red-side'}`;
+    if (boxB) boxB.className = `fencer-box ${inv ? 'red-side' : 'green-side'}`;
     const scoreA = document.getElementById('score-a');
     const scoreB = document.getElementById('score-b');
-    if (scoreA) scoreA.className = `score-display ${this.swapped ? 'green-score' : 'red-score'}`;
-    if (scoreB) scoreB.className = `score-display ${this.swapped ? 'red-score' : 'green-score'}`;
+    if (scoreA) scoreA.className = `score-display ${inv ? 'green-score' : 'red-score'}`;
+    if (scoreB) scoreB.className = `score-display ${inv ? 'red-score' : 'green-score'}`;
 
     if (this.currentMatch) {
       const aLeft = this._aOnLeft();

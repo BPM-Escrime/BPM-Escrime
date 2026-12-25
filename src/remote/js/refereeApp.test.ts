@@ -954,3 +954,24 @@ describe('zones du corps (ADR-0055, ADR-0058) : le clic passe par le vrai addSco
     expect(corps()).toEqual([]);
   });
 });
+
+describe('inversion de cette tablette seule, demandée par le poste', () => {
+  it('setScreenSwapped inverse la vue sans toucher à la piste', async () => {
+    const { dom, emittedData } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: {
+          swapped: boolean;
+          setScreenSwapped(on: boolean): void;
+          _aOnLeft(): boolean;
+        };
+      }
+    ).refereeApp;
+    const before = app._aOnLeft();
+    const sent = emittedData.length;
+    app.setScreenSwapped(true);
+    expect(app._aOnLeft()).toBe(!before);
+    expect(app.swapped).toBe(false);
+    expect(emittedData.length).toBe(sent);
+  });
+});

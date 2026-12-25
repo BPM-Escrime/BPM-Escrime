@@ -56,6 +56,7 @@ export interface SocketHandlersContext extends ArenaRulesContext {
   readonly kioskThemeVariables: S['kioskThemeVariables'];
   readonly peekNextMatch: S['peekNextMatch'];
   readonly screenLabels: S['screenLabels'];
+  readonly clients: S['clients'];
   readonly logDiag: S['logDiag'];
   readonly session: S['session'];
   readonly sessionBlackCardEnabled: S['sessionBlackCardEnabled'];
@@ -307,6 +308,7 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
         const now = new Date().toISOString();
         const screenId = data.screenId;
         const label = screenId ? ctx.screenLabels.get(screenId) : undefined;
+        const swapped = !!screenId && ctx.clients.screenSwaps.has(screenId);
         ctx.connectedClients.set(socket.id, {
           socketId: socket.id,
           clientType: data.clientType ?? 'arena',
@@ -317,7 +319,12 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
           lastSeen: now,
           label,
           screenId,
+          swapped,
         });
+        // Toujours envoyé : un écran resté inversé après redémarrage du serveur est rétabli
+        if (['arena', 'referee', 'public'].includes(data.clientType)) {
+          socket.emit('server:command', { type: 'swap', swapped });
+        }
         if (data.clientType === 'kiosk' && ctx.kioskThemeVariables) {
           socket.emit('server:command', {
             type: 'kiosk:theme',
@@ -563,6 +570,7 @@ export const SOCKET_HANDLERS_CONTEXT_KEYS = {
     'isTrainingMode',
     'kioskThemeVariables',
     'screenLabels',
+    'clients',
     'session',
     'sessionBlackCardEnabled',
     'sessionCardAnnounce',

@@ -40,6 +40,14 @@
   }
 
   const methods = {
+    // Appui long sur un bouton carton : entraînement, retrait direct (P : passivité, escrime
+    // olympique) ; match enregistré, correction confirmée
+    removeCardFromButton(config) {
+      if (!this.isTrainingMode) return this.askCardCancel(config);
+      if (this.isModernFencing && config.cardType === 'white') this.removeLastPassivityCard();
+      else this.removeLastCard(config.fencer);
+    },
+
     askCardCancel(config) {
       if (!this.cardCorrection) return this.showNotification(window.T('referee.card_cancel_dt'));
       if (!this.currentMatch || this.matchStatus === 'finished' || this.cyranoCardLocked()) return;

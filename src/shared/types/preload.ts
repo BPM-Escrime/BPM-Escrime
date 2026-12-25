@@ -319,6 +319,8 @@ export interface ConnectedClient {
   label?: string;
   screenId?: string;
   battery?: { level: number; charging: boolean; updatedAt: string };
+  /** Rouge/vert inversé sur cet écran seul */
+  swapped?: boolean;
 }
 
 export interface KioskScreenConfig {

@@ -195,6 +195,8 @@ Sur le poste : Paramètres → Affichage → **Vision des couleurs** et **Contra
 - **Écrans connectés** : liste des appareils (type, arène, adresse, batterie),
   identification à l'écran (l'écran clignote), renommage, commandes à distance
   ([TELECOMMANDE_TV.md](TELECOMMANDE_TV.md)).
+- **⇄ par écran** (Écrans connectés ; affichage, arbitre, public) : inverse rouge/vert
+  sur cet écran seul, depuis le poste. La piste et ses autres écrans ne changent pas.
 - **Appels DT** : notification à chaque 📣 d'une tablette (et à chaque carton noir) ;
   acquittement depuis l'application.
 - **Résultats** : chaque match terminé sur tablette met à jour la poule ou le tableau dans

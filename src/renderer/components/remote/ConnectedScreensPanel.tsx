@@ -10,7 +10,8 @@ import { ConnectedClient, KioskScreenConfig } from '../../../shared/types/preloa
 import { useTranslation } from '../../hooks/useTranslation';
 import { useToast } from '../Toast';
 import { Button } from '../common/Button';
-import { Battery, Plug } from 'lucide-react';
+import { TipButton } from '../Tooltip';
+import { ArrowLeftRight, Battery, Plug } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { ipcErrorText } from '../../services/ipcError';
 import {
@@ -181,6 +182,25 @@ export const ConnectedScreensPanel: React.FC<ConnectedScreensPanelProps> = React
                     </span>
                   )}
                   <div className="is-8afc24">
+                    {['arena', 'referee', 'public'].includes(client.clientType) && (
+                      <TipButton
+                        tip={t('rsm.swap_colors')}
+                        aria-label={t('rsm.swap_colors_screen', { name: clientLabel })}
+                        aria-pressed={!!client.swapped}
+                        className={`arena-theme-btn${client.swapped ? ' active' : ''}`}
+                        onClick={async () => {
+                          const res = await remote.setClientSwapped(
+                            competitionId,
+                            client.socketId,
+                            !client.swapped
+                          );
+                          if (!res.success)
+                            showToast(ipcErrorText(t, res, t('rsm.error')), 'error');
+                        }}
+                      >
+                        <Icon icon={ArrowLeftRight} />
+                      </TipButton>
+                    )}
                     <button
                       className="btn-secondary connected-screens-panel-1"
                       title={t('rsm.identify_title')}

@@ -1654,7 +1654,7 @@
     "error": "Erreur",
     "set_pwd": "Définir le mot de passe",
     "swap_colors": "Inverser rouge/vert",
-    "swap_colors_strip": "Inverser rouge/vert pour la piste {{number}}",
+    "swap_colors_screen": "Inverser rouge/vert sur l’écran {{name}}",
     "global_theme": "Thème global",
     "gt_all": "Toutes sources",
     "gt_arena": "Affichage piste",

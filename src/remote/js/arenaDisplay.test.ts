@@ -166,3 +166,30 @@ describe('ArenaDisplay : combat interrompu (docs/adr/0105)', () => {
     expect(label.hidden).toBe(true);
   });
 });
+
+describe('inversion de cet écran seul, demandée par le poste', () => {
+  it('change les scores affichés de côté, même après un nouveau rendu', () => {
+    const d = new ArenaDisplay() as unknown as Record<string, any>;
+    const a = document.getElementById('score-a')!;
+    const b = document.getElementById('score-b')!;
+    a.textContent = '4';
+    b.textContent = '2';
+    // Le rendu réécrit les scores du match en mémoire, périmés
+    d.updateMatchDisplay = () => {
+      a.textContent = '0';
+      b.textContent = '0';
+    };
+    for (const m of [
+      'applyInversionColors',
+      'updateCardsDisplay',
+      'updateNextMatchPanel',
+      'updatePhotoIntro',
+      'updateIdleNextMatchDisplay',
+    ]) {
+      d[m] = () => {};
+    }
+    d.setScreenSwapped(true);
+    expect([a.textContent, b.textContent]).toEqual(['2', '4']);
+    expect(d.viewInverted()).toBe(true);
+  });
+});

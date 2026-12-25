@@ -536,6 +536,7 @@ class RefereeAppBase {
         location.href = cmd.url;
         return;
       }
+      if (cmd.type === 'swap') return this.setScreenSwapped(cmd.swapped);
       if (cmd.type === 'ping') {
         this.socket.emit('client:pong');
         return;
@@ -1484,8 +1485,7 @@ class RefereeAppBase {
       isVoluntary: false,
     });
     // label = couleur affichée pour le tireur qui a quitté la piste
-    const exitColor =
-      fencer === 'A' ? (this.swapped ? 'Vert' : 'Rouge') : this.swapped ? 'Rouge' : 'Vert';
+    const exitColor = (fencer === 'A') !== this._viewSwapped() ? 'Rouge' : 'Vert';
     this.showNotification(window.T('referee.arena_exit_notif', { label: exitColor, points }));
     if (this.cardAnnounceEnabled) {
       const nameEl = document.getElementById(`fencer-${fencer.toLowerCase()}-name`);

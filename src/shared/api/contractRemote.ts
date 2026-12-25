@@ -477,17 +477,6 @@ export const remoteOperations = {
     output: Nothing,
     permissions: ['remote:admin'],
   }),
-  setArenaSwapped: command({
-    description:
-      'Inverse ou rétablit les couleurs rouge/vert d’une piste (afficheur et tablette synchronisés).',
-    input: z.object({
-      competitionId: CompetitionId,
-      arenaId: ArenaId,
-      swapped: z.boolean(),
-    }),
-    output: Nothing,
-    permissions: ['remote:admin'],
-  }),
   setKioskViews: command({
     description:
       'Vues affichées en rotation sur les kiosques (poules, classement, direct, suivants…).',
@@ -599,6 +588,13 @@ export const remoteOperations = {
       socketId: SocketId,
       label: z.string().max(200),
     }),
+    output: Nothing,
+    permissions: ['remote:admin'],
+  }),
+  setRemoteClientSwapped: command({
+    description:
+      'Inverse ou rétablit les couleurs rouge/vert d’un seul écran connecté (afficheur, tablette ou écran public), sans toucher à la piste.',
+    input: z.object({ competitionId: CompetitionId, socketId: SocketId, swapped: z.boolean() }),
     output: Nothing,
     permissions: ['remote:admin'],
   }),

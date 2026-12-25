@@ -105,3 +105,14 @@ describe('arenaClient.js', () => {
     expect(html).not.toContain("localStorage.getItem('bp_screen_id')");
   });
 });
+
+describe('commande swap', () => {
+  it('transmet l’inversion de cet écran', async () => {
+    const mod = (await import('./arenaClient.js')) as any;
+    const swap = vi.fn();
+    const ctx = { actions: { swap } };
+    const api = mod.default ?? mod;
+    expect(api.dispatchServerCommand({ type: 'swap', swapped: true }, ctx)).toBe(true);
+    expect(swap).toHaveBeenCalledWith(true);
+  });
+});
