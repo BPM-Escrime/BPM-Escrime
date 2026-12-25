@@ -3561,6 +3561,8 @@
     "assign_apply": "Assegna",
     "assign_done": "Arbitri assegnati",
     "assign_line": "Girone {{pool}} ({{role}}): {{name}}",
+    "replay_button": "Esporta per la riproduzione",
+    "replay_hint": "Giornata anonimizzata (senza nomi, società né data) per valutare il pianificatore",
     "export_title": "Esporta l’evento",
     "export_hint": "Giornate, gare, arbitri, programma e sale in un file .bpm. Contiene dati personali.",
     "export_password": "Password (facoltativa)",

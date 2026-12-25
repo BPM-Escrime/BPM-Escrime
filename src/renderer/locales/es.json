@@ -3561,6 +3561,8 @@
     "assign_apply": "Asignar",
     "assign_done": "Árbitros asignados",
     "assign_line": "Poule {{pool}} ({{role}}): {{name}}",
+    "replay_button": "Exportar para reproducción",
+    "replay_hint": "Jornada anonimizada (sin nombres, clubes ni fecha) para evaluar el planificador",
     "export_title": "Exportar el evento",
     "export_hint": "Jornadas, pruebas, árbitros, planificación y salas en un archivo .bpm. Contiene datos personales.",
     "export_password": "Contraseña (opcional)",

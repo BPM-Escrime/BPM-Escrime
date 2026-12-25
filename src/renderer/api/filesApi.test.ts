@@ -39,6 +39,7 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['openCompetitionFile (mot de passe)', () => api.openCompetitionFile(B64, 'motdepasse')],
   ['eventFile', () => api.eventFile(['d1'])],
   ['eventFile (chiffré)', () => api.eventFile(['d1'], 'motdepasse')],
+  ['dayReplayFile', () => api.dayReplayFile('d1')],
   ['fencersArchive', () => api.fencersArchive('c1')],
   ['importFencersArchive', () => api.importFencersArchive('c1', B64)],
   ['photosArchive', () => api.photosArchive('c1')],

@@ -159,6 +159,23 @@ d('archive d’un événement (docs/adr/0117)', () => {
   });
 });
 
+d('journée pour le rejeu (#2705)', () => {
+  it('getDayReplayFile : JSON anonymisé, fins de match lues au journal', async () => {
+    addFencer('Dupont', { club: 'Rennes' } as never);
+    const d = db.eventDays.createDay({ name: 'Open Dupont', date: '2026-12-12', stripCount: 2 });
+    db.eventDays.setCompetitionDay(competitionId, d.id);
+    const file = await run('getDayReplayFile', { dayId: d.id });
+    const json = Buffer.from(file.content, 'base64').toString('utf8');
+    expect(file.fileName).not.toContain('Dupont');
+    expect(json).not.toMatch(/Dupont|Rennes/);
+    expect(json).not.toContain(competitionId);
+    expect(JSON.parse(json)).toMatchObject({ version: 1, stripCount: 2, events: [] });
+    expect((await refusal(run('getDayReplayFile', { dayId: 'nope' }))).code).toBe(
+      'event_day_not_found'
+    );
+  });
+});
+
 d('archive de tireurs .bpf', () => {
   it('export puis réimport : mise à jour par licence, ajout sinon ; statut jamais importé', async () => {
     addFencer('Dupont', { license: '123', club: 'Rennes' } as never);

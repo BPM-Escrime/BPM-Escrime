@@ -24,6 +24,7 @@
     "package:mac-arm": "npm run build && electron-builder --mac --arm64",
     "package:linux": "npm run build && electron-builder --linux",
     "test": "vitest",
+    "replay:days": "vitest run src/shared/domain/dayTimeline/dayReplay.days.test.ts",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
     "bench": "vitest bench --run",

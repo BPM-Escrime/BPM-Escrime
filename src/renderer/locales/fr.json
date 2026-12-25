@@ -3561,6 +3561,8 @@
     "assign_apply": "Affecter",
     "assign_done": "Arbitres affectés",
     "assign_line": "Poule {{pool}} ({{role}}) : {{name}}",
+    "replay_button": "Exporter pour le rejeu",
+    "replay_hint": "Journée anonymisée (sans nom, club ni date) pour juger le planificateur",
     "export_title": "Exporter l’événement",
     "export_hint": "Journées, épreuves, arbitres, plan et salles dans un fichier .bpm. Contient des données personnelles.",
     "export_password": "Mot de passe (facultatif)",

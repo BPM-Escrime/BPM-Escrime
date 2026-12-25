@@ -37,6 +37,7 @@ import {
   photosToZip,
 } from '../../dataFileCodec';
 import { CommandError, type CommandContext } from './context';
+import { dayReplayOf } from './dayTimeline';
 import { getCompetitionOrThrow } from './competitions';
 import { refusing } from './refusal';
 import { portOf } from './stationSupport';
@@ -209,6 +210,16 @@ const getEventFile: FileHandler<'getEventFile'> = (ctx, { dayIds }) => eventFile
 const getEncryptedEventFile: FileHandler<'getEncryptedEventFile'> = (ctx, { dayIds, password }) =>
   eventFile(ctx, dayIds, password);
 
+const getDayReplayFile: FileHandler<'getDayReplayFile'> = (ctx, { dayId }) => {
+  const day = ctx.db.eventDays.getDay(dayId);
+  if (!day) throw new CommandError('event_day_not_found', 'Journée introuvable');
+  return {
+    // Nom fixe : celui de la journée pourrait porter un nom de personne ou de club
+    fileName: eventFileName(null, 'journee-rejeu', 'json'),
+    content: Buffer.from(JSON.stringify(dayReplayOf(ctx, day), null, 2)).toString('base64'),
+  };
+};
+
 const openCompetitionFile: FileHandler<'openCompetitionFile'> = async (
   ctx,
   { content, password }
@@ -316,6 +327,7 @@ export const dataFileHandlers = {
   getCompetitionFile,
   getEncryptedCompetitionFile,
   getEventFile,
+  getDayReplayFile,
   getEncryptedEventFile,
   openCompetitionFile,
   getFencersArchive,

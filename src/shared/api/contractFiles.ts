@@ -69,6 +69,13 @@ export const fileOperations = {
     output: z.custom<DataFile>(),
     permissions: ['station:admin'],
   }),
+  getDayReplayFile: query({
+    description:
+      'Journée anonymisée pour le rejeu du planificateur (#2705) : effectifs, formules, pistes, arbitres par arme, heure de fin de chaque match. Ni nom, ni club, ni licence, ni date réelle. Nom proposé et contenu JSON en base64.',
+    input: z.strictObject({ dayId: z.string().min(1) }),
+    output: z.custom<DataFile>(),
+    permissions: ['station:admin'],
+  }),
   openCompetitionFile: command({
     description:
       'Fusionne une sauvegarde .bpm (chiffrée ou non) dans la base du poste ; renvoie les épreuves importées. Archive chiffrée sans mot de passe : password_required ; mot de passe faux : wrong_password ; fichier illisible : invalid_file.',

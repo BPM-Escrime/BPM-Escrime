@@ -12,7 +12,7 @@ import type { DayLiveArena, DayStripBoard, DayTimeline } from '../../../shared/t
 import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
 import type { CommandContext, StationPort } from './context';
 import { invoke } from '../api/engine';
-import { getDayTimeline, getMatchSchedule } from './dayTimeline';
+import { dayReplayOf, getDayTimeline, getMatchSchedule } from './dayTimeline';
 import { writeSession } from './sport';
 import { assignPoolReferee } from './refereeing';
 import { syncDay } from './eventDay';
@@ -104,6 +104,26 @@ function settledPools(competitionId: string) {
     ],
   });
 }
+
+d('dayReplayOf (#2705)', () => {
+  it('fin de chaque match : sa première saisie au journal ; sans saisie, épreuve écartée', () => {
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 4 });
+    const comp = competition(day.id, 3);
+    settledPools(comp.id);
+    const stored = db.eventDays.getDay(day.id)!;
+    expect(dayReplayOf(ctx, stored).events).toEqual([]);
+    for (const matchId of ['m01', 'm02', 'm01'])
+      db.eventLog.append(
+        comp.id,
+        [{ type: 'ScoreRecorded', payload: { matchId } }] as never,
+        { source: 'station' } as never
+      );
+    const [event] = dayReplayOf(ctx, stored).events;
+    expect(event.id).toBe('e1');
+    expect(event.poolRounds[0]).toMatchObject({ number: 1, size: 3, strips: [1] });
+    expect(event.poolRounds[0].times).toHaveLength(2);
+  });
+});
 
 d('getDayTimeline', () => {
   it('journée inconnue : event_day_not_found', async () => {

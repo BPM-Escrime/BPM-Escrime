@@ -3561,6 +3561,8 @@
     "assign_apply": "編配",
     "assign_done": "裁判已編配",
     "assign_line": "小組 {{pool}}（{{role}}）：{{name}}",
+    "replay_button": "匯出供重演",
+    "replay_hint": "匿名化賽日（不含姓名、會所及日期），用於評估排程器",
     "export_title": "匯出賽事",
     "export_hint": "比賽日、項目、裁判、時間表及場地匯出至一個 .bpm 檔案。內含個人資料。",
     "export_password": "密碼（可不填）",
