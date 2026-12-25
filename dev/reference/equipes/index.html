@@ -3438,8 +3438,8 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
 <li>Cartons par le moteur (<a href="../../developpeurs/adr/0028-cartons-equipe-moteur/">ADR-0028</a>, lot C1) : commandes
   <code>giveRelayCard</code> (carton d'un tireur dans un relais : <code>reason</code>, type par l'escalade sur la
   rencontre, ou <code>type</code> imposé par l'appareil de piste), <code>giveTeamCard</code> (carton E, arène Sabre
-  Laser), <code>cancelRelayCard</code> / <code>cancelTeamCard</code> (Directoire technique : écran et MCP, jamais la
-  tablette ni l'appareil), <code>withdrawTeam</code> (abandon d'une équipe incomplète, o.99.7.a) ; outils
+  Laser), <code>cancelRelayCard</code> / <code>cancelTeamCard</code> (Directoire technique : écran et MCP ; tablette
+  pour le dernier carton si <code>cardCorrection</code>, jamais l'appareil), <code>withdrawTeam</code> (abandon d'une équipe incomplète, o.99.7.a) ; outils
   MCP du même nom en snake_case ; journal <code>RelayCardGiven</code>, <code>TeamCardGiven</code>,
   <code>RelayCardCancelled</code>, <code>TeamCardCancelled</code>, <code>TeamWithdrawn</code>. Le bloc <code>teams</code> rend les cartons
   (<code>bouts[].cards</code>, <code>teamCards</code>) et les équipes retirées (<code>withdrawn</code>). Un carton se donne sur le
