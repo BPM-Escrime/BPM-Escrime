@@ -51,8 +51,8 @@ async function start(extra: Partial<Parameters<typeof createStationServer>[0]> =
     runOverride: { enabled: true, port, useHttps: false },
     ...extra,
   });
-  await station.apply();
-  return `http://127.0.0.1:${port}`;
+  // Port réellement écouté : le demandé peut être pris (port suivant)
+  return (await station.apply()).url!;
 }
 
 const frame = (fields: object, file: Buffer) => {

@@ -87,8 +87,8 @@ async function startServer(extra: Partial<Parameters<typeof createStationServer>
     runOverride: { enabled: true, port, useHttps: false },
     ...extra,
   });
-  await station.apply();
-  at = `http://127.0.0.1:${port}`;
+  // Port réellement écouté : le demandé peut être pris (port suivant)
+  at = (await station.apply()).url!;
 }
 
 beforeEach(async () => {
@@ -349,12 +349,12 @@ d('route : montage et liste (ADR-0110 § 1, § 3, § 7)', () => {
       host: '127.0.0.1',
       reserve: new Set<number>(),
     });
-    await station.update({ enabled: true, port, useHttps: false });
-    const res = await fetch(`http://127.0.0.1:${port}/api/upload/openCompetitionFile`, {
+    const { url } = await station.update({ enabled: true, port, useHttps: false });
+    const res = await fetch(`${url}/api/upload/openCompetitionFile`, {
       method: 'POST',
       headers: {
         'content-type': 'application/octet-stream',
-        origin: `http://127.0.0.1:${port}`,
+        origin: url!,
         cookie,
       },
       body: body({}, Buffer.from('x')) as never,
