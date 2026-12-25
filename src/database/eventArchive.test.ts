@@ -247,4 +247,30 @@ describe('archive d’un événement', () => {
     expect(all(post, 'SELECT * FROM choreographies')).toEqual([]);
     expect(all(post, 'SELECT venue_id FROM event_days')).toEqual([{ venue_id: 'v1' }]);
   });
+
+  it('pointage des arbitres de journée repris tel quel', async () => {
+    const { db: origin, sat } = await source();
+    run(origin, 'UPDATE event_day_referees SET present = 1, competition_ids = ?', '["c1"]');
+    const file = path.join(dir, `event-${n++}.bpm`);
+    await origin.exportEventDaysToFile([sat.id], file);
+    const post = await newDb();
+    await post.mergeFromFile(file);
+    expect(all(post, 'SELECT present, competition_ids FROM event_day_referees')).toEqual([
+      { present: 1, competition_ids: '["c1"]' },
+    ]);
+  });
+
+  it('une transaction : une ouverture qui échoue ne laisse rien', async () => {
+    const { file } = await source();
+    const post = await newDb();
+    // La dernière table copiée refuse : rien de ce qui précède ne doit rester
+    run(
+      post,
+      `CREATE TRIGGER refuse BEFORE INSERT ON session_state BEGIN SELECT RAISE(ABORT, 'x'); END`
+    );
+    await expect(post.mergeFromFile(file)).rejects.toThrow();
+    expect(titles(post)).toEqual([]);
+    expect(names(post, 'event_days')).toEqual([]);
+    expect(names(post, 'venues')).toEqual([]);
+  });
 });
