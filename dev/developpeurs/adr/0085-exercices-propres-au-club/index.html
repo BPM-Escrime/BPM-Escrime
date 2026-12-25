@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0085--les-exercices-du-mode-club-appartiennent-à-un-club-club_exercisesclub_id-migration-62">ADR-0085 — Les exercices du Mode Club appartiennent à un club (<code>club_exercises.club_id</code>, migration 62)<a class="headerlink" href="#adr-0085--les-exercices-du-mode-club-appartiennent-à-un-club-club_exercisesclub_id-migration-62" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-16, validation déléguée par le mainteneur : « je t'autorise à valider les ADR », message du 2026-12-16 qui lance le traitement de #1872 ; amendée le 2026-12-25 par l'<a href="../0116-club-exercices-materiel-mcp/">ADR-0116</a> : les exercices sont ouverts à l'agent MCP, validé par le mainteneur le même jour)</li>
 <li><strong>Date</strong> : 2026-12-16</li>
 <li><strong>Tickets</strong> : Mode Club #1872 (retours du 20/11, point 4) ; complète <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>, soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
@@ -3091,7 +3091,7 @@ que dans le club où les exercices ont été créés ou importés.</p>
 <ul>
 <li>Un club ne voit plus que ses exercices ; le même exercice peut exister dans deux clubs (copie).</li>
 <li>La bibliothèque d'un club grossit à l'import de ses propres fichiers seulement.</li>
-<li>Le MCP n'expose pas les exercices : aucun outil à changer. <code>docs/API_CONTRACT.md</code> régénéré.</li>
+<li>Le MCP expose les exercices (<a href="../0116-club-exercices-materiel-mcp/">ADR-0116</a>). <em>(Amendé le 2026-12-25 : remplace « Le MCP n'expose pas les exercices : aucun outil à changer. ».)</em> <code>docs/API_CONTRACT.md</code> régénéré.</li>
 <li>Coût : migration 62, <code>clubRepo</code>, <code>clubBackupRepo</code>, contrat, écrans (liste, éditeur, sélecteur du
   plan de séance), <code>docs/EXERCICES_CLUB.md</code>, <code>docs/MODE_CLUB_TECHNIQUE.md</code>.</li>
 </ul>
