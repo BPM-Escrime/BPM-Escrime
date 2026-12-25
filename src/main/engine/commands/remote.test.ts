@@ -717,3 +717,15 @@ describe('accès multi-points et message au webhook (ADR-0101, ADR-0102)', () =>
     expect(await refusal('sendRemoteWebhookMessage', input)).toBe('invalid_url');
   });
 });
+
+describe('setRemoteClientSwapped : documentation du contrat (ADR-0008)', () => {
+  it('docs/API_CONTRACT.md liste l’opération', async () => {
+    const fs = await import('fs');
+    const path = await import('path');
+    const doc = fs.readFileSync(
+      path.resolve(__dirname, '../../../../docs/API_CONTRACT.md'),
+      'utf8'
+    );
+    expect(doc).toContain('`setRemoteClientSwapped`');
+  });
+});
