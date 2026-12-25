@@ -151,6 +151,10 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     arena.status = 'in_progress';
     cancel();
     expect(types()).toEqual([]);
+    expect(db.eventLog.getSince(competitionId).slice(-1)[0]).toMatchObject({
+      type: 'MatchCardCancelled',
+      source: 'tablet',
+    });
     expect(socket.emit.mock.calls.map(c => c[1].card?.type ?? null)).toEqual([
       null,
       null,

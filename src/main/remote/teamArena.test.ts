@@ -493,6 +493,26 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
   });
 
+  it('réglage activé par le serveur : état envoyé et rediffusé après annulation (§ 8)', async () => {
+    const { handlers } = await setup();
+    const io = (remote as unknown as { io: { emit: ReturnType<typeof vi.fn> } }).io;
+    const states = () =>
+      io.emit.mock.calls
+        .filter(c => c[0] === 'team_arena_state')
+        .map(c => c[1] as { cardCorrection: boolean; passivityCards: unknown[] });
+    const last = () => states()[states().length - 1];
+    handlers.team_passivity_card({ arenaId: '1' });
+    (remote as unknown as { session: unknown }).session = {
+      competitionId: fx.competitionId,
+      strips: [],
+    };
+    remote.updateCardCorrection(true);
+    expect(last()).toMatchObject({ cardCorrection: true });
+    expect(last().passivityCards).toHaveLength(1);
+    handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
+    expect(last().passivityCards).toEqual([]);
+  });
+
   it('team_card_cancel : tireur en piste du relais (ADR-0028 § 1)', async () => {
     const { handlers, errors } = await setup();
     handlers.team_fencer_card({ arenaId: '1', side: 'A', reason: 'fie_unarmed_arm' });
