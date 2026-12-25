@@ -8,7 +8,11 @@ import Database from 'better-sqlite3-multiple-ciphers';
 import * as path from 'path';
 import * as fs from 'fs';
 import { applyDatabaseKey, encryptPlainDatabaseFile, openDatabaseFile } from './encryption';
-import { keepOnlyCompetition, mergeAttachedDatabase } from './competitionArchive';
+import {
+  keepOnlyCompetition,
+  keepOnlyEventDays,
+  mergeAttachedDatabase,
+} from './competitionArchive';
 import { MigrationManager } from './migrations';
 import { SignatureRepo } from './repos/signatureRepo';
 import { SessionRepo } from './repos/sessionRepo';
@@ -890,6 +894,18 @@ export class DatabaseManager {
       // Fichier autonome (pas de -wal à côté)
       copy.pragma('journal_mode = DELETE');
       keepOnlyCompetition(copy, competitionId);
+      copy.exec('VACUUM');
+    } finally {
+      copy.close();
+    }
+  }
+
+  /** Exporte des journées, leurs épreuves et ce qui les fait tourner (docs/adr/0117) */
+  public async exportEventDaysToFile(dayIds: string[], filepath: string): Promise<void> {
+    const copy = this.openPlainCopy(filepath);
+    try {
+      copy.pragma('journal_mode = DELETE');
+      keepOnlyEventDays(copy, dayIds);
       copy.exec('VACUUM');
     } finally {
       copy.close();

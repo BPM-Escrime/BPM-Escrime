@@ -3560,7 +3560,12 @@
     "assign_preview": "Vista previa",
     "assign_apply": "Asignar",
     "assign_done": "Árbitros asignados",
-    "assign_line": "Poule {{pool}} ({{role}}): {{name}}"
+    "assign_line": "Poule {{pool}} ({{role}}): {{name}}",
+    "export_title": "Exportar el evento",
+    "export_hint": "Jornadas, pruebas, árbitros, planificación y salas en un archivo .bpm. Contiene datos personales.",
+    "export_password": "Contraseña (opcional)",
+    "export_button": "Exportar el archivo",
+    "export_done": "Archivo guardado"
   },
   "organisation": {
     "all_done": "Terminado",

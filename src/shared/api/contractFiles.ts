@@ -37,6 +37,8 @@ export interface DataFile {
   content: string;
 }
 
+const EventDayIds = z.array(z.string().min(1).max(100)).min(1).max(50);
+
 export const fileOperations = {
   // ── Sauvegarde .bpm d'une épreuve ──
   getCompetitionFile: query({
@@ -50,6 +52,20 @@ export const fileOperations = {
     description:
       'Archive .bpm chiffrée par mot de passe (AES-256-GCM, scrypt) d’une épreuve, ou de toute la base si `competitionId` est nul. Mot de passe de moins de 8 caractères : weak_password.',
     input: z.strictObject({ competitionId: CompetitionId.nullable(), password: Password }),
+    output: z.custom<DataFile>(),
+    permissions: ['station:admin'],
+  }),
+  getEventFile: query({
+    description:
+      'Sauvegarde .bpm d’un événement (docs/adr/0117) : journées choisies, leurs épreuves (journal compris), arbitres, plan et salles utilisées, sans réglages du poste ni Mode Club. Nom proposé et contenu base64 ; s’ouvre par openCompetitionFile.',
+    input: z.strictObject({ dayIds: EventDayIds }),
+    output: z.custom<DataFile>(),
+    permissions: ['station:admin'],
+  }),
+  getEncryptedEventFile: query({
+    description:
+      'Comme getEventFile, chiffrée par mot de passe (AES-256-GCM, scrypt). Mot de passe de moins de 8 caractères : weak_password.',
+    input: z.strictObject({ dayIds: EventDayIds, password: Password }),
     output: z.custom<DataFile>(),
     permissions: ['station:admin'],
   }),

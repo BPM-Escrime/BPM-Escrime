@@ -3560,7 +3560,12 @@
     "assign_preview": "Vista prèvia",
     "assign_apply": "Assigna",
     "assign_done": "Àrbitres assignats",
-    "assign_line": "Poule {{pool}} ({{role}}): {{name}}"
+    "assign_line": "Poule {{pool}} ({{role}}): {{name}}",
+    "export_title": "Exporta l’esdeveniment",
+    "export_hint": "Jornades, proves, àrbitres, planificació i sales en un fitxer .bpm. Conté dades personals.",
+    "export_password": "Contrasenya (opcional)",
+    "export_button": "Exporta el fitxer",
+    "export_done": "Fitxer desat"
   },
   "organisation": {
     "all_done": "Acabat",

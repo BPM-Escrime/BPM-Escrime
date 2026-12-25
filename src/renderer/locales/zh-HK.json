@@ -3560,7 +3560,12 @@
     "assign_preview": "預覽",
     "assign_apply": "編配",
     "assign_done": "裁判已編配",
-    "assign_line": "小組 {{pool}}（{{role}}）：{{name}}"
+    "assign_line": "小組 {{pool}}（{{role}}）：{{name}}",
+    "export_title": "匯出賽事",
+    "export_hint": "比賽日、項目、裁判、時間表及場地匯出至一個 .bpm 檔案。內含個人資料。",
+    "export_password": "密碼（可不填）",
+    "export_button": "匯出檔案",
+    "export_done": "檔案已儲存"
   },
   "organisation": {
     "all_done": "已完成",

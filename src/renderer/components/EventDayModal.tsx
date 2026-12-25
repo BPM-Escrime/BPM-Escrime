@@ -26,6 +26,7 @@ import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { EventDayRefereeAssign } from './EventDayRefereeAssign';
+import { EventArchiveExport } from './EventArchiveExport';
 import {
   DayRefereeBreaksPanel,
   DayStripWindowsPanel,
@@ -621,6 +622,8 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                   onAssigned={() => void loadDay()}
                 />
               )}
+
+              <EventArchiveExport key={`export-${selected.id}`} days={days} dayId={selected.id} />
 
               <h3>{t('eventDay.conflicts')}</h3>
               {conflicts.length === 0 ? (

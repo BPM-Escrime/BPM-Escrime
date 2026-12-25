@@ -12,6 +12,9 @@ type Db = Database.Database;
 
 const quote = (name: string) => `"${name.replace(/"/g, '""')}"`;
 
+/** « ?, ?, ? » pour une liste de paramètres */
+const marks = (values: readonly unknown[]) => values.map(() => '?').join(', ');
+
 const listTables = (db: Db, schema: string): string[] =>
   (
     db
@@ -82,6 +85,20 @@ const pruneForeignKeyViolations = (db: Db): void => {
   }
 };
 
+/** Tables propres à une journée (`event_day_id`), sans les arbitres */
+const DAY_TABLES = [
+  'event_day_unavailability',
+  'event_day_plan_versions',
+  'event_day_plan_pins',
+  'event_day_strip_rules',
+] as const;
+
+/** Données du Mode Club sans le préfixe `club_` (docs/adr/0027) */
+const CLUB_DOCUMENT_TABLES = ['choreographies', 'choreography_vocabularies'] as const;
+
+/** Table présente dans le seul fichier d'un événement (docs/adr/0117 § 1) */
+const EVENT_MANIFEST = 'bpm_event_manifest';
+
 /**
  * Supprime poules, matchs et signatures des autres compétitions : ces tables n'ont
  * pas de `competition_id`. Sans cela, le .bpm embarque les matchs des autres
@@ -89,21 +106,21 @@ const pruneForeignKeyViolations = (db: Db): void => {
  * Les matchs de tableau (`table_id` = compétition) sont conservés même sans tireur
  * (tours à venir, places vides) : ils font partie de l'état à restaurer.
  */
-const pruneUnownedRows = (db: Db, competitionId: string): void => {
+const pruneUnownedRows = (
+  db: Db,
+  competitionIds: readonly string[],
+  dayIds?: readonly string[]
+): void => {
   const tables = new Set(listTables(db, 'main'));
   const has = (...names: string[]) => names.every(n => tables.has(n));
   if (has('event_days', 'competitions')) {
-    // Journée multi-épreuves (#1714) : seule celle de la compétition gardée reste
-    const kept = 'SELECT event_day_id FROM competitions WHERE event_day_id IS NOT NULL';
-    if (has('event_day_unavailability')) {
-      db.exec(`DELETE FROM event_day_unavailability WHERE event_day_id NOT IN (${kept})`);
-    }
-    // Plan publié et blocs déplacés (docs/adr/0079) : suivent la journée
-    for (const t of ['event_day_plan_versions', 'event_day_plan_pins']) {
+    // Journées gardées : celles demandées, sinon celles des épreuves gardées (#1714) ; plan
+    // publié (docs/adr/0079), indisponibilités et règles de pistes les suivent
+    const kept = dayIds
+      ? dayIds.map(id => `'${id.replace(/'/g, "''")}'`).join(', ')
+      : 'SELECT event_day_id FROM competitions WHERE event_day_id IS NOT NULL';
+    for (const t of [...DAY_TABLES, 'event_day_referees']) {
       if (has(t)) db.exec(`DELETE FROM ${t} WHERE event_day_id NOT IN (${kept})`);
-    }
-    if (has('event_day_referees')) {
-      db.exec(`DELETE FROM event_day_referees WHERE event_day_id NOT IN (${kept})`);
     }
     db.exec(`DELETE FROM event_days WHERE id NOT IN (${kept})`);
   }
@@ -123,13 +140,13 @@ const pruneUnownedRows = (db: Db, competitionId: string): void => {
     const hasTableId = listColumns(db, 'main', 'matches').includes('table_id');
     db.prepare(
       `DELETE FROM matches WHERE NOT (
-         ${hasTableId ? 'COALESCE(table_id = ?, 0) OR' : ''}
+         ${hasTableId ? `COALESCE(table_id IN (${marks(competitionIds)}), 0) OR` : ''}
          COALESCE(pool_id IN (SELECT id FROM pools), 0)
          OR COALESCE(fencer_a_id IN (SELECT id FROM fencers), 0)
          OR COALESCE(fencer_b_id IN (SELECT id FROM fencers), 0)
          ${bracket}
        )`
-    ).run(...(hasTableId ? [competitionId] : []));
+    ).run(...(hasTableId ? competitionIds : []));
   }
   // Sans clé étrangère vers matches (ADR-0104) : le tireur dit à quelle épreuve est le carton
   if (has('match_cards', 'fencers')) {
@@ -141,26 +158,29 @@ const pruneUnownedRows = (db: Db, competitionId: string): void => {
 };
 
 /**
- * Réduit une copie de base à une seule compétition : supprime les autres
- * compétitions et toutes les lignes portant un autre `competition_id`, ainsi que les réglages
- * du poste et le Mode Club (docs/adr/0108 § 3).
+ * Retire d'une copie de base tout ce qui n'est pas des compétitions données : autres
+ * compétitions, lignes portant un autre `competition_id`, réglages du poste et Mode Club
+ * (docs/adr/0108 § 3). `dayIds` : journées gardées (défaut : celles des compétitions).
  */
-export function keepOnlyCompetition(db: Db, competitionId: string): void {
+function keepOnly(db: Db, competitionIds: readonly string[], dayIds?: readonly string[]): void {
+  const others = competitionIds.length ? `NOT IN (${marks(competitionIds)})` : 'IS NOT NULL';
   db.pragma('foreign_keys = ON');
   db.transaction(() => {
     db.pragma('defer_foreign_keys = ON');
     db.prepare(
       `DELETE FROM pool_signatures WHERE pool_id IN (
-         SELECT p.id FROM pools p JOIN phases ph ON p.phase_id = ph.id WHERE ph.competition_id != ?
+         SELECT p.id FROM pools p JOIN phases ph ON p.phase_id = ph.id WHERE ph.competition_id ${others}
        )`
-    ).run(competitionId);
+    ).run(...competitionIds);
     for (const table of listTables(db, 'main')) {
       if (table === 'competitions') continue;
       if (listColumns(db, 'main', table).includes('competition_id')) {
-        db.prepare(`DELETE FROM ${quote(table)} WHERE competition_id != ?`).run(competitionId);
+        db.prepare(`DELETE FROM ${quote(table)} WHERE competition_id ${others}`).run(
+          ...competitionIds
+        );
       }
     }
-    db.prepare('DELETE FROM competitions WHERE id != ?').run(competitionId);
+    db.prepare(`DELETE FROM competitions WHERE id ${others}`).run(...competitionIds);
     // Réglages du poste et Mode Club n'ont aucun lien avec l'épreuve : ils ne sortent pas
     // avec son fichier (docs/adr/0108 § 3). Pas de clé étrangère vers ces tables.
     for (const table of listTables(db, 'main')) {
@@ -168,9 +188,119 @@ export function keepOnlyCompetition(db: Db, competitionId: string): void {
         db.prepare(`DELETE FROM ${quote(table)}`).run();
       }
     }
-    pruneUnownedRows(db, competitionId);
+    pruneUnownedRows(db, competitionIds, dayIds);
     pruneForeignKeyViolations(db);
   })();
+}
+
+/** Copie réduite à une seule compétition (#1117) */
+export function keepOnlyCompetition(db: Db, competitionId: string): void {
+  keepOnly(db, [competitionId]);
+}
+
+/**
+ * Copie réduite aux journées données et à leurs épreuves, avec les seules salles qu'elles
+ * utilisent, et marquée comme fichier d'événement (docs/adr/0117 § 1, § 2)
+ */
+export function keepOnlyEventDays(db: Db, dayIds: readonly string[]): void {
+  const competitionIds = (
+    db
+      .prepare(`SELECT id FROM competitions WHERE event_day_id IN (${marks(dayIds)})`)
+      .all(...dayIds) as { id: string }[]
+  ).map(r => r.id);
+  // Journée sans salle désignée : celle par défaut, écrite pour voyager avec elle
+  db.prepare(
+    `UPDATE event_days SET venue_id = (SELECT id FROM venues WHERE is_default = 1)
+     WHERE venue_id IS NULL AND id IN (${marks(dayIds)})`
+  ).run(...dayIds);
+  keepOnly(db, competitionIds, dayIds);
+  db.transaction(() => {
+    // Chorégraphies du Mode Club (docs/adr/0027, 0117 § 2)
+    const present = new Set(listTables(db, 'main'));
+    for (const t of CLUB_DOCUMENT_TABLES) if (present.has(t)) db.exec(`DELETE FROM ${t}`);
+    const used = `SELECT venue_id FROM event_days WHERE venue_id IS NOT NULL
+      UNION SELECT venue_id FROM competitions WHERE venue_id IS NOT NULL`;
+    db.exec(`DELETE FROM venue_strips WHERE venue_id NOT IN (${used})`);
+    db.exec(`DELETE FROM venues WHERE id NOT IN (${used})`);
+    db.exec(
+      `CREATE TABLE ${EVENT_MANIFEST} (version INTEGER NOT NULL, event_day_id TEXT NOT NULL)`
+    );
+    const add = db.prepare(`INSERT INTO ${EVENT_MANIFEST} VALUES (1, ?)`);
+    for (const id of dayIds) add.run(id);
+  })();
+}
+
+/**
+ * Règles d'ouverture d'un fichier d'événement (docs/adr/0117 § 4), autour de la copie : salles
+ * du poste gardées, journées remplacées, arbitres de journée du poste gardés sauf même licence.
+ */
+function eventMergeRules(db: Db, schema: string) {
+  const days = `(SELECT event_day_id FROM ${schema}.${EVENT_MANIFEST})`;
+  const venues = new Set(
+    (db.prepare('SELECT id FROM main.venues').all() as { id: string }[]).map(r => r.id)
+  );
+  const hasDefault = !!db.prepare('SELECT 1 FROM main.venues WHERE is_default = 1').get();
+  const local = db
+    .prepare(
+      `SELECT * FROM main.event_day_referees WHERE event_day_id IN ${days}
+         AND id NOT IN (SELECT id FROM ${schema}.event_day_referees)`
+    )
+    .all() as Array<Record<string, unknown>>;
+  const sameLicense = db.prepare(
+    `SELECT id FROM ${schema}.event_day_referees
+     WHERE event_day_id = ? AND license = ? AND license != ''`
+  );
+  // Arbitres du poste gardés (sans jumeau par licence) : leurs indisponibilités le sont aussi
+  const kept = local.filter(r => !sameLicense.get(r.event_day_id, r.license ?? ''));
+  const windows = kept.flatMap(
+    r =>
+      db
+        .prepare('SELECT * FROM main.event_day_unavailability WHERE day_referee_id = ?')
+        .all(r.id) as Array<Record<string, unknown>>
+  );
+  const insert = (table: string, row: Record<string, unknown>) => {
+    const cols = Object.keys(row);
+    db.prepare(
+      `INSERT OR IGNORE INTO main.${table} (${cols.map(quote).join(', ')}) VALUES (${marks(cols)})`
+    ).run(...cols.map(c => row[c]));
+  };
+  return {
+    /** Journée remplacée : ce qu'elle porte sur le poste part avec elle */
+    before(): void {
+      for (const t of DAY_TABLES) db.exec(`DELETE FROM main.${t} WHERE event_day_id IN ${days}`);
+    },
+    /** Copie des salles : seules les absentes, sans seconde salle par défaut */
+    copyVenues(table: string, cols: string[]): boolean {
+      if (table !== 'venues' && table !== 'venue_strips') return false;
+      const key = table === 'venues' ? 'id' : 'venue_id';
+      const select = cols.map(c => (c === 'is_default' && hasDefault ? '0' : quote(c))).join(', ');
+      const rows = db.prepare(`SELECT DISTINCT ${key} AS id FROM ${schema}.${table}`).all() as {
+        id: string;
+      }[];
+      const add = db.prepare(
+        `INSERT INTO main.${table} (${cols.map(quote).join(', ')})
+         SELECT ${select} FROM ${schema}.${table} WHERE ${key} = ?`
+      );
+      for (const { id } of rows) if (!venues.has(id)) add.run(id);
+      return true;
+    },
+    after(): void {
+      for (const referee of local) {
+        const twin = sameLicense.get(referee.event_day_id, referee.license ?? '') as
+          { id: string } | undefined;
+        if (twin) {
+          db.prepare('UPDATE main.referees SET day_referee_id = ? WHERE day_referee_id = ?').run(
+            twin.id,
+            referee.id
+          );
+          db.prepare('DELETE FROM main.event_day_referees WHERE id = ?').run(referee.id);
+        } else {
+          insert('event_day_referees', referee);
+        }
+      }
+      for (const window of windows) insert('event_day_unavailability', window);
+    },
+  };
 }
 
 /**
@@ -193,8 +323,14 @@ export function mergeAttachedDatabase(
     listTables(db, schema).filter(t => mainTables.has(t) && !NOT_MERGED_TABLES.has(t))
   );
 
+  const isEvent = !!db
+    .prepare(`SELECT 1 FROM ${schema}.sqlite_master WHERE type = 'table' AND name = ?`)
+    .get(EVENT_MANIFEST);
+
   db.transaction(() => {
     db.pragma('defer_foreign_keys = ON');
+    const event = isEvent ? eventMergeRules(db, schema) : null;
+    event?.before();
     for (const id of ids) {
       const exists = db.prepare('SELECT 1 FROM main.competitions WHERE id = ?').get(id);
       if (exists) deleteCompetition(id);
@@ -202,13 +338,14 @@ export function mergeAttachedDatabase(
     for (const table of tables) {
       const mainCols = new Set(listColumns(db, 'main', table));
       const cols = listColumns(db, schema, table).filter(c => mainCols.has(c));
-      if (cols.length === 0) continue;
+      if (cols.length === 0 || event?.copyVenues(table, cols)) continue;
       const colList = cols.map(quote).join(', ');
       db.prepare(
         `INSERT OR REPLACE INTO main.${quote(table)} (${colList})
          SELECT ${colList} FROM ${schema}.${quote(table)}`
       ).run();
     }
+    event?.after();
     pruneForeignKeyViolations(db);
   })();
   return ids;
