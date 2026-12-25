@@ -374,8 +374,8 @@ export function dayDraft(ctx: CommandContext, day: StoredDay, now: number) {
 }
 
 /**
- * Journée terminée ou en cours, anonymisée pour le rejeu (#2705) : mêmes faits que l'onglet Salle,
- * fin de chaque match = sa première saisie au journal (ScoreRecorded)
+ * Épreuves terminées d'une journée, anonymisées pour le rejeu (#2705) : mêmes faits que l'onglet Salle,
+ * fin de chaque match = sa première saisie au journal (score, décision ou forfait)
  */
 export function dayReplayOf(ctx: CommandContext, day: StoredDay, now: number = Date.now()) {
   const { dayFacts } = readDayFacts(ctx, day, now);
@@ -389,11 +389,14 @@ export function dayReplayOf(ctx: CommandContext, day: StoredDay, now: number = D
       tableau: (state?.tableauMatches ?? []) as ScheduleMatches['tableau'],
     });
     const endAt = new Map<string, number>();
-    for (const e of ctx.db.eventLog.getByTypes(id, ['ScoreRecorded'])) {
-      const matchId = (e.payload as { matchId?: unknown }).matchId;
+    const settling = ['ScoreRecorded', 'TableauMatchDecided', 'FencerWithdrawn'];
+    for (const e of ctx.db.eventLog.getByTypes(id, settling)) {
+      const p = e.payload as { matchId?: unknown; forfeitedMatchIds?: unknown };
+      // Retrait : ses matchs réglés par forfait n'ont pas de saisie
+      const settled = Array.isArray(p.forfeitedMatchIds) ? p.forfeitedMatchIds : [p.matchId];
       const at = Date.parse(e.at);
-      if (typeof matchId === 'string' && Number.isFinite(at) && !endAt.has(matchId))
-        endAt.set(matchId, at);
+      if (!Number.isFinite(at)) continue;
+      for (const m of settled) if (typeof m === 'string' && !endAt.has(m)) endAt.set(m, at);
     }
     for (const [blockId, ids] of blocks)
       times.set(

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildReplayDay, replayFactsAt, replayReport, REPLAY_BASE } from './dayReplay';
-import type { DayFacts } from './dayTimeline';
+import { plannerEventOf, type DayFacts } from './dayTimeline';
+import { unitMs } from '../planning/unitDuration';
 
 const MIN = 60_000;
 const scratch = Date.UTC(2026, 2, 14, 8, 0);
@@ -54,6 +55,31 @@ describe('rejeu d’une journée (#2705)', () => {
 
   it('écarte une épreuve sans fin de match', () => {
     expect(buildReplayDay(day, new Map()).events).toEqual([]);
+  });
+
+  it('sans épreuve terminée : ni épreuve ni date réelle', () => {
+    const open = {
+      ...day,
+      stripWindows: { 1: [{ start: scratch, end: scratch + MIN }] },
+      refereeAbsences: [{ weapon: 'E', start: scratch, end: scratch + MIN }],
+      competitions: [{ ...day.competitions[0], finished: false }],
+    };
+    expect(buildReplayDay(open, blockTimes)).toMatchObject({
+      events: [],
+      stripWindows: {},
+      refereeAbsences: [],
+    });
+  });
+
+  it('dérive du tableau par vagues : 8 matchs sur 2 pistes, 3 intervalles', () => {
+    const wave = (i: number) => REPLAY_BASE + (600 + i * 20) * MIN;
+    const rounds = [{ size: 16, times: [0, 0, 1, 1, 2, 2, 3, 3].map(wave) }];
+    const drifted = { ...replay, events: [{ ...replay.events[0], tableauRounds: rounds }] };
+    const unit = unitMs(
+      plannerEventOf(replayFactsAt(drifted, 0, true).competitions[0], 0),
+      'tableau'
+    );
+    expect(replayReport(drifted).drift.tableau).toBeCloseTo((20 * MIN) / unit);
   });
 
   it('donne les faits connus à l’instant demandé', () => {

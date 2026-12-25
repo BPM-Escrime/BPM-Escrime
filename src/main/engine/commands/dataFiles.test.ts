@@ -160,7 +160,7 @@ d('archive d’un événement (docs/adr/0117)', () => {
 });
 
 d('journée pour le rejeu (#2705)', () => {
-  it('getDayReplayFile : JSON anonymisé, fins de match lues au journal', async () => {
+  it('getDayReplayFile : JSON anonymisé, sans épreuve terminée : vide', async () => {
     addFencer('Dupont', { club: 'Rennes' } as never);
     const d = db.eventDays.createDay({ name: 'Open Dupont', date: '2026-12-12', stripCount: 2 });
     db.eventDays.setCompetitionDay(competitionId, d.id);

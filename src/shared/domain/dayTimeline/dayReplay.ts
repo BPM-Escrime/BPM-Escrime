@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Rejeu d'une journée réelle (#2705) : une journée terminée, anonymisée (aucun
- * nom, club ni licence ; épreuves renommées e1…, date ramenée au 2000-01-01), rejouée par le même
- * calcul que l'onglet Salle (`dayPlanOf`). Écart entre le plan proposé (au scratch, puis recalé
+ * nom, club ni licence ; épreuves renommées e1…, date ramenée au 2000-01-01), rejouée par
+ * `dayPlanOf` (sans tireurs communs, arbitres qui tirent ni blocs déplacés). Écart entre le plan proposé (au scratch, puis recalé
  * 1 h, 2 h, 4 h avant la fin) et les heures réelles. Fonctions pures.
  * Licensed under GPL-3.0
  */
@@ -64,8 +64,8 @@ export interface ReplayDay {
 export type BlockTimes = ReadonlyMap<string, ReadonlyArray<number>>;
 
 /**
- * Journée anonymisée depuis les faits lus par le moteur. Épreuves par équipes et épreuves sans
- * aucune fin de match : écartées.
+ * Journée anonymisée depuis les faits lus par le moteur. Épreuves non terminées, par équipes ou
+ * sans aucune fin de match : écartées. Aucune épreuve gardée : ni fenêtre ni absence (datées).
  */
 export function buildReplayDay(day: DayFacts, times: BlockTimes): ReplayDay {
   const first = Math.min(...[...times.values()].flat(), Infinity);
@@ -75,7 +75,10 @@ export function buildReplayDay(day: DayFacts, times: BlockTimes): ReplayDay {
   const sorted = (id: string) => [...(times.get(id) ?? [])].sort((a, b) => a - b).map(at);
 
   const played = day.competitions.filter(
-    c => !c.team && [...times].some(([id, list]) => id.startsWith(`${c.id}:`) && list.length > 0)
+    c =>
+      c.finished &&
+      !c.team &&
+      [...times].some(([id, list]) => id.startsWith(`${c.id}:`) && list.length > 0)
   );
   const alias = new Map(played.map((c, i) => [c.id, `e${i + 1}`]));
   const events = played.map((c, i): ReplayEvent => {
@@ -125,10 +128,17 @@ export function buildReplayDay(day: DayFacts, times: BlockTimes): ReplayDay {
     stripCount: day.stripCount,
     stripRules,
     referees: day.referees,
+    // Sans épreuve gardée, pas de décalage connu : ces dates resteraient réelles
     stripWindows: Object.fromEntries(
-      Object.entries(day.stripWindows ?? {}).map(([n, list]) => [n, list.map(slot)])
+      (events.length ? Object.entries(day.stripWindows ?? {}) : []).map(([n, list]) => [
+        n,
+        list.map(slot),
+      ])
     ),
-    refereeAbsences: (day.refereeAbsences ?? []).map(a => ({ weapon: a.weapon, ...slot(a) })),
+    refereeAbsences: (events.length ? (day.refereeAbsences ?? []) : []).map(a => ({
+      weapon: a.weapon,
+      ...slot(a),
+    })),
     durations: day.durations,
     restMs: day.restMs,
     events,
@@ -181,7 +191,7 @@ export interface ReplayErrors {
 export interface ReplayReport {
   events: Array<ReplayErrors & { id: string }>;
   day: ReplayErrors;
-  /** Médiane de l'intervalle réel entre deux fins de match / durée estimée d'un match */
+  /** Médiane de l'intervalle réel entre deux fins de match (ou vagues) / durée estimée */
   drift: { pool: number | null; tableau: number | null };
 }
 
@@ -230,10 +240,13 @@ export function replayReport(replay: ReplayDay): ReplayReport {
   const day = replayFactsAt(replay, start, true);
   replay.events.forEach((e, i) => {
     const planned = plannerEventOf(day.competitions[i], start);
+    // Matchs joués par vagues de `width` : (vagues − 1) intervalles entre la première et la
+    // dernière fin ; une seule vague ne dit rien de la durée
     const add = (kind: 'pool' | 'tableau', times: number[], width: number) => {
-      if (times.length < 2) return;
-      const real = (times[times.length - 1] - times[0]) / (times.length - 1);
-      ratios[kind].push((real * width) / unitMs(planned, kind, replay.durations));
+      const waves = Math.ceil(times.length / width);
+      if (waves < 2) return;
+      const real = (times[times.length - 1] - times[0]) / (waves - 1);
+      ratios[kind].push(real / unitMs(planned, kind, replay.durations));
     };
     for (const p of e.poolRounds) add('pool', p.times, Math.max(1, p.strips.length));
     // Pistes d'un tour non enregistrées : min(matchs, pistes), comme le recalage (ADR-0067 §3)
