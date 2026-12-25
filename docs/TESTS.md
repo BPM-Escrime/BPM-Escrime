@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 287 | 2966 |
+| `src/main/` | 288 | 2973 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 241 | 1652 |
+| `src/renderer/components/` | 241 | 1653 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 77 | 593 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 195 | 2416 |
+| `src/shared/domain/` | 197 | 2423 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1125** | **9920** |
+| **Total** | **1128** | **9935** |
 
-Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1098 fichiers, 9864 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4199,7 +4199,7 @@ Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 18 tests</summary>
 
 - getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile
 - archive chiffrée : mot de passe requis, faux, puis bon ; mot de passe trop court refusé
@@ -4207,6 +4207,7 @@ Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - contenu qui n’est pas du base64 : invalid\_input
 - getEventFile rend les épreuves de la journée, rouvertes par openCompetitionFile
 - chiffré ; mot de passe court refusé ; journée inconnue
+- getDayReplayFile : JSON anonymisé, sans épreuve terminée : vide
 - export puis réimport : mise à jour par licence, ajout sinon ; statut jamais importé
 - équipe (docs/adr/0043) : membres, niveau et marqueur HANDI suivent le tireur
 - archive invalide : invalid\_file ; épreuve inconnue : competition\_not\_found
@@ -4273,8 +4274,9 @@ Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 24 tests</summary>
+<summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 25 tests</summary>
 
+- fin de chaque match : sa première saisie au journal ; sans saisie, épreuve écartée
 - journée inconnue : event\_day\_not\_found
 - épreuve à venir : horaire annoncé, fin estimée, pastille grise
 - poules réglées sans suite depuis le seuil : rouge « phase finie non enchaînée »
@@ -5795,6 +5797,18 @@ Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage sta
 
 - **writeDomain : horaire annoncé republié (docs/adr/0079 §9)**
   - prévient le serveur actif de chaque épreuve du plan, ignore les autres
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpEventDayTools.test.ts</code> — 5 tests</summary>
+
+- **journée préparée par l’agent**
+  - journée, arbitre, pointage et réservation ; aucune licence rendue
+  - suppressions et pilotage en direct sans outil
+  - les écritures qui remplacent sont marquées destructives
+  - refus : journée inconnue sans écriture partielle, nom vide, date libre
+  - rattacher une épreuve garde licence et club de sa fiche
 
 </details>
 
@@ -9807,12 +9821,13 @@ Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 14 tests</summary>
 
 - **EventDayModal**
   - arbitre fleuret, journée fleuret et épée : seules ses épreuves sont envoyées (#2497)
   - pointe un arbitre une fois et choisit ses épreuves ; refus affiché (#2497)
   - affiche la journée, ses épreuves et le statut commun des arbitres
+  - fenêtre ouverte : arbitres et pistes relus toutes les 10 s, pas la journée (ADR-0121)
   - rattache une épreuve et reporte les arbitres
   - ajoute un arbitre avec ses armes
   - nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus
@@ -15610,6 +15625,27 @@ Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **inscriptions de la journée (docs/adr/0071 §1-2)**
   - épreuve individuelle : tireurs non retirés, poule, encore au tableau ou non
   - épreuve par équipes : aucune inscription (hors planificateur)
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/dayReplay.days.test.ts</code> — 1 test</summary>
+
+- **journées rejouées (#2705)**
+  - %s : le planificateur donne une fin à chaque épreuve _(each)_
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/dayReplay.test.ts</code> — 6 tests</summary>
+
+- **rejeu d’une journée (#2705)**
+  - anonymise : ni identifiant, ni nom, ni date réelle
+  - écarte une épreuve sans fin de match
+  - sans épreuve terminée : ni épreuve ni date réelle
+  - dérive du tableau par vagues : 8 matchs sur 2 pistes, 3 intervalles
+  - donne les faits connus à l’instant demandé
+  - mesure l’écart au scratch et recalé, et la dérive
 
 </details>
 
