@@ -1,6 +1,7 @@
 # ADR-0118 — L'agent MCP lit l'état des pistes, des appareils et des écrans connectés
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-25, avant le merge)
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-25, avant le merge ; serveur d'entraînement refusé
+  et champs des tireurs limités : choix délégué à l'agent par le mainteneur, même jour)
 - **Date** : 2026-12-25
 - **Tickets** : #2689 (lot 3, lectures) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md)
   et [ADR-0023](0023-appareils-de-piste-salle.md)
