@@ -133,4 +133,102 @@ describe('archive d’un événement', () => {
       { day_referee_id: fileRef.id },
     ]);
   });
+
+  it('contenu des épreuves, plan, indisponibilités, règles de pistes et appareils', async () => {
+    const { db: origin, sat, a } = await source();
+    const fencer = origin.addFencer(a.id, { firstName: 'F', lastName: 'G' } as never) as {
+      id: string;
+    };
+    const phase = origin.createPhase(a.id, 'POOL', 1, 'Poules') as unknown as { id: string };
+    const pool = origin.createPool(phase.id, 1) as unknown as { id: string };
+    origin.addFencerToPool(pool.id, fencer.id, 0);
+    origin.savePoolSignature(pool.id, fencer.id, 'sig');
+    run(
+      origin,
+      `INSERT INTO venue_strips (venue_id, number, label, device_config) VALUES ('v1', 1, 'P1', '{"ip":"10.0.0.1"}')`
+    );
+    origin.eventDays.createReferee(sat.id, { firstName: 'Cid', lastName: 'C' });
+    const ref = origin.eventDays.listReferees(sat.id)[0];
+    origin.dayUnavailability.add(
+      sat.id,
+      {
+        resource: 'referee',
+        dayRefereeId: ref.id,
+        start: null,
+        end: null,
+        reason: 'other',
+      } as never,
+      'x'
+    );
+    run(origin, `INSERT INTO event_day_strip_rules VALUES (?, 1, 'finals')`, sat.id);
+    const columns = all(origin, 'PRAGMA table_info(event_day_plan_pins)').map(c => c.name);
+    expect(columns).toContain('event_day_id');
+    const file = path.join(dir, `event-${n++}.bpm`);
+    await origin.exportEventDaysToFile([sat.id], file);
+
+    const post = await newDb();
+    await post.mergeFromFile(file);
+    expect(all(post, 'SELECT signature_data FROM pool_signatures')).toHaveLength(1);
+    expect(all(post, 'SELECT * FROM pool_fencers')).toHaveLength(1);
+    expect(all(post, 'SELECT * FROM event_day_unavailability')).toHaveLength(1);
+    expect(all(post, 'SELECT rule FROM event_day_strip_rules')).toEqual([{ rule: 'finals' }]);
+    expect(all(post, 'SELECT label, device_config FROM venue_strips')).toEqual([
+      { label: 'P1', device_config: '{"ip":"10.0.0.1"}' },
+    ]);
+  });
+
+  it('journée remplacée ; pistes et appareils de la salle du poste gardés', async () => {
+    const { file, sat } = await source();
+    const post = await newDb();
+    venue(post, 'v1', 'Salle du poste', 1);
+    run(post, `INSERT INTO venue_strips (venue_id, number, label) VALUES ('v1', 7, 'Locale')`);
+    await post.mergeFromFile(file);
+    run(post, `UPDATE event_days SET name = 'Modifiée' WHERE id = ?`, sat.id);
+    run(post, `INSERT INTO event_day_strip_rules VALUES (?, 2, 'finals')`, sat.id);
+    await post.mergeFromFile(file);
+    expect(names(post, 'event_days')).toEqual(['Samedi']);
+    expect(all(post, 'SELECT * FROM event_day_strip_rules')).toEqual([]);
+    expect(all(post, 'SELECT number, label FROM venue_strips')).toEqual([
+      { number: 7, label: 'Locale' },
+    ]);
+  });
+
+  it('arbitre du poste gardé : ses indisponibilités aussi', async () => {
+    const { file, sat } = await source();
+    const post = await newDb();
+    await post.mergeFromFile(file);
+    const extra = post.eventDays.createReferee(sat.id, { firstName: 'Bob', lastName: 'B' });
+    post.dayUnavailability.add(
+      sat.id,
+      {
+        resource: 'referee',
+        dayRefereeId: extra.id,
+        start: null,
+        end: null,
+        reason: 'other',
+      } as never,
+      'x'
+    );
+    await post.mergeFromFile(file);
+    expect(all(post, 'SELECT day_referee_id FROM event_day_unavailability')).toEqual([
+      { day_referee_id: extra.id },
+    ]);
+  });
+
+  it('chorégraphies hors du fichier ; journée sans salle : la salle par défaut la suit', async () => {
+    const { db: origin, sat } = await source();
+    run(
+      origin,
+      `INSERT INTO choreographies (id, title, discipline, document, created_at, updated_at)
+       VALUES ('h1', 'Duel', 'classic', '{}', 'x', 'x')`
+    );
+    run(origin, 'UPDATE event_days SET venue_id = NULL WHERE id = ?', sat.id);
+    const file = path.join(dir, `event-${n++}.bpm`);
+    await origin.exportEventDaysToFile([sat.id], file);
+    const post = await newDb();
+    venue(post, 'v9', 'Halle', 1);
+    await post.mergeFromFile(file);
+    expect(all(post, 'SELECT * FROM choreographies')).toEqual([]);
+    expect(all(post, 'SELECT venue_id FROM event_days')).toEqual([{ venue_id: 'v1' }]);
+  });
 });

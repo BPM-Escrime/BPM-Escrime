@@ -16,7 +16,9 @@ tout ce qui les fait tourner.
 2. **Périmètre** : les journées choisies ; toutes leurs épreuves avec tireurs, poules, tableaux,
    scores, signatures et journal ; arbitres de ces journées, pointage, plan publié,
    indisponibilités, règles de pistes ; salles référencées et leurs appareils. Exclus :
-   `app_settings` (comptes, mots de passe, jetons, historique des durées) et Mode Club (ADR-0108).
+   `app_settings` (comptes, mots de passe, jetons, historique des durées) et Mode Club (ADR-0108),
+   chorégraphies comprises (ADR-0027). Une journée sans salle désignée emporte la salle par défaut,
+   qu'elle désigne dans le fichier.
 3. **Contrat** : `getEventFile { dayIds }` et `getEncryptedEventFile { dayIds, password }`, droit
    `station:admin`, contenu base64. L'ouverture reste `openCompetitionFile` (Fichier → Ouvrir
    compris), qui reconnaît le manifeste.
@@ -24,7 +26,8 @@ tout ce qui les fait tourner.
    - épreuve ou journée de même identifiant : remplacée ;
    - épreuve du poste rattachée à une de ces journées et absente du fichier : gardée, rattachée ;
    - arbitre de journée du poste absent du fichier : gardé, sauf même licence qu'un arbitre du
-     fichier (celui du fichier l'emporte, les liens des épreuves du poste sont reportés sur lui) ;
+     fichier (celui du fichier l'emporte, les liens des épreuves du poste sont reportés sur lui) ; les indisponibilités d'un arbitre
+     gardé le sont aussi, les autres indisponibilités de la journée sont celles du fichier ;
    - salle déjà présente (même identifiant) : celle du poste est gardée, pistes et appareils
      compris ; salle absente : ajoutée, sans devenir salle par défaut s'il en existe une.
 5. **Hors de ce lot** : modèle de week-end, choix des photos (elles suivent les tireurs, comme

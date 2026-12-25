@@ -85,13 +85,6 @@ const pruneForeignKeyViolations = (db: Db): void => {
   }
 };
 
-/**
- * Supprime poules, matchs et signatures des autres compétitions : ces tables n'ont
- * pas de `competition_id`. Sans cela, le .bpm embarque les matchs des autres
- * compétitions et leur ouverture écrase leurs scores dans la base active.
- * Les matchs de tableau (`table_id` = compétition) sont conservés même sans tireur
- * (tours à venir, places vides) : ils font partie de l'état à restaurer.
- */
 /** Tables propres à une journée (`event_day_id`), sans les arbitres */
 const DAY_TABLES = [
   'event_day_unavailability',
@@ -100,9 +93,19 @@ const DAY_TABLES = [
   'event_day_strip_rules',
 ] as const;
 
+/** Données du Mode Club sans le préfixe `club_` (docs/adr/0027) */
+const CLUB_DOCUMENT_TABLES = ['choreographies', 'choreography_vocabularies'] as const;
+
 /** Table présente dans le seul fichier d'un événement (docs/adr/0116 § 1) */
 const EVENT_MANIFEST = 'bpm_event_manifest';
 
+/**
+ * Supprime poules, matchs et signatures des autres compétitions : ces tables n'ont
+ * pas de `competition_id`. Sans cela, le .bpm embarque les matchs des autres
+ * compétitions et leur ouverture écrase leurs scores dans la base active.
+ * Les matchs de tableau (`table_id` = compétition) sont conservés même sans tireur
+ * (tours à venir, places vides) : ils font partie de l'état à restaurer.
+ */
 const pruneUnownedRows = (
   db: Db,
   competitionIds: readonly string[],
@@ -205,13 +208,18 @@ export function keepOnlyEventDays(db: Db, dayIds: readonly string[]): void {
       .prepare(`SELECT id FROM competitions WHERE event_day_id IN (${marks(dayIds)})`)
       .all(...dayIds) as { id: string }[]
   ).map(r => r.id);
+  // Journée sans salle désignée : celle par défaut, écrite pour voyager avec elle
+  db.prepare(
+    `UPDATE event_days SET venue_id = (SELECT id FROM venues WHERE is_default = 1)
+     WHERE venue_id IS NULL AND id IN (${marks(dayIds)})`
+  ).run(...dayIds);
   keepOnly(db, competitionIds, dayIds);
   db.transaction(() => {
-    // Sans salle désignée : la salle par défaut est celle utilisée
+    // Chorégraphies du Mode Club (docs/adr/0027, 0116 § 2)
+    const present = new Set(listTables(db, 'main'));
+    for (const t of CLUB_DOCUMENT_TABLES) if (present.has(t)) db.exec(`DELETE FROM ${t}`);
     const used = `SELECT venue_id FROM event_days WHERE venue_id IS NOT NULL
-      UNION SELECT venue_id FROM competitions WHERE venue_id IS NOT NULL
-      UNION SELECT id FROM venues WHERE is_default = 1
-        AND EXISTS (SELECT 1 FROM event_days WHERE venue_id IS NULL)`;
+      UNION SELECT venue_id FROM competitions WHERE venue_id IS NOT NULL`;
     db.exec(`DELETE FROM venue_strips WHERE venue_id NOT IN (${used})`);
     db.exec(`DELETE FROM venues WHERE id NOT IN (${used})`);
     db.exec(
@@ -242,6 +250,20 @@ function eventMergeRules(db: Db, schema: string) {
     `SELECT id FROM ${schema}.event_day_referees
      WHERE event_day_id = ? AND license = ? AND license != ''`
   );
+  // Arbitres du poste gardés (sans jumeau par licence) : leurs indisponibilités le sont aussi
+  const kept = local.filter(r => !sameLicense.get(r.event_day_id, r.license ?? ''));
+  const windows = kept.flatMap(
+    r =>
+      db
+        .prepare('SELECT * FROM main.event_day_unavailability WHERE day_referee_id = ?')
+        .all(r.id) as Array<Record<string, unknown>>
+  );
+  const insert = (table: string, row: Record<string, unknown>) => {
+    const cols = Object.keys(row);
+    db.prepare(
+      `INSERT OR IGNORE INTO main.${table} (${cols.map(quote).join(', ')}) VALUES (${marks(cols)})`
+    ).run(...cols.map(c => row[c]));
+  };
   return {
     /** Journée remplacée : ce qu'elle porte sur le poste part avec elle */
     before(): void {
@@ -273,13 +295,10 @@ function eventMergeRules(db: Db, schema: string) {
           );
           db.prepare('DELETE FROM main.event_day_referees WHERE id = ?').run(referee.id);
         } else {
-          const cols = Object.keys(referee);
-          db.prepare(
-            `INSERT OR IGNORE INTO main.event_day_referees (${cols.map(quote).join(', ')})
-             VALUES (${marks(cols)})`
-          ).run(...cols.map(c => referee[c]));
+          insert('event_day_referees', referee);
         }
       }
+      for (const window of windows) insert('event_day_unavailability', window);
     },
   };
 }
