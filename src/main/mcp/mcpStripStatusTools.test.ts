@@ -65,9 +65,11 @@ describe('pistes et écrans lus par l’agent', () => {
   });
 
   it('serveur d’entraînement : refusé', async () => {
-    await expect(run('list_remote_arenas', { competitionId: '__training__' })).rejects.toThrow(
-      /entraînement/
-    );
+    for (const name of ['list_remote_arenas', 'list_remote_clients']) {
+      for (const competitionId of ['__training__', ' __training__ ']) {
+        await expect(run(name, { competitionId })).rejects.toThrow(/entraînement/);
+      }
+    }
   });
 
   it('aucune écriture sur le serveur distant ni sur les appareils', () => {

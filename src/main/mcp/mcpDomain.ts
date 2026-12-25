@@ -22,7 +22,8 @@ export const readDomain = (deps: McpDeps): CommandContext => ({ db: deps.db });
  * membres en combat) n'est pas une épreuve : refusé (docs/adr/0116).
  */
 export function stationDomain(deps: McpDeps, args: Args): CommandContext {
-  if (args.competitionId === TRAINING_ID) {
+  // Espaces retirés comme par le contrat (`Id` : z.string().trim())
+  if (typeof args.competitionId === 'string' && args.competitionId.trim() === TRAINING_ID) {
     throw new CommandError('unavailable', 'Serveur d’entraînement : hors de portée de l’agent');
   }
   return { ...readDomain(deps), ...deps.ports?.() };
