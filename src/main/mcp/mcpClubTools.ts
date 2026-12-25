@@ -335,6 +335,8 @@ export const MCP_CLUB_TOOLS: McpWriteTool[] = [
             toImprove: { type: 'string' },
           },
         },
+        ageFrom: { type: 'string', description: 'Catégorie d’âge de début du cours (U9 … V4)' },
+        ageTo: { type: 'string', description: 'Catégorie d’âge de fin du cours (U9 … V4)' },
         ...dryRunProp,
       },
       required: ['sessionId'],
@@ -351,6 +353,8 @@ export const MCP_CLUB_TOOLS: McpWriteTool[] = [
         objectives: optStr(args, 'objectives', 4000),
         notes: optStr(args, 'notes', 8000),
         feedback: parseFeedback(args),
+        ageFrom: optStr(args, 'ageFrom', 8),
+        ageTo: optStr(args, 'ageTo', 8),
       };
       for (const k of Object.keys(updates) as (keyof ClubSessionInput)[]) {
         if (updates[k] === undefined) delete updates[k];

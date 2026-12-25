@@ -52,6 +52,8 @@ export function emitChangeVia(notify: McpWriteDeps['notify']): CommandContext['e
 export function writeDomain(deps: McpWriteDeps): CommandContext {
   return {
     db: deps.db,
+    // Même effets que l'écran : tablettes rafraîchies, pilotes des appareils relus (ADR-0022)
+    ...deps.ports?.(),
     allowedRoots: deps.allowedRoots,
     emitChange: emitChangeVia(deps.notify),
     actor: { source: 'mcp', author: 'agent' },

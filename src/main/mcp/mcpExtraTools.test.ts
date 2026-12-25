@@ -577,3 +577,13 @@ d('Durées de match et état de la salle (#1965, lot 4)', () => {
     expect(b.phaseEta).toBeNull();
   });
 });
+
+describe('salles : pilotes des appareils relus, comme à l’écran (ADR-0022, ADR-0023)', () => {
+  it('upsert_venue et set_default_venue', async () => {
+    const reload = vi.fn();
+    deps.ports = () => ({ devices: { reload } }) as never;
+    const v = await ok('upsert_venue', { name: 'Gymnase', stripCount: 2 });
+    await ok('set_default_venue', { venueId: v.id });
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+});

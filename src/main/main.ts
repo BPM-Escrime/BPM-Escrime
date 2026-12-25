@@ -65,6 +65,7 @@ import { StripControl } from './piste/stripControl';
 import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
+import { invoke, invokeSync } from './engine/api/engine';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
@@ -425,12 +426,19 @@ const mcpDeps: McpWriteDeps = {
   // HTTPS et interface : paramètres du poste (app_settings), comme l'écran
   startRemote: async (competitionId, port) => {
     const { remoteInterface, remoteHttps } = db.settings.getSettings();
-    const result = await startRemoteServer(
-      remoteServerContext,
+    // Même opération que l'écran (ADR-0022)
+    const result = await invoke({ db, remote: apiRemote }, 'startRemoteServer', {
       competitionId,
       port,
-      remoteInterface,
-      remoteHttps
+      host: remoteInterface,
+      useHttps: remoteHttps,
+    }).then(
+      serverInfo => ({ success: true as const, serverInfo, error: undefined }),
+      (e: unknown) => ({
+        success: false as const,
+        serverInfo: undefined,
+        error: toError(e).message,
+      })
     );
     // Sans écran, aucune fenêtre ne règle les arènes : même règle que l'écran (#1880)
     if (result.success) {
@@ -440,7 +448,14 @@ const mcpDeps: McpWriteDeps = {
     }
     return result;
   },
-  stopRemote: competitionId => stopRemoteServer(competitionId),
+  stopRemote: competitionId => {
+    try {
+      invokeSync({ db, remote: apiRemote }, 'stopRemoteServer', { competitionId });
+      return true;
+    } catch {
+      return false;
+    }
+  },
   renderPdf: html => renderHtmlToPdfBuffer(html),
 };
 

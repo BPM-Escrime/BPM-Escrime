@@ -13,7 +13,6 @@ import {
   getSettings,
   listVenues,
   resolveSetting,
-  setDefaultVenue,
   updateSettings,
   upsertVenue,
 } from '../engine/commands/settings';
@@ -242,7 +241,10 @@ export const MCP_ADMIN_TOOLS: McpWriteTool[] = [
       };
       if (dryRunOf(args)) return { dryRun: true, wouldSave: input };
       try {
-        return upsertVenue(writeDomain(deps), input);
+        const venue = upsertVenue(writeDomain(deps), input);
+        // Appareils déclarés sur la salle (ADR-0023) : pilotes relus, comme à l'écran
+        deps.ports?.().devices?.reload();
+        return venue;
       } catch (e) {
         throw new McpToolError(e instanceof Error ? e.message : 'Salle invalide');
       }
@@ -260,7 +262,10 @@ export const MCP_ADMIN_TOOLS: McpWriteTool[] = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     run: (deps, args) => {
       try {
-        return setDefaultVenue(writeDomain(deps), reqStr(args, 'venueId', 64));
+        const venueId = reqStr(args, 'venueId', 64);
+        runContractCommand(deps, 'setDefaultVenue', { venueId });
+        deps.notify('settings:changed');
+        return listVenues(readDomain(deps)).find(v => v.id === venueId);
       } catch (e) {
         throw new McpToolError(e instanceof Error ? e.message : 'Salle inconnue');
       }
