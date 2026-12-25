@@ -186,18 +186,16 @@ l'outil MCP ambigu (même argument que l'ADR-0024 contre `recordScore` pour les 
 résout le tireur (remplaçant compris) sans faire confiance au client.
 
 **Annulation** : `cancelTeamCard` / `cancelRelayCard` (`TeamCardCancelled` /
-`RelayCardCancelled`), écran et MCP seulement : c'est la forme que le logiciel donne à
+`RelayCardCancelled`), à l'écran et par MCP : c'est la forme que le logiciel donne à
 l'intervention d'office du Directoire technique (t.139, t.164) ou à la suite donnée à une
 réclamation (t.172 à t.174) _(Amendé le 2026-12-09 : remplace « c'est la décision du Directoire
-technique sur réclamation ou d'office (t.164, t.172) »)_. Ni la tablette ni l'appareil
-n'annulent. Le noir individuel ne s'annule pas ainsi (§ 4).
-
-_(Amendé le 2026-12-25, remplace « écran et MCP seulement » et « Ni la tablette […] n'annule »
-pour la tablette)_ Avec le réglage « L'arbitre peut corriger un carton »
-([ADR-0104](0104-cartons-individuels-moteur.md) § 8, désactivé par défaut), un appui long
-confirmé sur la tablette annule par `cancelTeamCard` / `cancelRelayCard` le **dernier** carton de
-l'équipe (cartons E), du tireur en piste (relais) ou de la rencontre (cartons P), rencontre non
-terminée. Jamais un carton noir (individuel ou P). L'appareil de piste n'annule pas.
+technique sur réclamation ou d'office (t.164, t.172) »)_. _(Amendé le 2026-12-25, remplace
+« écran et MCP seulement » et « Ni la tablette ni l'appareil n'annulent »)_ Avec le réglage
+« L'arbitre peut corriger un carton » ([ADR-0104](0104-cartons-individuels-moteur.md) § 8,
+désactivé par défaut), la tablette annule aussi, après un appui long confirmé, le **dernier**
+carton de l'équipe (cartons E), du tireur en piste (relais) ou de la rencontre (cartons P),
+rencontre non terminée. Jamais un carton noir (E, individuel ou P). L'appareil de piste
+n'annule pas. Le noir individuel ne s'annule pas ainsi (§ 4).
 
 ### 2. La règle dans le domaine, pure
 
@@ -479,7 +477,9 @@ avaient déjà été abaissés par les lots C2 et C3.
 2. **Noir individuel** (relais FIE, escrime olympique) : rencontre perdue et équipe exclue sans classement final (o.99.7.b),
    tireur seul suspendu (t.160), pas de remplacement. Abandon sans remplaçant : `withdrawTeam`,
    l'équipe garde sa place (o.99.7.a) (§ 4).
-3. **Annulation** _(voir l'amendement du 2026-12-25, § 1)_ : oui, dès C1, par le Directoire technique seulement (t.139, t.164 ;
+3. **Annulation** : oui, dès C1, par le Directoire technique ; le dernier carton aussi par l'arbitre
+   si le réglage l'autorise _(Amendé le 2026-12-25, § 1 : remplace « par le Directoire technique
+   seulement »)_ (t.139, t.164 ;
    réclamation : t.172 à t.174) (§ 1) _(Amendé le 2026-12-09 : remplace « (t.164, t.172) »)_.
 4. **Noir et `blackCardEnabled`** : aucun règlement ne permet de désactiver le carton noir
    (FIE t.167 à t.169, Livret 2 VIII.7). `blackCardEnabled` reste un réglage d'**affichage** de

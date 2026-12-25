@@ -152,7 +152,7 @@ export const teamCardOperations = {
 
   cancelTeamCard: command({
     description:
-      'Directoire technique (écran, MCP) : annule un carton E, ou un carton P autre que le noir (le noir P a décidé la rencontre). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, match_finished (noir P). Journal : TeamCardCancelled.',
+      'Annule un carton E, ou un carton P autre que le noir (le noir P a décidé la rencontre) : Directoire technique (écran, MCP) ; tablette : le dernier, noir exclu, rencontre non terminée. Refus : permission_denied (appareil ; tablette : noir ou carton plus ancien), match_not_found, card_not_found, match_finished. Journal : TeamCardCancelled.',
     input: z.object({
       ...Base,
       cardId: Id.describe('Carton E ou carton P (teamCards[].id, passivityCards[].id)'),
@@ -169,7 +169,7 @@ export const teamCardOperations = {
 
   cancelRelayCard: command({
     description:
-      'Directoire technique (écran, MCP) : annule un carton individuel d’un relais. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (tablette, appareil), match_not_found, card_not_found, already_withdrawn (noir). Journal : RelayCardCancelled.',
+      'Annule un carton individuel d’un relais : Directoire technique (écran, MCP) ; tablette : le dernier du tireur, rencontre non terminée. Le noir ne s’annule pas ainsi (reinstateFencer). Refus : permission_denied (appareil ; tablette : carton plus ancien), match_not_found, card_not_found, already_withdrawn (noir), match_finished (tablette). Journal : RelayCardCancelled.',
     input: z.object({ ...Base, cardId: Id.describe('Carton (bouts[].cards[].id)') }),
     output: z.object({
       dryRun: z.boolean(),

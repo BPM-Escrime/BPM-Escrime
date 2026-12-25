@@ -191,7 +191,7 @@ export function cancelMatchCard(
   if (source === 'cyrano' || source === 'opp2') {
     throw new CommandError(
       'permission_denied',
-      'Annulation d’un carton : Directoire technique seulement (écran, MCP)'
+      'Annulation d’un carton : jamais par l’appareil de piste'
     );
   }
   const comp = getCompetitionOrThrow(ctx, input.competitionId);

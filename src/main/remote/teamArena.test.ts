@@ -492,4 +492,15 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(types()).toEqual([]);
     expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
   });
+
+  it('team_card_cancel : tireur en piste du relais (ADR-0028 § 1)', async () => {
+    const { handlers, errors } = await setup();
+    handlers.team_fencer_card({ arenaId: '1', side: 'A', reason: 'fie_unarmed_arm' });
+    const cards = () => fx.db.teams.getTeamBoutCards(fx.matchId).length;
+    expect(cards()).toBe(1);
+    (remote as unknown as { sessionCardCorrection: boolean }).sessionCardCorrection = true;
+    handlers.team_card_cancel({ arenaId: '1', target: { kind: 'fencer', side: 'A' } });
+    expect(errors()).toEqual([]);
+    expect(cards()).toBe(0);
+  });
 });

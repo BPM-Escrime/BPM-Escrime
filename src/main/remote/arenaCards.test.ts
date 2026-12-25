@@ -157,4 +157,42 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
       'yellow',
     ]);
   });
+
+  it('carton P : la paire est annulée (§ 8)', () => {
+    const [a, b] = db.getFencersByCompetition(competitionId);
+    db.upsertTableauMatch({
+      competitionId,
+      matchId: '2-0',
+      round: 2,
+      position: 0,
+      fencerAId: a.id,
+      fencerBId: b.id,
+    });
+    const match = { competitionId, matchId: '2-0' };
+    recordDeviceMatchCards(db, match, { A: ['p-red'], B: ['p-red'] });
+    expect(cancelLastArenaCard(db, match, 'A', true)).toMatchObject({ type: 'p-red' });
+    expect(db.getCards(`${competitionId}-2-0`)).toEqual([]);
+  });
+
+  it('card_cancel : appareil de piste maître en ligne, rien d’annulé (§ 8)', () => {
+    giveArenaCard(db, { competitionId, matchId }, 'A', { type: 'yellow' });
+    const arena = {
+      status: 'in_progress',
+      currentMatch: { id: matchId },
+      cyrano: { piste: '1', mode: 'master', online: true },
+    };
+    const ctx = {
+      db,
+      session: { competitionId },
+      getArena: () => arena,
+      isTrainingMode: false,
+      sessionCardCorrection: true,
+    };
+    handleArenaControl(
+      ctx as unknown as ArenaControlContext,
+      { id: 't1', emit: vi.fn() } as never,
+      { arenaId: 'arena1', action: 'card_cancel', side: 'A' }
+    );
+    expect(types()).toEqual(['yellow']);
+  });
 });

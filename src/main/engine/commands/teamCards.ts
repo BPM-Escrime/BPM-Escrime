@@ -94,7 +94,6 @@ function assertTeamActive(ctx: CommandContext, comp: Competition, teamId: string
 const sideOf = (m: MatchRow, teamId: string): 'A' | 'B' | null =>
   teamId === m.teamAId ? 'A' : teamId === m.teamBId ? 'B' : null;
 
-/** Annulation : décision du Directoire technique, pas de la tablette ni de l'appareil (§ 1) */
 /** Tablette : dernier carton, rencontre non terminée (ADR-0028 § 1, amendé) */
 function assertTabletCancel(
   ctx: CommandContext,
@@ -111,12 +110,13 @@ function assertTabletCancel(
   }
 }
 
+/** Annulation : jamais l'appareil de piste (§ 1) */
 function assertDirectorate(ctx: CommandContext) {
   const source = ctx.actor?.source;
   if (source === 'cyrano' || source === 'opp2') {
     throw new CommandError(
       'permission_denied',
-      'Annulation d’un carton : Directoire technique seulement (écran, MCP)'
+      'Annulation d’un carton : jamais par l’appareil de piste'
     );
   }
 }

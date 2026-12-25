@@ -21,7 +21,8 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
      `determineCardType` sur les cartons du tireur dans le match) ou `type` _(amendé le
      2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)_ (sans motif connu :
      appareil, tablette, noir de fin de match ; ou carton P) ;
-   - `cancelMatchCard`, écran et MCP seulement (ADR-0028 § 1) ; un noir s'annule par `reinstateFencer`
+   - `cancelMatchCard`, à l'écran et par MCP ; à la tablette pour le dernier carton, si le
+     réglage l'autorise (§ 8) _(Amendé le 2026-12-25, remplace « écran et MCP seulement »)_ ; un noir s'annule par `reinstateFencer`
      (ADR-0028 § 4).
      _(Amendé le 2026-12-22, ajout)_ `score { scoreA, scoreB }` : carton noir de fin de match (§ 4).
 2. **Journal** : `MatchCardGiven { matchId, fencerId, cardId, type, reason | null }` et
