@@ -87,7 +87,7 @@ Faits :
     noms.)_
   - qu'une opération d'un droit d'épreuve sans `competitionId` est une lecture, ou une commande
     de la journée (`createCompetition`, `resetSeason`), réservée au DT général par
-    `decideAccess` ;
+    `decideAccess` ; _(Amendé le 2026-12-25, [ADR-0120](0120-bail-postes-connectes.md), validé par le mainteneur le 2026-12-25, avant le code (« valide les quatre choix et merge la PR #3020 ») : ajoute à ces commandes `disconnectStation`, en `competition:read`, réservée par le moteur aux gestionnaires de baux de portée `station`.)_
   - la liste des commandes `checkin:write` et de structure ci-dessus (`structure:write`, puis
     `pools:*`, `tableau:*` et `ranking:adjust`) :
     une nouvelle commande de structure se classe consciemment. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « la liste des
@@ -157,7 +157,7 @@ _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : r
   jeton de session (8 h), présenté au handshake de `/api`, sauf au compte marqué
   `mustChangePassword` (`password_change_required`). _(Amendé le 2026-12-08, [ADR-0060](0060-mode-serveur-application-web.md) : remplace « présenté au handshake de `/api`. »)_ _(Amendé le 2026-11-30 : remplace « La
   connexion passe par une route du serveur distant, comme celle des arènes. »)_ Le jeton est révoqué quand le compte est
-  supprimé ou son mot de passe changé ; le client est alors déconnecté.
+  supprimé ou son mot de passe changé ; le client est alors déconnecté. _(Amendé le 2026-12-25, [ADR-0120](0120-bail-postes-connectes.md), validé par le mainteneur le 2026-12-25, avant le code (« valide les quatre choix et merge la PR #3020 ») : aussi quand son poste est déconnecté par `disconnectStation`. La connexion transmet l'identifiant d'appareil, lié à la session.)_
 - Le PIN et le QR à usage unique des comptes sont reportés : à décider avec les rôles de salle (pointage). Le QR à usage unique d'appariement d'un téléphone d'arbitre, sans compte, relève de l'ADR-0113. _(Amendé le 2026-12-24, [ADR-0113](0113-compagnon-mobile-arbitre.md) : remplace « Le PIN et le QR à usage unique sont reportés : à décider avec les rôles de salle (pointage). »)_
 - Les comptes sont une fonction du poste qui héberge le moteur
   ([ADR-0022](0022-fonctions-du-poste-contrat.md)) : fichier `<userData>/station-accounts.json`,
@@ -255,7 +255,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
     connexion comme pour le socket. _(Amendé le 2026-11-30 : remplace « Le poste serveur affiche
     l'empreinte SHA-256 de son certificat (carte « Postes clients »). »)_
   - Le client retient l'URL et l'empreinte (`<userData>/client-connection.json`), jamais le mot
-    de passe. Le jeton reste en mémoire du processus principal, jamais dans l'écran.
+    de passe. Le jeton reste en mémoire du processus principal, jamais dans l'écran. _(Amendé le 2026-12-25, [ADR-0120](0120-bail-postes-connectes.md), validé par le mainteneur le 2026-12-25, avant le code (« valide les quatre choix et merge la PR #3020 ») : le client retient aussi son identifiant d'appareil (UUID).)_
 - Le filtre `publicDto.ts` ne s'applique pas à un compte connecté : un assistant voit l'épreuve
   comme le poste serveur (noms, licence, date de naissance), sinon il ne pourrait pas la saisir ni
   pointer. Amendement de l'[ADR-0020](0020-transport-websocket-contrat.md), validé par le
@@ -268,7 +268,7 @@ _(Ajouté le 2026-11-30, validé par le mainteneur.)_
 - États : `free`, `held`, `orphaned`. Battement attendu toutes les 20 s
   (`LEASE_HEARTBEAT_MS`) ; `orphaned` après 60 s sans battement (`LEASE_ORPHAN_MS`).
 - Prendre : permis si l'épreuve est libre, ou si le bail (même orphelin) est déjà au même poste.
-  Une épreuve `held` ou `orphaned` chez un autre poste est refusée (`lease_held`).
+  Une épreuve `held` ou `orphaned` chez un autre poste est refusée (`lease_held`). _(Amendé le 2026-12-25, [ADR-0120](0120-bail-postes-connectes.md), validé par le mainteneur le 2026-12-25, avant le code (« valide les quatre choix et merge la PR #3020 ») : le titulaire est le couple (compte, appareil), pas l'appareil seul ; prendre exige une permission d'orchestration sur l'épreuve, renouveler et rendre être le titulaire ; ces opérations sont exemptées de l'exigence de bail.)_
 - Transférer : `dayDirector` ou `admin` seulement, quel que soit l'état. L'ancien poste perd
   l'orchestration à son prochain appel ; il garde la saisie que ses permissions effectives
   permettent. _(Amendé le 2026-12-07, [ADR-0054](0054-amendement-0029-rbac-granulaire.md) : remplace « la saisie que son rôle permet ».)_
