@@ -210,7 +210,7 @@ vérifiée : l'outil cité existe), ni dans la liste restant à traiter.
 ## Séances et chorégraphies (#2689, lot 5)
 
 Lecture : `get_club`, `list_choreographies`, `get_choreography`, `get_choreography_vocabulary`.
-Sur autorisation : modifier un club, préparer une série, annuler les séances préparées, archiver.
+Sur autorisation : préparer une série, annuler les séances préparées, archiver.
 Ni licence ni remarque par tireur ; aucune écriture de chorégraphie (ADR-0122).
 
 ## Journées et arbitres (#2689, lot 4)
@@ -284,7 +284,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (200)
+## Référence des outils (199)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -898,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (125)
+### En écriture, sur autorisation (124)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1459,15 +1459,6 @@ Aucun argument.
 | `comment` | string | oui |  |
 | `author` | string / null |  |  |
 | `matchLabel` | string / null |  |  |
-
-### `update_club_details` — Modifier un club
-
-*écriture, idempotent.* Modifie l’identité d’un club : nom, logo (null l’efface), pistes, armes.
-
-| Argument | Type | Requis | Description |
-|---|---|---|---|
-| `clubId` | string | oui | Identifiant du club (listClubs) |
-| `details` | object | oui |  |
 
 ### `plan_club_session_series` — Préparer une série de séances
 

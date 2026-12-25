@@ -256,7 +256,6 @@ export const clubOperations = {
     description: 'Modifie l’identité d’un club : nom, logo (null l’efface), pistes, armes.',
     input: z.object({ clubId: ClubId, details: ClubUpdateSchema }),
     output: z.custom<Club | null>(),
-    mcp: { name: 'update_club_details', title: 'Modifier un club', idempotent: true },
     permissions: ['club:write'],
   }),
   deleteClub: command({

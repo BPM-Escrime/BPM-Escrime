@@ -1,6 +1,7 @@
 /** Séances du club et chorégraphies par l'agent (docs/adr/0122) */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { DatabaseManager } from '../../database';
+import { emptyChoreography } from '../../shared/domain/choreography/edit';
 import { CONTRACT_MCP_TOOLS } from '../engine/api/mcpAdapter';
 import type { McpWriteDeps } from './mcpWriteTools';
 
@@ -52,5 +53,17 @@ describe('séances du club par l’agent', () => {
       CONTRACT_MCP_TOOLS.write.find(t => t.name === 'cancel_planned_club_sessions')!.annotations
         .destructiveHint
     ).toBe(true);
+  });
+
+  it('chorégraphie lue sans licence', async () => {
+    const document = {
+      ...emptyChoreography('Duel'),
+      fighters: [{ id: 1, lastName: 'Roux', firstName: 'Ana', license: '999999', captain: false }],
+      assistants: [{ lastName: 'Petit', firstName: 'Luc', license: '888888', role: 'assistant' }],
+    };
+    const record = db.choreographies.create(document, clubId);
+    const out = JSON.stringify(await run('get_choreography', { choreographyId: record.id }));
+    expect(out).toContain('Roux');
+    expect(out).not.toMatch(/999999|888888/);
   });
 });

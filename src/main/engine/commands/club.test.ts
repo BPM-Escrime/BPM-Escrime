@@ -607,7 +607,6 @@ d('Mode Club : tablettes, synchro et sauvegardes (port du poste)', () => {
 const CLUB_MCP = [
   // Séances et chorégraphies (docs/adr/0122)
   'getClub',
-  'updateClubDetails',
   'planClubSessionSeries',
   'cancelPlannedClubSessions',
   'archiveClubSession',

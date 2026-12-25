@@ -195,7 +195,6 @@ describe('opérations du poste : pas d’outil MCP', () => {
     // Séances du club et chorégraphies (docs/adr/0122)
     const SESSION_EXCEPTIONS = [
       'getClub',
-      'updateClubDetails',
       'planClubSessionSeries',
       'cancelPlannedClubSessions',
       'archiveClubSession',
