@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 45 | 399 |
-| `src/main/` | 283 | 2946 |
+| `src/main/` | 284 | 2952 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 240 | 1650 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1117** | **9885** |
+| **Total** | **1118** | **9891** |
 
-Unitaires : 1087 fichiers, 9814 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1088 fichiers, 9820 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4057,7 +4057,7 @@ Unitaires : 1087 fichiers, 9814 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - onClubSynced : relaie la reprise du fichier ou la sauvegarde restaurée
 - **Mode Club : jamais sur le réseau (docs/adr/0022)**
   - le contrat déclare les opérations du club
-  - aucune opération club:\* n’a d’outil MCP
+  - outils MCP : les exercices et le matériel seulement (docs/adr/0116)
 - **erreurs du Mode Club**
   - refus du dépôt : club\_refused avec son message ; panne SQLite : erreur interne
 
@@ -5695,6 +5695,19 @@ Unitaires : 1087 fichiers, 9814 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **mainWindowRef**
   - renvoie null par défaut puis la fenêtre définie
   - renvoie null si la fenêtre est détruite
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpClubContractTools.test.ts</code> — 6 tests</summary>
+
+- ajout puis lecture, sans la facture
+- prêts : le nom de l’emprunteur, ni licence ni date de naissance ni photo
+- inventaire verrouillé : écriture refusée
+- **outils MCP du lot 2 (#2689)**
+  - verrou d’inventaire et imports : aucun outil
+  - suppressions signalées destructives
+  - fichiers intégrés retirés des résultats, le reste intact
 
 </details>
 
