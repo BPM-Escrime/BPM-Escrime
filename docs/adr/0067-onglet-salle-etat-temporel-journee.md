@@ -154,7 +154,7 @@
   arbitre de la journée tire (un seul résultat servi), sur les épreuves d'une journée ; état
   projeté lu en mémoire quand la révision n'a pas changé. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 :
   remplace « Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les
-  épreuves d'une journée ».)_
+  épreuves d'une journée ».)_ _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §4, validé par le mainteneur le 2026-12-25 (PR #3018) : un calcul par date concernée ; une journée qui porte une épreuve répartie en demande donc plusieurs.)_
 - Estimation approchée : un seul tour de poules modélisé, tableau de tout l'effectif tant qu'il
   n'est pas construit, durées de référence (pas de mesure par match).
 - Tests : domaine (`dayTimeline.test.ts` : entrée du planificateur, signaux, seuils, statut) ;

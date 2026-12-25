@@ -4,7 +4,7 @@
   acceptée au merge de la PR #3018. Les amendements ci-dessous prennent effet avec le lot de code.
 - **Date** : 2026-12-25
 - **Ticket** : #2703
-- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3 et §4, ADR-0070 §2, [ADR-0079](0079-plan-publie-journee.md) §1, §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
+- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §3 et §4, ADR-0069 §2, ADR-0070 §2, [ADR-0079](0079-plan-publie-journee.md) §1, §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
 - **Complète** : [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md), [ADR-0079](0079-plan-publie-journee.md), [ADR-0117](0117-archive-evenement-journees.md)
 
 ## Contexte
@@ -38,7 +38,8 @@ deux exports FIE.
    continuent. Les tours d'une épreuve sur une journée vont de son `from_round` au `from_round` de la
    journée suivante. Les journées se suivent dans l'ordre des dates.
 4. **Planificateur** : un calcul par date, avec les pistes, heures, arbitres et indisponibilités de
-   cette date ; seuls les tours de la date sont planifiés. Heure annoncée et versions publiées
+   cette date ; seuls les tours de la date sont planifiés.
+   Une lecture qui a besoin de la fin d'une épreuve répartie calcule donc aussi sa dernière date. Heure annoncée et versions publiées
    restent par journée (ADR-0079). La fin d'une épreuve (estimée comme annoncée) est celle de sa
    dernière journée : le retard sur la fin compare les deux sur cette journée.
 5. **Arbitres, pointage** : la fiche d'arbitre de l'épreuve n'a qu'un lien
