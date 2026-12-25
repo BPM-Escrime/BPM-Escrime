@@ -66,8 +66,10 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    carton de la tablette, confirmé, annule le **dernier** carton du tireur par `cancelMatchCard`
    (`source: 'tablet'`), match non terminé seulement. Carton P : les deux cartons P de la paire
    sont annulés. La tablette retire les points que le carton avait donnés, après l'accord du
-   serveur. Restent au Directoire technique : carton noir (`reinstateFencer`), match terminé,
-   carton plus ancien. Appareil de piste maître : annulation refusée sur la tablette, comme le
+   serveur. Restent au Directoire technique : match terminé, carton plus ancien. Le carton noir
+   n'est pas concerné par ce geste : son annulation est inchangée (`reinstateFencer`,
+   [ADR-0016](0016-retrait-reintegration-tireur.md), y compris depuis la liste des cartons noirs
+   de la tablette en poule, sans le réglage). Appareil de piste maître : annulation refusée sur la tablette, comme le
    carton. Les appareils de piste n'annulent jamais. Le journal garde `MatchCardCancelled`. Le
    réglage est vérifié par le serveur distant ; « dernier carton » et carton noir, par le moteur.
 
