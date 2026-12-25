@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 289 | 2977 |
+| `src/main/` | 289 | 2978 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1653 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 77 | 593 |
+| `src/remote/` | 77 | 597 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1129** | **9939** |
+| **Total** | **1129** | **9944** |
 
-Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1099 fichiers, 9873 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4920,7 +4920,7 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/remote.test.ts</code> — 34 tests</summary>
+<summary><code>src/main/engine/commands/remote.test.ts</code> — 35 tests</summary>
 
 - **cycle de vie du serveur**
   - démarre, rend l’adresse, puis arrête (commandes asynchrones, sans journal)
@@ -4945,7 +4945,7 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - serveur absent : toutes ces opérations refusent par remote\_not\_running
 - **thèmes, kiosque, fond d’écran**
   - thème de l’épreuve, d’une piste et d’un type d’écran
-  - inversion rouge/vert d’une piste (#2908)
+  - inversion rouge/vert d’un seul écran, sans journal
   - un thème invalide est refusé par le schéma
   - kiosque et fond d’écran
 - **note d’organisation et avis**
@@ -4965,6 +4965,8 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **accès multi-points et message au webhook (ADR-0101, ADR-0102)**
   - setRemoteMultiAccess relayé au serveur, sans journal
   - sendRemoteWebhookMessage passe par le port, sans serveur ni base
+- **setRemoteClientSwapped : documentation du contrat (ADR-0008)**
+  - docs/API\_CONTRACT.md liste l’opération
 
 </details>
 
@@ -7582,9 +7584,10 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - combat fini : cartons de l’arène gardés dans l’historique, seulement s’il y en a ; carton annulé non compté
 - **acquittement de l’appel du DT vers la tablette (docs/adr/0059 §2)**
   - acknowledgeDTCall émet arena:{id}:dt\_call\_ack à la tablette de la piste
-- **inversion rouge/vert pilotée par le poste (#2908)**
-  - setArenaSwapped met à jour l’arène et diffuse swapped vers l’afficheur et la tablette
+- **inversion rouge/vert de la piste (tablette, afficheur)**
   - toggle\_swap accepte un booléen explicite (tablette) ou bascule (afficheur)
+- **inversion rouge/vert d’un seul écran**
+  - commande envoyée à l’écran visé, mémorisée par screenId, piste inchangée
 
 </details>
 
@@ -12451,12 +12454,11 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **ConnectedScreensPanel**
   - ne requête rien hors session distante
   - ignore la liste poussée par le serveur d'une autre compétition (#1292)
+  - inverse rouge/vert d’un seul écran (afficheur, pas kiosque)
   - liste les écrans, renomme et envoie le mode kiosk
   - change le type de l'écran à distance (affichage / arbitre / arène choisie)
   - pas de sélecteur d'arène pour un kiosque
   - annule le changement local si la commande échoue
-- **RemoteArenaGrid**
-  - affiche le bouton d’inversion rouge/vert par piste et déclenche toggleArenaSwap (#2908)
 
 </details>
 
@@ -13369,7 +13371,7 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaClient.test.ts</code> — 7 tests</summary>
+<summary><code>src/remote/js/arenaClient.test.ts</code> — 8 tests</summary>
 
 - **arenaClient.js**
   - getOrCreateScreenId : créé une fois puis réutilisé
@@ -13379,11 +13381,13 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - initialArenaUpdate : seulement avec un match et un tireur A
   - isOlympicSession
   - arena.html charge le module
+- **commande swap**
+  - transmet l’inversion de cet écran
 
 </details>
 
 <details>
-<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/arenaDisplay.test.ts</code> — 10 tests</summary>
 
 - **arenaDisplay.js ArenaDisplay**
   - déduit la piste de l URL et affiche son numéro
@@ -13396,6 +13400,8 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - arena.html ne contient plus de script inline
 - **ArenaDisplay : combat interrompu (docs/adr/0105)**
   - bandeau affiché puis masqué selon \`interrupted\`
+- **inversion de cet écran seul, demandée par le poste**
+  - change les scores affichés de côté, même après un nouveau rendu
 
 </details>
 
@@ -13681,7 +13687,7 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/publicDisplay.test.ts</code> — 6 tests</summary>
+<summary><code>src/remote/js/publicDisplay.test.ts</code> — 7 tests</summary>
 
 - **publicDisplay.js PublicDisplay**
   - déduit la piste de l URL
@@ -13690,11 +13696,13 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - suit le statut et la sélection de l arbitre
   - signale la déconnexion
   - public.html ne contient plus de script inline
+- **inversion de cet écran seul, demandée par le poste**
+  - change les scores de côté et les rétablit
 
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 41 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 42 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -13746,6 +13754,8 @@ Unitaires : 1099 fichiers, 9868 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - barème du combat : le palier de la zone donne les points du barème
   - six boutons par tireur, dans l’ordre bras, jambe, main, manche, tronc, tête
   - touche refusée (combat non commencé, appareil maître) : ni point ni zone
+- **inversion de cette tablette seule, demandée par le poste**
+  - setScreenSwapped inverse la vue sans toucher à la piste
 
 </details>
 
