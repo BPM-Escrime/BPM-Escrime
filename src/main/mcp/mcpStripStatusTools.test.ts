@@ -9,13 +9,30 @@ const arena = {
   password: 'secret-arene',
   interruption: { motif: 'blessure' },
   currentMatch: {
-    fencerA: { lastName: 'Dupont', license: '123456', birthDate: '2012-03-04', photo: 'x.jpg' },
+    fencerA: {
+      lastName: 'Dupont',
+      license: '123456',
+      birthDate: '2012-03-04',
+      photo: 'x.jpg',
+      handicap: 'B',
+      members: [{ lastName: 'Coéquipier' }],
+    },
   },
 };
 const client = { socketId: 's', clientType: 'arena', ip: '10.0.0.7', userAgent: 'Tablette' };
 const deps = {
-  db: {},
+  db: {
+    settings: {
+      getVenue: () => ({
+        strips: [{ number: 1, deviceConfig: { protocol: 'cyrano', ip: '10.1.1.1' } }],
+      }),
+    },
+  },
   ports: () => ({
+    devices: {
+      opp2: { status: () => ({ running: true, pistes: [] }) },
+      routes: () => ({ '1': null }),
+    },
     remote: {
       admin: {
         server: () => ({ getAllArenas: () => [arena], clients: { list: () => [client] } }),
@@ -23,20 +40,34 @@ const deps = {
     },
   }),
 } as unknown as McpDeps;
-const run = (name: string) =>
-  CONTRACT_MCP_TOOLS.read.find(t => t.name === name)!.run(deps, { competitionId: 'c1' });
+const run = async (name: string, args: Record<string, unknown> = { competitionId: 'c1' }) =>
+  CONTRACT_MCP_TOOLS.read.find(t => t.name === name)!.run(deps, args);
 
 describe('pistes et écrans lus par l’agent', () => {
   it('arènes : ni mot de passe, ni motif, ni licence, ni naissance, ni photo', async () => {
     const out = JSON.stringify(await run('list_remote_arenas'));
     expect(out).toContain('Dupont');
-    expect(out).not.toMatch(/secret-arene|blessure|123456|2012-03-04|x\.jpg/);
+    expect(out).not.toMatch(/secret-arene|blessure|123456|2012-03-04|x\.jpg|handicap|Coéquipier/);
   });
 
   it('écrans connectés : ni adresse IP ni navigateur', async () => {
     const out = JSON.stringify(await run('list_remote_clients'));
     expect(out).toContain('arena');
     expect(out).not.toMatch(/10\.0\.0\.7|Tablette/);
+  });
+
+  it('appareils : état lu, adresses des appareils lisibles', async () => {
+    expect(await run('get_opp2_status', {})).toMatchObject({ running: true });
+    expect(await run('list_strip_device_routes', {})).toEqual({ '1': null });
+    expect(JSON.stringify(await run('list_strip_devices', { venueId: 'v1' }))).toContain(
+      '10.1.1.1'
+    );
+  });
+
+  it('serveur d’entraînement : refusé', async () => {
+    await expect(run('list_remote_arenas', { competitionId: '__training__' })).rejects.toThrow(
+      /entraînement/
+    );
   });
 
   it('aucune écriture sur le serveur distant ni sur les appareils', () => {

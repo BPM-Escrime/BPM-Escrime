@@ -196,7 +196,7 @@ Sans outil :
 - réglages et plan de salle de l'épreuve (`updateCompetitionSettings` : ADR-0033 ;
   `saveArenaPlan`, `getArenaPlan` : ADR-0025) ;
 - espace « Vue DT » (`configureDtView` porte un mot de passe, ADR-0022 ; `getDtViewStatus` lit
-  le serveur distant, absent du contexte de l'agent) ;
+  le port du serveur distant, non fourni à cet outil) ;
 - signatures (`signPoolSheet`, `signMatchSheet` : elles engagent l'arbitre ou le tireur ;
   `getPoolSignatures`, `getTableauSignatures` : images) ;
 - `resetSeason` (efface le classement de saison), `recordMatchEvents` et
@@ -210,8 +210,8 @@ qui n'est ni exclue avec son motif, ni dans la liste restant à traiter.
 
 Lecture seule : `list_strip_devices`, `get_competition_strip_devices`, `get_opp2_status`,
 `list_strip_device_routes`, `list_remote_arenas`, `list_remote_clients` (et `cyrano_status`).
-Ni mot de passe, ni motif d'interruption, ni date de naissance, licence, photo ; ni adresse IP
-des écrans connectés (ADR-0117).
+Ni mot de passe, ni motif d'interruption ; d'un tireur, les champs de `list_fencers` seuls ; ni
+adresse IP des écrans connectés. Serveur d'entraînement refusé (ADR-0117).
 
 ## Exercices et matériel du club (#2689, lot 2)
 

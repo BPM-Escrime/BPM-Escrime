@@ -20,8 +20,11 @@
   `list_strip_device_routes`, `list_remote_arenas`, `list_remote_clients`. L'état Cyrano reste
   donné par `cyrano_status`.
 - **Aucune écriture, aucun secret.** `list_remote_arenas` retire le mot de passe, le motif
-  d'interruption, la date de naissance, la licence et la photo. `list_remote_clients` retire
-  l'adresse IP et le navigateur. Le retrait est déclaré sur l'opération (`mcp.omit`).
+  d'interruption, et ne garde d'un tireur que les champs de `list_fencers` (identifiant, numéro,
+  nom, prénom, club, nation, statut, classement). `list_remote_clients` retire
+  l'adresse IP et le navigateur. Le retrait est déclaré sur l'opération (`mcp.omit`, `mcp.keep`).
+- **Le serveur d'entraînement est refusé** : il porte les combats du Mode Club
+  ([ADR-0116](0116-club-exercices-materiel-mcp.md)).
 - Les adresses des appareils de piste restent lisibles : ce sont des équipements de la salle.
 - Sans outil : grille de pilotage de la salle (`listVenueStripControl` charge les appareils dans
   les pilotes), journal des trames, session distante. Toute autre opération `remote:admin`

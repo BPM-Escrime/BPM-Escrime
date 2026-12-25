@@ -234,7 +234,13 @@ export const remoteOperations = {
     mcp: {
       name: 'list_remote_arenas',
       title: 'État des pistes de la saisie distante',
-      omit: ['password', 'interruption', 'birthDate', 'license', 'photo'],
+      station: true,
+      omit: ['password', 'interruption', 'interruptionMatchId'],
+      // Champs de list_fencers : ni naissance, ni licence, ni photo, ni handicap
+      keep: {
+        fencerA: ['id', 'ref', 'lastName', 'firstName', 'club', 'nationality', 'status', 'ranking'],
+        fencerB: ['id', 'ref', 'lastName', 'firstName', 'club', 'nationality', 'status', 'ranking'],
+      },
     },
     permissions: ['remote:admin'],
   }),
@@ -556,6 +562,7 @@ export const remoteOperations = {
     output: z.custom<ConnectedClient[]>(),
     mcp: {
       name: 'list_remote_clients',
+      station: true,
       title: 'Écrans et tablettes connectés',
       omit: ['ip', 'userAgent'],
     },

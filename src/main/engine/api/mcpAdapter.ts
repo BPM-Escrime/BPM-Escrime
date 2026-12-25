@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { contract, type OperationDef, type OperationName } from '../../../shared/api/contract';
 import { McpToolError, type McpTool } from '../../mcp/mcpTools';
 import type { McpWriteTool } from '../../mcp/mcpWriteTools';
-import { readDomain, writeDomain } from '../../mcp/mcpDomain';
+import { readDomain, stationDomain, writeDomain } from '../../mcp/mcpDomain';
 import { invoke, toApiError } from './engine';
 
 type InputSchema = McpTool['inputSchema'];
@@ -36,9 +36,14 @@ export function mcpInputSchema(def: OperationDef): InputSchema {
  * donnée personnelle ni contenu lourd vers l'agent (docs/MCP.md). Le champ disparaît, il n'est
  * pas remplacé : un agent ne peut pas renvoyer un texte de substitution à l'écriture.
  */
-export function withoutDataUrls(value: unknown, omit: readonly string[] = []): unknown {
+export function withoutDataUrls(
+  value: unknown,
+  omit: readonly string[] = [],
+  keep: Readonly<Record<string, readonly string[]>> = {}
+): unknown {
   const isData = (v: unknown) => typeof v === 'string' && v.startsWith('data:');
-  if (Array.isArray(value)) return value.filter(v => !isData(v)).map(v => withoutDataUrls(v, omit));
+  if (Array.isArray(value))
+    return value.filter(v => !isData(v)).map(v => withoutDataUrls(v, omit, keep));
   if (value === null || typeof value !== 'object') return value;
   if (Object.getPrototypeOf(value) !== Object.prototype) return value;
   return Object.fromEntries(
@@ -48,9 +53,12 @@ export function withoutDataUrls(value: unknown, omit: readonly string[] = []): u
         ([k, v]) =>
           !omit.includes(k) && !isData(v) && !(Array.isArray(v) && v.length > 0 && v.every(isData))
       )
-      .map(([k, v]) => [k, withoutDataUrls(v, omit)])
+      .map(([k, v]) => [k, withoutDataUrls(keep[k] && v ? pick(v, keep[k]) : v, omit, keep)])
   );
 }
+
+const pick = (v: unknown, keys: readonly string[]) =>
+  Object.fromEntries(Object.entries(v as object).filter(([k]) => keys.includes(k)));
 
 /** Erreur du moteur → résultat `isError` de l'outil, « message (code) » comme le domaine */
 const asToolError = (e: unknown) => {
@@ -76,7 +84,9 @@ function buildTools() {
         annotations: { readOnlyHint: true },
         run: async (deps, args) => {
           try {
-            return withoutDataUrls(await invoke(readDomain(deps), name, args), def.mcp!.omit);
+            const { station, omit, keep } = def.mcp!;
+            const ctx = station ? stationDomain(deps, args) : readDomain(deps);
+            return withoutDataUrls(await invoke(ctx, name, args), omit, keep);
           } catch (e) {
             throw asToolError(e);
           }

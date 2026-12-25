@@ -59,6 +59,10 @@ export interface McpExposure {
   /** Champs retirés de la réponse rendue à l'agent, à toute profondeur (secret, donnée
    * personnelle : docs/adr/0117) */
   omit?: readonly string[];
+  /** Objets sous ces clés réduits à ces seuls champs (docs/adr/0117) */
+  keep?: Readonly<Record<string, readonly string[]>>;
+  /** Lecture qui passe par les ports du poste (serveur distant, appareils : docs/adr/0117) */
+  station?: boolean;
 }
 
 export interface OperationDef<
