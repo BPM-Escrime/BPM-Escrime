@@ -291,10 +291,11 @@ describe('PoolPrepView — ordre officiel des matchs (#1964)', () => {
     const badge = screen.getByTestId('pool-bout-table');
     const line = badge.parentElement as HTMLElement;
     expect(line).toHaveClass('pool-prep-card-subtitle');
-    const title = line.parentElement as HTMLElement;
-    expect(title).toHaveClass('pool-prep-card-title');
-    expect(title.lastElementChild).toBe(line);
-    expect(title.querySelector('h3')).toHaveTextContent('Poule 1');
+    // Hors du titre : une carte étroite ne l'écrase pas sous les pistes
+    const header = line.parentElement as HTMLElement;
+    expect(header).toHaveClass('pool-prep-card-header');
+    expect(header.lastElementChild).toBe(line);
+    expect(header.querySelector('h3')).toHaveTextContent('Poule 1');
   });
 
   it('ordre libre : pas de placement, pastille « Ordre libre »', () => {

@@ -144,13 +144,6 @@ export const PrepPoolCard: React.FC<PrepPoolCardProps> = ({
               {t('pools.prep_region_warn')}
             </span>
           )}
-          {!customMatchOrder && (
-            <PrepBoutBadge
-              pool={pool}
-              criteria={getActiveCriteria(separationCriteria)}
-              boutOrderMode={boutOrderMode}
-            />
-          )}
         </div>
         <div className="u-row pool-prep-card-meta">
           {avgRanking != null && (
@@ -170,6 +163,13 @@ export const PrepPoolCard: React.FC<PrepPoolCardProps> = ({
             {pool.fencers.length}
           </span>
         </div>
+        {!customMatchOrder && (
+          <PrepBoutBadge
+            pool={pool}
+            criteria={getActiveCriteria(separationCriteria)}
+            boutOrderMode={boutOrderMode}
+          />
+        )}
       </div>
 
       {(competitionId || (pool.referees?.length ?? 0) > 0) && (

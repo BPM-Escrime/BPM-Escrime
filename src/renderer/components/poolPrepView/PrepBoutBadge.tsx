@@ -26,7 +26,7 @@ export const PrepBoutBadge: React.FC<PrepBoutBadgeProps> = ({ pool, criteria, bo
   const detail = plan.groups
     .map(g => t('matchOrder.group', { value: g.value, positions: g.positions.join(', ') }))
     .join(' · ');
-  // Ligne à part, sous « Poule N » : ne recouvre plus le titre (#2300, point 6)
+  // Ligne à part, sous l'en-tête : ne recouvre ni le titre ni les pistes (#2300, point 6)
   return (
     <div className="pool-prep-card-subtitle">
       <span
