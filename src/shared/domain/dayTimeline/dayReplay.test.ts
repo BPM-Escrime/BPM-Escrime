@@ -64,11 +64,10 @@ describe('rejeu d’une journée (#2705)', () => {
       refereeAbsences: [{ weapon: 'E', start: scratch, end: scratch + MIN }],
       competitions: [{ ...day.competitions[0], finished: false }],
     };
-    expect(buildReplayDay(open, blockTimes)).toMatchObject({
-      events: [],
-      stripWindows: {},
-      refereeAbsences: [],
-    });
+    const out = buildReplayDay(open, blockTimes);
+    expect(out.events).toEqual([]);
+    expect(out.stripWindows).toStrictEqual({});
+    expect(out.refereeAbsences).toStrictEqual([]);
   });
 
   it('dérive du tableau par vagues : 8 matchs sur 2 pistes, 3 intervalles', () => {
