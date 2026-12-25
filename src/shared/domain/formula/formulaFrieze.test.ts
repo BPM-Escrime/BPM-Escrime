@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Category, CustomDEConfig, CustomPoolRoundConfig, Weapon } from '../../types';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import { deriveSettingsFromFormula } from './customFormulaSettings';
 import { simulateFormula } from '../../utils/customRankingCalculator';
 import { draftFromSettings } from './formulaDraft';

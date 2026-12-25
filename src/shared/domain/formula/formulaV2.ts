@@ -23,7 +23,7 @@ import {
   Weapon,
 } from '../../types';
 import { allowsVictoryTieBreak } from '../ranking/tieBreak';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import { draftFromSettings, effectivePoolRounds } from './formulaDraft';
 import { normalizeCustomFormula } from './formulaFrieze';
 import { isWavesOrder } from '../pools/waves';

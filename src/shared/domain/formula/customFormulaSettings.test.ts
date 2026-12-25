@@ -9,7 +9,7 @@ import {
   resolveCompetitionSettings,
   usesModernRules,
 } from './customFormulaSettings';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import {
   CompetitionSettings,
   CustomDEConfig,

@@ -12,7 +12,7 @@ import {
   type CustomPoolRoundConfig,
   Weapon,
 } from '../../types';
-import { createDefaultCustomFormula } from '../../utils/tournamentTemplates';
+import { createDefaultCustomFormula } from './defaultCustomFormula';
 import { buildDefaultCompetitionSettings } from './defaults';
 import {
   deriveSettingsFromFormula,
