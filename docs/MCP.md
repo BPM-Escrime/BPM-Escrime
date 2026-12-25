@@ -204,7 +204,8 @@ Sans outil :
 - `registerFencers`, `registerReferees` : déjà couverts par `import_fencers` et `import_referees`.
 
 Couverture : `src/main/mcp/mcpCoverage.test.ts` échoue pour toute opération du contrat sans outil
-qui n'est ni exclue avec son motif, ni dans la liste restant à traiter.
+qui n'est ni exclue avec son motif, ni couverte par un outil écrit à la main (correspondance
+vérifiée : l'outil cité existe), ni dans la liste restant à traiter.
 
 ## Pistes, appareils et écrans (#2689, lot 3)
 
