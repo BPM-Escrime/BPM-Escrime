@@ -1,22 +1,6 @@
 # ADR-0067 — Onglet « Salle » : état temporel des épreuves d'une journée, requête `getDayTimeline`, pastille rouge « blocage »
 
-- **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le
-  mainteneur le 2026-12-11 (réponses ci-dessous), avant le code.
-  _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701,
-  avant tout push : nom court d'un tireur
-  ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par
-  lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_
-  _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2714 : poule commencée sur
-  plusieurs pistes, §3 — [ADR-0074](0074-poule-dedoublee.md) §6.)_
-  _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier
-  tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir
-  « Amendements ».)_
-  _(Amendé le 2026-12-14, annoncé par l'[ADR-0079](0079-plan-publie-journee.md) §8 acceptée par le
-  mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ;
-  pastilles orange et
-  bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_
-  _(Amendé le 2026-12-24, validé par le mainteneur avant le code : sortie et données personnelles,
-  §2 — [ADR-0111](0111-vue-ressources-salle.md).)_
+- **Statut** : Acceptée (merge de la PR #2709 de #2706, 2026-12-11). Principes validés par le mainteneur le 2026-12-11 (réponses ci-dessous), avant le code. _(Amendé le 2026-12-12, validé par le mainteneur après un premier contrôle ADR de #2701, avant tout push : nom court d'un tireur ou d'un arbitre dans deux alertes du plan, §2 ; une ou deux passes du planificateur par lecture, Conséquences — [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md).)_ _(Amendé le 2026-12-12, validé par le mainteneur avant le code de #2714 : poule commencée sur plusieurs pistes, §3 — [ADR-0074](0074-poule-dedoublee.md) §6.)_ _(Amendé le 2026-12-13, validé par le mainteneur avant le code : formule sans tableau, dernier tour de poules réglé = épreuve terminée, pas de `phase_settled` sans suite, §4 — voir « Amendements ».)_ _(Amendé le 2026-12-14, annoncé par l'[ADR-0079](0079-plan-publie-journee.md) §8 acceptée par le mainteneur, écrit avec le code de #2702 : plan publié dans la sortie et tables lues, §2 ; pastilles orange et bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_ _(Amendé le 2026-12-24, validé par le mainteneur avant le code : sortie et données personnelles, §2 — [ADR-0111](0111-vue-ressources-salle.md).)_ ; amendée le 2026-12-25 par l'[ADR-0119](0119-epreuve-sur-plusieurs-journees.md) (§3, §4 et Conséquences : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -100,7 +84,7 @@
   ne fige que les poules commencées. Sinon tailles de la formule (`poolSizeMax`, défaut 7) sur
   l'effectif (pointés s'il y en a au moins deux, sinon inscrits hors forfaits, exclus, abandons).
 - `estimatedEnd` = fin du dernier bloc de l'épreuve. Null : épreuve terminée, épreuve par équipes
-  (le planificateur ne modélise pas les relais), épreuve sans tireur.
+  (le planificateur ne modélise pas les relais), épreuve sans tireur. _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §4 : épreuve répartie : fin du dernier bloc de la dernière journée ; retard et pastilles se comptent sur elle.)_
 - Règles dans le domaine (`shared/domain/dayTimeline`, ADR-0002) : construction de l'entrée du
   planificateur à partir de faits lus par le moteur. Le moteur lit, le domaine décide.
 
@@ -120,7 +104,7 @@
   - `phase_settled` : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
     ou dernière écriture de l'état de session, la plus récente). Jamais quand la formule n'a pas
-    de phase suivante (dernier tour de poules sans suite) _(amendé le 2026-12-13)_ ;
+    de phase suivante (dernier tour de poules sans suite) _(amendé le 2026-12-13)_ ; _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §9 : ni quand le tour suivant est prévu sur une journée ultérieure.)_
   - `strip_idle` (saisie distante) : une piste de la journée est libre alors qu'elle peut recevoir
     du travail en attente de l'épreuve (propositions de `getDayStripBoard`) ;
   - `match_waiting` (saisie distante) : un match est chargé sur une piste de l'épreuve (statut
@@ -170,7 +154,7 @@
   arbitre de la journée tire (un seul résultat servi), sur les épreuves d'une journée ; état
   projeté lu en mémoire quand la révision n'a pas changé. _(Amendé le 2026-12-12, [ADR-0071](0071-tireur-deux-epreuves-arbitre-qui-tire.md) §4 :
   remplace « Coût : un planificateur par lecture (toutes les 5 s, onglet ouvert), sur les
-  épreuves d'une journée ».)_
+  épreuves d'une journée ».)_ _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §4, validé par le mainteneur le 2026-12-25 (PR #3018) : un calcul par date concernée ; une journée qui porte une épreuve répartie en demande donc plusieurs.)_
 - Estimation approchée : un seul tour de poules modélisé, tableau de tout l'effectif tant qu'il
   n'est pas construit, durées de référence (pas de mesure par match).
 - Tests : domaine (`dayTimeline.test.ts` : entrée du planificateur, signaux, seuils, statut) ;
