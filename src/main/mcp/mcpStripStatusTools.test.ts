@@ -1,4 +1,4 @@
-/** Lectures des pistes et des écrans par l'agent (docs/adr/0117) */
+/** Lectures des pistes et des écrans par l'agent (docs/adr/0118) */
 import { describe, it, expect } from 'vitest';
 import { CONTRACT_MCP_TOOLS } from '../engine/api/mcpAdapter';
 import type { McpDeps } from './mcpTools';

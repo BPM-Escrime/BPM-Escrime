@@ -19,7 +19,7 @@ export interface McpDeps {
   remoteServers: () => Iterable<[string, { server: RemoteScoreServer }]>;
   /** État des appareils de piste Cyrano */
   cyranoStatus: () => unknown;
-  /** Ports du poste pour les lectures du contrat (serveur distant, appareils : docs/adr/0117) */
+  /** Ports du poste pour les lectures du contrat (serveur distant, appareils : docs/adr/0118) */
   ports?: () => Pick<CommandContext, 'remote' | 'devices'>;
 }
 

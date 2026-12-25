@@ -3560,7 +3560,12 @@
     "assign_preview": "Preview",
     "assign_apply": "Assign",
     "assign_done": "Referees assigned",
-    "assign_line": "Pool {{pool}} ({{role}}): {{name}}"
+    "assign_line": "Pool {{pool}} ({{role}}): {{name}}",
+    "export_title": "Export the event",
+    "export_hint": "Days, competitions, referees, schedule and venues in one .bpm file. Contains personal data.",
+    "export_password": "Password (optional)",
+    "export_button": "Export the file",
+    "export_done": "File saved"
   },
   "organisation": {
     "all_done": "Finished",

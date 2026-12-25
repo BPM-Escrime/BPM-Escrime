@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 45 | 399 |
-| `src/main/` | 284 | 2952 |
+| `src/database/` | 46 | 408 |
+| `src/main/` | 285 | 2956 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 240 | 1650 |
+| `src/renderer/components/` | 241 | 1652 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
 | `src/remote/` | 76 | 590 |
 | `src/renderer/api/` | 11 | 61 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1118** | **9891** |
+| **Total** | **1121** | **9906** |
 
-Unitaires : 1088 fichiers, 9820 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1091 fichiers, 9835 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2434,6 +2434,22 @@ Unitaires : 1088 fichiers, 9820 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/database/eventArchive.test.ts</code> — 9 tests</summary>
+
+- **archive d’un événement**
+  - contient les journées choisies, leurs épreuves et leur salle, sans le reste du poste
+  - salle déjà présente gardée ; salle ajoutée sans seconde salle par défaut
+  - épreuve et arbitres du poste absents du fichier gardés ; même licence : celui du fichier
+  - contenu des épreuves, plan, indisponibilités, règles de pistes et appareils
+  - journée remplacée ; pistes et appareils de la salle du poste gardés
+  - arbitre du poste gardé : ses indisponibilités aussi
+  - chorégraphies hors du fichier ; journée sans salle : la salle par défaut la suit
+  - pointage des arbitres de journée repris tel quel
+  - une transaction : une ouverture qui échoue ne laisse rien
+
+</details>
+
+<details>
 <summary><code>src/database/layerImports.test.ts</code> — 2 tests</summary>
 
 - **src/database : couche de persistance**
@@ -4183,12 +4199,14 @@ Unitaires : 1088 fichiers, 9820 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/engine/commands/dataFiles.test.ts</code> — 17 tests</summary>
 
 - getCompetitionFile rend une base SQLite autonome, rouverte par openCompetitionFile
 - archive chiffrée : mot de passe requis, faux, puis bon ; mot de passe trop court refusé
 - toute la base chiffrée (competitionId nul) ; fichier qui n’est pas une sauvegarde : invalid\_file
 - contenu qui n’est pas du base64 : invalid\_input
+- getEventFile rend les épreuves de la journée, rouvertes par openCompetitionFile
+- chiffré ; mot de passe court refusé ; journée inconnue
 - export puis réimport : mise à jour par licence, ajout sinon ; statut jamais importé
 - équipe (docs/adr/0043) : membres, niveau et marqueur HANDI suivent le tireur
 - archive invalide : invalid\_file ; épreuve inconnue : competition\_not\_found
@@ -5750,6 +5768,15 @@ Unitaires : 1088 fichiers, 9820 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **contrôleur MCP**
   - désactivé par défaut ; --mcp l’active sans toucher aux réglages enregistrés
   - jeton illisible : serveur non démarré, erreur token\_unreadable, puis régénération
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpCoverage.test.ts</code> — 2 tests</summary>
+
+- **couverture MCP du contrat (#2689)**
+  - opération sans outil : exclusion motivée ou reste à traiter
+  - listes à jour : ni opération disparue, ni opération pourvue d’un outil, ni doublon
 
 </details>
 
@@ -9741,6 +9768,15 @@ Unitaires : 1088 fichiers, 9820 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - rend les enfants quand il n’y a pas d’erreur
   - affiche l’UI par défaut quand un enfant lève une erreur
   - affiche le fallback personnalisé s’il est fourni
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/EventArchiveExport.test.tsx</code> — 2 tests</summary>
+
+- **EventArchiveExport**
+  - journée affichée cochée ; les journées cochées et le mot de passe sont envoyés
+  - aucune journée cochée : bouton inactif
 
 </details>
 

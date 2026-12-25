@@ -3560,7 +3560,12 @@
     "assign_preview": "Vorschau",
     "assign_apply": "Einteilen",
     "assign_done": "Kampfrichter eingeteilt",
-    "assign_line": "Runde {{pool}} ({{role}}): {{name}}"
+    "assign_line": "Runde {{pool}} ({{role}}): {{name}}",
+    "export_title": "Veranstaltung exportieren",
+    "export_hint": "Tage, Wettbewerbe, Kampfrichter, Zeitplan und Hallen in einer .bpm-Datei. Enthält personenbezogene Daten.",
+    "export_password": "Passwort (optional)",
+    "export_button": "Datei exportieren",
+    "export_done": "Datei gespeichert"
   },
   "organisation": {
     "all_done": "Beendet",

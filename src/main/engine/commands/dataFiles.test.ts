@@ -130,6 +130,35 @@ d('sauvegarde .bpm', () => {
   });
 });
 
+d('archive d’un événement (docs/adr/0117)', () => {
+  const day = () => {
+    const d = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
+    db.eventDays.setCompetitionDay(competitionId, d.id);
+    return d;
+  };
+
+  it('getEventFile rend les épreuves de la journée, rouvertes par openCompetitionFile', async () => {
+    const d = day();
+    const file = await run('getEventFile', { dayIds: [d.id] });
+    expect(file.fileName).toBe('Samedi.bpm');
+    db.deleteCompetition(competitionId);
+    const { competitionIds } = await run('openCompetitionFile', { content: file.content });
+    expect(competitionIds).toEqual([competitionId]);
+    expect(leftovers()).toEqual([]);
+  });
+
+  it('chiffré ; mot de passe court refusé ; journée inconnue', async () => {
+    const d = day();
+    const weak = run('getEncryptedEventFile', { dayIds: [d.id], password: 'court' });
+    expect((await refusal(weak)).code).toBe('weak_password');
+    const file = await run('getEncryptedEventFile', { dayIds: [d.id], password: 'motdepasse' });
+    expect(Buffer.from(file.content, 'base64').subarray(0, 8).toString('ascii')).toBe('BPMENC1\n');
+    expect((await refusal(run('getEventFile', { dayIds: ['nope'] }))).code).toBe(
+      'event_day_not_found'
+    );
+  });
+});
+
 d('archive de tireurs .bpf', () => {
   it('export puis réimport : mise à jour par licence, ajout sinon ; statut jamais importé', async () => {
     addFencer('Dupont', { license: '123', club: 'Rennes' } as never);

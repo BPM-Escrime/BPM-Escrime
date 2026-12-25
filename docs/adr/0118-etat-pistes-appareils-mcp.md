@@ -1,4 +1,4 @@
-# ADR-0117 — L'agent MCP lit l'état des pistes, des appareils et des écrans connectés
+# ADR-0118 — L'agent MCP lit l'état des pistes, des appareils et des écrans connectés
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-25, avant le merge)
 - **Date** : 2026-12-25

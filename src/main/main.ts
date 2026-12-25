@@ -253,7 +253,7 @@ const clientConnection = createClientConnection({
   discover: () => lanAnnouncer.discover(),
 });
 // Épreuve supprimée ou réglages changés : tablettes de la saisie distante (docs/adr/0018)
-// Partagé avec les lectures de l'agent MCP (docs/adr/0117)
+// Partagé avec les lectures de l'agent MCP (docs/adr/0118)
 const apiRemote: NonNullable<CommandContext['remote']> = {
   stop: id => void stopRemoteServer(id),
   settingsChanged: (id, patch) => {

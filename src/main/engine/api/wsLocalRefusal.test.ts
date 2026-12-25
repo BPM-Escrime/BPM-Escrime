@@ -168,7 +168,7 @@ describe('opérations du poste : pas d’outil MCP', () => {
       'renameClubBrand',
       'deleteClubBrand',
     ];
-    // État des pistes, des appareils et des écrans connectés, en lecture (docs/adr/0117)
+    // État des pistes, des appareils et des écrans connectés, en lecture (docs/adr/0118)
     const STATUS_EXCEPTIONS = [
       'listStripDevices',
       'getCompetitionStripDevices',

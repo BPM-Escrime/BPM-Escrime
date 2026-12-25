@@ -18,7 +18,7 @@ type Args = Record<string, unknown>;
 export const readDomain = (deps: McpDeps): CommandContext => ({ db: deps.db });
 
 /**
- * Lecture de l'état du poste (docs/adr/0117). Le serveur d'entraînement (tablettes du Mode Club,
+ * Lecture de l'état du poste (docs/adr/0118). Le serveur d'entraînement (tablettes du Mode Club,
  * membres en combat) n'est pas une épreuve : refusé (docs/adr/0116).
  */
 export function stationDomain(deps: McpDeps, args: Args): CommandContext {
