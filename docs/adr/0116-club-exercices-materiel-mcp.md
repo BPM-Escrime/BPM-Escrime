@@ -2,7 +2,8 @@
 
 - **Statut** : Acceptée (validée par le mainteneur le 2026-12-25, avant le merge)
 - **Date** : 2026-12-25
-- **Tickets** : #2689 (lot 2) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md)
+- **Tickets** : #2689 (lot 2) ; complète [ADR-0022](0022-fonctions-du-poste-contrat.md),
+  amende [ADR-0085](0085-exercices-propres-au-club.md)
 
 ## Contexte
 
