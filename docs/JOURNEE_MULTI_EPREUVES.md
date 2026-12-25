@@ -108,7 +108,7 @@ Pendant la journée, quatre moyens permettent de suivre l'ensemble des épreuves
 
 - l'**onglet Salle** de la journée, décrit ci-dessous ;
 - la fenêtre Journées elle-même, avec les statuts des arbitres, les conflits et les pistes ;
-- l'affichage public **journée** : une page à ouvrir sur un écran ou un téléviseur, à l'adresse du serveur de saisie distante suivie de `/journee`. Elle n'exige pas de connexion. Elle montre le nom et la date de la journée, la liste des épreuves avec leur arme, et chaque piste, libre ou occupée par une poule ou un match. Elle se rafraîchit toute seule toutes les 10 secondes. La saisie distante d'une épreuve de la journée doit être démarrée, sinon la page indique qu'aucune journée n'est configurée ;
+- l'affichage public **journée** : une page à ouvrir sur un écran ou un téléviseur, à l'adresse du serveur de saisie distante suivie de `/journee`. Elle n'exige pas de connexion. Elle montre le nom et la date de la journée, la liste des épreuves avec leur arme et leur avancement (toucher une épreuve ouvre ses résultats, avec recherche d'un tireur par nom), et chaque piste, libre ou occupée par une poule ou un match. Elle se rafraîchit toute seule toutes les 10 secondes. La saisie distante d'une épreuve de la journée doit être démarrée, sinon la page indique qu'aucune journée n'est configurée ;
 - les écrans habituels de chaque épreuve (tablettes, kiosque, tableau de bord), qui restent ceux de l'épreuve.
 
 Sur un poste à plusieurs écrans, chaque épreuve peut aussi être détachée dans sa propre fenêtre, posée sur son écran : voir [Une compétition dans sa propre fenêtre](PREMIERE_COMPETITION.md#une-compétition-dans-sa-propre-fenêtre-plusieurs-écrans).
