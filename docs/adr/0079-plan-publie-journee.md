@@ -1,16 +1,6 @@
 # ADR-0079 — Plan publié de la journée : versions figées sur le serveur, blocs déplacés, heure annoncée contre heure estimée
 
-- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788).
-  Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de
-  l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de
-  l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1 ;
-  précisions de l'ADR-0069 §1 et de l'[ADR-0070](0070-heure-prevue-par-match.md) §2 validées le
-  2026-12-15 après le contrôle ADR (§8).
-  _(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête
-  `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
-  l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_
-  _(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet,
-  documents sans bloc, aperçu des modèles.)_
+- **Statut** : Acceptée (validée par le mainteneur le 2026-12-14, après relecture de la PR #2788). Principes validés le 2026-12-14 (réponses ci-dessous). Amendements annoncés de l'[ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §2, §4 et §6 et de l'[ADR-0069](0069-vue-plan-salle-journee.md) §2 (§8), écrits sur place avec le code du lot 1 ; précisions de l'ADR-0069 §1 et de l'[ADR-0070](0070-heure-prevue-par-match.md) §2 validées le 2026-12-15 après le contrôle ADR (§8). _(Amendé le 2026-12-15, validé par le mainteneur avant le code du lot 2 : requête `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_ _(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet, documents sans bloc, aperçu des modèles.)_ ; amendée le 2026-12-25 par l'[ADR-0119](0119-epreuve-sur-plusieurs-journees.md) (§1, §3 et §9 : épreuve répartie sur des journées ; validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018), à effet avec le lot qui la livre)
 - **Date** : 2026-12-14
 - **Tickets** : #2702, #2813 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),
@@ -43,6 +33,8 @@
 - **Retard** = estimée − annoncée : bloc à venir, sur le début ; bloc commencé, sur la fin ; tour,
   le plus grand de ses blocs ; épreuve, sur la fin. Un bloc absent de la version publiée est
   « non publié ».
+
+_(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §4 et §9, validé par le mainteneur le 2026-12-25 (« Valider et merger », PR #3018) : épreuve répartie : les versions restent par journée ; la fin annoncée et la fin estimée d'une épreuve, donc son retard, sont celles de sa dernière journée.)_
 
 ### 2. Stockage : migration 60, sur le serveur (réponses 3 et 5, [ADR-0011](0011-migrations-schema-3-0.md))
 
@@ -100,7 +92,7 @@ propre »)_ :
   client. Sortie : version (numéro, instant) ; blocs de l'épreuve (nature, numéro, pistes, début,
   fin) ; épreuve (début, fin des poules, début du tableau, finale, fin) ; ni auteur ni nom ; null
   sans version ou hors journée. _(Amendé le 2026-12-15, lot 2 : ligne ajoutée au tableau et
-  paragraphe ajouté.)_
+  paragraphe ajouté.)_ _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §9 : épreuve répartie : chaque bloc porte l'heure de la version publiée de sa journée ; numéro et instant sont ceux de la journée du jour.)_
 - Outils MCP pour les six opérations : `get_published_day_plan`, `list_day_plan_versions`,
   `get_announced_schedule` en lecture ; `pin_day_plan_block`, `unpin_day_plan_block`,
   `publish_day_plan` en écriture, sur autorisation (`--mcp-write`), comme l'ADR-0068 §3. L'agent
@@ -216,7 +208,7 @@ rien. » et « Le serveur distant lit la version par un port du moteur, sans rie
   et `eta:update` sont supprimés ; l'outil MCP garde sa lecture locale.
 - À chaque publication, le serveur distant rediffuse (`kiosk:data`, arènes).
 - Le serveur distant lit l'horaire comme `getAnnouncedSchedule` (§3), par un port du moteur,
-  sans rien calculer (`publicDto`).
+  sans rien calculer (`publicDto`). _(Amendé le 2026-12-25, [ADR-0119](0119-epreuve-sur-plusieurs-journees.md) §9 : le réseau suit la même réunion des journées.)_
 - Pas de convocation imprimée à part : la feuille de poule (date et heure), la feuille de match
   du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
   l'empreinte ([ADR-0064](0064-suivi-des-impressions.md), amendée) : une republication qui change

@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 286 | 2961 |
+| `src/main/` | 286 | 2962 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1652 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1124** | **9915** |
+| **Total** | **1124** | **9916** |
 
-Unitaires : 1094 fichiers, 9844 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1094 fichiers, 9845 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5772,11 +5772,12 @@ Unitaires : 1094 fichiers, 9844 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpCoverage.test.ts</code> — 2 tests</summary>
+<summary><code>src/main/mcp/mcpCoverage.test.ts</code> — 3 tests</summary>
 
 - **couverture MCP du contrat (#2689)**
   - opération sans outil : exclusion motivée ou reste à traiter
   - listes à jour : ni opération disparue, ni opération pourvue d’un outil, ni doublon
+  - opération couverte : l’outil écrit à la main existe
 
 </details>
 
