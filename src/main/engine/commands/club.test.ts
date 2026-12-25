@@ -603,8 +603,17 @@ d('Mode Club : tablettes, synchro et sauvegardes (port du poste)', () => {
   });
 });
 
-/** Seules opérations du club ouvertes à l'agent (docs/adr/0116) */
+/** Seules opérations du club ouvertes à l'agent (docs/adr/0116, 0122) */
 const CLUB_MCP = [
+  // Séances et chorégraphies (docs/adr/0122)
+  'getClub',
+  'planClubSessionSeries',
+  'cancelPlannedClubSessions',
+  'archiveClubSession',
+  'unarchiveClubSession',
+  'listChoreographies',
+  'getChoreography',
+  'getChoreographyVocabulary',
   'listClubExercises',
   'createClubExercise',
   'updateClubExerciseDetails',
@@ -639,7 +648,7 @@ describe('Mode Club : jamais sur le réseau (docs/adr/0022)', () => {
     expect(clubOps).toContain('onClubSynced');
   });
 
-  it('outils MCP : les exercices et le matériel seulement (docs/adr/0116)', () => {
+  it('outils MCP : exercices, matériel, séances, chorégraphies lues (docs/adr/0116, 0122)', () => {
     const exposed = clubOps.filter(n => (contract[n] as { mcp?: unknown }).mcp);
     expect([...exposed].sort()).toEqual([...CLUB_MCP].sort());
   });

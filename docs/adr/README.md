@@ -133,6 +133,7 @@ Origine : #1979 (lot 1), épique #1978. Format et processus : [ADR-0001](0001-pr
 | [0119](0119-epreuve-sur-plusieurs-journees.md)                  | Épreuve répartie sur plusieurs journées, coupée à un tour (#2703)                                                                                                                                                                                                                                        | Proposée                      |
 | [0120](0120-bail-postes-connectes.md)                           | Bail par épreuve : identité des postes, déconnexion, redémarrage (#2456)                                                                                                                                                                                                                                 | Proposée                      |
 | [0121](0121-journees-arbitres-mcp.md) | L’agent MCP prépare les journées et leurs arbitres, sans suppression ni licence | Acceptée |
+| [0122](0122-club-seances-choregraphies-mcp.md) | L’agent MCP tient les séances du club et lit les chorégraphies, sans licence ni remarque | Acceptée |
 
 **Acceptée** : tranchée par le mainteneur le 2026-11-20 (revue de #2020, #2022 et #2023, commentaire sur #1979 ; arbitrages de la PR #2029).
 **Proposée** : acceptée au merge de la PR qui l'introduit, ou amendée en revue.

@@ -243,6 +243,7 @@ export const clubOperations = {
     description: 'Fiche d’un club ; null s’il n’existe pas.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<Club | null>(),
+    mcp: { name: 'get_club', title: 'Fiche d’un club' },
     permissions: ['club:read'],
   }),
   createClub: command({
@@ -379,6 +380,11 @@ export const clubOperations = {
       }),
     }),
     output: z.custom<ClubSession[]>(),
+    mcp: {
+      name: 'plan_club_session_series',
+      title: 'Préparer une série de séances',
+      omit: ['memberFeedback'],
+    },
     permissions: ['club:write'],
   }),
   generateClubSessions: command({
@@ -400,6 +406,11 @@ export const clubOperations = {
       'Fermeture du club : supprime les séances préparées (ni ouvertes ni closes) des périodes ; renvoie leur nombre.',
     input: z.object({ clubId: ClubId, periods: z.array(DateRangeSchema).max(100) }),
     output: z.number(),
+    mcp: {
+      name: 'cancel_planned_club_sessions',
+      title: 'Annuler les séances préparées',
+      destructive: true,
+    },
     permissions: ['club:write'],
   }),
   updateClubSessionDetails: command({
@@ -431,12 +442,18 @@ export const clubOperations = {
       'Archive une séance fermée ou préparée (rangée à part, toujours comptée dans les statistiques). Une séance ouverte est renvoyée inchangée.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
+    mcp: { name: 'archive_club_session', title: 'Archiver une séance', omit: ['memberFeedback'] },
     permissions: ['club:write'],
   }),
   unarchiveClubSession: command({
     description: 'Désarchive une séance : fermée si elle a été tenue, sinon préparée.',
     input: z.object({ sessionId: SessionId }),
     output: z.custom<ClubSession | null>(),
+    mcp: {
+      name: 'unarchive_club_session',
+      title: 'Désarchiver une séance',
+      omit: ['memberFeedback'],
+    },
     permissions: ['club:write'],
   }),
   deleteClubSession: command({

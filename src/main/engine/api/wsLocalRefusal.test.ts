@@ -192,6 +192,17 @@ describe('opérations du poste : pas d’outil MCP', () => {
       'syncEventDayReferees',
       'setDayStripRule',
     ];
+    // Séances du club et chorégraphies (docs/adr/0122)
+    const SESSION_EXCEPTIONS = [
+      'getClub',
+      'planClubSessionSeries',
+      'cancelPlannedClubSessions',
+      'archiveClubSession',
+      'unarchiveClubSession',
+      'listChoreographies',
+      'getChoreography',
+      'getChoreographyVocabulary',
+    ];
     // En écriture, sur autorisation (--mcp-write) : présences et fenêtres datées, ni secret,
     // ni donnée personnelle, ni effet externe (docs/adr/0068 §3) ; déplacement d'un bloc et
     // publication du plan, planification par l'agent (docs/adr/0079 §3)
@@ -211,6 +222,7 @@ describe('opérations du poste : pas d’outil MCP', () => {
         ...CLUB_EXCEPTIONS,
         ...STATUS_EXCEPTIONS,
         ...DAY_EXCEPTIONS,
+        ...SESSION_EXCEPTIONS,
       ].sort()
     );
     for (const n of READ_EXCEPTIONS)

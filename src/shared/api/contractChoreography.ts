@@ -25,6 +25,7 @@ export const choreographyOperations = {
     description: 'Vocabulaire propre au club et niveaux par défaut des techniques.',
     input: z.object({ clubId: ClubId }),
     output: z.custom<ChoreographyVocabulary>(),
+    mcp: { name: 'get_choreography_vocabulary', title: 'Vocabulaire de chorégraphie' },
     permissions: ['club:read'],
   }),
   updateChoreographyVocabulary: command({
@@ -48,12 +49,14 @@ export const choreographyOperations = {
     description: 'Chorégraphies de la bibliothèque, d’un club ou toutes, sans leur document.',
     input: z.object({ clubId: ClubId.optional() }),
     output: z.custom<ChoreographySummary[]>(),
+    mcp: { name: 'list_choreographies', title: 'Bibliothèque de chorégraphies' },
     permissions: ['club:read'],
   }),
   getChoreography: query({
     description: 'Une chorégraphie et son document.',
     input: z.object({ choreographyId: ChoreographyId }),
     output: z.custom<ChoreographyRecord | null>(),
+    mcp: { name: 'get_choreography', title: 'Lire une chorégraphie', omit: ['license'] },
     permissions: ['club:read'],
   }),
   createChoreography: command({
