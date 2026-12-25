@@ -422,6 +422,19 @@ class PublicDisplay {
     this.applyInversionColors();
   }
 
+  setScreenSwapped(on) {
+    if (on === !!this.screenSwapped) return;
+    const a = document.getElementById('score-a');
+    const b = document.getElementById('score-b');
+    const [left, right] = [a?.textContent, b?.textContent];
+    this.screenSwapped = on;
+    this.applyInversionColors();
+    if (this._prioSide) this.applyPriorityFrame(this._prioSide);
+    if (this.currentMatch) this.updateMatchDisplay();
+    this.updateCardsDisplay();
+    if (a && b) [a.textContent, b.textContent] = [right, left];
+  }
+
   /** Vue inversée : case « Inverser » de l'écran XOR inversion demandée par le poste */
   viewInverted() {
     return !!this.inversionEnabled !== !!this.screenSwapped;

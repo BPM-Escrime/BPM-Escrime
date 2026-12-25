@@ -116,3 +116,18 @@ describe('publicDisplay.js PublicDisplay', () => {
     expect(html).not.toMatch(/<script>\s*\n/);
   });
 });
+
+describe('inversion de cet écran seul, demandée par le poste', () => {
+  it('change les scores de côté et les rétablit', () => {
+    (globalThis as any).BPPriorityDraw.refreshFrame = () => {};
+    const app = new PublicDisplay() as unknown as { setScreenSwapped(on: boolean): void };
+    const a = document.getElementById('score-a')!;
+    const b = document.getElementById('score-b')!;
+    a.textContent = '3';
+    b.textContent = '1';
+    app.setScreenSwapped(true);
+    expect([a.textContent, b.textContent]).toEqual(['1', '3']);
+    app.setScreenSwapped(false);
+    expect([a.textContent, b.textContent]).toEqual(['3', '1']);
+  });
+});

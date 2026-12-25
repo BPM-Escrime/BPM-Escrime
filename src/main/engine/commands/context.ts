@@ -151,7 +151,6 @@ export type RemoteServerHandle = Pick<
   | 'updateKioskTheme'
   | 'updateArenaScreenTheme'
   | 'setArenaPassword'
-  | 'setArenaSwapped'
   | 'setOrgNote'
   | 'clearOrgNote'
   | 'requestMatchSignature'

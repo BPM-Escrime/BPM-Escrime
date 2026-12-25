@@ -272,7 +272,6 @@ const PENDING: OperationName[] = [
   'sendStripDisplay',
   'setActiveWave',
   'setArenaScreenTheme',
-  'setArenaSwapped',
   'setArenaTheme',
   'setClientKioskMode',
   'setRemoteClientSwapped',

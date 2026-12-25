@@ -358,7 +358,6 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   setActiveWave: 'remote:admin',
   setArenaPassword: 'remote:admin',
   setArenaScreenTheme: 'remote:admin',
-  setArenaSwapped: 'remote:admin',
   setArenaTheme: 'remote:admin',
   setBackupDir: 'station:admin',
   setClientKioskMode: 'remote:admin',

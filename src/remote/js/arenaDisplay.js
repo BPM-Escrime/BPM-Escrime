@@ -384,6 +384,9 @@ class ArenaDisplay {
 
   setScreenSwapped(on) {
     if (on === !!this.screenSwapped) return;
+    const a = document.getElementById('score-a');
+    const b = document.getElementById('score-b');
+    const [left, right] = [a?.textContent, b?.textContent];
     this.screenSwapped = on;
     this.applyInversionColors();
     this.updateMatchDisplay();
@@ -391,10 +394,8 @@ class ArenaDisplay {
     this.updateNextMatchPanel();
     this.updatePhotoIntro();
     this.updateIdleNextMatchDisplay();
-    // Scores : replacés depuis l'état du serveur
-    const a = document.getElementById('score-a');
-    const b = document.getElementById('score-b');
-    if (a && b) [a.textContent, b.textContent] = [b.textContent, a.textContent];
+    // Scores affichés (plus frais que le match en mémoire) : changement de côté
+    if (a && b) [a.textContent, b.textContent] = [right, left];
   }
 
   /** Tireur A à gauche : vue inversée XOR gaucher (#1439) */

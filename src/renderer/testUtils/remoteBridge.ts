@@ -76,7 +76,6 @@ const MAPPING: Record<string, [method: string, args: (i: Input) => unknown[], ou
     'updateArenaScreenTheme',
     i => [i.competitionId, i.arenaId, i.targetType, i.customTheme],
   ],
-  setArenaSwapped: ['setArenaSwapped', i => [i.competitionId, i.arenaId, i.swapped]],
   setKioskViews: ['updateKioskViews', i => [i.competitionId, i.views]],
   setKioskTheme: ['updateKioskTheme', i => [i.competitionId, i.variables]],
   setRemoteWallpaper: ['setWallpaper', i => [i.competitionId, i.wallpaper]],

@@ -80,6 +80,23 @@ describe('ConnectedScreensPanel', () => {
     expect(screen.getByText('Propre')).toBeInTheDocument();
   });
 
+  it('inverse rouge/vert d’un seul écran (afficheur, pas kiosque)', async () => {
+    remote.setClientSwapped = vi.fn().mockResolvedValue({ success: true });
+    remote.getConnectedClients.mockResolvedValueOnce({
+      success: true,
+      clients: [
+        { socketId: 's1', clientType: 'arena', label: 'Piste', ip: '10.0.0.3' },
+        { socketId: 's2', clientType: 'kiosk', label: 'Hall', ip: '10.0.0.2' },
+      ],
+    });
+    (window as any).electronAPI = remoteElectron(remote);
+    render(<ConnectedScreensPanel competitionId="c1" isRemoteActive arenaCount={3} />);
+    const btn = await screen.findByLabelText('rsm.swap_colors_screen {"name":"Piste"}');
+    expect(screen.queryByLabelText('rsm.swap_colors_screen {"name":"Hall"}')).toBeNull();
+    fireEvent.click(btn);
+    await waitFor(() => expect(remote.setClientSwapped).toHaveBeenCalledWith('c1', 's1', true));
+  });
+
   it('liste les écrans, renomme et envoie le mode kiosk', async () => {
     render(<ConnectedScreensPanel competitionId="c1" isRemoteActive arenaCount={3} />);
     expect(await screen.findByText('Hall')).toBeInTheDocument();
