@@ -207,6 +207,12 @@ Couverture : `src/main/mcp/mcpCoverage.test.ts` échoue pour toute opération du
 qui n'est ni exclue avec son motif, ni couverte par un outil écrit à la main (correspondance
 vérifiée : l'outil cité existe), ni dans la liste restant à traiter.
 
+## Séances et chorégraphies (#2689, lot 5)
+
+Lecture : `get_club`, `list_choreographies`, `get_choreography`, `get_choreography_vocabulary`.
+Sur autorisation : modifier un club, préparer une série, annuler les séances préparées, archiver.
+Ni licence ni remarque par tireur ; aucune écriture de chorégraphie (ADR-0122).
+
 ## Journées et arbitres (#2689, lot 4)
 
 Lecture : `list_event_day_referees`, `list_busy_elsewhere`. Sur autorisation : créer et modifier
@@ -278,11 +284,11 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (191)
+## Référence des outils (200)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
-### En lecture (71)
+### En lecture (75)
 
 ### `list_competitions` — Lister les épreuves
 
@@ -577,6 +583,14 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 
+### `get_club` — Fiche d’un club
+
+*lecture.* Fiche d’un club ; null s’il n’existe pas.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+
 ### `list_club_exercises` — Lister les exercices d’un club
 
 *lecture.* Bibliothèque d’exercices d’un club (propre à chaque club, ADR-0085).
@@ -620,6 +634,30 @@ Aucun argument.
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `clubId` | string | oui | Identifiant du club (listClubs) |
+
+### `get_choreography_vocabulary` — Vocabulaire de chorégraphie
+
+*lecture.* Vocabulaire propre au club et niveaux par défaut des techniques.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+
+### `list_choreographies` — Bibliothèque de chorégraphies
+
+*lecture.* Chorégraphies de la bibliothèque, d’un club ou toutes, sans leur document.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string |  | Identifiant du club (listClubs) |
+
+### `get_choreography` — Lire une chorégraphie
+
+*lecture.* Une chorégraphie et son document.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `choreographyId` | string | oui | Identifiant de la chorégraphie (listChoreographies) |
 
 ### `get_competition_formula` — Lire la formule d’une épreuve
 
@@ -860,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (120)
+### En écriture, sur autorisation (125)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1421,6 +1459,50 @@ Aucun argument.
 | `comment` | string | oui |  |
 | `author` | string / null |  |  |
 | `matchLabel` | string / null |  |  |
+
+### `update_club_details` — Modifier un club
+
+*écriture, idempotent.* Modifie l’identité d’un club : nom, logo (null l’efface), pistes, armes.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `details` | object | oui |  |
+
+### `plan_club_session_series` — Préparer une série de séances
+
+*écriture.* Prépare une série de séances (même plan) tous les N jours, N fois ou jusqu’à une date.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `details` | object | oui |  |
+| `recurrence` | object | oui |  |
+
+### `cancel_planned_club_sessions` — Annuler les séances préparées
+
+*⚠️ écriture, destructif.* Fermeture du club : supprime les séances préparées (ni ouvertes ni closes) des périodes ; renvoie leur nombre.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `periods` | object[] | oui |  |
+
+### `archive_club_session` — Archiver une séance
+
+*écriture.* Archive une séance fermée ou préparée (rangée à part, toujours comptée dans les statistiques). Une séance ouverte est renvoyée inchangée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `sessionId` | string | oui | Identifiant de la séance (listClubSessions) |
+
+### `unarchive_club_session` — Désarchiver une séance
+
+*écriture.* Désarchive une séance : fermée si elle a été tenue, sinon préparée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `sessionId` | string | oui | Identifiant de la séance (listClubSessions) |
 
 ### `create_club_exercise` — Ajouter un exercice
 
