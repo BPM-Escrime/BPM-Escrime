@@ -177,7 +177,7 @@ const getEncryptedCompetitionFile: FileHandler<'getEncryptedCompetitionFile'> = 
   };
 };
 
-/** Fichier d'un événement (docs/adr/0116) : journées choisies, chiffré si un mot de passe */
+/** Fichier d'un événement (docs/adr/0117) : journées choisies, chiffré si un mot de passe */
 async function eventFile(ctx: CommandContext, dayIds: string[], password: string | null) {
   if (password !== null && password.length < MIN_BPM_PASSWORD) {
     throw new CommandError(

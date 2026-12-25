@@ -24,7 +24,7 @@ export function createFilesApi(client: BpmClient) {
     /** Archive chiffrée d'une épreuve, ou de toute la base (null) ; mot de passe jamais gardé */
     encryptedCompetitionFile: (competitionId: string | null, password: string) =>
       q('getEncryptedCompetitionFile', { competitionId, password }),
-    /** Fichier d'un événement (docs/adr/0116), chiffré si un mot de passe est donné */
+    /** Fichier d'un événement (docs/adr/0117), chiffré si un mot de passe est donné */
     eventFile: (dayIds: string[], password?: string) =>
       password ? q('getEncryptedEventFile', { dayIds, password }) : q('getEventFile', { dayIds }),
     openCompetitionFile: (content: string, password?: string) =>

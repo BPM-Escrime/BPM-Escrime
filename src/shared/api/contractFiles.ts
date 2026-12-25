@@ -57,7 +57,7 @@ export const fileOperations = {
   }),
   getEventFile: query({
     description:
-      'Sauvegarde .bpm d’un événement (docs/adr/0116) : journées choisies, leurs épreuves (journal compris), arbitres, plan et salles utilisées, sans réglages du poste ni Mode Club. Nom proposé et contenu base64 ; s’ouvre par openCompetitionFile.',
+      'Sauvegarde .bpm d’un événement (docs/adr/0117) : journées choisies, leurs épreuves (journal compris), arbitres, plan et salles utilisées, sans réglages du poste ni Mode Club. Nom proposé et contenu base64 ; s’ouvre par openCompetitionFile.',
     input: z.strictObject({ dayIds: EventDayIds }),
     output: z.custom<DataFile>(),
     permissions: ['station:admin'],

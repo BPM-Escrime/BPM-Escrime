@@ -96,7 +96,7 @@ const DAY_TABLES = [
 /** Données du Mode Club sans le préfixe `club_` (docs/adr/0027) */
 const CLUB_DOCUMENT_TABLES = ['choreographies', 'choreography_vocabularies'] as const;
 
-/** Table présente dans le seul fichier d'un événement (docs/adr/0116 § 1) */
+/** Table présente dans le seul fichier d'un événement (docs/adr/0117 § 1) */
 const EVENT_MANIFEST = 'bpm_event_manifest';
 
 /**
@@ -200,7 +200,7 @@ export function keepOnlyCompetition(db: Db, competitionId: string): void {
 
 /**
  * Copie réduite aux journées données et à leurs épreuves, avec les seules salles qu'elles
- * utilisent, et marquée comme fichier d'événement (docs/adr/0116 § 1, § 2)
+ * utilisent, et marquée comme fichier d'événement (docs/adr/0117 § 1, § 2)
  */
 export function keepOnlyEventDays(db: Db, dayIds: readonly string[]): void {
   const competitionIds = (
@@ -215,7 +215,7 @@ export function keepOnlyEventDays(db: Db, dayIds: readonly string[]): void {
   ).run(...dayIds);
   keepOnly(db, competitionIds, dayIds);
   db.transaction(() => {
-    // Chorégraphies du Mode Club (docs/adr/0027, 0116 § 2)
+    // Chorégraphies du Mode Club (docs/adr/0027, 0117 § 2)
     const present = new Set(listTables(db, 'main'));
     for (const t of CLUB_DOCUMENT_TABLES) if (present.has(t)) db.exec(`DELETE FROM ${t}`);
     const used = `SELECT venue_id FROM event_days WHERE venue_id IS NOT NULL
@@ -231,7 +231,7 @@ export function keepOnlyEventDays(db: Db, dayIds: readonly string[]): void {
 }
 
 /**
- * Règles d'ouverture d'un fichier d'événement (docs/adr/0116 § 4), autour de la copie : salles
+ * Règles d'ouverture d'un fichier d'événement (docs/adr/0117 § 4), autour de la copie : salles
  * du poste gardées, journées remplacées, arbitres de journée du poste gardés sauf même licence.
  */
 function eventMergeRules(db: Db, schema: string) {

@@ -1,4 +1,4 @@
-# ADR-0116 : Archive `.bpm` d'un événement (journées choisies)
+# ADR-0117 : Archive `.bpm` d'un événement (journées choisies)
 
 - **Statut** : Acceptée (2026-12-25, validée par le mainteneur avant le code)
 - **Ticket** : #2707

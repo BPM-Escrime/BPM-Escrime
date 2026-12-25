@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** Export d'un événement (#2707, docs/adr/0116) */
+/** Export d'un événement (#2707, docs/adr/0117) */
 import '@testing-library/jest-dom';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';

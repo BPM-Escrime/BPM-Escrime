@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Export d'un événement (#2707, docs/adr/0116) : journées cochées, mot de passe
+ * BPM - Escrime - Export d'un événement (#2707, docs/adr/0117) : journées cochées, mot de passe
  * facultatif, un fichier .bpm.
  * Licensed under GPL-3.0
  */

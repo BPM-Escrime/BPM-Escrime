@@ -900,7 +900,7 @@ export class DatabaseManager {
     }
   }
 
-  /** Exporte des journées, leurs épreuves et ce qui les fait tourner (docs/adr/0116) */
+  /** Exporte des journées, leurs épreuves et ce qui les fait tourner (docs/adr/0117) */
   public async exportEventDaysToFile(dayIds: string[], filepath: string): Promise<void> {
     const copy = this.openPlainCopy(filepath);
     try {

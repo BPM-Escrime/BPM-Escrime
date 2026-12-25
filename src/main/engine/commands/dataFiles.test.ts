@@ -130,7 +130,7 @@ d('sauvegarde .bpm', () => {
   });
 });
 
-d('archive d’un événement (docs/adr/0116)', () => {
+d('archive d’un événement (docs/adr/0117)', () => {
   const day = () => {
     const d = db.eventDays.createDay({ name: 'Samedi', date: '2026-12-12', stripCount: 2 });
     db.eventDays.setCompetitionDay(competitionId, d.id);

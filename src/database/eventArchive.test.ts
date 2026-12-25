@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Archive d'un événement (#2707, docs/adr/0116) : journées choisies, épreuves, arbitres, salles ;
+ * Archive d'un événement (#2707, docs/adr/0117) : journées choisies, épreuves, arbitres, salles ;
  * à l'ouverture, ce que le poste a en propre reste.
  */
 import { afterAll, describe, expect, it } from 'vitest';
@@ -161,13 +161,29 @@ describe('archive d’un événement', () => {
       'x'
     );
     run(origin, `INSERT INTO event_day_strip_rules VALUES (?, 1, 'finals')`, sat.id);
-    const columns = all(origin, 'PRAGMA table_info(event_day_plan_pins)').map(c => c.name);
-    expect(columns).toContain('event_day_id');
+    const now = 'x';
+    for (const table of ['event_day_plan_versions', 'event_day_plan_pins']) {
+      const cols = all(origin, `PRAGMA table_info(${table})`);
+      const value = (c: { name: string; type: string }) =>
+        c.name === 'event_day_id' ? sat.id : /INT|REAL/.test(c.type) ? 1 : now;
+      run(
+        origin,
+        `INSERT INTO ${table} (${cols.map(c => c.name).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+        ...cols.map(value)
+      );
+    }
+    origin.eventLog.append(a.id, [{ type: 'CompetitionCreated', payload: {} } as never], {
+      author: 'test',
+      source: 'ipc',
+    } as never);
     const file = path.join(dir, `event-${n++}.bpm`);
     await origin.exportEventDaysToFile([sat.id], file);
 
     const post = await newDb();
     await post.mergeFromFile(file);
+    expect(all(post, 'SELECT * FROM event_day_plan_versions')).toHaveLength(1);
+    expect(all(post, 'SELECT * FROM event_day_plan_pins')).toHaveLength(1);
+    expect(all(post, `SELECT * FROM competition_events WHERE author = 'test'`)).toHaveLength(1);
     expect(all(post, 'SELECT signature_data FROM pool_signatures')).toHaveLength(1);
     expect(all(post, 'SELECT * FROM pool_fencers')).toHaveLength(1);
     expect(all(post, 'SELECT * FROM event_day_unavailability')).toHaveLength(1);
