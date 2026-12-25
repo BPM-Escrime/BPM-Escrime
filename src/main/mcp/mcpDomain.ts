@@ -56,7 +56,7 @@ export function emitChangeVia(notify: McpWriteDeps['notify']): CommandContext['e
 function writePorts(deps: McpDeps): Pick<CommandContext, 'remote' | 'devices'> {
   const { remote, devices } = deps.ports?.() ?? {};
   const closed = (): never => {
-    throw new CommandError('remote_not_running', 'Accès du jury hors de portée de l’agent');
+    throw new CommandError('unavailable', 'Accès du jury hors de portée de l’agent');
   };
   return {
     devices,
@@ -82,7 +82,7 @@ function writePorts(deps: McpDeps): Pick<CommandContext, 'remote' | 'devices'> {
 export function writeDomain(deps: McpWriteDeps): CommandContext {
   return {
     db: deps.db,
-    // Mêmes effets que l'écran (ADR-0022), sans les autres services du port
+    // Services de poste nécessaires aux effets d'une écriture, rien de plus (ADR-0022)
     ...writePorts(deps),
     allowedRoots: deps.allowedRoots,
     emitChange: emitChangeVia(deps.notify),

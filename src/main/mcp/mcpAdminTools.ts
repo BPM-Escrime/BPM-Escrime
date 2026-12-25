@@ -14,7 +14,6 @@ import {
   listVenues,
   resolveSetting,
   updateSettings,
-  upsertVenue,
 } from '../engine/commands/settings';
 import { McpToolError, type McpTool } from './mcpTools';
 import {
@@ -241,9 +240,9 @@ export const MCP_ADMIN_TOOLS: McpWriteTool[] = [
       };
       if (dryRunOf(args)) return { dryRun: true, wouldSave: input };
       try {
-        const venue = upsertVenue(writeDomain(deps), input);
-        // Appareils déclarés sur la salle (ADR-0023) : pilotes relus, comme à l'écran
-        deps.ports?.().devices?.reload();
+        // Même opération que l'écran (ADR-0022) : pilotes des appareils relus (ADR-0023)
+        const venue = runContractCommand(deps, 'saveVenue', input);
+        deps.notify('settings:changed');
         return venue;
       } catch (e) {
         throw new McpToolError(e instanceof Error ? e.message : 'Salle invalide');

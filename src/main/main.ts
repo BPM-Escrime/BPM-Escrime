@@ -65,8 +65,7 @@ import { StripControl } from './piste/stripControl';
 import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
-import { invoke, invokeSync } from './engine/api/engine';
-import { ApiError } from '../shared/api/client';
+import { createMcpRemoteControl } from './mcp/mcpRemoteControl';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
@@ -405,6 +404,8 @@ const devicesPort = createDevicesPort({
       })),
 });
 
+const mcpRemote = createMcpRemoteControl(db, apiRemote);
+
 // Dépendances des outils MCP (#1880) : base, écran à rafraîchir, serveur distant, Cyrano, fichiers
 const mcpDeps: McpWriteDeps = {
   db,
@@ -424,23 +425,9 @@ const mcpDeps: McpWriteDeps = {
     const folders = db.settings.getSetting('agentFolders');
     return folders.length > 0 ? folders : defaultAgentFolders;
   },
-  // HTTPS et interface : paramètres du poste (app_settings), comme l'écran
+  // Démarrage et arrêt : opérations du contrat (ADR-0022)
   startRemote: async (competitionId, port) => {
-    const { remoteInterface, remoteHttps } = db.settings.getSettings();
-    // Même opération que l'écran (ADR-0022)
-    const result = await invoke({ db, remote: apiRemote }, 'startRemoteServer', {
-      competitionId,
-      port,
-      host: remoteInterface,
-      useHttps: remoteHttps,
-    }).then(
-      serverInfo => ({ success: true as const, serverInfo, error: undefined }),
-      (e: unknown) => ({
-        success: false as const,
-        serverInfo: undefined,
-        error: toError(e).message,
-      })
-    );
+    const result = await mcpRemote.startRemote(competitionId, port);
     // Sans écran, aucune fenêtre ne règle les arènes : même règle que l'écran (#1880)
     if (result.success) {
       remoteServers
@@ -449,16 +436,7 @@ const mcpDeps: McpWriteDeps = {
     }
     return result;
   },
-  stopRemote: competitionId => {
-    try {
-      invokeSync({ db, remote: apiRemote }, 'stopRemoteServer', { competitionId });
-      return true;
-    } catch (e) {
-      // Seul « non démarré » veut dire « rien à arrêter » : une panne remonte à l'agent
-      if (e instanceof ApiError && e.code === 'remote_not_running') return false;
-      throw e;
-    }
-  },
+  stopRemote: competitionId => mcpRemote.stopRemote(competitionId),
   renderPdf: html => renderHtmlToPdfBuffer(html),
 };
 
