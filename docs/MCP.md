@@ -1022,6 +1022,8 @@ Aucun argument.
 | `objectives` | string |  |  |
 | `notes` | string |  | Compte rendu du maître d’armes |
 | `feedback` | object |  | Bilan : rating (1 à 5), wentWell, toImprove |
+| `ageFrom` | string |  | Catégorie d’âge de début du cours (U9 … V4) |
+| `ageTo` | string |  | Catégorie d’âge de fin du cours (U9 … V4) |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 
 ### `check_in_club_members` — Pointer les membres d’une séance

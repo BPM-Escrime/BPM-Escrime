@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 286 | 2962 |
+| `src/main/` | 287 | 2966 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1652 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1124** | **9916** |
+| **Total** | **1125** | **9920** |
 
-Unitaires : 1094 fichiers, 9845 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1095 fichiers, 9849 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5799,7 +5799,7 @@ Unitaires : 1094 fichiers, 9845 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/mcp/mcpExtraTools.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/mcp/mcpExtraTools.test.ts</code> — 21 tests</summary>
 
 - sans écriture : outils de lecture seulement, écritures refusées
 - noms d’outils uniques, outils destructifs annotés
@@ -5820,6 +5820,19 @@ Unitaires : 1094 fichiers, 9845 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - manifeste de import\_day, chemins relatifs au manifeste, rejouable
 - get\_match\_durations : références par défaut (poule d’épée 3:30, tableau de sabre 8:00)
 - server\_status : fin estimée de la phase si une séance est ouverte, sinon null
+- **salles : pilotes des appareils relus, comme à l’écran (ADR-0022, ADR-0023)**
+  - upsert\_venue et set\_default\_venue
+- **accès du jury : jamais ouvert par l’agent (ADR-0022)**
+  - configure\_artistic\_jury\_access ne rend aucun code
+
+</details>
+
+<details>
+<summary><code>src/main/mcp/mcpRemoteControl.test.ts</code> — 2 tests</summary>
+
+- **serveur distant par le contrat**
+  - démarre avec l’interface et le HTTPS du poste
+  - arrête ; non démarré : false ; panne : remonte
 
 </details>
 
