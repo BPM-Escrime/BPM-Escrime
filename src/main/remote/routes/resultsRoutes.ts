@@ -668,8 +668,9 @@ export function registerResultsRoutes(ctx: RouteContext): void {
       return res.json({ success: true, events: [], matchId: null });
     }
     try {
-      const events = ctx.db.getMatchTimeline(arena.currentMatch.id);
-      res.json({ success: true, events, matchId: arena.currentMatch.id });
+      // Id DB : composite pour un match de tableau, comme à l'écriture (#1031)
+      const matchId = ctx.resolveDbMatchId(arena.currentMatch);
+      res.json({ success: true, events: ctx.db.getMatchTimeline(matchId), matchId });
     } catch (e) {
       res.status(500).json({ success: false, error: String(e) });
     }

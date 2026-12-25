@@ -41,6 +41,8 @@ export interface RouteContext {
   readonly session: RemoteSession | null;
   readonly isTrainingMode: boolean;
   readonly arenas: Map<string, Arena>;
+  /** Id en base du match d'une piste (composite au tableau) */
+  resolveDbMatchId(match: NonNullable<Arena['currentMatch']>): string;
   readonly sessionMatches: SessionMatch[];
   /** Piste prévue par poule (poolId → n°), pour le suivi tireur avant le début des matchs. */
   readonly sessionPoolArenas: ReadonlyMap<string, number>;
