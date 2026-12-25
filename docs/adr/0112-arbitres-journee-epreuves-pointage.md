@@ -1,7 +1,7 @@
 # ADR-0112 — Journée : épreuves de chaque arbitre et pointage unique
 
 - **Statut** : Acceptée — texte validé par le mainteneur le 2026-12-24, avant le merge (« Oui » à
-  « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? »)
+  « Valides-tu l'ADR-0112 telle quelle, et dois-je pousser la branche vers la PR #2997 ? ») ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
 - **Date** : 2026-12-24
 - **Tickets** : #2497 (sous-issue de #2496), #2300 point 5
 - **S'appuie sur** : [ADR-0014](0014-affectation-arbitres-moteur-unique.md),
@@ -17,7 +17,7 @@ se refait dans chaque épreuve.
 
 1. `event_day_referees` gagne `present` (NULL, 0, 1) et `competition_ids` (liste JSON).
    **NULL = comportement antérieur** : pointage par épreuve, toutes les épreuves de son arme. Une
-   liste choisie ne reçoit pas les épreuves rattachées ensuite.
+   liste choisie ne reçoit pas les épreuves rattachées ensuite. _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §5 : épreuve répartie : la fiche liée suit la date du jour.)_
 2. **La journée est la source du pointage** dès que `present` n'est pas NULL : commande
    `setDayRefereeCheckIn`, recopiée dans les fiches liées des épreuves choisies. Un pointage
    corrigé dans une de ces épreuves **sur le poste** (`setRefereeAvailability`, écran ou agent)

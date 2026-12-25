@@ -10,7 +10,7 @@
   `getAnnouncedSchedule`, §3 ; réseau et feuilles imprimées, §9, avec l'amendement de
   l'[ADR-0064](0064-suivi-des-impressions.md) ; Conséquences.)_
   _(Amendé le 2026-12-15, validé par le mainteneur avant le code de #2813 : §9, PDF complet,
-  documents sans bloc, aperçu des modèles.)_
+  documents sans bloc, aperçu des modèles.)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
 - **Date** : 2026-12-14
 - **Tickets** : #2702, #2813 ; s'appuie sur l'ADR-0067 (onglet Salle, planificateur recalé),
   l'[ADR-0068](0068-indisponibilites-datees-journee.md) (données de la journée sans journal),
@@ -100,7 +100,7 @@ propre »)_ :
   client. Sortie : version (numéro, instant) ; blocs de l'épreuve (nature, numéro, pistes, début,
   fin) ; épreuve (début, fin des poules, début du tableau, finale, fin) ; ni auteur ni nom ; null
   sans version ou hors journée. _(Amendé le 2026-12-15, lot 2 : ligne ajoutée au tableau et
-  paragraphe ajouté.)_
+  paragraphe ajouté.)_ _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §9 : épreuve répartie : chaque bloc porte l'heure de la version publiée de sa journée ; numéro et instant sont ceux de la journée du jour.)_
 - Outils MCP pour les six opérations : `get_published_day_plan`, `list_day_plan_versions`,
   `get_announced_schedule` en lecture ; `pin_day_plan_block`, `unpin_day_plan_block`,
   `publish_day_plan` en écriture, sur autorisation (`--mcp-write`), comme l'ADR-0068 §3. L'agent
@@ -216,7 +216,7 @@ rien. » et « Le serveur distant lit la version par un port du moteur, sans rie
   et `eta:update` sont supprimés ; l'outil MCP garde sa lecture locale.
 - À chaque publication, le serveur distant rediffuse (`kiosk:data`, arènes).
 - Le serveur distant lit l'horaire comme `getAnnouncedSchedule` (§3), par un port du moteur,
-  sans rien calculer (`publicDto`).
+  sans rien calculer (`publicDto`). _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §9 : le réseau suit la même réunion des journées.)_
 - Pas de convocation imprimée à part : la feuille de poule (date et heure), la feuille de match
   du tableau (heure du tour) et l'arbre (heure de chaque tour) portent l'heure annoncée, dans
   l'empreinte ([ADR-0064](0064-suivi-des-impressions.md), amendée) : une republication qui change

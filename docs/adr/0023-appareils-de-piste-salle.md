@@ -1,6 +1,6 @@
 # ADR-0023 — Les appareils de piste se déclarent sur la salle ; l'épreuve peut seulement passer une piste en manuel
 
-- **Statut** : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations `remote:admin` servies au rôle `admin` d'un poste en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre)
+- **Statut** : Acceptée (2026-11-22) ; amendée le 2026-12-08 par l'[ADR-0060](0060-mode-serveur-application-web.md) (opérations `remote:admin` servies au rôle `admin` d'un poste en `--server` ; principe validé par le mainteneur le 2026-12-08, accepté au merge de la PR de l'ADR-0060 ; prend effet avec le lot de l'ADR-0060 qui le livre) ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
 - **Date** : 2026-11-22
 - **Tickets** : #2117, #1981 (ADR-0022, groupe appareils), #1829, #1960, #1878, #2033, #2075 ; s'appuie sur
   l'[ADR-0019](0019-plan-arene-salle.md)
@@ -76,7 +76,7 @@ avec le droit `remote:admin`, jamais servies sur le réseau, sauf au rôle `admi
 - `setStripDevice({ venueId, strip, device | null })` ;
 - `listStripDevices({ venueId })` ;
 - `getCompetitionStripDevices({ competitionId })` : appareils effectifs, salle résolue et pistes
-  manuelles déduites ;
+  manuelles déduites ; _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §10 : pour une épreuve répartie, la journée lue par la résolution de salle est celle du jour, sinon la première.)_
 - démarrage, arrêt, état et journal des pilotes Cyrano et OPP2 ;
 - `setCompetitionVenue({ competitionId, venueId | null })` (ADR-0019).
 

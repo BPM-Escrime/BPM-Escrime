@@ -16,7 +16,7 @@
   pastilles orange et
   bleue, §4 ; fenêtre détachée, §6 — voir « Amendements ».)_
   _(Amendé le 2026-12-24, validé par le mainteneur avant le code : sortie et données personnelles,
-  §2 — [ADR-0111](0111-vue-ressources-salle.md).)_
+  §2 — [ADR-0111](0111-vue-ressources-salle.md).)_ ; amendée le 2026-12-25 par l'[ADR-0118](0118-epreuve-sur-plusieurs-journees.md) (épreuve répartie sur des journées, à effet avec le lot qui la livre)
 - **Date** : 2026-12-11
 - **Tickets** : #2706 (première version) ; suite de #2699 ; réunit #1958, #2474, #2498, #2533 ;
   l'orange dépend de #2702 (plan publié). Amende l'[ADR-0061](0061-fenetres-competition-detachees.md)
@@ -120,7 +120,7 @@
   - `phase_settled` : tous les matchs de la phase en cours sont réglés, la phase suivante n'est pas
     lancée ; durée comptée depuis la dernière activité de l'épreuve (dernier événement du journal
     ou dernière écriture de l'état de session, la plus récente). Jamais quand la formule n'a pas
-    de phase suivante (dernier tour de poules sans suite) _(amendé le 2026-12-13)_ ;
+    de phase suivante (dernier tour de poules sans suite) _(amendé le 2026-12-13)_ ; _(Amendé le 2026-12-25, [ADR-0118](0118-epreuve-sur-plusieurs-journees.md) §9 : ni quand le tour suivant est prévu sur une journée ultérieure.)_
   - `strip_idle` (saisie distante) : une piste de la journée est libre alors qu'elle peut recevoir
     du travail en attente de l'épreuve (propositions de `getDayStripBoard`) ;
   - `match_waiting` (saisie distante) : un match est chargé sur une piste de l'épreuve (statut

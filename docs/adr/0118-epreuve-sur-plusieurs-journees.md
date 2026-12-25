@@ -1,9 +1,9 @@
 # ADR-0118 : Épreuve répartie sur plusieurs journées
 
-- **Statut** : Proposée (2026-12-25) — à valider par le mainteneur avant tout code
+- **Statut** : Acceptée (2026-12-25, validée sous la délégation de décision du mainteneur, avant le code)
 - **Date** : 2026-12-25
 - **Ticket** : #2703
-- **Amendera, à son acceptation** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4, [ADR-0079](0079-plan-publie-journee.md) §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
+- **Amende** : ADR-0023 (salle), ADR-0114, [ADR-0067](0067-onglet-salle-etat-temporel-journee.md) §4, [ADR-0079](0079-plan-publie-journee.md) §3 et §9, [ADR-0112](0112-arbitres-journee-epreuves-pointage.md) §2, ADR-0117 §2
 - **Complète** : [ADR-0011](0011-migrations-schema-3-0.md), [ADR-0067](0067-onglet-salle-etat-temporel-journee.md), [ADR-0079](0079-plan-publie-journee.md), [ADR-0117](0117-archive-evenement-journees.md)
 
 ## Contexte
@@ -19,7 +19,7 @@ deux exports FIE.
    tour du tableau = coupure entre poules et tableau). Un seul tour de poules est modélisé
    (ADR-0067) : pas de coupure entre tours de poules dans ce lot. Un tour n'est jamais à cheval sur
    la nuit (RG-J02). Le ticket parle de « frontière de phase » et laisse RG-J02 à trancher : couper
-   au tour, sans exception, est le choix **à valider**.
+   au tour, sans exception, est le choix retenu.
 2. **Stockage** : `competitions.event_day_id` reste la **première** journée (aucune donnée à
    reprendre). Table nouvelle, une ligne par journée suivante :
 

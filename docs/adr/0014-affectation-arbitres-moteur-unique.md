@@ -19,12 +19,12 @@
 L'inventaire du renderer (`ARCHITECTURE.md` § 9.4) relève **quatre** façons d'affecter un
 arbitre :
 
-| Moteur | Où | Utilisé par | Neutralité |
-|---|---|---|---|
-| Couplage optimal (hongrois), créneaux, diagnostic des manques (#1959) | `shared/utils/refereeMatching.ts`, `shared/utils/refereeAutoAssign.ts` | `RefereeManager.tsx` (bouton « Affecter ») | club, nationalité, ligue ; verrous ; arbitres occupés dans la journée |
-| Glouton « le moins chargé » | `shared/utils/refereeStats.autoAssignReferees` | remplissage automatique de `usePoolViewActions.ts` et `useTableauViewScoring.ts` | club seulement |
-| Glouton « premier neutre » | `main/domain/sport.ts` (`chooseNeutralReferee`, `assignPoolReferees`) | MCP (`assign_referees`) | club seulement |
-| Classe de rotation | `shared/services/refereeManager.ts` (`assignRefereesToMatches`) | plus aucun appelant hors de ses tests ; la classe ne sert plus qu'au rapport de rotation | — |
+| Moteur                                                                | Où                                                                     | Utilisé par                                                                              | Neutralité                                                            |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Couplage optimal (hongrois), créneaux, diagnostic des manques (#1959) | `shared/utils/refereeMatching.ts`, `shared/utils/refereeAutoAssign.ts` | `RefereeManager.tsx` (bouton « Affecter »)                                               | club, nationalité, ligue ; verrous ; arbitres occupés dans la journée |
+| Glouton « le moins chargé »                                           | `shared/utils/refereeStats.autoAssignReferees`                         | remplissage automatique de `usePoolViewActions.ts` et `useTableauViewScoring.ts`         | club seulement                                                        |
+| Glouton « premier neutre »                                            | `main/domain/sport.ts` (`chooseNeutralReferee`, `assignPoolReferees`)  | MCP (`assign_referees`)                                                                  | club seulement                                                        |
+| Classe de rotation                                                    | `shared/services/refereeManager.ts` (`assignRefereesToMatches`)        | plus aucun appelant hors de ses tests ; la classe ne sert plus qu'au rapport de rotation | —                                                                     |
 
 S'y ajoutent trois défauts :
 
@@ -62,7 +62,7 @@ un arbitre différent.
 - **Une commande** `assignReferees` dans le contrat ([ADR-0008](0008-nommage-contrat.md)).
   - Entrée : `{ competitionId, scope: 'pools' | 'tableauRound', round?, replace?, lockedMatchIds?, dryRun, expectedRevision }`.
     _(Amendé le 2026-12-24 : remplace « Entrée : `{ competitionId, scope: 'pools' | 'tableauRound',
-    round?, replace?, dryRun, expectedRevision }`. ».)_
+round?, replace?, dryRun, expectedRevision }`. ».)_
     _(Ajouté le 2026-12-16 : `scope: 'tableauRound'` livré, `round` = taille du tour ; principaux,
     puis assistant et vidéo selon le réglage des rôles, [ADR-0084](0084-arbitres-multiples-roles.md)
     §3-5.)_
@@ -106,8 +106,9 @@ un arbitre différent.
   1. lot 3 : déplacement dans `shared/domain/referees` ;
   2. commande `assignReferees` + retrait des gloutons ;
   3. écran branché sur la commande.
-  
+
   #1959 (encore ouvert) se termine par l'étape 2.
+
 - Le MCP gagne la neutralité nationalité et ligue, les verrous et les arbitres occupés : c'est
   un changement de résultat **voulu**, à signaler dans les notes de version 3.0.
 - Le remplissage automatique (scores de test) gagne la même neutralité. Il peut laisser des matchs
