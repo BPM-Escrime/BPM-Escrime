@@ -206,6 +206,8 @@ d('outils MCP — séances du club', () => {
   it('met à jour le bilan et les notes ; refuse une mise à jour vide', async () => {
     const s = await ok('create_club_session', { clubId, date: '2026-11-17' });
     const u = await ok('update_club_session', {
+      ageFrom: 'U11',
+      ageTo: 'U15',
       sessionId: s.id,
       notes: 'Bon cours',
       feedback: { rating: 4, wentWell: 'Échauffement', toImprove: 'Temps de pause' },
@@ -213,6 +215,7 @@ d('outils MCP — séances du club', () => {
     expect(u.id).toBe(s.id);
     const stored = db.club.getSession(s.id)!;
     expect(stored.notes).toBe('Bon cours');
+    expect(stored).toMatchObject({ ageFrom: 'U11', ageTo: 'U15' });
     expect(stored.feedback).toMatchObject({ rating: 4, wentWell: 'Échauffement' });
 
     expect(await ko('update_club_session', { sessionId: s.id, feedback: { rating: 9 } })).toMatch(

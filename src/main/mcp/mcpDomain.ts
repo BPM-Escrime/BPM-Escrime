@@ -48,10 +48,42 @@ export function emitChangeVia(notify: McpWriteDeps['notify']): CommandContext['e
   };
 }
 
+/**
+ * Ports donnés aux écritures de l'agent : tablettes rafraîchies, serveur arrêté, codes des juges
+ * révoqués (ADR-0098 § 2), pilotes des appareils relus. L'accès du jury ne s'ouvre pas : ses
+ * codes sont des secrets (ADR-0022).
+ */
+function writePorts(deps: McpDeps): Pick<CommandContext, 'remote' | 'devices'> {
+  const { remote, devices } = deps.ports?.() ?? {};
+  const closed = (): never => {
+    throw new CommandError('unavailable', 'Accès du jury hors de portée de l’agent');
+  };
+  return {
+    devices,
+    remote: remote && {
+      stop: id => remote.stop(id),
+      settingsChanged: (id, patch) => remote.settingsChanged(id, patch),
+      juryAccess: id => {
+        const jury = remote.juryAccess?.(id);
+        return (
+          jury && {
+            revokeCodes: () => jury.revokeCodes(),
+            status: closed,
+            open: closed,
+            close: closed,
+          }
+        );
+      },
+    },
+  };
+}
+
 /** Contexte de domaine en écriture : l'écran ouvert est prévenu (competition:event) */
 export function writeDomain(deps: McpWriteDeps): CommandContext {
   return {
     db: deps.db,
+    // Services de poste nécessaires aux effets d'une écriture, rien de plus (ADR-0022)
+    ...writePorts(deps),
     allowedRoots: deps.allowedRoots,
     emitChange: emitChangeVia(deps.notify),
     actor: { source: 'mcp', author: 'agent' },

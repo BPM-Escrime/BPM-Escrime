@@ -65,6 +65,7 @@ import { StripControl } from './piste/stripControl';
 import { publishStripControlChange } from './engine/api/events';
 import { TRAINING_ID } from './trainingServer';
 import { registerApiHandlers } from './engine/api/ipcAdapter';
+import { createMcpRemoteControl } from './mcp/mcpRemoteControl';
 import { createClientConnection } from './client/clientConnection';
 import { announcedEndpoints, createLanAnnouncer } from './mdns/lanAnnouncer';
 import {
@@ -403,6 +404,8 @@ const devicesPort = createDevicesPort({
       })),
 });
 
+const mcpRemote = createMcpRemoteControl(db, apiRemote);
+
 // Dépendances des outils MCP (#1880) : base, écran à rafraîchir, serveur distant, Cyrano, fichiers
 const mcpDeps: McpWriteDeps = {
   db,
@@ -422,16 +425,9 @@ const mcpDeps: McpWriteDeps = {
     const folders = db.settings.getSetting('agentFolders');
     return folders.length > 0 ? folders : defaultAgentFolders;
   },
-  // HTTPS et interface : paramètres du poste (app_settings), comme l'écran
+  // Démarrage et arrêt : opérations du contrat (ADR-0022)
   startRemote: async (competitionId, port) => {
-    const { remoteInterface, remoteHttps } = db.settings.getSettings();
-    const result = await startRemoteServer(
-      remoteServerContext,
-      competitionId,
-      port,
-      remoteInterface,
-      remoteHttps
-    );
+    const result = await mcpRemote.startRemote(competitionId, port);
     // Sans écran, aucune fenêtre ne règle les arènes : même règle que l'écran (#1880)
     if (result.success) {
       remoteServers
@@ -440,7 +436,7 @@ const mcpDeps: McpWriteDeps = {
     }
     return result;
   },
-  stopRemote: competitionId => stopRemoteServer(competitionId),
+  stopRemote: competitionId => mcpRemote.stopRemote(competitionId),
   renderPdf: html => renderHtmlToPdfBuffer(html),
 };
 

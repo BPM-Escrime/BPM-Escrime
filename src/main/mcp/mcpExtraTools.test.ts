@@ -577,3 +577,27 @@ d('Durées de match et état de la salle (#1965, lot 4)', () => {
     expect(b.phaseEta).toBeNull();
   });
 });
+
+describe('salles : pilotes des appareils relus, comme à l’écran (ADR-0022, ADR-0023)', () => {
+  it('upsert_venue et set_default_venue', async () => {
+    const reload = vi.fn();
+    deps.ports = () => ({ devices: { reload } }) as never;
+    const v = await ok('upsert_venue', { name: 'Gymnase', stripCount: 2 });
+    await ok('set_default_venue', { venueId: v.id });
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('accès du jury : jamais ouvert par l’agent (ADR-0022)', () => {
+  it('configure_artistic_jury_access ne rend aucun code', async () => {
+    const open = vi.fn(() => [{ judgeId: 'j', code: '1234' }]);
+    deps.ports = () =>
+      ({
+        remote: { juryAccess: () => ({ open, status: () => ({ enabled: false, judgeIds: [] }) }) },
+      }) as never;
+    const id = await competition();
+    const out = await ko('configure_artistic_jury_access', { competitionId: id, enabled: true });
+    expect(out).toMatch(/hors de portée|remote_not_running/);
+    expect(open).not.toHaveBeenCalled();
+  });
+});
