@@ -365,7 +365,9 @@ individuels hors équipes sont au journal (`MatchCardGiven`,
 | MCP                         | rien                               | `give_team_card`, `give_relay_card` (écriture sportive)                                                                             |
 
 Après chaque commande, l'arène relit la rencontre et diffuse `team_arena_state`, comme pour
-`recordRelayScore`. Pas de changement de protocole des pages `/equipe{N}` ni de `teamRelayPiste`.
+`recordRelayScore`. Pas de changement de `teamRelayPiste`. Les pages `/equipe{N}` envoient en plus
+`team_card_cancel` (correction par l'arbitre, § 1) et reçoivent `cardCorrection` dans l'état
+_(Amendé le 2026-12-25, remplace « Pas de changement de protocole des pages `/equipe{N}` »)_.
 
 ### 9. Schéma : `team_id` nullable (migration 49), `reason` nullable (#2184)
 

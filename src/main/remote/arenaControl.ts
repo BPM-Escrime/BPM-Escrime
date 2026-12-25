@@ -413,8 +413,8 @@ export function handleArenaControl(
       // tablette est resynchronisée sur les cartons de l'arène (le reste de la mise à jour passe)
       if (cardLock) {
         const held = ctx.arenaCards.get(data.arenaId) || { cardsA: [], cardsB: [] };
-        // Ni ajout ni retrait : l'appareil fait foi, et un carton enregistré ne s'annule que
-        // par le Directoire technique (docs/adr/0104 § 1)
+        // Ni ajout ni retrait : l'appareil fait foi, y compris pour la correction par
+        // l'arbitre (docs/adr/0104 § 8)
         if (changesCards(held.cardsA, data.cardsA) || changesCards(held.cardsB, data.cardsB)) {
           ctx.logDiag(`[Cyrano] arène ${data.arenaId} : cartons de la tablette refusés`);
           delete data.cardsA;
