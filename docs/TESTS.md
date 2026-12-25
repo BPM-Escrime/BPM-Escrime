@@ -127,7 +127,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 241 | 1652 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 76 | 590 |
+| `src/remote/` | 77 | 593 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 194 | 2415 |
+| `src/shared/domain/` | 195 | 2416 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1121** | **9906** |
+| **Total** | **1123** | **9910** |
 
-Unitaires : 1091 fichiers, 9835 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1093 fichiers, 9839 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -13284,6 +13284,16 @@ Unitaires : 1091 fichiers, 9835 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/remote/journeePortal.test.ts</code> — 3 tests</summary>
+
+- **portail de la journée**
+  - chaque épreuve : lien vers ses résultats et avancement ; titre en texte
+  - résultats : retour au portail, recherche par nom sans accent
+  - résultats ouverts hors de la journée : pas de retour
+
+</details>
+
+<details>
 <summary><code>src/remote/js/announced.test.ts</code> — 10 tests</summary>
 
 - **formatTime**
@@ -15503,6 +15513,14 @@ Unitaires : 1091 fichiers, 9835 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - **pickCompetitionColor**
   - tire dans la palette, bornes comprises
   - palette en #RRGGBB valides
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/competition/publicStage.test.ts</code> — 1 test</summary>
+
+- **publicStage**
+  - en attente, poules, tableau, terminée
 
 </details>
 
