@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2996 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 247 | 1675 |
+| `src/renderer/components/` | 248 | 1678 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 604 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 206 | 2511 |
+| `src/shared/domain/` | 207 | 2518 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1146** | **10087** |
+| **Total** | **1148** | **10097** |
 
-Unitaires : 1115 fichiers, 10014 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11048,6 +11048,15 @@ Unitaires : 1115 fichiers, 10014 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ChoreographyBeat.test.tsx</code> — 2 tests</summary>
+
+- **battre la mesure**
+  - chaque frappe ferme une action ; les actions non battues gardent leur durée
+  - écran : une frappe pour partir puis une par action écrit les durées
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 9 tests</summary>
 
 - **ChoreographyStageView**
@@ -11064,7 +11073,7 @@ Unitaires : 1115 fichiers, 10014 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 14 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11079,6 +11088,7 @@ Unitaires : 1115 fichiers, 10014 tests. E2E : 31 fichiers, 73 tests (comptage st
   - exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé
   - vocabulaire : régler un geste existant, le voir, l’enregistrer avec le terme
   - vocabulaire : placer les temps à la main
+  - vocabulaire : placer un déplacement à la main
   - enregistrer une chorégraphie garde la copie des gestes employés
 
 </details>
@@ -15613,6 +15623,20 @@ Unitaires : 1115 fichiers, 10014 tests. E2E : 31 fichiers, 73 tests (comptage st
   - la place écrite l’emporte sur la place déduite
   - déplacement sans geste : pose immobile, origine inconnue, libellé gardé
   - lames : armes écrites, sinon une lame à droite
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/scene/steps.test.ts</code> — 7 tests</summary>
+
+- **déplacement placé à la main**
+  - bassin, orientation et niveau suivent les temps
+  - sans temps à 100, la dernière place est tenue
+  - reprend les temps du déplacement de départ
+  - voltes reprises : même sens et mêmes angles que le geste de départ
+  - demi-tour seul à gauche, pieds tenus en garde après le dernier temps
+  - le réglage s’applique aux temps placés
+  - validés par le schéma et gardés par le .chore
 
 </details>
 
