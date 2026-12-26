@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix »)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club »)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -46,8 +46,10 @@ besoin de chercher une action précise dans la base.
    `updated_at`. Une ligne par chorégraphie ; pas de tables par phrase, action ou mouvement.
    Le vocabulaire du club a sa propre table, `choreography_vocabularies` (`club_id` clé, `document`
    JSON texte, `revision`, `updated_at`) : une ligne par club, liste de termes (technique,
-   déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement).
-   _(Amendé le 2026-12-24 : ajout)_
+   déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement) et un
+   geste facultatif (techniques et déplacements, [ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)).
+   _(Amendé le 2026-12-24 : ajout)_ _(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
+   défaut facultatif (techniques seulement). »)_
 4. **Opérations du contrat** ([ADR-0008](0008-nommage-contrat.md)), droits `club:read` /
    `club:write`, fonctions du poste sans journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
    `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
@@ -68,7 +70,9 @@ besoin de chercher une action précise dans la base.
    - `OptionsMouvements.csv` : importé comme vocabulaire du club.
 6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
    défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club) ne fait que
-   proposer et porter le niveau par défaut de chaque technique.
+   proposer, porter le niveau par défaut de chaque technique et, pour le club, le geste d'un terme
+   ([ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)). _(Amendé le 2026-12-26 : remplace
+   « proposer et porter le niveau par défaut de chaque technique. »)_
 7. **Contrôles réglementaires** : fonctions pures par discipline et par saison
    (`choreography/rules/`), qui rendent des **avertissements** (difficulté, passes, temps,
    répartition des armes, cellules). Ils n'empêchent jamais d'enregistrer.

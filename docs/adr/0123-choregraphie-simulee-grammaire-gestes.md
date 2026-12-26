@@ -23,9 +23,24 @@
   pointe sur des **repères** relatifs au corps (« épaule, devant, haut ») ou à l'adversaire
   (« zone visée »), jamais sur des coordonnées absolues.
 - La correspondance « libellé → geste et paramètres » est une table propre à la simulation, dans
-  `scene/`. Elle couvre les libellés par défaut. La bibliothèque de vocabulaire ne change pas : elle
-  propose et porte le niveau par défaut (ADR-0027 § 6). Un libellé absent de la table, dont tout
-  terme nouveau d'un club, n'a pas de geste.
+  `scene/`. Elle couvre les libellés par défaut. Un libellé sans geste, ni dans la table ni au
+  club, n'a pas de geste.
+
+### Les gestes composés par un club
+
+- Un club compose un geste en partant d'un geste existant, qu'il règle (hauteur, côté, sens,
+  amplitude), ou en plaçant **la main et la pointe** sur des repères, temps par temps (de 2 à 12),
+  avec l'inclinaison, la flexion et la rotation du buste. Un déplacement se compose de même avec
+  les pieds, le bassin et la rotation du corps. L'aperçu 3D suit la saisie.
+- **Aucun code 3D par geste** : le moteur interpole entre les temps et calcule coude, genou et
+  épaule (cinématique inverse), dans des limites d'articulation. Un temps hors de portée est ramené
+  à la limite et signalé. La mesure, le contact et le sillage s'appliquent sans réglage.
+- Le geste est rangé avec son terme dans le vocabulaire du club (ADR-0027 § 3 et § 6, amendés),
+  validé par le schéma, enregistré par `updateChoreographyVocabulary`.
+- À l'enregistrement, le document garde une **copie** des gestes de club qu'il emploie (champ
+  facultatif `gestures`, balise `Bpm…` dans le `.chore`). La copie l'emporte : une chorégraphie
+  échangée se joue ailleurs, et changer un geste du club ne la modifie pas sans demande.
+- Ce qui ne s'écrit pas avec ces repères (porté, contact au sol à plusieurs) reste sans geste.
 
 ### Le moteur résout, il ne joue pas
 
@@ -62,8 +77,6 @@
   profondeur, côté public), `start` et `weapons` par combattant, `durationMs` par action,
   `position` par mouvement. Une valeur écrite l'emporte sur la valeur déduite.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
-- Les gestes composés par un club sont **hors de cette ADR** : les ranger dans son vocabulaire
-  demande d'abord d'amender ADR-0027 § 3 et § 6, avec l'accord du mainteneur.
 - Aucune migration (documents JSON), aucune opération du contrat, aucun événement du journal.
 - L'emplacement des zones 1 à 6 sur le corps est **non confirmé** : la table est marquée comme
   telle et la simulation l'affiche jusqu'à validation par un référent.
@@ -77,7 +90,8 @@
 - `three` pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
   demande l'accord du mainteneur.
 - Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
-  contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF.
+  contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF ; 6. éditeur
+  de gestes du club.
 
 ## Alternatives écartées
 
