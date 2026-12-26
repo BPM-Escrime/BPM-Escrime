@@ -24,22 +24,23 @@
   (« zone visée »), jamais sur des coordonnées absolues.
 - La correspondance « libellé → geste et paramètres » est une table propre à la simulation, dans
   `scene/`. Elle couvre les libellés par défaut. Un libellé sans geste, ni dans la table ni au
-  club, n'a pas de geste.
+  vocabulaire du club ou du poste, n'a pas de geste.
 
-### Les gestes composés par un club
+### Les gestes composés par un club ou par le poste
 
-- Un club compose un geste en partant d'un geste existant, qu'il règle (hauteur, côté, sens,
+- Un club, ou le poste hors club, compose un geste en partant d'un geste existant, qu'il règle (hauteur, côté, sens,
   amplitude), ou en plaçant **la main et la pointe** sur des repères, temps par temps,
   avec l'inclinaison, la flexion et la rotation du buste. Un déplacement se compose de même avec
   les pieds, le bassin et la rotation du corps. L'aperçu 3D suit la saisie.
 - **Aucun code 3D par geste** : le moteur interpole entre les temps et calcule coude, genou et
   épaule (cinématique inverse), dans des limites d'articulation. Un temps hors de portée est ramené
   à la limite et signalé. La mesure, le contact et le sillage s'appliquent sans réglage.
-- Le geste est rangé avec son terme dans le vocabulaire du club (ADR-0027 § 3 et § 6, amendés),
+- Le geste est rangé avec son terme dans le vocabulaire du club ou du
+  poste (ADR-0027 § 3 et § 6, amendés),
   validé par le schéma, enregistré par `updateChoreographyVocabulary`.
-- À l'enregistrement, le document garde une **copie** des gestes de club qu'il emploie (champ
+- À l'enregistrement, le document garde une **copie** des gestes de ce vocabulaire qu'il emploie (champ
   facultatif `gestures`, balise `Bpm…` dans le `.chore`). La copie l'emporte : une chorégraphie
-  échangée se joue ailleurs, et changer un geste du club ne la modifie pas sans demande.
+  échangée se joue ailleurs, et changer un geste du vocabulaire ne la modifie pas sans demande.
 - Ce qui ne s'écrit pas avec ces repères (porté, contact au sol à plusieurs) reste sans geste.
 
 ### Le moteur résout, il ne joue pas
