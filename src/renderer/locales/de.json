@@ -6053,6 +6053,9 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "stage_contact": "Kontakt",
+    "stage_out_of_measure": "außer Mensur",
+    "stage_zone_unconfirmed": "Lage der Zone nicht bestätigt",
     "stage_limited": "Bewegung auf Reichweite begrenzt",
     "stage_title": "Draufsicht",
     "stage_audience": "Publikumsseite",
