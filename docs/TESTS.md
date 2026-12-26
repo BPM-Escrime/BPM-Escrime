@@ -121,12 +121,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 46 | 408 |
-| `src/main/` | 289 | 2993 |
+| `src/database/` | 46 | 409 |
+| `src/main/` | 289 | 2995 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 244 | 1656 |
-| E2E Playwright (`e2e/`) | 30 | 71 |
+| `src/renderer/components/` | 245 | 1659 |
+| E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 602 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1135** | **9976** |
+| **Total** | **1137** | **9984** |
 
-Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1106 fichiers, 9911 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2333,7 +2333,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/database/competitionArchive.test.ts</code> — 12 tests</summary>
+<summary><code>src/database/competitionArchive.test.ts</code> — 13 tests</summary>
 
 - **competitionArchive (#1117)**
   - keepOnlyCompetition ne garde que la compétition demandée
@@ -2345,6 +2345,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)
   - **réglages du poste et Mode Club (ADR-0108)**
     - l'ouverture ne fusionne pas app\_settings : réglages du poste inchangés (§ 1)
+    - le vocabulaire de chorégraphie du poste ne sort ni n’entre
     - l'ouverture fusionne toujours le Mode Club et les salles (§ 2, § 4)
     - archive d'avant app\_settings et le Mode Club : ouverture sans erreur
     - l'export d'une épreuve sans réglages ni Mode Club, salles et épreuve intactes (§ 3)
@@ -4022,7 +4023,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/choreography.test.ts</code> — 16 tests</summary>
+<summary><code>src/main/engine/commands/choreography.test.ts</code> — 17 tests</summary>
 
 - crée, liste, remplace avec la révision attendue, supprime
 - refuse un document invalide à chaque écriture
@@ -4034,6 +4035,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 - fichier illisible : invalid\_file
 - club : sauvegarde, restauration, suppression
 - vocabulaire du club : révision, import CSV, sauvegarde et suppression
+- hors club : vocabulaire du poste, distinct du club et absent de sa sauvegarde
 - vocabulaire : aucune écriture au journal, révision lue et écrite dans la transaction
 - vocabulaire : remplacement d’un club présent, document illisible refusé
 - **droits**
@@ -5951,7 +5953,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/menu.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/menu.test.ts</code> — 7 tests</summary>
 
 - **createMenu (#1341)**
   - construit un menu avec plusieurs sections
@@ -5959,6 +5961,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - échec de sauvegarde : signale autosave:failed
   - aucun raccourci en double dans le menu (Ctrl+Maj+I)
   - Phase suivante : Ctrl+→ affiché, laissé à l’écran (pas de double saut)
+  - Affichage : « Chorégraphies », sans épreuve ni club (ADR-0123)
   - Compétition : pas d’entrée « Ajouter un arbitre » (jamais branchée sur l’écran)
 
 </details>
@@ -10823,6 +10826,14 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/app/AppHeader.choreographies.test.tsx</code> — 1 test</summary>
+
+- **barre du haut**
+  - ouvre les chorégraphies depuis un accueil vide, sans épreuve ni club
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/app/AppTabBar.test.tsx</code> — 5 tests</summary>
 
 - **AppTabBar**
@@ -11021,7 +11032,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 8 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11031,6 +11042,7 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - navigateur sans PDF : bouton masqué (ADR-0021)
   - avertissements affichés, texte libre et enregistrement jamais bloqués
   - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
+  - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
 
 </details>
 
@@ -11232,10 +11244,11 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubView.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/club/ClubView.test.tsx</code> — 9 tests</summary>
 
 - **ClubView**
   - affiche le club, ses sous-onglets et les membres
+  - onglet Chorégraphies : le même écran, filtré sur le club (ADR-0123)
   - ajoute un membre
   - archive un membre, affiche les archivés
   - enregistre le nom du club (onglet Identité)
@@ -13036,6 +13049,15 @@ Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage sta
 
 - axe écran par écran : aucune hausse des violations (#2471)
 - axe : classement, tableau, résultats, Paramètres (#2471)
+
+</details>
+
+<details>
+<summary><code>e2e/electron/choreographies.spec.ts</code> — 2 tests</summary>
+
+- **Chorégraphies (application Electron)**
+  - ouvre l’outil depuis l’accueil et crée une chorégraphie
+  - ouvre l’outil depuis le menu natif
 
 </details>
 
