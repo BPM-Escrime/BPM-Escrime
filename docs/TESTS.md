@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 965 |
+| `src/shared/utils/` | 95 | 966 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2995 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 247 | 1670 |
+| `src/renderer/components/` | 247 | 1672 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 602 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 202 | 2477 |
+| `src/shared/domain/` | 204 | 2488 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1142** | **10044** |
+| **Total** | **1144** | **10058** |
 
-Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1113 fichiers, 9985 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,7 +1197,7 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 8 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
@@ -1207,6 +1207,7 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - colonnes Offensive, Cible, Défensive, Action de jambe, sens et vignette
   - vignette : têtes vues de dessus, aux points de la scène au milieu de l’action
   - à trois : la cible est nommée, le commentaire reste, pas de flèche
+  - sabre laser : une vignette de dessus par action
   - fiche technique en page de garde, champs absents vides
 
 </details>
@@ -11046,7 +11047,7 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 9 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11056,12 +11057,13 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - avertit « hors de mesure » et zone non confirmée, et marque le contact
   - vue 3D tournante, puis « ma partie » sans ma tête ni curseurs
   - en 3D, le terme sans geste est translucide, lames et contact dessinés
+  - liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité
   - rien sans combattant
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 10 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11073,6 +11075,7 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - avertissements affichés, texte libre et enregistrement jamais bloqués
   - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
   - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
+  - exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé
 
 </details>
 
@@ -15499,6 +15502,17 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/example.test.ts</code> — 4 tests</summary>
+
+- **chorégraphie d’exemple**
+  - même hasard, même exemple ; hasard différent, autre exemple
+  - n’emploie que les termes FFE (ADR-0027 § 6)
+  - salut, deux phrases et un final, tous les termes joués et les distances tenues
+  - frappes à portée et aucune lame à travers un corps non visé
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/choreography/rules/rules.test.ts</code> — 3 tests</summary>
 
 - **contrôles**
@@ -15517,6 +15531,20 @@ Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - terme sans geste : translucide, avec ou sans place écrite
   - lames, contact, plateau et bord du public : les points de la scène
   - ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/scene/checks.test.ts</code> — 7 tests</summary>
+
+- **aides à la relecture**
+  - duel de profil pour le public : rien
+  - une lame à travers un combattant non visé est signalée avec la phrase et l’action
+  - surface balayée : une taille rapide ne saute pas par-dessus un corps
+  - une action n’est relevée que sur ses propres instants
+  - action sans durée : ignorée si une autre suit, relevée si elle est la dernière
+  - public du côté de l’attaquant : la touche est masquée par un corps
+  - l’œil suit le bord déclaré
 
 </details>
 
