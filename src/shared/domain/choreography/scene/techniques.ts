@@ -130,10 +130,15 @@ function wheel(given: Partial<TechniqueParams> = {}): TechniqueGesture {
 }
 
 /** Action sans la lame : coup, saisie, esquive ; la main libre va au repère */
-function body(id: string, hand: Mark, given: Partial<TechniqueParams> = {}): TechniqueGesture {
+function body(
+  id: string,
+  hand: Mark,
+  given: Partial<TechniqueParams> = {},
+  kind: TechniqueKind = 'body'
+): TechniqueGesture {
   const q = p(given);
   const at = { hand, aim: GUARD_HAND.aim };
-  return three(id, 'body', q, at, at);
+  return three(id, kind, q, at, at);
 }
 
 const byLabel: Record<string, TechniqueGesture> = {};
@@ -157,7 +162,7 @@ set(cut({ height: 30, side: 1 }), 'Couronné revers', 'Brisé intérieur', 'Bris
 set(cut({ height: 30, side: -1 }), 'Brisé extérieur', 'Brisé extérieur inversé');
 set(cut({ height: -30 }), 'Amputer', 'Feuille morte', 'Balayage (le)', 'Coupé par …');
 set(
-  cut({ amplitude: 0.6 }),
+  cut(),
   'Coulé',
   'Dégagement par …',
   'Passage sous la lame',
@@ -208,8 +213,13 @@ set(
   'Parade dague circulaire',
   'Parade dague semi-circulaire'
 );
-set(body('guardArm', mark(35, 0, 40)), 'Parade du bras', 'Parade de main', 'Blocage avec la main');
-set(body('cover', mark(40, 10, 30)), 'Parade bouclier', 'Parade cape');
+set(
+  body('guardArm', mark(35, 0, 40), {}, 'parry'),
+  'Parade du bras',
+  'Parade de main',
+  'Blocage avec la main'
+);
+set(body('cover', mark(40, 10, 30), {}, 'parry'), 'Parade bouclier', 'Parade cape');
 set(body('punch', mark(60, -10, 45)), 'Coup de poing', 'Revers du poing', 'Coup de pommeau');
 set({ ...body('kick', GUARD_HAND.hand), foot: mark(75, -12, -15) }, 'Coup de pied');
 set({ ...body('sideKick', GUARD_HAND.hand), foot: mark(20, -70, -15) }, 'Coup de pied latéral');

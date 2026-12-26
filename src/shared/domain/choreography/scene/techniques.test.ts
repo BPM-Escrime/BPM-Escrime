@@ -125,6 +125,95 @@ describe('mesure et contact', () => {
     expect(sceneAt(duel([move(1, 'Estoc')]), 500)[0].origin).toBe('deduced');
   });
 
+  it('hors de mesure jugé sur la pointe, orientation comprise', () => {
+    const doc = duel([move(1, 'Estoc', 'Poitrine', { footwork: 'Volte' })], 110);
+    expect(sceneAt(doc, 500)[0].outOfMeasure).toBe(true);
+  });
+
+  it('frappes simultanées : les deux pointes restent à portée', () => {
+    const doc = duel([move(1, 'Estoc', 'Poitrine'), move(2, 'Estoc', 'Poitrine')], 110);
+    const [one, two] = sceneAt(doc, 500);
+    for (const [from, to] of [
+      [one, two],
+      [two, one],
+    ])
+      expect(distance(from.blades[0].tip, zonePoint('Poitrine', to.skeleton).point)).toBeLessThan(
+        8
+      );
+  });
+
+  it('les tailles et actions sur la lame atteignent aussi la zone', () => {
+    for (const label of ['Tranché', 'Coulé', 'Froissement']) {
+      const [one] = sceneAt(duel([move(1, label, 'Poitrine')]), 500);
+      expect(one.outOfMeasure, label).toBeUndefined();
+    }
+  });
+
+  it('frapper et parer des deux mains : la frappe compte, l’adversaire y répond', () => {
+    const doc = duel([
+      {
+        ...emptyMove(1),
+        rightHand: { technique: 'Estoc', zone: 'Poitrine', target: 0 },
+        leftHand: { technique: 'Parade dague directe', zone: '', target: 0 },
+      },
+      move(2, 'Parade directe'),
+    ]);
+    doc.fighters[0] = { ...doc.fighters[0], weapons: { right: 'sword', left: 'dagger' } };
+    const [one, two] = sceneAt(doc, 500);
+    expect(one.attacks).toBe(2);
+    expect(two.contact).toBeDefined();
+  });
+
+  it('trois combattants : la cible écrite est visée, la parade répond à l’attaquant désigné', () => {
+    let doc = duel([]);
+    doc = addFighter(doc);
+    doc.fighters[2] = { ...doc.fighters[2], start: { xCm: 0, yCm: 120, facingDeg: 270 } };
+    const strike = (id: number, target: number): ChoreographyMove => ({
+      ...emptyMove(id),
+      rightHand: { technique: 'Estoc', zone: 'Poitrine', target },
+    });
+    const parry: ChoreographyMove = {
+      ...emptyMove(2),
+      rightHand: { technique: 'Parade directe', zone: '', target: 3 },
+    };
+    doc.sequences = [
+      { ...doc.sequences[0], actions: [{ moves: [strike(1, 2), parry, strike(3, 2)] }] },
+    ];
+    const [one, two, three] = sceneAt(doc, 500);
+    expect([one.attacks, three.attacks]).toEqual([2, 2]);
+    expect(offBlade(two.contact!, three)).toBeLessThan(1);
+  });
+
+  it('parade à main nue : la main va à la lame ; frappe d’une main sans arme : points finis', () => {
+    const doc = duel([
+      move(1, 'Estoc', 'Poitrine'),
+      {
+        ...emptyMove(2),
+        leftHand: { technique: 'Parade de main', zone: '', target: 0 },
+      },
+    ]);
+    const [one, two] = sceneAt(doc, 500);
+    expect(offBlade(two.skeleton.leftHand, one)).toBeLessThan(60);
+    const bare = duel([{ ...emptyMove(1), leftHand: { technique: 'Estoc', zone: '', target: 0 } }]);
+    expect(Object.values(sceneAt(bare, 500)[0].skeleton.leftHand).every(Number.isFinite)).toBe(
+      true
+    );
+  });
+
+  it('bras et jambe hors de portée : ramenés et signalés ; côté du geste', () => {
+    let trio = duel([move(1, 'Coup de poing')]);
+    trio = addFighter(trio);
+    expect(sceneAt(trio, 500)[0].limited).toBe(true);
+    const jump = duel([move(1, 'Coup de pied', '', { footwork: 'Esquive sautée' })]);
+    for (let ms = 0; ms <= 1000; ms += 90) {
+      const s = sceneAt(jump, ms)[0].skeleton;
+      expect(distance(s.rightHip, s.rightFoot)).toBeLessThanOrEqual(92.6);
+    }
+    expect(techniqueGesture('Tranché intérieur')!.params.side).toBe(1);
+    const y = (label: string) => sceneAt(duel([move(1, label)]), 250)[0].blades[0].tip.y;
+    expect(y('Tranché intérieur')).toBeGreaterThan(y('Tranché extérieur'));
+  });
+
   it('zones ASL : visées mais signalées non confirmées', () => {
     const [one] = sceneAt(duel([move(1, 'Estoc', 'Zone 1-2')]), 500);
     expect(one.zoneUnconfirmed).toBe(true);

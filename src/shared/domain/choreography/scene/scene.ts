@@ -230,7 +230,13 @@ function body(
   };
   const rightHand = within(rightShoulder, hands.right ?? point(38, -20, height + air + 25));
   const leftHand = within(leftShoulder, hands.left ?? point(-5, 30, height + air + 10));
-  const rightFoot = hands.rightFoot ?? point(stride / 2, -12, air);
+  // Un pied levé par un geste ne dépasse pas la jambe
+  const kick = (foot: Vec3): Vec3 => {
+    if (distance(rightHip, foot) <= 2 * SEGMENT_LEG_CM + 0.5) return foot;
+    stretched = true;
+    return toward(rightHip, foot, 2 * SEGMENT_LEG_CM);
+  };
+  const rightFoot = hands.rightFoot ? kick(hands.rightFoot) : point(stride / 2, -12, air);
   const leftFoot = point(-stride / 2, 12, air);
   return {
     head: point(lean, 0, height + air + 74),
@@ -321,7 +327,7 @@ function posed(state: State, offset: number) {
     const w = reachWeight(state.t);
     const { foot, lean } = a.gesture;
     if (foot && w > 0) {
-      const rest = fromBody(moved.x, moved.y, at.facingDeg, stride / 2, -12, 0);
+      const rest = fromBody(moved.x, moved.y, at.facingDeg, stride / 2, -12, Math.max(0, lift));
       const up = fromBody(moved.x, moved.y, at.facingDeg, foot.ahead, foot.left, base + foot.up);
       hands.rightFoot = between(rest, up, w);
     }
@@ -363,10 +369,12 @@ const reachWeight = (t: number): number =>
 function pose(doc: Choreography, state: State, others: readonly FighterPose[]): FighterPose {
   const strike = state.acting.find(a => a.gesture.kind === 'strike');
   const k = reachWeight(state.t);
-  const length = (side: Side): number => BLADE_CM[weaponsOf(doc, state.index)[side]];
+  const length = (side: Side): number => {
+    const kind = weaponsOf(doc, state.index)[side];
+    return kind === 'none' ? 0 : BLADE_CM[kind];
+  };
   let offset = 0;
   let lean = 0;
-  let outOfMeasure = false;
   let zoneUnconfirmed = false;
   let aimed: Vec3 | undefined;
   const victim = strike ? others[targetOf(doc, state.index, strike.target)] : undefined;
@@ -381,7 +389,6 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     const missing = distance(shoulder, aimed) - (ARM.upper + ARM.lower + length(strike.side));
     const step = Math.max(MEASURE.back, Math.min(MEASURE.forward, missing));
     lean = Math.max(0, Math.min(MEASURE.lean, missing - step));
-    outOfMeasure = missing - step - lean > MEASURE.tolerance;
     offset = step * k;
   }
 
@@ -406,23 +413,33 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   // La parade répond à l'action : sa lame va sur la trajectoire de la lame qu'elle arrête
   const guard = state.acting.find(a => a.gesture.kind === 'parry');
   const me = doc.fighters[state.index].id;
-  const attacker = guard && others.find(o => o.attacks === me);
+  const attackers = guard ? others.filter(o => o.attacks === me) : [];
+  const written = guard && doc.fighters.find(f => f.id === guard.target)?.id;
+  const attacker = attackers.find(o => o.fighterId === written) ?? attackers[0];
   const attack = attacker?.blades.find(b => b.hand === attacker.attackHand);
   let contact: Vec3 | undefined;
   if (guard && attack && k > 0) {
     const meet = between(attack.base, attack.tip, 0.7);
-    const written = hands[guard.side]!;
-    const reach = Math.min(distance(meet, written), length(guard.side) * 0.6);
-    blend(guard.side, toward(meet, written, reach), meet);
+    const at = hands[guard.side]!;
+    const reach = Math.min(distance(meet, at), length(guard.side) * 0.6);
+    blend(guard.side, toward(meet, at, reach), meet);
   }
 
   const { limited, ...skeleton } = body(placement, hands);
   const held = blades(doc, state.index, placement.at.facingDeg, skeleton, aims);
+  // La mesure se juge sur la pointe réellement posée au contact (orientation comprise)
+  const tip = strike && held.find(b => b.hand === strike.side)?.tip;
+  const outOfMeasure =
+    k > 0.99 && !!aimed && !!tip && strike!.gesture.params.amplitude >= 1
+      ? distance(tip, aimed) > MEASURE.tolerance
+      : false;
   // Contact seulement si les deux lames se touchent vraiment
   if (guard && attack && k > 0.99) {
     const meet = between(attack.base, attack.tip, 0.7);
     const mine = held.find(b => b.hand === guard.side);
-    if (mine && offSegment(meet, mine.base, mine.tip) <= TOUCH_CM) contact = meet;
+    const hand = guard.side === 'right' ? skeleton.rightHand : skeleton.leftHand;
+    const off = mine ? offSegment(meet, mine.base, mine.tip) : distance(meet, hand);
+    if (off <= TOUCH_CM) contact = meet;
   }
   return {
     fighterId: me,
@@ -481,9 +498,14 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
     return { index, placement, origin, unknownLabel, t, acting };
   });
 
-  // Les corps d'abord (cibles), puis les frappes, puis les parades qui leur répondent
-  const bodies = states.map(state => pose(doc, { ...state, acting: [] }, []));
-  const parries = (state: State): boolean => state.acting.some(a => a.gesture.kind === 'parry');
-  const struck = states.map((state, i) => (parries(state) ? bodies[i] : pose(doc, state, bodies)));
-  return states.map((state, i) => (parries(state) ? pose(doc, state, struck) : struck[i]));
+  // Les corps d'abord (cibles), puis les frappes, puis les parades qui leur répondent. Chaque
+  // passe voit les poses déjà résolues : deux frappes simultanées ne s'avancent pas deux fois.
+  const known = states.map(state => pose(doc, { ...state, acting: [] }, []));
+  states.forEach((state, i) => {
+    if (state.acting.length > 0) known[i] = pose(doc, state, known);
+  });
+  states.forEach((state, i) => {
+    if (state.acting.some(a => a.gesture.kind === 'parry')) known[i] = pose(doc, state, known);
+  });
+  return known;
 }
