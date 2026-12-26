@@ -14,7 +14,7 @@ vi.mock('../Tooltip', () => ({
 vi.mock('../common/BrandLogo', () => ({ BrandLogo: () => null }));
 vi.mock('./ClientConnectionControl', () => ({
   ClientConnectionControl: () => null,
-  useClientConnection: () => null,
+  useClientConnection: () => ({ status: 'local' }),
 }));
 vi.mock('../UpdateMenuButton', () => ({ default: () => null }));
 vi.mock('./ToolsMenu', () => ({ ToolsMenu: () => null }));
