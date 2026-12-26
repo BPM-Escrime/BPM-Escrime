@@ -743,6 +743,7 @@
     cameraUsable: cameraUsable,
     cameraFailure: cameraFailure,
     cameraFailureText: cameraFailureText,
+    startCamera: startCamera,
     errorMessage: errorMessage,
     memberSelect: memberSelect,
     sideFields: sideFields,

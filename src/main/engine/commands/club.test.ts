@@ -96,6 +96,30 @@ d('Mode Club : clubs et membres', () => {
     expect(await op('importClubMembers', { clubId: c.id, members })).toMatchObject({ created: 0 });
   });
 
+  it('licence normalisée et unique parmi les membres actifs (ADR-0051)', async () => {
+    const c = await club();
+    const a = await member(c.id, 'LOVELACE', { license: ' ab 12 ' });
+    expect(a.license).toBe('AB12');
+    await expect(member(c.id, 'TURING', { license: 'Ab12' })).rejects.toMatchObject({
+      code: 'license_duplicate',
+    });
+    const b = await member(c.id, 'TURING', { license: '34' });
+    await expect(
+      op('updateClubMemberDetails', { memberId: b.id, details: { license: 'ab 12' } })
+    ).rejects.toMatchObject({ code: 'license_duplicate' });
+    // Membre archivé : sa licence est libre, mais il ne revient pas en doublon
+    await op('updateClubMemberDetails', { memberId: a.id, details: { active: false } });
+    await op('updateClubMemberDetails', { memberId: b.id, details: { license: 'AB12' } });
+    await expect(
+      op('updateClubMemberDetails', { memberId: a.id, details: { active: true } })
+    ).rejects.toMatchObject({ code: 'license_duplicate' });
+    // Autre club, membre sans licence : acceptés
+    const other = await op('createClub', { name: 'Autre', stripCount: 1 });
+    await member(other.id, 'HOPPER', { license: 'AB12' });
+    await member(c.id, 'NOETHER');
+    await member(c.id, 'GERMAIN');
+  });
+
   it('entrée hors bornes : invalid_input ; refus du dépôt : club_refused avec son message', async () => {
     const c = await club();
     await expect(

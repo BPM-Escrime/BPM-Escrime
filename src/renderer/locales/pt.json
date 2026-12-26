@@ -5395,6 +5395,7 @@
     "login_taken": "Utilizador já em uso",
     "weak_password": "Palavra-passe demasiado curta: mínimo 8 caracteres",
     "member_card_unknown": "Cartão desconhecido ou sócio arquivado",
+    "license_duplicate": "Licença já atribuída a outro sócio ativo do clube",
     "member_license_missing": "Licença em falta na ficha do sócio",
     "fencer_not_found": "Atirador não inscrito nesta prova",
     "license_ambiguous": "Vários atiradores têm esta licença",

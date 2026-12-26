@@ -132,6 +132,15 @@ function registerSelfCheckinRoutes(ctx: RegistrationRouteContext): void {
   });
 }
 
+/** Refus de `checkInByMemberCard` rendus à la page d'appel (catalogue ADR-0009) */
+const CARD_STATUS: Record<string, number> = {
+  member_card_unknown: 404,
+  fencer_not_found: 404,
+  member_license_missing: 422,
+  license_ambiguous: 409,
+  fencer_status_locked: 409,
+};
+
 /** Inscription, appel et espace formateur. */
 export function registerRegistrationRoutes(ctx: RegistrationRouteContext): void {
   registerSelfCheckinRoutes(ctx);
@@ -413,6 +422,35 @@ export function registerRegistrationRoutes(ctx: RegistrationRouteContext): void 
       editable: r.status !== 'assigned',
     }));
     res.json({ fencers, referees });
+  });
+
+  // Pointage par carte de membre du Mode Club (#2383, docs/adr/0051) : seul le code circule
+  ctx.app.post('/api/checkin/card', (req, res) => {
+    const denied = ctx.checkinGuard(req.headers.cookie);
+    if (denied) return res.status(denied.status).json(denied.body);
+    const { card } = (req.body ?? {}) as { card?: unknown };
+    if (typeof card !== 'string' || !card.trim() || card.length > 64) {
+      return res.status(400).json({ error: 'invalid_params' });
+    }
+    const competitionId = ctx.session?.competitionId;
+    if (!competitionId) return res.status(503).json({ error: 'no_competition' });
+    const run = runRemoteCommand(ctx.db, 'checkInByMemberCard', { competitionId, card });
+    if (!run.ok) {
+      const status = CARD_STATUS[run.code];
+      return res.status(status ?? 500).json({ error: status ? run.code : 'update_failed' });
+    }
+    const { fencerId, lastName, firstName, alreadyPresent } = run.result;
+    const mainWin = getSharedMainWindow();
+    if (mainWin && !mainWin.isDestroyed?.()) {
+      notifyScreen({
+        kind: 'checkin_updated',
+        competitionId,
+        person: 'fencer',
+        id: fencerId,
+        present: true,
+      });
+    }
+    res.json({ success: true, lastName, firstName, alreadyPresent });
   });
 
   ctx.app.post('/api/checkin/:kind/:id', (req, res) => {

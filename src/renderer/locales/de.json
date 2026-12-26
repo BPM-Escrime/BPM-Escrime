@@ -5395,6 +5395,7 @@
     "login_taken": "Benutzername bereits vergeben",
     "weak_password": "Passwort zu kurz: mindestens 8 Zeichen",
     "member_card_unknown": "Unbekannte Karte oder archiviertes Mitglied",
+    "license_duplicate": "Lizenz bereits bei einem anderen aktiven Vereinsmitglied",
     "member_license_missing": "Keine Lizenz im Mitgliedsdatensatz",
     "fencer_not_found": "Fechter nicht für diesen Wettkampf gemeldet",
     "license_ambiguous": "Mehrere Fechter haben diese Lizenz",

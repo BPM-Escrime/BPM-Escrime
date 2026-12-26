@@ -5395,6 +5395,7 @@
     "login_taken": "Usuario ya en uso",
     "weak_password": "Contraseña demasiado corta: mínimo 8 caracteres",
     "member_card_unknown": "Tarjeta desconocida o socio archivado",
+    "license_duplicate": "Otro socio activo del club ya tiene esta licencia",
     "member_license_missing": "Falta la licencia en la ficha del socio",
     "fencer_not_found": "Tirador no inscrito en esta prueba",
     "license_ambiguous": "Varios tiradores tienen esta licencia",

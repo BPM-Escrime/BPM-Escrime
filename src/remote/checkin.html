@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="checkin.page_title">Appel - BPM - Escrime</title>
     <script src="/js/icons.js"></script><script src="/i18n.js"></script>
+    <script src="/js/refereeClubCards.js"></script>
     <link rel="stylesheet" href="/tokens.css" />
     <style>
       * {
@@ -153,6 +154,30 @@
         cursor: not-allowed;
       }
 
+      .scan {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .scan input {
+        flex: 1;
+        min-width: 8rem;
+        padding: 0.6rem 0.75rem;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--color-white);
+      }
+
+      video {
+        width: 100%;
+        max-height: 45vh;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+      }
+
       .hidden {
         display: none;
       }
@@ -185,6 +210,24 @@
             Arbitres
           </button>
         </div>
+        <div id="scan">
+          <form id="card-form" class="scan">
+            <button type="button" id="scan-toggle" class="toggle" data-i18n="checkin.scan">
+              Scanner une carte
+            </button>
+            <input
+              id="card-code"
+              autocomplete="off"
+              autocapitalize="characters"
+              maxlength="64"
+              data-i18n-placeholder="checkin.card_code"
+              placeholder="Code de la carte"
+            />
+            <button type="submit" class="toggle" data-i18n="login.submit">Valider</button>
+          </form>
+          <video id="camera" class="hidden" muted playsinline></video>
+          <div id="card-result" class="counter" role="status"></div>
+        </div>
         <input type="search" id="search" data-i18n-placeholder="checkin.search" placeholder="Rechercher" />
         <div id="counter" class="counter"></div>
         <ul id="list" class="list"></ul>
@@ -202,6 +245,7 @@
         const $ = id => document.getElementById(id);
 
         function show(view) {
+          if (view !== 'list-view') stopCamera();
           ['state-message', 'login-view', 'list-view'].forEach(id => {
             $(id).classList.toggle('hidden', id !== view);
           });
@@ -333,6 +377,78 @@
           render();
         }
 
+        // ── Carte de membre du Mode Club (#2383, docs/adr/0051) ──
+        let camera = null;
+        let sending = false;
+        let lastCard = { text: '', at: 0 };
+
+        function stopCamera() {
+          if (camera && camera.stop) camera.stop();
+          camera = null;
+          $('camera').classList.add('hidden');
+          $('scan-toggle').textContent = window.T('checkin.scan');
+        }
+
+        async function sendCard(card) {
+          if (sending || !card) return;
+          sending = true;
+          try {
+            const res = await fetch('/api/checkin/card', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ card }),
+            });
+            const body = await res.json().catch(() => null);
+            if (handleDenied(res, body)) return stopCamera();
+            if (res.ok && body) {
+              $('card-result').textContent = window.T(
+                body.alreadyPresent ? 'checkin.card_already' : 'checkin.card_ok',
+                { name: body.lastName + ' ' + body.firstName }
+              );
+              $('card-code').value = '';
+              load();
+            } else {
+              $('card-result').textContent = window.errorText(
+                body,
+                window.T('login.error_connection')
+              );
+            }
+          } catch (e) {
+            $('card-result').textContent = window.T('login.error_connection');
+          } finally {
+            sending = false;
+          }
+        }
+
+        // La caméra relit le même QR plusieurs fois par seconde : un envoi par présentation
+        function onCard(text) {
+          const now = Date.now();
+          const repeated = text === lastCard.text && now - lastCard.at < 3000;
+          lastCard = { text, at: now };
+          if (!repeated) sendCard(text);
+        }
+
+        $('card-form').addEventListener('submit', e => {
+          e.preventDefault();
+          sendCard($('card-code').value.trim());
+        });
+
+        $('scan-toggle').addEventListener('click', async () => {
+          if (camera) return stopCamera();
+          camera = {};
+          $('camera').classList.remove('hidden');
+          $('scan-toggle').textContent = window.T('checkin.scan_stop');
+          const started = await window.BPRefereeClubCards.startCamera(window, $('camera'), onCard);
+          if (started.reason) {
+            stopCamera();
+            $('card-result').textContent = window.BPRefereeClubCards.cameraFailureText(
+              started.reason
+            );
+          } else if (camera) camera = started;
+          else started.stop();
+        });
+
         $('login-view').addEventListener('submit', async e => {
           e.preventDefault();
           $('login-error').textContent = '';
@@ -362,6 +478,9 @@
           tab.addEventListener('click', () => {
             kind = tab.getAttribute('data-kind');
             document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
+            // La carte ne pointe que les tireurs
+            $('scan').classList.toggle('hidden', kind !== 'fencers');
+            if (kind !== 'fencers') stopCamera();
             render();
           });
         });

@@ -5395,6 +5395,7 @@
     "login_taken": "Login already taken",
     "weak_password": "Password too short: 8 characters minimum",
     "member_card_unknown": "Unknown card or archived member",
+    "license_duplicate": "Licence already used by another active club member",
     "member_license_missing": "No licence on the member's record",
     "fencer_not_found": "Fencer not entered in this event",
     "license_ambiguous": "Several fencers share this licence",

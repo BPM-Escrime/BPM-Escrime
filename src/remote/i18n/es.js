@@ -21,6 +21,15 @@
   'checkin.present': '✓ Presente',
   'checkin.absent': 'Ausente',
   'checkin.empty': 'Sin resultados',
+  'checkin.scan': 'Escanear un carné',
+  'checkin.scan_stop': 'Detener la cámara',
+  'checkin.card_code': 'Código del carné',
+  'checkin.card_ok': '{{name}} marcado como presente',
+  'checkin.card_already': '{{name}} ya estaba presente',
+  'error.member_card_unknown': 'Carné de socio desconocido',
+  'error.member_license_missing': 'Licencia ausente en la ficha del club',
+  'error.license_ambiguous': 'Varios tiradores tienen esta licencia',
+  'error.fencer_status_locked': 'Tirador retirado, excluido o baja',
   'checkin.closed':
     'El control de asistencia está cerrado (competición iniciada o servidor detenido).',
   'checkin.not_configured':
