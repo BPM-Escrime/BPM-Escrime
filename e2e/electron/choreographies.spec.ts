@@ -12,4 +12,17 @@ test.describe('Chorégraphies (application Electron)', () => {
       win.getByRole('button', { name: /sauvegarder|enregistrer|save/i }).first()
     ).toBeVisible();
   });
+
+  test('ouvre l’outil depuis le menu natif', async ({ app, win }) => {
+    await expect(
+      win.getByRole('button', { name: /chor[eé]graph|choreograph/i }).first()
+    ).toBeVisible();
+    await app.evaluate(({ Menu }) => {
+      const items = Menu.getApplicationMenu()!.items.flatMap(m => m.submenu?.items ?? []);
+      items.find(i => /^(Chorégraphies|Choreographies)$/.test(i.label))!.click();
+    });
+    await expect(
+      win.getByRole('button', { name: /nouvelle chor[eé]graphie|new choreography/i })
+    ).toBeVisible();
+  });
 });

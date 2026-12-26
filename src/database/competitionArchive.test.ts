@@ -234,12 +234,16 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
       db.exec((SCHEMA + EXTRA + VOC).replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
       db.prepare("INSERT INTO src.competitions VALUES ('a', 'Compet a')").run();
       db.prepare("INSERT INTO src.choreography_vocabularies VALUES ('', 'autre poste')").run();
+      db.prepare("INSERT INTO src.choreography_vocabularies VALUES ('c1', 'club')").run();
       mergeAttachedDatabase(db, 'src', () => undefined);
-      expect(db.prepare('SELECT document FROM choreography_vocabularies').all()).toEqual([
-        { document: 'poste' },
-      ]);
+      // Le Mode Club reste fusionné (ADR-0108 § 2)
+      expect(
+        db.prepare('SELECT document FROM choreography_vocabularies ORDER BY club_id').all()
+      ).toEqual([{ document: 'poste' }, { document: 'club' }]);
       keepOnlyCompetition(db, 'a');
-      expect(db.prepare('SELECT * FROM choreography_vocabularies').all()).toEqual([]);
+      expect(
+        db.prepare("SELECT * FROM choreography_vocabularies WHERE club_id = ''").all()
+      ).toEqual([]);
     });
 
     it("l'ouverture fusionne toujours le Mode Club et les salles (§ 2, § 4)", () => {
