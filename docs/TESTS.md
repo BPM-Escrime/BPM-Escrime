@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2996 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 247 | 1674 |
+| `src/renderer/components/` | 247 | 1675 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 604 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 205 | 2497 |
+| `src/shared/domain/` | 206 | 2511 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1145** | **10072** |
+| **Total** | **1146** | **10087** |
 
-Unitaires : 1114 fichiers, 9999 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1115 fichiers, 10014 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11064,7 +11064,7 @@ Unitaires : 1114 fichiers, 9999 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 13 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11078,6 +11078,7 @@ Unitaires : 1114 fichiers, 9999 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
   - exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé
   - vocabulaire : régler un geste existant, le voir, l’enregistrer avec le terme
+  - vocabulaire : placer les temps à la main
   - enregistrer une chorégraphie garde la copie des gestes employés
 
 </details>
@@ -15567,6 +15568,27 @@ Unitaires : 1114 fichiers, 9999 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - action sans durée : ignorée si une autre suit, relevée si elle est la dernière
   - public du côté de l’attaquant : la touche est masquée par un corps
   - l’œil suit le bord déclaré
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/scene/keys.test.ts</code> — 14 tests</summary>
+
+- **temps placés à la main**
+  - une pointe « zone visée » fait une frappe qui touche au moment dit
+  - sans zone visée, un geste de frappe ne touche plus
+  - buste : baissé, tourné, penché
+  - la parade suit le moment de la frappe
+  - frappe penchée : le buste saisi reste, la mesure aussi
+  - flexion bornée et signalée, deux « zone visée » refusées
+  - parer et frapper des deux mains : chacun son moment
+  - la vignette montre le moment de la touche, sinon la mi-action
+  - la touche masquée est jugée au moment du contact
+  - le réglage s’applique aux temps placés
+  - un temps voisin de la touche reste à son repère
+  - flexion d’une seule main : l’autre suit le corps
+  - reprend les temps du geste de départ
+  - validés par le schéma et gardés par le .chore
 
 </details>
 
