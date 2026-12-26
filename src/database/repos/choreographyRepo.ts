@@ -27,6 +27,8 @@ type SummaryRow = Omit<Row, 'document'>;
 /** Sans l'arme : règle du domaine, posée par le moteur */
 export type StoredSummary = Omit<ChoreographySummary, 'weapon'>;
 export type StoredChoreography = Omit<ChoreographyRecord, 'weapon'>;
+/** Clé du vocabulaire du poste : aucun identifiant de club n'est vide */
+const STATION_KEY = '';
 const SUMMARY = 'id, club_id, title, discipline, revision, created_at, updated_at';
 
 const toSummary = (r: SummaryRow): StoredSummary => ({
@@ -94,12 +96,13 @@ export class ChoreographyRepo {
     return this.get(id)!;
   }
 
-  public vocabulary(clubId: string): ChoreographyVocabulary {
+  /** `clubId` nul : vocabulaire du poste, rangé sous une clé vide (docs/adr/0027 § 3) */
+  public vocabulary(clubId: string | null): ChoreographyVocabulary {
     this.ensureOpen();
     this.requireClub(clubId);
     const r = this.sql.queryOne<{ document: string; revision: number }>(
       'SELECT document, revision FROM choreography_vocabularies WHERE club_id = ?',
-      [clubId]
+      [clubId ?? STATION_KEY]
     );
     return {
       clubId,
@@ -109,7 +112,7 @@ export class ChoreographyRepo {
   }
 
   /** La révision est vérifiée par l'appelant, dans la même transaction */
-  public saveVocabulary(clubId: string, terms: ChoreographyTerm[]): ChoreographyVocabulary {
+  public saveVocabulary(clubId: string | null, terms: ChoreographyTerm[]): ChoreographyVocabulary {
     this.ensureOpen();
     this.requireClub(clubId);
     this.sql.run(
@@ -117,7 +120,7 @@ export class ChoreographyRepo {
        VALUES (?, ?, 1, ?)
        ON CONFLICT(club_id) DO UPDATE SET
          document = excluded.document, revision = revision + 1, updated_at = excluded.updated_at`,
-      [clubId, JSON.stringify(terms), new Date().toISOString()]
+      [clubId ?? STATION_KEY, JSON.stringify(terms), new Date().toISOString()]
     );
     return this.vocabulary(clubId);
   }

@@ -24,7 +24,9 @@
     "club_open": "開啟會館空間",
     "club_close": "關閉會館分頁",
     "arena_planner": "場地佈局（場館）",
-    "roadmap": "活動資訊表"
+    "roadmap": "活動資訊表",
+    "choreographies": "編舞",
+    "choreographies_open": "無需賽事或劍會即可編寫編舞"
   },
   "menu": {
     "new_competition": "新增比賽",
@@ -6099,6 +6101,7 @@
     "level_advanced": "進階",
     "move_up": "上移",
     "move_down": "下移",
-    "add_action": "新增動作"
+    "add_action": "新增動作",
+    "vocabulary_station": "本機詞彙（{{count}}）"
   }
 }

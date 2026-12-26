@@ -52,7 +52,9 @@
     "club_open": "Vereinsbereich öffnen",
     "club_close": "Vereins-Tab schließen",
     "arena_planner": "Arena-Plan (Hallenplan)",
-    "roadmap": "Informationsblatt zur Veranstaltung"
+    "roadmap": "Informationsblatt zur Veranstaltung",
+    "choreographies": "Choreografien",
+    "choreographies_open": "Eine Choreografie schreiben, ohne Wettkampf und Verein"
   },
   "cardReasons": {
     "BODY_CONTACT": "Freiwilliger Körperkontakt",
@@ -6099,6 +6101,7 @@
     "level_advanced": "Fortgeschritten",
     "move_up": "Nach oben",
     "move_down": "Nach unten",
-    "add_action": "Aktion hinzufügen"
+    "add_action": "Aktion hinzufügen",
+    "vocabulary_station": "Vokabular des Rechners ({{count}})"
   }
 }

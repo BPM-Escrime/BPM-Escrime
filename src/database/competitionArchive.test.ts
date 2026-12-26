@@ -224,6 +224,28 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
       expect(db.prepare("SELECT id FROM competitions WHERE id='a'").get()).toEqual({ id: 'a' });
     });
 
+    it('le vocabulaire de chorégraphie du poste ne sort ni n’entre', () => {
+      const VOC =
+        'CREATE TABLE choreography_vocabularies (club_id TEXT PRIMARY KEY, document TEXT);';
+      const db = new Database(':memory:');
+      db.exec(SCHEMA + EXTRA + VOC);
+      db.prepare("INSERT INTO choreography_vocabularies VALUES ('', 'poste')").run();
+      db.exec("ATTACH DATABASE ':memory:' AS src");
+      db.exec((SCHEMA + EXTRA + VOC).replace(/CREATE TABLE /g, 'CREATE TABLE src.'));
+      db.prepare("INSERT INTO src.competitions VALUES ('a', 'Compet a')").run();
+      db.prepare("INSERT INTO src.choreography_vocabularies VALUES ('', 'autre poste')").run();
+      db.prepare("INSERT INTO src.choreography_vocabularies VALUES ('c1', 'club')").run();
+      mergeAttachedDatabase(db, 'src', () => undefined);
+      // Le Mode Club reste fusionné (ADR-0108 § 2)
+      expect(
+        db.prepare('SELECT document FROM choreography_vocabularies ORDER BY club_id').all()
+      ).toEqual([{ document: 'poste' }, { document: 'club' }]);
+      keepOnlyCompetition(db, 'a');
+      expect(
+        db.prepare("SELECT * FROM choreography_vocabularies WHERE club_id = ''").all()
+      ).toEqual([]);
+    });
+
     it("l'ouverture fusionne toujours le Mode Club et les salles (§ 2, § 4)", () => {
       const db = new Database(':memory:');
       db.exec(SCHEMA + EXTRA);

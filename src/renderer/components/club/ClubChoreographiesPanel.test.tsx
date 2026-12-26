@@ -29,6 +29,7 @@ const api = {
   getChoreography: vi.fn(async () => record),
   updateChoreography: vi.fn(async () => ({ ...record, revision: 4 })),
   importChoreography: vi.fn(async () => record),
+  createChoreography: vi.fn(async () => record),
   exportChoreography: vi.fn(async () => ({ fileName: 'Duel.chore', content: 'w6l0w6k=' })),
 };
 const platform = vi.hoisted(() => ({
@@ -53,6 +54,8 @@ describe('chorégraphies', () => {
   it('ouvre, saisit combattants et action, enregistre avec la révision lue', async () => {
     render(<ClubChoreographiesPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('actions.edit'));
+    // Onglet du club : liste filtrée sur ce club
+    expect(api.listChoreographies).toHaveBeenCalledWith('c1');
     fireEvent.click(await screen.findByText('choreo.add_fighter'));
     fireEvent.click(screen.getByText('choreo.type_phrase'));
     fireEvent.click(screen.getByText('choreo.add_action'));
@@ -151,5 +154,18 @@ describe('chorégraphies', () => {
     });
     const level = screen.getByLabelText('1 · choreo.fighter 1 · choreo.level') as HTMLSelectElement;
     expect(level.value).toBe('advanced');
+  });
+
+  it('outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club', async () => {
+    api.listChoreographies.mockClear();
+    api.createChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId={null} />);
+    await screen.findByText('actions.edit');
+    expect(api.listChoreographies).toHaveBeenCalledWith(undefined);
+    expect(api.getChoreographyVocabulary).toHaveBeenCalledWith(null);
+    fireEvent.click(screen.getByText('choreo.add'));
+    await waitFor(() =>
+      expect(api.createChoreography).toHaveBeenCalledWith(null, expect.any(Object))
+    );
   });
 });

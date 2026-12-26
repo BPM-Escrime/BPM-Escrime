@@ -24,7 +24,9 @@
     "club_open": "Ouvrir l'espace Club",
     "club_close": "Fermer l'onglet Club",
     "arena_planner": "Plan de salle (arènes)",
-    "roadmap": "Feuille de route"
+    "roadmap": "Feuille de route",
+    "choreographies": "Chorégraphies",
+    "choreographies_open": "Écrire une chorégraphie, sans compétition ni club"
   },
   "menu": {
     "new_competition": "Nouvelle compétition",
@@ -6099,6 +6101,7 @@
     "level_advanced": "Avancée",
     "move_up": "Monter",
     "move_down": "Descendre",
-    "add_action": "Ajouter une action"
+    "add_action": "Ajouter une action",
+    "vocabulary_station": "Vocabulaire du poste ({{count}})"
   }
 }

@@ -33,7 +33,8 @@ export interface ChoreographyFile {
 }
 
 export interface ChoreographyVocabulary {
-  clubId: string;
+  /** null : vocabulaire du poste */
+  clubId: string | null;
   terms: ChoreographyTerm[];
   /** 0 : rien d'enregistré */
   revision: number;

@@ -24,7 +24,9 @@
     "club_open": "Digeriñ al lec'h klub",
     "club_close": "Serriñ an ivinell Klub",
     "arena_planner": "Plan an arena (sal)",
-    "roadmap": "Paper titouroù an abadenn"
+    "roadmap": "Paper titouroù an abadenn",
+    "choreographies": "Koreografiezhioù",
+    "choreographies_open": "Skrivañ ur goreografiezh, hep kevezadeg na klub"
   },
   "menu": {
     "new_competition": "Nevezompetañ",
@@ -6099,6 +6101,7 @@
     "level_advanced": "Araokaet",
     "move_up": "Pignat",
     "move_down": "Diskenn",
-    "add_action": "Ouzhpennañ un ober"
+    "add_action": "Ouzhpennañ un ober",
+    "vocabulary_station": "Geriaoueg ar post ({{count}})"
   }
 }

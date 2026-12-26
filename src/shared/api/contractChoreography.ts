@@ -22,17 +22,18 @@ const Content = z.string().max(6_000_000);
 
 export const choreographyOperations = {
   getChoreographyVocabulary: query({
-    description: 'Vocabulaire propre au club et niveaux par défaut des techniques.',
-    input: z.object({ clubId: ClubId }),
+    description:
+      'Vocabulaire propre au club (clubId nul : celui du poste) et niveaux par défaut des techniques.',
+    input: z.object({ clubId: ClubId.nullable() }),
     output: z.custom<ChoreographyVocabulary>(),
     mcp: { name: 'get_choreography_vocabulary', title: 'Vocabulaire de chorégraphie' },
     permissions: ['club:read'],
   }),
   updateChoreographyVocabulary: command({
     description:
-      'Remplace le vocabulaire du club. « expectedRevision » périmée : revision_conflict.',
+      'Remplace le vocabulaire du club ou du poste. « expectedRevision » périmée : revision_conflict.',
     input: z.object({
-      clubId: ClubId,
+      clubId: ClubId.nullable(),
       terms: z.array(ChoreographyTermSchema).max(MAX_TERMS),
       expectedRevision: z.number().int().min(0),
     }),
@@ -40,8 +41,9 @@ export const choreographyOperations = {
     permissions: ['club:write'],
   }),
   importChoreographyVocabulary: command({
-    description: 'Ajoute au vocabulaire du club les termes d’un OptionsMouvements.csv (contenu).',
-    input: z.object({ clubId: ClubId, content: Content }),
+    description:
+      'Ajoute au vocabulaire du club ou du poste les termes d’un OptionsMouvements.csv (contenu).',
+    input: z.object({ clubId: ClubId.nullable(), content: Content }),
     output: z.custom<ChoreographyVocabulary>(),
     permissions: ['club:write'],
   }),

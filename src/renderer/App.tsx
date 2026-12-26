@@ -12,6 +12,7 @@ import CompetitionList from './components/CompetitionList';
 const DemoLauncherModal = React.lazy(() => import('./components/training/DemoLauncherModal'));
 const CompetitionView = React.lazy(() => import('./components/CompetitionView'));
 const ClubView = React.lazy(() => import('./components/club/ClubView'));
+const ChoreographiesView = React.lazy(() => import('./components/club/ChoreographiesView'));
 const DayRoomView = React.lazy(() => import('../features/dayRoom/components/DayRoomView'));
 const DetachedDayApp = React.lazy(() => import('./components/app/DetachedDayApp'));
 const ClubsHomeSection = React.lazy(() =>
@@ -185,6 +186,10 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
   useAppMenuHandlers({
     onNewCompetition: () => setShowNewCompetitionModal(true),
     onReportIssue: () => setShowReportIssueModal(true),
+    onChoreographies: () => {
+      setActiveTabId(null);
+      setView('choreographies');
+    },
     onAbout: () => setShowAboutModal(true),
     onOpenSettings: () => setShowSettingsModal(true),
     reloadCompetitions: loadCompetitions,
@@ -310,6 +315,12 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     setView('club');
   }, [setClubTabOpen, setActiveTabId, setView]);
 
+  /** Outil Chorégraphies : sans compétition ni club (docs/adr/0123) */
+  const openChoreographies = useCallback(() => {
+    setActiveTabId(null);
+    setView('choreographies');
+  }, [setActiveTabId, setView]);
+
   /** Ouvre l'onglet Club sur un club donné (null : choix / création) — accueil */
   const openClubById = useCallback(
     (id: string | null) => {
@@ -347,9 +358,14 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
           <AppHeader
             isEmptyHome={isEmptyHome}
             showHomeButton={
-              (openCompetitions.length > 0 || clubTabOpen || !!dayRoom.dayTab) && view !== 'home'
+              (view === 'choreographies' ||
+                openCompetitions.length > 0 ||
+                clubTabOpen ||
+                !!dayRoom.dayTab) &&
+              view !== 'home'
             }
             clubActive={view === 'club'}
+            choreographiesActive={view === 'choreographies'}
             showTools={view === 'competition' && !!currentCompetition}
             clubIcon={clubIcon}
             trainingActive={trainingActive}
@@ -361,6 +377,7 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
             }}
             onNewCompetition={() => setShowNewCompetitionModal(true)}
             onOpenClub={openClub}
+            onOpenChoreographies={openChoreographies}
             onTraining={() => {
               if (!trainingActive) setShowTrainingModal(true);
               else setShowTrainingPanel(v => !v);
@@ -453,6 +470,14 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
             >
               <Suspense fallback={null}>
                 <ClubView clubId={activeClubId} onSelectClub={setActiveClubId} />
+              </Suspense>
+            </ErrorBoundary>
+          )}
+
+          {view === 'choreographies' && (
+            <ErrorBoundary fallback={<h3>{t('app.load_error_title')}</h3>}>
+              <Suspense fallback={null}>
+                <ChoreographiesView />
               </Suspense>
             </ErrorBoundary>
           )}

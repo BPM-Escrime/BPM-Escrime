@@ -1,6 +1,7 @@
 /**
- * BPM - Escrime - Mode Club : bibliothèque de chorégraphies (#2164, docs/adr/0027) : liste,
- * création, import / export .chore et .bpchoreo, suppression.
+ * BPM - Escrime - Bibliothèque de chorégraphies (#2164, docs/adr/0027) : liste, création, import / export
+ * .chore et .bpchoreo, suppression. Onglet du Mode Club (`clubId`) ou outil autonome (`null` :
+ * toute la bibliothèque et vocabulaire du poste, docs/adr/0123).
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
@@ -27,7 +28,7 @@ import { ChoreographyVocabularyCard } from './ChoreographyVocabularyCard';
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo'];
 
-export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }) => {
+export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ clubId }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
@@ -38,7 +39,7 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string }> = ({ clubId }
   const [vocabulary, setVocabulary] = useState<ChoreographyVocabulary | null>(null);
 
   const load = useCallback(async () => {
-    setList(await api.listChoreographies(clubId));
+    setList(await api.listChoreographies(clubId ?? undefined));
     setVocabulary(await api.getChoreographyVocabulary(clubId));
   }, [api, clubId]);
 

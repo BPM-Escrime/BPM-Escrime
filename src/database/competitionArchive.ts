@@ -34,6 +34,13 @@ const NOT_MERGED_TABLES = new Set(['app_settings']);
 /** Mode Club : `clubs` et toutes les tables `club_*` (docs/adr/0108 § 3), y compris les futures */
 const isClubTable = (name: string): boolean => name === 'clubs' || name.startsWith('club_');
 
+/**
+ * Le vocabulaire de chorégraphie du poste (clé vide) reste au poste : la même clé sur tous les
+ * postes ferait écraser celui qui ouvre l'archive.
+ */
+const STATION_VOCABULARY = 'choreography_vocabularies';
+const STATION_ROWS = `club_id = ''`;
+
 const listColumns = (db: Db, schema: string, table: string): string[] =>
   (db.prepare(`PRAGMA ${schema}.table_info(${quote(table)})`).all() as { name: string }[]).map(
     r => r.name
@@ -186,6 +193,8 @@ function keepOnly(db: Db, competitionIds: readonly string[], dayIds?: readonly s
     for (const table of listTables(db, 'main')) {
       if (NOT_MERGED_TABLES.has(table) || isClubTable(table)) {
         db.prepare(`DELETE FROM ${quote(table)}`).run();
+      } else if (table === STATION_VOCABULARY) {
+        db.prepare(`DELETE FROM ${quote(table)} WHERE ${STATION_ROWS}`).run();
       }
     }
     pruneUnownedRows(db, competitionIds, dayIds);
@@ -342,7 +351,8 @@ export function mergeAttachedDatabase(
       const colList = cols.map(quote).join(', ');
       db.prepare(
         `INSERT OR REPLACE INTO main.${quote(table)} (${colList})
-         SELECT ${colList} FROM ${schema}.${quote(table)}`
+         SELECT ${colList} FROM ${schema}.${quote(table)}
+         ${table === STATION_VOCABULARY ? `WHERE NOT (${STATION_ROWS})` : ''}`
       ).run();
     }
     event?.after();

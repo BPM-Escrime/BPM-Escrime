@@ -14,6 +14,7 @@ import { usePlatform } from '../platform/PlatformContext';
 export interface AppMenuHandlers {
   onNewCompetition: () => void;
   onReportIssue: () => void;
+  onChoreographies: () => void;
   onAbout: () => void;
   onOpenSettings: () => void;
   /** Recharge la liste des compétitions (après ouverture d'un .bpm) */
@@ -55,6 +56,7 @@ export function useAppMenuHandlers(handlers: AppMenuHandlers): void {
       desktop.onMenu('newCompetition', () => h().onNewCompetition()),
       desktop.onMenu('reportIssue', () => h().onReportIssue()),
       desktop.onMenu('about', () => h().onAbout()),
+      desktop.onMenu('choreographies', () => h().onChoreographies()),
       desktop.onCompetitionFileOpened(({ competitionIds }) => {
         logger.debug(LogCategory.UI, 'Fichier .BPM ouvert', { competitionIds });
         void announceOpenedCompetitions(h(), competitionIds);

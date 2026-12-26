@@ -102,6 +102,13 @@ describe('createMenu (#1341)', () => {
     expect(send).toHaveBeenCalledWith('menu:next-phase');
   });
 
+  it('Affichage : « Chorégraphies », sans épreuve ni club (ADR-0123)', () => {
+    const { send } = build();
+    const items = template.flatMap(m => (Array.isArray(m.submenu) ? m.submenu : []));
+    items.find((i: any) => i.label === 'Chorégraphies').click();
+    expect(send).toHaveBeenCalledWith('menu:choreographies');
+  });
+
   it('Compétition : pas d’entrée « Ajouter un arbitre » (jamais branchée sur l’écran)', () => {
     build();
     const items = template.flatMap(m => (Array.isArray(m.submenu) ? m.submenu : []));

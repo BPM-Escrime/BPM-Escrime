@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import type { OperationName } from '../../../shared/api/contract';
-import type { Choreography } from '../../../shared/domain/choreography';
+import { emptyChoreography, type Choreography } from '../../../shared/domain/choreography';
 import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
 import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
 import { choreographyBackupReader } from '../../../shared/api/choreographySchema';
@@ -267,6 +267,35 @@ d('bibliothèque', () => {
     await op('deleteClub', { clubId });
     db.clubBackup.importClub({ ...backup, tables: { clubs: backup.tables.clubs } });
     expect((await op('getChoreographyVocabulary', { clubId })).revision).toBe(0);
+  });
+
+  it('hors club : vocabulaire du poste, distinct du club et absent de sa sauvegarde', async () => {
+    const { id: clubId } = await op('createClub', { name: 'Cercle' });
+    const terms = [{ kind: 'technique', label: 'Botte du poste' }];
+    await op('updateChoreographyVocabulary', { clubId: null, terms, expectedRevision: 0 });
+    expect(await op('getChoreographyVocabulary', { clubId: null })).toEqual({
+      clubId: null,
+      terms,
+      revision: 1,
+    });
+    // Même table que celle des clubs, sous une clé vide (ADR-0027 § 3)
+    const raw = db as unknown as { db: { prepare(sql: string): { all(): unknown[] } } };
+    const rows = raw.db.prepare('SELECT club_id FROM choreography_vocabularies').all();
+    expect(rows).toEqual([expect.objectContaining({ club_id: '' })]);
+    const merged = await op('importChoreographyVocabulary', {
+      clubId: null,
+      content: b64('Main;Deplacement;Zone\n;Appel;\n'),
+    });
+    expect(merged.terms).toHaveLength(2);
+    expect((await op('getChoreographyVocabulary', { clubId })).terms).toEqual([]);
+    expect(JSON.stringify(db.clubBackup.exportClub(clubId))).not.toContain('Botte du poste');
+    // Sans filtre : toute la bibliothèque, chorégraphies de club comprises
+    await op('createChoreography', { clubId, document: emptyChoreography('Du club') });
+    await op('createChoreography', { clubId: null, document: emptyChoreography('Libre') });
+    expect((await op('listChoreographies')).map((c: { title: string }) => c.title)).toEqual([
+      'Du club',
+      'Libre',
+    ]);
   });
 
   it('vocabulaire : aucune écriture au journal, révision lue et écrite dans la transaction', async () => {
