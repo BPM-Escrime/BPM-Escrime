@@ -35,8 +35,8 @@ const NOT_MERGED_TABLES = new Set(['app_settings']);
 const isClubTable = (name: string): boolean => name === 'clubs' || name.startsWith('club_');
 
 /**
- * Le vocabulaire de chorégraphie du poste (clé vide, docs/adr/0027 § 3) reste au poste : la même
- * clé sur tous les postes ferait écraser celui qui ouvre l'archive.
+ * Le vocabulaire de chorégraphie du poste (clé vide) reste au poste : la même clé sur tous les
+ * postes ferait écraser celui qui ouvre l'archive.
  */
 const STATION_VOCABULARY = 'choreography_vocabularies';
 const STATION_ROWS = `club_id = ''`;

@@ -224,7 +224,7 @@ describe.skipIf(!Database)('competitionArchive (#1117)', () => {
       expect(db.prepare("SELECT id FROM competitions WHERE id='a'").get()).toEqual({ id: 'a' });
     });
 
-    it('le vocabulaire de chorégraphie du poste ne sort ni n’entre (ADR-0027 § 3)', () => {
+    it('le vocabulaire de chorégraphie du poste ne sort ni n’entre', () => {
       const VOC =
         'CREATE TABLE choreography_vocabularies (club_id TEXT PRIMARY KEY, document TEXT);';
       const db = new Database(':memory:');
