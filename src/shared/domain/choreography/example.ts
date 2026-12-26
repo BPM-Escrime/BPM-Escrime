@@ -9,12 +9,12 @@ import { addFighter, emptyChoreography, emptyMove } from './edit';
 
 /** Attaques et leur zone, avec la parade qui répond à chacune */
 const EXCHANGES: readonly [attack: string, zone: string, parry: string][] = [
-  ['Coup de pointe', 'Poitrine', 'Parade verticale'],
+  ['Coup de pointe', 'Poitrine', 'Parade directe'],
   ['Tranché', 'Flanc', 'Parade en cédant'],
-  ['Couronné', 'Tête', 'Parade horizontale'],
+  ['Couronné', 'Tête', 'Parade en croix'],
   ['Tranché extérieur', 'Flanc', 'Parade semi-circulaire'],
-  ['Amputer', 'Cuisse', 'Parade Nadir'],
-  ['Brisé intérieur', 'Tête', 'Parade en croix'],
+  ['Banderole', 'Poitrine', 'Parade circulaire'],
+  ['Brisé intérieur', 'Tête', 'Parade en double'],
 ];
 
 /** Déplacements de l'attaquant et du défenseur : ce que l'un avance, l'autre le recule */
@@ -25,7 +25,7 @@ const STEPS: readonly [attacker: string, defender: string][] = [
   ['', ''],
 ];
 
-const FINALES = ['Volte', 'Demi-Volte avant interne', 'Demi-Volte avant externe'];
+const FINALES = ['Volte avant', 'Demi-Volte avant interne', 'Demi-Volte avant externe'];
 
 export function exampleChoreography(title: string, random: () => number): Choreography {
   const pick = <T>(list: readonly T[]): T =>
@@ -68,7 +68,7 @@ export function exampleChoreography(title: string, random: () => number): Choreo
     description: 'Final',
     actions: [
       { moves: [{ ...emptyMove(1), footwork: pick(FINALES) }, emptyMove(2)] },
-      { moves: [hit(1, 'Feinte', 'Tête', ''), hit(2, 'Parade horizontale', '', '')] },
+      { moves: [hit(1, 'Dégagement par …', 'Tête', ''), hit(2, 'Parade en croix', '', '')] },
       { moves: [hit(1, 'Coup de pointe', 'Flanc', ''), hit(2, 'Esquive arrière', '', '')] },
     ],
   };

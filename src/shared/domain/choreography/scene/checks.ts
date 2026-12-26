@@ -83,6 +83,8 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
   const add = (w: SceneWarning) => found.set(Object.values(w).join(':'), w);
   for (const step of timeline(doc)) {
     const where = { sequence: step.sequence, action: step.action };
+    // Une action sans durée n'a pas d'instant à elle : rien à relever
+    if (step.durationMs <= 0) continue;
     let before: FighterPose[] | undefined;
     for (let i = 0; i <= SAMPLES; i++) {
       // La borne de fin appartient déjà à l’action suivante

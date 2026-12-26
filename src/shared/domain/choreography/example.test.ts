@@ -1,6 +1,7 @@
 /** Chorégraphie d'exemple : jouable, sans terme inconnu ni combattants qui s'éloignent */
 import { describe, expect, it } from 'vitest';
 import { exampleChoreography } from './example';
+import { defaultVocabulary } from './vocabulary';
 import { sceneAt, sceneDuration, sceneWarnings, timeline } from './scene';
 
 /** Hasard reproductible */
@@ -10,6 +11,17 @@ describe('chorégraphie d’exemple', () => {
   it('même hasard, même exemple ; hasard différent, autre exemple', () => {
     expect(exampleChoreography('x', seeded(3))).toEqual(exampleChoreography('x', seeded(3)));
     expect(exampleChoreography('x', seeded(3))).not.toEqual(exampleChoreography('x', seeded(4)));
+  });
+
+  it('n’emploie que les termes FFE (ADR-0027 § 6)', () => {
+    const ffe = defaultVocabulary('artistic');
+    for (let seed = 1; seed <= 40; seed++)
+      for (const sequence of exampleChoreography('x', seeded(seed)).sequences)
+        for (const move of sequence.actions.flatMap(a => a.moves)) {
+          if (move.footwork) expect(ffe.footwork).toContain(move.footwork);
+          if (move.rightHand.technique) expect(ffe.technique).toContain(move.rightHand.technique);
+          if (move.rightHand.zone) expect(ffe.zone).toContain(move.rightHand.zone);
+        }
   });
 
   it('salut, deux phrases et un final, tous les termes joués et les distances tenues', () => {

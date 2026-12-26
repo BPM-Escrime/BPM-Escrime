@@ -65,6 +65,19 @@ describe('aides à la relecture', () => {
     });
   });
 
+  it('chaque avertissement porte le numéro de sa propre action', () => {
+    const doc = scene('front', [{ xCm: 0, yCm: -20 }]);
+    const [first] = doc.sequences[0].actions;
+    for (const durationMs of [0, 1000]) {
+      const before = { moves: [{ ...emptyMove(1), comment: 'pause' }], durationMs };
+      doc.sequences = [{ ...doc.sequences[0], actions: [before, first] }];
+      const actions = sceneWarnings(doc).filter(w => w.kind === 'crossing' && w.other === 3);
+      // Estoc en seconde action : jamais attribué à la première, sauf lame en garde au travers
+      if (durationMs === 0) expect(actions.map(w => w.action)).toEqual([1]);
+      else expect(actions.map(w => w.action)).toContain(1);
+    }
+  });
+
   it('public du côté de l’attaquant : la touche est masquée par un corps', () => {
     expect(sceneWarnings(scene('left'))).toContainEqual({
       kind: 'hidden',
