@@ -9,9 +9,56 @@ import {
   orbitCamera,
   projectScene,
   type FighterPose,
+  type Shape,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
 import { useTranslation } from '../../hooks/useTranslation';
+
+/** Teinte d'une forme : le combattant, assombri du côté éloigné ; cuir, acier, sol */
+function paint(shape: Shape, color: string): string {
+  if (shape.part === 'blade') return '#64748b';
+  if (shape.part === 'guard') return '#94a3b8';
+  if (shape.part === 'shoe' || shape.part === 'hand') return '#1f2937';
+  if (shape.part === 'mask') return '#334155';
+  if (shape.part === 'shadow') return '#000';
+  if (shape.part === 'grid' || shape.part === 'floor' || shape.part === 'audience') {
+    return 'currentColor';
+  }
+  return 'far' in shape && shape.far ? `color-mix(in srgb, ${color} 62%, black)` : color;
+}
+
+const ShapeView: React.FC<{ shape: Shape; color: string }> = ({ shape: s, color }) => {
+  const fill = paint(s, color);
+  const faded = 'faded' in s && s.faded;
+  const opacity = faded ? 0.4 : s.part === 'shadow' ? 0.16 : s.part === 'grid' ? 0.18 : 1;
+  if (s.kind === 'line') {
+    return (
+      <line
+        data-part={s.part}
+        x1={s.from.x}
+        y1={s.from.y}
+        x2={s.to.x}
+        y2={s.to.y}
+        stroke={fill}
+        strokeWidth={Math.max(1, s.width)}
+        strokeLinecap="round"
+        opacity={opacity}
+      />
+    );
+  }
+  return (
+    <circle
+      data-part={s.part}
+      cx={s.at.x}
+      cy={s.at.y}
+      r={s.radius}
+      fill={s.part === 'contact' ? 'none' : fill}
+      stroke={s.part === 'contact' ? 'currentColor' : 'none'}
+      strokeWidth={3}
+      opacity={opacity}
+    />
+  );
+};
 
 interface Props {
   poses: readonly FighterPose[];
@@ -24,8 +71,8 @@ interface Props {
 export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eyesOf }) => {
   const { t } = useTranslation();
   const [yaw, setYaw] = useState(0);
-  const [pitch, setPitch] = useState(20);
-  const [zoom, setZoom] = useState(900);
+  const [pitch, setPitch] = useState(12);
+  const [zoom, setZoom] = useState(750);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const me = poses.find(p => p.fighterId === eyesOf);
   const shapes = projectScene(
@@ -77,34 +124,9 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
           drag.current = { x: e.clientX, y: e.clientY };
         }}
       >
-        {shapes.map((s, i) =>
-          s.kind === 'line' ? (
-            <line
-              key={i}
-              data-part={s.part}
-              x1={s.from.x}
-              y1={s.from.y}
-              x2={s.to.x}
-              y2={s.to.y}
-              stroke={s.part === 'body' ? color(s.fighterId) : 'currentColor'}
-              strokeWidth={Math.max(1, s.width)}
-              strokeLinecap="round"
-              opacity={s.faded ? 0.4 : 1}
-            />
-          ) : (
-            <circle
-              key={i}
-              data-part={s.part}
-              cx={s.at.x}
-              cy={s.at.y}
-              r={s.radius}
-              fill={s.part === 'contact' ? 'none' : color(s.fighterId)}
-              stroke={s.part === 'contact' ? 'currentColor' : 'none'}
-              strokeWidth={3}
-              opacity={s.faded ? 0.4 : 1}
-            />
-          )
-        )}
+        {shapes.map((s, i) => (
+          <ShapeView key={i} shape={s} color={color(s.fighterId)} />
+        ))}
       </svg>
       {!me && (
         <div className="club-row">

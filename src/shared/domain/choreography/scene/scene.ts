@@ -145,21 +145,33 @@ function place(
   const k: FootworkKey = gesture
     ? footworkAt(gesture, t)
     : { at: t, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
-  const feet = gesture ? feetAt(gesture, t) : undefined;
   const p = fromBody(from.xCm, from.yCm, from.facingDeg, k.ahead, k.left, 0);
   const at = { xCm: p.x, yCm: p.y, facingDeg: (((from.facingDeg + k.turn) % 360) + 360) % 360 };
   const to = move?.position;
-  if (!to) return { at, lift: k.lift, stride: k.stride, feet };
+  if (!to) {
+    const feet = gesture ? feetAt(gesture, t) : undefined;
+    return { at, lift: k.lift, stride: feet?.stride ?? k.stride, feet };
+  }
   // Place écrite : le geste garde sa forme et finit exactement là
   const end = place(doc, from, { ...move, position: undefined }, 1).at;
+  // Les appuis suivent le trajet réellement fait, dans le repère du départ
+  const dx = to.xCm - end.xCm;
+  const dy = to.yCm - end.yCm;
+  const facing = (from.facingDeg * Math.PI) / 180;
+  const feet =
+    gesture &&
+    feetAt(gesture, t, {
+      ahead: dx * Math.cos(facing) + dy * Math.sin(facing),
+      left: dy * Math.cos(facing) - dx * Math.sin(facing),
+    });
   return {
     at: {
-      xCm: at.xCm + (to.xCm - end.xCm) * t,
-      yCm: at.yCm + (to.yCm - end.yCm) * t,
+      xCm: at.xCm + dx * t,
+      yCm: at.yCm + dy * t,
       facingDeg: lerpAngle(at.facingDeg, at.facingDeg + (to.facingDeg - end.facingDeg), t),
     },
     lift: k.lift,
-    stride: k.stride,
+    stride: feet?.stride ?? k.stride,
     feet,
   };
 }
@@ -224,7 +236,12 @@ function body(
   const crouch = hands.crouch ?? 0;
   const low = Math.max(PELVIS_MIN, height + crouch);
   const sunk = low > height + crouch + 0.5;
-  const waist = low + air;
+  // En marchant, le bassin descend : le pied posé reste au sol au lieu d'être tiré en l'air
+  const spread = (side: 1 | -1, o?: Feet['right']): number =>
+    o ? Math.hypot((side * stride) / 2 + o.ahead, o.left) : 0;
+  const widest = Math.max(spread(1, feet?.right), spread(-1, feet?.left));
+  const room = Math.sqrt(Math.max(0, (2 * SEGMENT_LEG_CM) ** 2 - widest ** 2));
+  const waist = (feet ? Math.max(PELVIS_MIN, Math.min(low, room)) : low) + air;
   const pelvis = point(0, 0, waist);
   const rightHip = point(0, -12, waist);
   const leftHip = point(0, 12, waist);
