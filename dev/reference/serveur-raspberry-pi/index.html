@@ -2985,6 +2985,144 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#quelle-méthode-" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Quelle méthode ?
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matériel" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Matériel
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#installer-pas-à-pas" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Installer pas à pas
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Installer pas à pas">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-préparer-la-carte" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        1. Préparer la carte
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-télécharger-et-installer-le-paquet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2. Télécharger et installer le paquet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-créer-le-compte-de-service-et-les-dossiers" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        3. Créer le compte de service et les dossiers
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-activer-les-services" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        4. Activer les services
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-obtenir-le-mot-de-passe-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        5. Obtenir le mot de passe <code>admin</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-vérifier-et-se-connecter" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        6. Vérifier et se connecter
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#réglages-pour-la-salle" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Réglages pour la salle
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#dépannage" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Dépannage
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mettre-à-jour-à-la-main" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mettre à jour à la main
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#contenu-de-limage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3086,6 +3224,150 @@ n'ont pas été exécutées sur un Raspberry Pi réel. La console web (Paramètr
 clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow qui construit l'image est écrit mais
 <strong>jamais exécuté</strong> : il demande qu'un mainteneur fixe la version de pi-gen (ci-dessous).</p>
 </blockquote>
+<h2 id="quelle-méthode-">Quelle méthode ?<a class="headerlink" href="#quelle-méthode-" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Méthode</th>
+<th>État</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Installation du <code>.deb</code> sur Raspberry Pi OS Lite</strong> (ci-dessous)</td>
+<td>Possible avec une version qui contient le mode serveur : pré-release <code>v3.1.0-dev.N</code>, ou stable à partir de <code>v3.1.0</code>. La <code>v3.0.0</code> ne le contient pas.</td>
+</tr>
+<tr>
+<td><strong>Image prête à flasher</strong> (« Construire l'image »)</td>
+<td>Aucune image publiée à ce jour.</td>
+</tr>
+</tbody>
+</table>
+<p>Une pré-release sert à essayer, pas à tenir une compétition officielle.
+La suite de commandes reprend, sans <code>unattended-upgrades</code>, l'étage pi-gen (<code>packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh</code>) ;
+elle reste <strong>à valider</strong> sur un Raspberry Pi réel.</p>
+<h2 id="matériel">Matériel<a class="headerlink" href="#matériel" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Raspberry Pi 4 ou 5 (système 64 bits obligatoire : le paquet est <code>arm64</code>).</li>
+<li>Carte microSD ou SSD USB, alimentation officielle.</li>
+<li>Câble Ethernet vers le routeur de la salle (recommandé plutôt que le Wi-Fi).</li>
+<li>Un ordinateur avec navigateur sur le même réseau. Écran et clavier sur le Pi : facultatifs avec SSH.</li>
+</ul>
+<h2 id="installer-pas-à-pas">Installer pas à pas<a class="headerlink" href="#installer-pas-à-pas" title="Permanent link">&para;</a></h2>
+<h3 id="1-préparer-la-carte">1. Préparer la carte<a class="headerlink" href="#1-préparer-la-carte" title="Permanent link">&para;</a></h3>
+<p>Avec <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a>, écrire <strong>Raspberry Pi OS Lite (64-bit)</strong>.
+Dans les réglages de personnalisation : nom de machine (<code>bpm</code>), un compte avec mot de passe fort, fuseau horaire,
+SSH activé (et Wi-Fi si pas de câble).</p>
+<p>Démarrer le Pi, puis depuis un autre ordinateur :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>ssh<span class="w"> </span>&lt;ton-compte&gt;@bpm.local
+</code></pre></div>
+<p>Sans réponse à <code>bpm.local</code>, lire l'adresse IP du Pi dans l'interface du routeur.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>update<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>apt<span class="w"> </span>full-upgrade<span class="w"> </span>-y
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uname<span class="w"> </span>-m<span class="w">   </span><span class="c1"># attendu : aarch64</span>
+</code></pre></div>
+<h3 id="2-télécharger-et-installer-le-paquet">2. Télécharger et installer le paquet<a class="headerlink" href="#2-télécharger-et-installer-le-paquet" title="Permanent link">&para;</a></h3>
+<p>Sur la <a href="https://github.com/BPM-Escrime/BPM-Escrime/releases">page des releases</a>, prendre le fichier
+<code>BPM-Escrime-&lt;version&gt;-linux-arm64.deb</code> (pas <code>amd64</code>, pas l'AppImage). Remplacer <code>&lt;version&gt;</code> ci-dessous :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">V</span><span class="o">=</span>&lt;version&gt;
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>wget<span class="w"> </span><span class="s2">"https://github.com/BPM-Escrime/BPM-Escrime/releases/download/v</span><span class="nv">$V</span><span class="s2">/BPM-Escrime-</span><span class="nv">$V</span><span class="s2">-linux-arm64.deb"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>sha256sum<span class="w"> </span><span class="s2">"BPM-Escrime-</span><span class="nv">$V</span><span class="s2">-linux-arm64.deb"</span><span class="w">   </span><span class="c1"># comparer à l'empreinte affichée sur la page de la release</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="s2">"./BPM-Escrime-</span><span class="nv">$V</span><span class="s2">-linux-arm64.deb"</span>
+</code></pre></div>
+<p>Le paquet pose les unités systemd et les commandes, mais <strong>ne crée ni le compte ni les dossiers et n'active rien</strong>.</p>
+<h3 id="3-créer-le-compte-de-service-et-les-dossiers">3. Créer le compte de service et les dossiers<a class="headerlink" href="#3-créer-le-compte-de-service-et-les-dossiers" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--system<span class="w"> </span>--home-dir<span class="w"> </span>/var/lib/bpm-escrime<span class="w"> </span>--shell<span class="w"> </span>/usr/sbin/nologin<span class="w"> </span>bpm
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>root<span class="w"> </span>-g<span class="w"> </span>root<span class="w"> </span>-m<span class="w"> </span><span class="m">755</span><span class="w"> </span>/var/lib/bpm-escrime
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>bpm<span class="w"> </span>-g<span class="w"> </span>bpm<span class="w"> </span>/var/lib/bpm-escrime/<span class="o">{</span>.config,.cache,Documents,update<span class="o">}</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>sudo<span class="w"> </span>install<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>root<span class="w"> </span>-g<span class="w"> </span>root<span class="w"> </span>-m<span class="w"> </span><span class="m">700</span><span class="w"> </span>/var/lib/bpm-escrime/<span class="o">{</span>staging,rollback<span class="o">}</span>
+</code></pre></div>
+<p>Copie du paquet installé, nécessaire à la mise à jour depuis la console (retour arrière) :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>sudo<span class="w"> </span>install<span class="w"> </span>-o<span class="w"> </span>root<span class="w"> </span>-g<span class="w"> </span>root<span class="w"> </span>-m<span class="w"> </span><span class="m">600</span><span class="w"> </span><span class="s2">"./BPM-Escrime-</span><span class="nv">$V</span><span class="s2">-linux-arm64.deb"</span><span class="w"> </span>/var/lib/bpm-escrime/rollback/current.deb
+</code></pre></div>
+<h3 id="4-activer-les-services">4. Activer les services<a class="headerlink" href="#4-activer-les-services" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>bpm-escrime-init.service<span class="w"> </span>bpm-escrime-server.service<span class="w"> </span>bpm-escrime-update.path
+</code></pre></div>
+<h3 id="5-obtenir-le-mot-de-passe-admin">5. Obtenir le mot de passe <code>admin</code><a class="headerlink" href="#5-obtenir-le-mot-de-passe-admin" title="Permanent link">&para;</a></h3>
+<p>Le mot de passe du premier démarrage s'affiche sur l'écran du Pi (<code>tty1</code>), pas dans la session SSH.
+En SSH, en générer un nouveau, affiché dans le terminal :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>sudo<span class="w"> </span>bpm-escrime-server<span class="w"> </span>--reset-admin-password
+</code></pre></div>
+<p>Détails : « Mot de passe <code>admin</code> » ci-dessous.</p>
+<h3 id="6-vérifier-et-se-connecter">6. Vérifier et se connecter<a class="headerlink" href="#6-vérifier-et-se-connecter" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>systemctl<span class="w"> </span>status<span class="w"> </span>bpm-escrime-server
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>journalctl<span class="w"> </span>-u<span class="w"> </span>bpm-escrime-server<span class="w"> </span>-n<span class="w"> </span><span class="m">50</span><span class="w"> </span>--no-pager
+</code></pre></div>
+<p>Le journal doit contenir <code>[Headless] Prêt</code> et une ligne <code>{"url": "…"}</code> avec l'empreinte du certificat.
+Depuis le navigateur d'un ordinateur du même réseau, ouvrir <code>https://&lt;adresse-IP-du-Pi&gt;:8065</code> :</p>
+<ol>
+<li>le navigateur signale un certificat auto-signé : comparer son empreinte à celle du journal avant de l'accepter ;</li>
+<li>se connecter avec <code>admin</code> et le mot de passe lu à l'étape 5, puis en choisir un nouveau ;</li>
+<li>suivre l'assistant : réseau autorisé, rôle des nouveaux comptes, récapitulatif (<code>docs/MODE_SERVEUR.md</code>).</li>
+</ol>
+<h2 id="réglages-pour-la-salle">Réglages pour la salle<a class="headerlink" href="#réglages-pour-la-salle" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Adresse fixe</strong> : réserver l'adresse IP du Pi dans le routeur (bail DHCP fixe). Les tablettes et les signets
+  gardent ainsi la même adresse.</li>
+<li><strong>Réseau</strong> : le serveur n'écoute que les interfaces privées actives <strong>à son démarrage</strong>. Après un changement de
+  réseau : <code>sudo systemctl restart bpm-escrime-server</code>. Ne pas exposer le port sur Internet.</li>
+<li><strong>Heure</strong> : sans Internet (et sans pile d'horloge), le Pi peut être en retard. Vérifier avec <code>timedatectl</code>
+  avant la compétition.</li>
+<li><strong>Chiffrement de la base</strong> : la clé dépend d'un trousseau système, absent de Raspberry Pi OS Lite. La base peut
+  alors rester <strong>en clair</strong> sur la carte (le journal le signale) : protéger physiquement le Pi. <strong>À valider</strong>.</li>
+<li><strong>Alimentation</strong> : arrêter proprement avec <code>sudo poweroff</code> avant de débrancher.</li>
+</ul>
+<h2 id="dépannage">Dépannage<a class="headerlink" href="#dépannage" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Piste</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apt</code> refuse le paquet (architecture)</td>
+<td><code>uname -m</code> doit donner <code>aarch64</code> ; prendre le fichier <code>linux-arm64.deb</code>.</td>
+</tr>
+<tr>
+<td>Service en échec ou redémarre en boucle</td>
+<td><code>journalctl -u bpm-escrime-server -b --no-pager</code> ; vérifier le compte <code>bpm</code> et les dossiers (étape 3).</td>
+</tr>
+<tr>
+<td><code>bpm-escrime-init</code> en échec</td>
+<td><code>journalctl -u bpm-escrime-init -b</code> ; le serveur ne démarre pas tant qu'il échoue.</td>
+</tr>
+<tr>
+<td>Page inaccessible</td>
+<td>Vérifier l'adresse (<code>hostname -I</code>), le <code>https://</code>, le port (suivant si 8065 est pris, voir le journal), puis redémarrer le service.</td>
+</tr>
+<tr>
+<td>Connexion coupée aussitôt</td>
+<td>L'ordinateur est hors du réseau autorisé (<code>docs/MODE_SERVEUR.md</code>, « Réseau et verrou »).</td>
+</tr>
+<tr>
+<td>Réponse <code>429</code> à la connexion</td>
+<td>5 échecs : attendre 15 minutes.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mettre-à-jour-à-la-main">Mettre à jour à la main<a class="headerlink" href="#mettre-à-jour-à-la-main" title="Permanent link">&para;</a></h2>
+<p>Pour l'<strong>installation manuelle</strong> seulement : une image se met à jour depuis la console. Il n'y a ici <strong>aucun retour
+arrière automatique</strong>.</p>
+<p>Sauvegarder d'abord (console → « Créer une sauvegarde maintenant »), télécharger le nouveau <code>.deb</code> comme à l'étape 2, puis :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span><span class="s2">"./BPM-Escrime-</span><span class="nv">$V</span><span class="s2">-linux-arm64.deb"</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>daemon-reload<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>bpm-escrime-server
+</code></pre></div>
+<p>Une fois <code>[Headless] Prêt</code> lu au journal (étape 6), conserver ce paquet pour le retour arrière de la console :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>sudo<span class="w"> </span>install<span class="w"> </span>-o<span class="w"> </span>root<span class="w"> </span>-g<span class="w"> </span>root<span class="w"> </span>-m<span class="w"> </span><span class="m">600</span><span class="w"> </span><span class="s2">"./BPM-Escrime-</span><span class="nv">$V</span><span class="s2">-linux-arm64.deb"</span><span class="w"> </span>/var/lib/bpm-escrime/rollback/current.deb
+</code></pre></div>
+<p>La mise à jour depuis la console (« Mise à jour et retour arrière ») ne propose que des versions stables.</p>
 <h2 id="contenu-de-limage">Contenu de l'image<a class="headerlink" href="#contenu-de-limage" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Raspberry Pi OS Lite arm64, sans bureau, sans compte avec mot de passe figé, sans clé SSH. SSH est désactivé :
