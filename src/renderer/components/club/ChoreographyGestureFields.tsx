@@ -102,29 +102,38 @@ export const ChoreographyGestureFields: React.FC<{
             <input type="checkbox" checked={preview} onChange={e => setPreview(e.target.checked)} />
             {t('choreo.gesture_preview')}
           </label>
-          {kind === 'technique' && (
-            <ChoreographyKeyFields
-              name={name}
-              base={value.base}
-              keys={value.keys}
-              onChange={keys => {
-                const { keys: _old, ...rest } = value;
-                onChange(keys ? { ...rest, keys } : rest);
-              }}
-            />
-          )}
-          {kind === 'footwork' && (
-            <ChoreographyStepFields
-              name={name}
-              base={value.base}
-              steps={value.steps}
-              onChange={steps => {
-                const { steps: _old, ...rest } = value;
-                onChange(steps ? { ...rest, steps } : rest);
-              }}
-            />
-          )}
-          {preview && <ChoreographyStageView doc={previewChoreography(kind, label, value)} />}
+          {/* Saisie à gauche, aperçu à côté : l'effet d'un réglage se voit sans défiler */}
+          <div className="choreo-gesture-body">
+            <div>
+              {kind === 'technique' && (
+                <ChoreographyKeyFields
+                  name={name}
+                  base={value.base}
+                  keys={value.keys}
+                  onChange={keys => {
+                    const { keys: _old, ...rest } = value;
+                    onChange(keys ? { ...rest, keys } : rest);
+                  }}
+                />
+              )}
+              {kind === 'footwork' && (
+                <ChoreographyStepFields
+                  name={name}
+                  base={value.base}
+                  steps={value.steps}
+                  onChange={steps => {
+                    const { steps: _old, ...rest } = value;
+                    onChange(steps ? { ...rest, steps } : rest);
+                  }}
+                />
+              )}
+            </div>
+            {preview && (
+              <div className="choreo-gesture-preview">
+                <ChoreographyStageView doc={previewChoreography(kind, label, value)} />
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

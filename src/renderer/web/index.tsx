@@ -48,6 +48,7 @@ import '../styles/stripControl.css';
 import '../styles/event-day.css';
 import '../styles/day-room.css';
 import '../styles/club.css';
+import '../styles/choreography.css';
 import '../styles/cyrano.css';
 import '../styles/privacy.css';
 import '../styles/analytics.css';
