@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition, extension `.moulinet`, demandés par le mainteneur en session ; à effet avec le lot de #3033 qui le livre)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -48,7 +48,8 @@ besoin de chercher une action précise dans la base.
    JSON texte, `revision`, `updated_at`) : une ligne par club, liste de termes (technique,
    déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement) et un
    geste facultatif (techniques et déplacements, [ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)).
-   _(Amendé le 2026-12-24 : ajout)_ _(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
+   _(Amendé le 2026-12-24 : ajout)_ Hors club, le poste a son propre vocabulaire : même table, clé
+   vide, sans migration. _(Amendé le 2026-12-26 : ajout ; à effet avec le lot de #3033 qui le livre)_ _(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
    défaut facultatif (techniques seulement). » ; le geste est à effet avec le lot de #3033 qui le
    livre)_
 4. **Opérations du contrat** ([ADR-0008](0008-nommage-contrat.md)), droits `club:read` /
@@ -59,7 +60,9 @@ besoin de chercher une action précise dans la base.
    Vocabulaire du club : `getChoreographyVocabulary`, `updateChoreographyVocabulary` (liste
    entière, `expectedRevision`), `importChoreographyVocabulary` (`OptionsMouvements.csv` en
    contenu, ajoute les termes absents). Catalogue du club entier : écriture refusée à un compte
-   limité à des armes. _(Amendé le 2026-12-24 : ajout)_
+   limité à des armes. _(Amendé le 2026-12-24 : ajout)_ Les trois opérations de vocabulaire
+   acceptent l'absence de club (`clubId` nul) : vocabulaire du poste. _(Amendé le 2026-12-26 :
+   ajout ; à effet avec le lot de #3033 qui le livre)_
    Le moteur valide le document à chaque écriture (même règle que la formule,
    [ADR-0012](0012-formule-domaine.md)).
 5. **Échanges, en contenu et jamais en chemin** ([ADR-0021](0021-services-plateforme.md)) :
@@ -67,7 +70,9 @@ besoin de chercher une action précise dans la base.
      (texte ↔ document, sans DOM ni Node), échappement par fonction, jamais par expression
      régulière de nettoyage. Les champs propres à BPM sont écrits dans des balises que
      l'éditeur viickel ignore ; un aller-retour par lui les perd, sans casser le fichier ;
-   - `.bpchoreo` : le document JSON tel quel ;
+   - `.moulinet` : le document JSON tel quel ; un fichier `.bpchoreo` reste lu, il n'est plus
+     écrit _(Amendé le 2026-12-26 : remplace « `.bpchoreo` : le document JSON tel quel ; » ;
+     à effet avec le lot de #3033 qui le livre)_ ;
    - `OptionsMouvements.csv` : importé comme vocabulaire du club.
 6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
    défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club) ne fait que

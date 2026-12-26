@@ -61,6 +61,17 @@
   mannequin translucide avec le libellé ; il n'est jamais remplacé par un geste voisin.
 - Tous les avertissements sont non bloquants (ADR-0027 § 7).
 
+### Un outil autonome
+
+- On ouvre l'éditeur et la simulation depuis l'accueil et le menu, **sans compétition ni club**
+  (entrée « Chorégraphies »). L'onglet du Mode Club reste et montre le même écran, filtré sur le
+  club.
+- Hors club, on crée avec `clubId` nul et on liste toute la bibliothèque : opérations existantes,
+  droits `club:read` / `club:write` inchangés. L'écran reste dans l'interface
+  ([ADR-0004](0004-features-couche-interface.md)).
+- On échange par fichier : `.moulinet` (format de BPM, gestes copiés compris) et `.chore`
+  (ADR-0027 § 5).
+
 ### Une seule projection, plusieurs vues
 
 - On affiche les mêmes points partout : 3D orbitale, **ma partie** (à travers les yeux du
@@ -77,12 +88,16 @@
   profondeur, côté public), `start` et `weapons` par combattant, `durationMs` par action,
   `position` par mouvement, et la copie `gestures`. Une valeur écrite l'emporte sur la valeur déduite.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
-- Aucune migration (documents JSON), aucune opération du contrat, aucun événement du journal.
+- Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
+  journal.
 - L'emplacement des zones 1 à 6 sur le corps est **non confirmé** : la table est marquée comme
   telle et la simulation l'affiche jusqu'à validation par un référent.
 
 ## Conséquences
 
+- Une chorégraphie sans club n'est dans aucune archive `.bpclub` : on la sauvegarde par fichier ou
+  avec la base du poste.
+- L'ouverture d'un `.moulinet` par double-clic est hors de cette ADR.
 - La vue 3D reste schématique : intention, distance et placement, pas la qualité du geste.
 - La résolution de mesure et de contact est géométrique : ni physique, ni équilibre du corps.
 - Une version antérieure à ces champs les efface si elle réenregistre le document (le schéma
@@ -91,7 +106,7 @@
   demande l'accord du mainteneur.
 - Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
   contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF ; 6. éditeur
-  de gestes du club.
+  de gestes du club ; 7. outil autonome et `.moulinet` (livrable avant les lots 1 à 6).
 
 ## Alternatives écartées
 
