@@ -29,6 +29,7 @@ const api = {
   getChoreography: vi.fn(async () => record),
   updateChoreography: vi.fn(async () => ({ ...record, revision: 4 })),
   importChoreography: vi.fn(async () => record),
+  createChoreography: vi.fn(async () => record),
   exportChoreography: vi.fn(async () => ({ fileName: 'Duel.chore', content: 'w6l0w6k=' })),
 };
 const platform = vi.hoisted(() => ({
@@ -151,5 +152,18 @@ describe('chorégraphies', () => {
     });
     const level = screen.getByLabelText('1 · choreo.fighter 1 · choreo.level') as HTMLSelectElement;
     expect(level.value).toBe('advanced');
+  });
+
+  it('outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club', async () => {
+    api.listChoreographies.mockClear();
+    api.createChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId={null} />);
+    await screen.findByText('actions.edit');
+    expect(api.listChoreographies).toHaveBeenCalledWith(undefined);
+    expect(api.getChoreographyVocabulary).toHaveBeenCalledWith(null);
+    fireEvent.click(screen.getByText('choreo.add'));
+    await waitFor(() =>
+      expect(api.createChoreography).toHaveBeenCalledWith(null, expect.any(Object))
+    );
   });
 });

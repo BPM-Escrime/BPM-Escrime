@@ -24,7 +24,9 @@
     "club_open": "Obrir l'espai del club",
     "club_close": "Tancar la pestanya Club",
     "arena_planner": "Plànol de l’arena (sala)",
-    "roadmap": "Fitxa informativa de l'esdeveniment"
+    "roadmap": "Fitxa informativa de l'esdeveniment",
+    "choreographies": "Coreografies",
+    "choreographies_open": "Escriure una coreografia, sense competició ni club"
   },
   "menu": {
     "new_competition": "Nova Competició",
@@ -6099,6 +6101,7 @@
     "level_advanced": "Avançada",
     "move_up": "Puja",
     "move_down": "Baixa",
-    "add_action": "Afegeix una acció"
+    "add_action": "Afegeix una acció",
+    "vocabulary_station": "Vocabulari de l’ordinador ({{count}})"
   }
 }

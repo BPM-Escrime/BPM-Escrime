@@ -24,7 +24,9 @@
     "club_open": "Open the club space",
     "club_close": "Close the Club tab",
     "arena_planner": "Arena layout (room plan)",
-    "roadmap": "Event information sheet"
+    "roadmap": "Event information sheet",
+    "choreographies": "Choreographies",
+    "choreographies_open": "Write a choreography, without competition or club"
   },
   "menu": {
     "new_competition": "New Competition",
@@ -6099,6 +6101,7 @@
     "level_advanced": "Advanced",
     "move_up": "Move up",
     "move_down": "Move down",
-    "add_action": "Add an action"
+    "add_action": "Add an action",
+    "vocabulary_station": "Workstation vocabulary ({{count}})"
   }
 }

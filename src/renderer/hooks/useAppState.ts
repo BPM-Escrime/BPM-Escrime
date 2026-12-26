@@ -5,7 +5,7 @@ import { useBpmClient } from '../api/BpmClientContext';
 import { competitionFromDTO } from '../api/competitionMapping';
 
 /** day : onglet Salle d'une journée (docs/adr/0067) */
-type View = 'home' | 'competition' | 'club' | 'day';
+type View = 'home' | 'competition' | 'club' | 'day' | 'choreographies';
 
 export interface OpenCompetition {
   competition: Competition;

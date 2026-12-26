@@ -637,11 +637,11 @@ Aucun argument.
 
 ### `get_choreography_vocabulary` — Vocabulaire de chorégraphie
 
-*lecture.* Vocabulaire propre au club et niveaux par défaut des techniques.
+*lecture.* Vocabulaire propre au club (clubId nul : celui du poste) et niveaux par défaut des techniques.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
-| `clubId` | string | oui | Identifiant du club (listClubs) |
+| `clubId` | string / null | oui |  |
 
 ### `list_choreographies` — Bibliothèque de chorégraphies
 

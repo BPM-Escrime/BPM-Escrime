@@ -61,7 +61,9 @@ export const ChoreographyVocabularyCard: React.FC<{
   return (
     <details className="club-card">
       <summary className="club-card-title">
-        {t('choreo.vocabulary', { count: terms.length })}
+        {t(vocabulary.clubId ? 'choreo.vocabulary' : 'choreo.vocabulary_station', {
+          count: terms.length,
+        })}
       </summary>
       <p className="club-muted">{t('choreo.vocabulary_help')}</p>
       <div className="club-row">

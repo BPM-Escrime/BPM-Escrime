@@ -6,6 +6,7 @@
 
 import React from 'react';
 import {
+  Clapperboard,
   BookOpen,
   Contrast,
   HelpCircle,
@@ -38,6 +39,7 @@ interface AppHeaderProps {
   isEmptyHome: boolean;
   showHomeButton: boolean;
   clubActive: boolean;
+  choreographiesActive: boolean;
   /** Compétition affichée : menu Outils */
   showTools: boolean;
   clubIcon: (size: number) => React.ReactNode;
@@ -47,6 +49,7 @@ interface AppHeaderProps {
   onHome: () => void;
   onNewCompetition: () => void;
   onOpenClub: () => void;
+  onOpenChoreographies: () => void;
   onTraining: () => void;
   onWiki: () => void;
   onWifiQR: () => void;
@@ -61,6 +64,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   isEmptyHome,
   showHomeButton,
   clubActive,
+  choreographiesActive,
   showTools,
   clubIcon,
   trainingActive,
@@ -69,6 +73,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   onHome,
   onNewCompetition,
   onOpenClub,
+  onOpenChoreographies,
   onTraining,
   onWiki,
   onWifiQR,
@@ -135,6 +140,15 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         >
           {clubIcon(15)}
           <span className="header-btn-label">{t('app.club')}</span>
+        </Button>
+        <Button
+          variant={choreographiesActive ? 'primary' : 'secondary'}
+          className="btn-icon-label"
+          onClick={onOpenChoreographies}
+          title={t('app.choreographies_open')}
+        >
+          <Clapperboard size={15} />
+          <span className="header-btn-label">{t('app.choreographies')}</span>
         </Button>
         <Button
           variant={trainingActive ? 'danger' : 'secondary'}

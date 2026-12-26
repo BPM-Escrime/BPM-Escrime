@@ -218,6 +218,10 @@ Huit exemples d'exercices complets, à recopier ou adapter, sont réunis dans
 
 ### Chorégraphies
 
+**Sans club ni compétition** : bouton **Chorégraphies** de la barre du haut. L'outil montre toute
+la bibliothèque du poste et le vocabulaire du poste (distinct de celui d'un club, absent des
+sauvegardes `.bpclub` : exporter les fichiers).
+
 Onglet **Chorégraphies** : la bibliothèque du club. Une chorégraphie porte ses informations
 (discipline, durées, intrigue), ses combattants et assistants, puis des séquences (phrase d'armes,
 cellule, connexion, jeu, salut) saisies en grille : une ligne par action, une colonne par

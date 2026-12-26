@@ -24,7 +24,9 @@
     "club_open": "Abrir o espaço do clube",
     "club_close": "Fechar o separador Clube",
     "arena_planner": "Planta da arena (sala)",
-    "roadmap": "Folha informativa do evento"
+    "roadmap": "Folha informativa do evento",
+    "choreographies": "Coreografias",
+    "choreographies_open": "Escrever uma coreografia, sem competição nem clube"
   },
   "menu": {
     "new_competition": "Nova competição",
@@ -6099,6 +6101,7 @@
     "level_advanced": "Avançada",
     "move_up": "Subir",
     "move_down": "Descer",
-    "add_action": "Adicionar ação"
+    "add_action": "Adicionar ação",
+    "vocabulary_station": "Vocabulário do computador ({{count}})"
   }
 }

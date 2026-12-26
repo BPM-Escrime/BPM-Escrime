@@ -269,6 +269,24 @@ d('bibliothèque', () => {
     expect((await op('getChoreographyVocabulary', { clubId })).revision).toBe(0);
   });
 
+  it('hors club : vocabulaire du poste, distinct du club et absent de sa sauvegarde', async () => {
+    const { id: clubId } = await op('createClub', { name: 'Cercle' });
+    const terms = [{ kind: 'technique', label: 'Botte du poste' }];
+    await op('updateChoreographyVocabulary', { clubId: null, terms, expectedRevision: 0 });
+    expect(await op('getChoreographyVocabulary', { clubId: null })).toEqual({
+      clubId: null,
+      terms,
+      revision: 1,
+    });
+    const merged = await op('importChoreographyVocabulary', {
+      clubId: null,
+      content: b64('Main;Deplacement;Zone\n;Appel;\n'),
+    });
+    expect(merged.terms).toHaveLength(2);
+    expect((await op('getChoreographyVocabulary', { clubId })).terms).toEqual([]);
+    expect(JSON.stringify(db.clubBackup.exportClub(clubId))).not.toContain('Botte du poste');
+  });
+
   it('vocabulaire : aucune écriture au journal, révision lue et écrite dans la transaction', async () => {
     const { id: clubId } = await op('createClub', { name: 'Cercle' });
     const append = vi.spyOn(db.eventLog, 'append');
