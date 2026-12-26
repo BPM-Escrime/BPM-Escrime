@@ -269,6 +269,36 @@ describe('chorégraphies', () => {
     expect(keys[2].crouch).toBe('deep');
   });
 
+  it('vocabulaire : placer un déplacement à la main', async () => {
+    api.updateChoreographyVocabulary.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('choreo.vocabulary_add'));
+    const kinds = screen.getAllByRole('combobox', { name: /choreo\.vocabulary_kind/ });
+    fireEvent.change(kinds[kinds.length - 1], { target: { value: 'footwork' } });
+    const selects = screen.getAllByRole('combobox', { name: /choreo\.gesture$/ });
+    const select = selects[selects.length - 1];
+    const n = select.getAttribute('aria-label')!.split(' · ')[0];
+    fireEvent.change(screen.getByLabelText(`${n} · choreo.vocabulary_label`), {
+      target: { value: 'Pas maison' },
+    });
+    fireEvent.change(select, { target: { value: 'Marche' } });
+    fireEvent.click(screen.getByText('choreo.gesture_keys'));
+    fireEvent.change(screen.getByLabelText(`${n} · 1 · choreo.gesture_step_turn`), {
+      target: { value: 'half' },
+    });
+    // Le déplacement repris finit à 100 : un temps s'ajoute avant la fin
+    fireEvent.click(screen.getByText('choreo.gesture_key_add'));
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() => expect(api.updateChoreographyVocabulary).toHaveBeenCalled());
+    const terms = (api.updateChoreographyVocabulary.mock.calls[0] as unknown[])[1] as {
+      label: string;
+      gesture?: { steps?: { at: number; turn: string }[] };
+    }[];
+    const steps = terms.find(x => x.label === 'Pas maison')!.gesture!.steps!;
+    expect(steps.map(s => s.at)).toEqual([50, 75, 100]);
+    expect(steps[0].turn).toBe('half');
+  });
+
   it('enregistrer une chorégraphie garde la copie des gestes employés', async () => {
     // Le panneau peut relire plusieurs fois : la valeur vaut pour tout le test
     const previous = api.getChoreographyVocabulary.getMockImplementation()!;

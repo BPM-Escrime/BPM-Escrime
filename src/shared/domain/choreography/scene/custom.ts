@@ -9,12 +9,18 @@ import {
   MARK_HEIGHTS,
   MARK_REACHES,
   MARK_SIDES,
+  STEP_ADVANCES,
+  STEP_LEVELS,
+  STEP_SIDES,
+  STEP_STANCES,
+  STEP_TURNS,
+  type FootworkStep,
   type GestureKey,
   type GestureKind,
   type GestureTuning,
   type NamedMark,
 } from '../gestures';
-import { footworkGesture, type FootworkGesture } from './footwork';
+import { footworkGesture, GUARD_STRIDE, type FootworkGesture } from './footwork';
 import {
   GUARD_HAND,
   techniqueGesture,
@@ -74,11 +80,6 @@ export function composeTechnique(
 
 /** Temps d'un geste repris, au repère le plus proche : point de départ de la saisie */
 export function keysOf(base: TechniqueGesture): GestureKey[] {
-  const nearest = <T extends string>(
-    names: readonly T[],
-    table: Record<T, number>,
-    value: number
-  ): T => names.reduce((a, b) => (Math.abs(table[b] - value) < Math.abs(table[a] - value) ? b : a));
   return base.keys
     .filter(k => k.at > 0 && k.at < 1)
     .map(k => ({
@@ -108,6 +109,60 @@ const tuningOf = (
   const wanted = gestureKey(kind, label);
   return doc.gestures?.find(g => gestureKey(g.kind, g.label) === wanted)?.gesture;
 };
+
+/** Centimètres et degrés des repères de déplacement */
+const ADVANCE = { farBack: -100, back: -50, none: 0, forward: 50, farForward: 100 };
+const SHIFT = { left: 50, none: 0, right: -50 };
+const TURN = { none: 0, left: 90, right: -90, half: 180, fullLeft: 360, fullRight: -360 };
+const LEVEL = { jump: 30, none: 0, slight: -15, deep: -35 };
+const STANCE = { narrow: 30, guard: GUARD_STRIDE, wide: 100 };
+
+const nearest = <T extends string>(
+  names: readonly T[],
+  table: Record<T, number>,
+  value: number
+): T => names.reduce((a, b) => (Math.abs(table[b] - value) < Math.abs(table[a] - value) ? b : a));
+
+/** Geste repris, ses temps remplacés ; sans temps à la fin, la dernière place est tenue en garde */
+export function composeFootwork(
+  base: FootworkGesture,
+  steps: readonly FootworkStep[]
+): FootworkGesture {
+  const start = { at: 0, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
+  // Un demi-tour n'a pas de sens écrit : il suit le temps tourné d'avant, sinon celui d'après
+  const half = (i: number): number => {
+    const near = [...steps.slice(0, i).reverse(), ...steps.slice(i + 1)].find(
+      s => s.turn !== 'none' && s.turn !== 'half'
+    );
+    return near && TURN[near.turn] < 0 ? -180 : 180;
+  };
+  const keys = steps.map((s, i) => ({
+    at: s.at / 100,
+    ahead: ADVANCE[s.advance],
+    left: SHIFT[s.side],
+    turn: s.turn === 'half' ? half(i) : TURN[s.turn],
+    lift: LEVEL[s.level],
+    stride: STANCE[s.stance],
+  }));
+  const last = keys[keys.length - 1];
+  const end = last.at < 1 ? [{ ...last, at: 1, lift: 0, stride: GUARD_STRIDE }] : [];
+  return { ...base, keys: [start, ...keys, ...end] };
+}
+
+/** Temps d'un déplacement repris, aux repères les plus proches */
+export function stepsOf(base: FootworkGesture): FootworkStep[] {
+  return base.keys
+    .filter(k => k.at > 0)
+    .map(k => ({
+      at: Math.round(k.at * 100),
+      advance: nearest(STEP_ADVANCES, ADVANCE, k.ahead),
+      side: nearest(STEP_SIDES, SHIFT, k.left),
+      // -180 s'écrit aussi « demi-tour » : son sens revient des temps voisins
+      turn: nearest(STEP_TURNS, TURN, k.turn === -180 ? 180 : k.turn),
+      level: nearest(STEP_LEVELS, LEVEL, k.lift),
+      stance: nearest(STEP_STANCES, STANCE, k.stride),
+    }));
+}
 
 export function tuneTechnique(base: TechniqueGesture, t: GestureTuning): TechniqueGesture {
   const guard = GUARD_HAND;
@@ -176,5 +231,6 @@ export function footworkFor(doc: Choreography, label: string): FootworkGesture |
   const tuning = tuningOf(doc, 'footwork', label);
   if (!tuning) return footworkGesture(label);
   const base = footworkGesture(tuning.base);
-  return base && tuneFootwork(base, tuning);
+  if (!base) return undefined;
+  return tuneFootwork(tuning.steps ? composeFootwork(base, tuning.steps) : base, tuning);
 }
