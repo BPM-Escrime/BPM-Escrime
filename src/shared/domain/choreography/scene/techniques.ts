@@ -37,6 +37,10 @@ export interface TechniqueGesture {
   kind: TechniqueKind;
   params: TechniqueParams;
   keys: readonly TechniqueKey[];
+  /** Pied droit au contact (coup de pied, de genou), repère relatif au corps */
+  foot?: Mark;
+  /** Buste porté en avant au contact (cm) */
+  lean?: number;
 }
 
 const mark = (ahead: number, left: number, up: number): Mark => ({ ahead, left, up });
@@ -139,7 +143,8 @@ const set = (gesture: TechniqueGesture, ...labels: string[]): void => {
 
 set(thrust(), 'Estoc', 'Coup de pointe', "Attaque du Faucon (l')", 'Flèche', 'Développement');
 set(thrust({ amplitude: 0.5 }), 'Feinte');
-set(cut(), 'Attaque', 'Tranché', 'Trancher', 'Chasse (la)', 'Banderole', 'Terrassement');
+set(cut(), 'Attaque', 'Tranché', 'Trancher', 'Chasse (la)', 'Banderole');
+set({ ...body('takedown', mark(45, -10, -25)), lean: 25 }, 'Terrassement');
 set(
   cut({ side: 1 }),
   'Tranché intérieur',
@@ -192,7 +197,8 @@ set(
   'Enchaînement offensif de rotations frontales',
   'Enchaînement offensif de rotations sagittales'
 );
-set(parry(), 'Parade', 'Parade directe', 'Parade verticale', 'Invitation');
+set(parry(), 'Parade', 'Parade directe', 'Parade verticale');
+set(body('invitation', mark(35, -45, 15)), 'Invitation');
 set(parry({ side: 1 }), 'Parade en cédant', 'Parade circulaire', 'Parade en double');
 set(parry({ side: -1 }), 'Parade semi-circulaire', 'Parade inversée', 'Parade dague directe');
 set(parry({ height: 40 }), 'Parade horizontale', 'Parade Zenith', 'Parade en croix');
@@ -205,8 +211,10 @@ set(
 set(body('guardArm', mark(35, 0, 40)), 'Parade du bras', 'Parade de main', 'Blocage avec la main');
 set(body('cover', mark(40, 10, 30)), 'Parade bouclier', 'Parade cape');
 set(body('punch', mark(60, -10, 45)), 'Coup de poing', 'Revers du poing', 'Coup de pommeau');
-set(body('kick', GUARD_HAND.hand), 'Coup de pied', 'Coup de pied latéral', 'Coup de genou');
-set(body('headbutt', GUARD_HAND.hand), 'Coup de tête');
+set({ ...body('kick', GUARD_HAND.hand), foot: mark(75, -12, -15) }, 'Coup de pied');
+set({ ...body('sideKick', GUARD_HAND.hand), foot: mark(20, -70, -15) }, 'Coup de pied latéral');
+set({ ...body('knee', GUARD_HAND.hand), foot: mark(30, -12, -35) }, 'Coup de genou');
+set({ ...body('headbutt', GUARD_HAND.hand), lean: 30 }, 'Coup de tête');
 set(
   body('evade', mark(15, -30, 10)),
   'Esquive',

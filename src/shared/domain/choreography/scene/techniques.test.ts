@@ -80,6 +80,51 @@ describe('mesure et contact', () => {
     expect(sceneAt(doc, 0)[1].contact).toBeUndefined();
   });
 
+  it('mesure : le buste complète le pas ; le bras ne s’étire jamais', () => {
+    const [one] = sceneAt(duel([move(1, 'Estoc', 'Poitrine')], 130), 500);
+    expect(one.skeleton.neck.x - one.skeleton.pelvis.x).toBeGreaterThan(20);
+    for (const label of DEFAULT_TECHNIQUE_LABELS) {
+      for (let ms = 0; ms <= 1000; ms += 125) {
+        const s = sceneAt(duel([move(1, label)], 300), ms)[0].skeleton;
+        expect(distance(s.rightShoulder, s.rightHand), label).toBeLessThanOrEqual(58.6);
+      }
+    }
+  });
+
+  it('parade hors de mesure : pas de contact ; contact tenu autour de la mi-action', () => {
+    const far = duel([move(1, 'Estoc', 'Poitrine'), move(2, 'Parade directe')], 300);
+    expect(sceneAt(far, 500)[1].contact).toBeUndefined();
+    const near = duel([move(1, 'Estoc', 'Poitrine'), move(2, 'Parade directe')]);
+    for (const ms of [450, 500, 550]) expect(sceneAt(near, ms)[1].contact).toBeDefined();
+  });
+
+  it('la parade répond à la main qui frappe', () => {
+    const doc = duel([
+      { ...emptyMove(1), leftHand: { technique: 'Estoc', zone: 'Poitrine', target: 0 } },
+      move(2, 'Parade directe'),
+    ]);
+    doc.fighters[0] = { ...doc.fighters[0], weapons: { right: 'sword', left: 'sword' } };
+    const [one, two] = sceneAt(doc, 500);
+    expect(one.attackHand).toBe('left');
+    const left = one.blades.find(b => b.hand === 'left')!;
+    expect(offBlade(two.contact!, { ...one, blades: [left] })).toBeLessThan(1);
+  });
+
+  it('feinte : la pointe s’arrête avant la zone', () => {
+    const [one, two] = sceneAt(duel([move(1, 'Feinte', 'Poitrine')]), 500);
+    const target = zonePoint('Poitrine', two.skeleton).point;
+    expect(distance(one.blades[0].tip, target)).toBeGreaterThan(15);
+  });
+
+  it('coups de pied, de genou, de tête : le corps bouge', () => {
+    const at = (label: string) => sceneAt(duel([move(1, label)]), 500)[0].skeleton;
+    const guard = sceneAt(duel([move(1, '')]), 500)[0].skeleton;
+    for (const kick of ['Coup de pied', 'Coup de pied latéral', 'Coup de genou'])
+      expect(at(kick).rightFoot.z, kick).toBeGreaterThan(30);
+    expect(at('Coup de tête').head.x - guard.head.x).toBeGreaterThan(20);
+    expect(sceneAt(duel([move(1, 'Estoc')]), 500)[0].origin).toBe('deduced');
+  });
+
   it('zones ASL : visées mais signalées non confirmées', () => {
     const [one] = sceneAt(duel([move(1, 'Estoc', 'Zone 1-2')]), 500);
     expect(one.zoneUnconfirmed).toBe(true);

@@ -81,8 +81,9 @@ export interface FighterPose {
   zoneUnconfirmed?: boolean;
   /** Point de rencontre de la parade avec la lame qu'elle arrête */
   contact?: Vec3;
-  /** Combattant que la frappe en cours vise */
+  /** Combattant que la frappe en cours vise, et main qui frappe */
   attacks?: number;
+  attackHand?: 'right' | 'left';
   at: ChoreographyPosition;
   skeleton: Skeleton;
   blades: Blade[];
@@ -186,12 +187,18 @@ export function legReach(
 
 const ARM = { upper: 30, lower: 28 };
 /** Ajustement de mesure borné : pas en arrière ou en avant au moment de la frappe (cm) */
-const MEASURE = { back: -40, forward: 70, tolerance: 8 };
+const MEASURE = { back: -40, forward: 70, lean: 25, tolerance: 8 };
+/** Écart sous lequel deux lames se touchent (cm) */
+const TOUCH_CM = 6;
 
 /** Mains posées par les gestes en cours ; à défaut, la garde */
 interface Hands {
   right?: Vec3;
   left?: Vec3;
+  /** Pied droit levé par un geste */
+  rightFoot?: Vec3;
+  /** Buste porté en avant (cm) */
+  lean?: number;
 }
 
 /** Mannequin en garde, mains aux points donnés par les gestes */
@@ -210,15 +217,24 @@ function body(
   const pelvis = point(0, 0, height + air);
   const rightHip = point(0, -12, height + air);
   const leftHip = point(0, 12, height + air);
-  const rightShoulder = point(0, -20, height + air + 52);
-  const leftShoulder = point(0, 20, height + air + 52);
-  const rightHand = hands.right ?? point(38, -20, height + air + 25);
-  const leftHand = hands.left ?? point(-5, 30, height + air + 10);
-  const rightFoot = point(stride / 2, -12, air);
+  const lean = hands.lean ?? 0;
+  const rightShoulder = point(lean, -20, height + air + 52);
+  const leftShoulder = point(lean, 20, height + air + 52);
+  // La main ne dépasse jamais la portée du bras : ramenée à la limite et signalé
+  let stretched = false;
+  const within = (shoulder: Vec3, hand: Vec3): Vec3 => {
+    const max = ARM.upper + ARM.lower;
+    if (distance(shoulder, hand) <= max + 0.5) return hand;
+    stretched = true;
+    return toward(shoulder, hand, max);
+  };
+  const rightHand = within(rightShoulder, hands.right ?? point(38, -20, height + air + 25));
+  const leftHand = within(leftShoulder, hands.left ?? point(-5, 30, height + air + 10));
+  const rightFoot = hands.rightFoot ?? point(stride / 2, -12, air);
   const leftFoot = point(-stride / 2, 12, air);
   return {
-    head: point(0, 0, height + air + 74),
-    neck: point(0, 0, height + air + 55),
+    head: point(lean, 0, height + air + 74),
+    neck: point(lean, 0, height + air + 55),
     pelvis,
     rightShoulder,
     leftShoulder,
@@ -232,7 +248,7 @@ function body(
     leftKnee: solveJoint(leftHip, leftFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
     rightFoot,
     leftFoot,
-    limited,
+    limited: limited || stretched,
   };
 }
 
@@ -247,6 +263,15 @@ const toward = (from: Vec3, to: Vec3, length: number): Vec3 => {
 const between = (a: Vec3, b: Vec3, k: number): Vec3 =>
   vec(lerp(a.x, b.x, k), lerp(a.y, b.y, k), lerp(a.z, b.z, k));
 const delta = (from: Vec3, to: Vec3): Vec3 => vec(to.x - from.x, to.y - from.y, to.z - from.z);
+
+/** Distance d'un point au segment [a, b] */
+function offSegment(p: Vec3, a: Vec3, b: Vec3): number {
+  const d = delta(a, b);
+  const v = delta(a, p);
+  const size = d.x * d.x + d.y * d.y + d.z * d.z;
+  const k = Math.max(0, Math.min(1, (v.x * d.x + v.y * d.y + v.z * d.z) / Math.max(1e-6, size)));
+  return distance(p, between(a, b, k));
+}
 
 const SIDES = ['right', 'left'] as const;
 type Side = (typeof SIDES)[number];
@@ -293,6 +318,14 @@ function posed(state: State, offset: number) {
     const aim = mirrored(key.aim);
     hands[a.side] = fromBody(moved.x, moved.y, at.facingDeg, hand.ahead, hand.left, base + hand.up);
     aims[a.side] = fromBody(0, 0, at.facingDeg, aim.ahead, aim.left, aim.up);
+    const w = reachWeight(state.t);
+    const { foot, lean } = a.gesture;
+    if (foot && w > 0) {
+      const rest = fromBody(moved.x, moved.y, at.facingDeg, stride / 2, -12, 0);
+      const up = fromBody(moved.x, moved.y, at.facingDeg, foot.ahead, foot.left, base + foot.up);
+      hands.rightFoot = between(rest, up, w);
+    }
+    if (lean && w > 0) hands.lean = lean * w;
   }
   return { placement, hands, aims };
 }
@@ -323,14 +356,16 @@ function targetOf(doc: Choreography, index: number, target: number): number {
   return doc.fighters.length === 2 ? 1 - index : -1;
 }
 
-/** Part du geste passée au contact : 0 en garde et en préparation, 1 à mi-action */
-const reachWeight = (t: number): number => Math.max(0, 1 - Math.abs(t - 0.5) * 4);
+/** Part du geste passée au contact : 0 en garde et en préparation, 1 autour de la mi-action */
+const reachWeight = (t: number): number =>
+  Math.max(0, Math.min(1, (0.25 - Math.abs(t - 0.5)) / 0.2));
 
 function pose(doc: Choreography, state: State, others: readonly FighterPose[]): FighterPose {
   const strike = state.acting.find(a => a.gesture.kind === 'strike');
   const k = reachWeight(state.t);
   const length = (side: Side): number => BLADE_CM[weaponsOf(doc, state.index)[side]];
   let offset = 0;
+  let lean = 0;
   let outOfMeasure = false;
   let zoneUnconfirmed = false;
   let aimed: Vec3 | undefined;
@@ -345,11 +380,13 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     const shoulder = strike.side === 'right' ? rest.rightShoulder : rest.leftShoulder;
     const missing = distance(shoulder, aimed) - (ARM.upper + ARM.lower + length(strike.side));
     const step = Math.max(MEASURE.back, Math.min(MEASURE.forward, missing));
-    outOfMeasure = missing - step > MEASURE.tolerance;
+    lean = Math.max(0, Math.min(MEASURE.lean, missing - step));
+    outOfMeasure = missing - step - lean > MEASURE.tolerance;
     offset = step * k;
   }
 
   const { placement, hands, aims } = posed(state, offset);
+  if (lean && k > 0) hands.lean = lean * k;
   /** Fait passer une main et sa pointe vers la solution, selon l'avancement vers le contact */
   const blend = (side: Side, hand: Vec3, point: Vec3): void => {
     const solved = between(hands[side]!, hand, k);
@@ -359,25 +396,34 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   if (strike && aimed && k > 0) {
     const s = body(placement, hands);
     const shoulder = strike.side === 'right' ? s.rightShoulder : s.leftShoulder;
-    const reach = distance(shoulder, aimed) - length(strike.side);
+    // Une feinte (amplitude réduite) s'arrête en chemin
+    const goal = between(shoulder, aimed, Math.min(1, 0.4 + 0.6 * strike.gesture.params.amplitude));
+    const reach = distance(shoulder, goal) - length(strike.side);
     const arm = Math.max(15, Math.min(ARM.upper + ARM.lower, reach));
-    blend(strike.side, toward(shoulder, aimed, arm), aimed);
+    blend(strike.side, toward(shoulder, goal, arm), goal);
   }
 
   // La parade répond à l'action : sa lame va sur la trajectoire de la lame qu'elle arrête
   const guard = state.acting.find(a => a.gesture.kind === 'parry');
   const me = doc.fighters[state.index].id;
-  const attack = guard && others.find(o => o.attacks === me)?.blades[0];
+  const attacker = guard && others.find(o => o.attacks === me);
+  const attack = attacker?.blades.find(b => b.hand === attacker.attackHand);
   let contact: Vec3 | undefined;
   if (guard && attack && k > 0) {
     const meet = between(attack.base, attack.tip, 0.7);
     const written = hands[guard.side]!;
     const reach = Math.min(distance(meet, written), length(guard.side) * 0.6);
     blend(guard.side, toward(meet, written, reach), meet);
-    if (k === 1) contact = meet;
   }
 
   const { limited, ...skeleton } = body(placement, hands);
+  const held = blades(doc, state.index, placement.at.facingDeg, skeleton, aims);
+  // Contact seulement si les deux lames se touchent vraiment
+  if (guard && attack && k > 0.99) {
+    const meet = between(attack.base, attack.tip, 0.7);
+    const mine = held.find(b => b.hand === guard.side);
+    if (mine && offSegment(meet, mine.base, mine.tip) <= TOUCH_CM) contact = meet;
+  }
   return {
     fighterId: me,
     origin: state.origin,
@@ -386,10 +432,10 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     ...(outOfMeasure && { outOfMeasure }),
     ...(zoneUnconfirmed && { zoneUnconfirmed }),
     ...(contact && { contact }),
-    ...(victim && { attacks: victim.fighterId }),
+    ...(victim && strike && { attacks: victim.fighterId, attackHand: strike.side }),
     at: placement.at,
     skeleton,
-    blades: blades(doc, state.index, placement.at.facingDeg, skeleton, aims),
+    blades: held,
   };
 }
 
@@ -424,10 +470,12 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       ].map(label => label.trim());
       const unknown = strange.length > 0;
       unknownLabel = unknown ? strange.join(', ') : undefined;
+      // Bras et lame joués par un geste sont déduits, même d'un départ écrit
+      const played = acting.length > 0 && !move?.position && !unknown;
       // Sans mouvement ni place écrite, le combattant n'a pas bougé : l'origine reste
       if (move?.position) origin = 'written';
       else if (unknown) origin = 'unknown';
-      else if (move?.footwork.trim()) origin = 'deduced';
+      else if (move?.footwork.trim() || played) origin = 'deduced';
       from = place(from, move, 1).at;
     }
     return { index, placement, origin, unknownLabel, t, acting };
