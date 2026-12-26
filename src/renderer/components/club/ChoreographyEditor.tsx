@@ -10,11 +10,9 @@ import {
   addAction,
   addFighter,
   addSequence,
-  ASL_FOOTWORK,
-  ASL_TECHNIQUES,
-  ASL_ZONES,
   checkChoreography,
   defaultLevel,
+  defaultVocabulary,
   phraseDifficulty,
   CHOREOGRAPHY_DISCIPLINES,
   MOVE_ROLES,
@@ -153,17 +151,18 @@ export const ChoreographyEditor: React.FC<{
   };
 
   const warnings = checkChoreography(doc);
-  const proposals = (kind: TermKind, asl: readonly string[]) => [
-    ...new Set([...terms.filter(x => x.kind === kind).map(x => x.label), ...asl]),
+  const defaults = defaultVocabulary(doc.discipline);
+  const proposals = (kind: TermKind) => [
+    ...new Set([...terms.filter(x => x.kind === kind).map(x => x.label), ...defaults[kind]]),
   ];
 
   return (
     <div className="club-members">
       {(
         [
-          ['choreo-techniques', proposals('technique', ASL_TECHNIQUES)],
-          ['choreo-footwork', proposals('footwork', ASL_FOOTWORK)],
-          ['choreo-zones', proposals('zone', ASL_ZONES)],
+          ['choreo-techniques', proposals('technique')],
+          ['choreo-footwork', proposals('footwork')],
+          ['choreo-zones', proposals('zone')],
         ] as const
       ).map(([id, values]) => (
         <datalist key={id} id={id}>

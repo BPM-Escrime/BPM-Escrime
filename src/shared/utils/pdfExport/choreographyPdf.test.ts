@@ -51,3 +51,55 @@ describe('chorégraphie PDF', () => {
     expect(name).toContain('Duel');
   });
 });
+
+describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
+  const build = () => {
+    let doc = addFighter(addFighter(emptyChoreography('<b>Duel</b>', 'artistic')));
+    doc = addSequence(doc, 'phrase');
+    let phrase = addAction(addAction(doc.sequences[0]));
+    phrase = setMove(phrase, 0, {
+      ...emptyMove(1),
+      rightHand: { technique: 'Coup de pointe', zone: 'Poitrine', target: 0 },
+      footwork: 'Marche',
+    });
+    phrase = setMove(phrase, 0, {
+      ...emptyMove(2),
+      rightHand: { technique: 'Parade directe 3', zone: '', target: 0 },
+      footwork: 'Retraite',
+    });
+    phrase = setMove(phrase, 1, {
+      ...emptyMove(2),
+      rightHand: { technique: 'Tranché', zone: '<i>Tête</i>', target: 0 },
+    });
+    return parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+  };
+
+  it('colonnes Offensive, Cible, Défensive, Action de jambe, sens et vignette', () => {
+    const page = build();
+    const rows = [...page.querySelectorAll('.ffe-sheet tbody tr')].map(r =>
+      [...r.querySelectorAll('td')].map(c => c.textContent!.trim())
+    );
+    expect(rows[0].slice(2)).toEqual([
+      'Coup de pointe',
+      'Poitrine',
+      '',
+      'Marche',
+      '→',
+      '',
+      '',
+      'Parade directe 3',
+      'Retraite',
+    ]);
+    expect(rows[1].slice(6)).toEqual(['←', 'Tranché', '<i>Tête</i>', '', '']);
+    expect(page.querySelectorAll('.ffe-thumb svg')).toHaveLength(2);
+    expect(page.querySelector('.ffe-sheet i')).toBeNull();
+  });
+
+  it('fiche technique en page de garde, champs absents vides', () => {
+    const boxes = [...build().querySelectorAll('.ffe-fiche td')].map(c => c.textContent);
+    expect(boxes).toHaveLength(12);
+    expect(boxes).toContain('Ligue');
+    expect(boxes.some(b => b === 'Format de performanceDuel')).toBe(true);
+    expect(boxes.some(b => b === 'Titre<b>Duel</b>')).toBe(true);
+  });
+});

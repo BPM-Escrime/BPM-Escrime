@@ -230,6 +230,8 @@ commentaire, rôle, niveau). Import et export `.chore` (Éditeur Chorégraphique
 `.bpchoreo`. Bouton **PDF** : page de garde (informations, combattants, assistants) puis une page
 par séquence. Enregistrer avant de fermer.
 
+En escrime artistique, la saisie propose les termes du modèle FFE « Rédaction des combats » et le PDF suit ce modèle (fiche technique de performance, puis Offensive, Cible, Défensive, Action de jambe par combattant, avec une vignette vue de dessus). L’éditeur montre aussi les déplacements animés, vus de dessus.
+
 Saisie assistée par le vocabulaire ASL-FFE (texte libre toujours possible). Difficulté de chaque
 phrase d'après les niveaux saisis. Avertissements (saison 2026-2027, sans blocage) : durée et temps
 d'opposition du combat chorégraphié ; 6 cellules entre deux saluts pour la partition technique. Pas encore contrôlés : difficulté attendue, nombre de passes,
