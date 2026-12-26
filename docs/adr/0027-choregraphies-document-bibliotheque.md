@@ -75,8 +75,10 @@ besoin de chercher une action précise dans la base.
    - `OptionsMouvements.csv` : importé comme vocabulaire du club ou, hors club, du poste
      _(Amendé le 2026-12-26 : remplace « importé comme vocabulaire du club. » ; à effet avec le lot
      de #3033 qui le livre)_.
-6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
-   défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
+6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire par
+   défaut selon la discipline : ASL, repris du CSV viickel avec attribution, en sabre laser ;
+   modèle FFE en escrime artistique _(Amendé le 2026-12-26 : remplace « vocabulaire ASL par défaut,
+   repris du CSV viickel avec attribution »)_, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
    proposer, porter le niveau par défaut de chaque technique et, pour le vocabulaire du club ou du poste, le geste d'un terme
    ([ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)). _(Amendé le 2026-12-26 : remplace
    « proposer et porter le niveau par défaut de chaque technique. », et ajoute le vocabulaire du

@@ -64,7 +64,8 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     });
     phrase = setMove(phrase, 0, {
       ...emptyMove(2),
-      rightHand: { technique: 'Parade directe 3', zone: '', target: 0 },
+      rightHand: { technique: 'Parade directe 3', zone: 'Flanc', target: 0 },
+      role: 'reaction',
       footwork: 'Retraite',
     });
     phrase = setMove(phrase, 1, {
@@ -86,7 +87,7 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
       'Marche',
       '→',
       '',
-      '',
+      'Flanc',
       'Parade directe 3',
       'Retraite',
     ]);

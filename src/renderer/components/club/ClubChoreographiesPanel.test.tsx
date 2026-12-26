@@ -110,6 +110,24 @@ describe('chorégraphies', () => {
     platform.capabilities.printToPdf = true;
   });
 
+  it('propose les termes FFE en escrime artistique, ASL en sabre laser', async () => {
+    const { container } = render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    const values = () =>
+      [...container.querySelectorAll('#choreo-techniques option')].map(o =>
+        o.getAttribute('value')
+      );
+    fireEvent.change(await screen.findByLabelText('choreo.discipline'), {
+      target: { value: 'artistic' },
+    });
+    expect(values()).toContain('Coup de pointe');
+    expect(values()).not.toContain('Halo');
+    fireEvent.change(screen.getByLabelText('choreo.discipline'), {
+      target: { value: 'laserChoreography' },
+    });
+    expect(values()).toContain('Halo');
+  });
+
   it('avertissements affichés, texte libre et enregistrement jamais bloqués', async () => {
     api.updateChoreography.mockClear();
     render(<ClubChoreographiesPanel clubId="c1" />);

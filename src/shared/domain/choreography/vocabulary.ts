@@ -244,7 +244,7 @@ export function defaultVocabulary(discipline: ChoreographyDiscipline): {
 
 const DEFENSIVE_START = /^(parade|esquive|déséquilibre|ramassé|invitation)/i;
 
-/** Colonne de la feuille FFE : défensive si le terme est une défense ou le mouvement une réaction */
-export function isDefensive(technique: string, role?: 'action' | 'reaction'): boolean {
-  return role === 'reaction' || DEFENSIVE_START.test(technique.trim());
+/** Colonne de la feuille FFE : d'après le terme ; une riposte (réaction) reste offensive */
+export function isDefensive(technique: string): boolean {
+  return DEFENSIVE_START.test(technique.trim());
 }

@@ -139,13 +139,13 @@ export function ffeSequenceTable(
       const hands: HandMove[] = [m.rightHand, m.leftHand].filter(h => h.technique || h.zone);
       const text = (list: HandMove[], pick: (h: HandMove) => string): string =>
         list.map(pick).filter(Boolean).join(' + ');
-      const defence = hands.filter(h => isDefensive(h.technique, m.role));
+      const defence = hands.filter(h => isDefensive(h.technique));
       const offence = hands.filter(h => !defence.includes(h));
       return {
         offensive: offence.length > 0,
         html: [
           text(offence, h => h.technique),
-          text(offence, h => h.zone),
+          text(hands, h => h.zone),
           text(defence, h => h.technique),
           m.footwork,
         ]

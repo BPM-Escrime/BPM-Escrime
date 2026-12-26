@@ -38,11 +38,11 @@ describe('listes par discipline (docs/adr/0027 § 6)', () => {
   it('escrime artistique : modèle FFE ; sabre laser : liste ASL', () => {
     const artistic = defaultVocabulary('artistic');
     expect(artistic.technique).toContain('Parade directe');
+    expect(artistic.technique).toContain('Coup de pointe');
     expect(artistic.footwork).toContain('Passe avant');
     expect(artistic.zone).toContain('Flanc');
     expect(defaultVocabulary('laserChoreography').zone).toContain('Zone 1');
     expect(isDefensive('Parade cape')).toBe(true);
     expect(isDefensive('Coup de pointe')).toBe(false);
-    expect(isDefensive('Coup de pointe', 'reaction')).toBe(true);
   });
 });
