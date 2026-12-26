@@ -6031,6 +6031,14 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "stage_title": "Gwel diouzh a-us",
+    "stage_audience": "Tu an arvesterien",
+    "stage_play": "Lenn",
+    "stage_pause": "Ehan",
+    "stage_time": "Prantad",
+    "origin_written": "lec’h skrivet",
+    "origin_deduced": "lec’h dezrevellet",
+    "origin_unknown": "fiñv dianav",
     "warn_duration_short": "Padelezh disklêriet dindan an nebeutañ ({{limitSeconds}} s).",
     "warn_duration_long": "Padelezh disklêriet dreist ar muiañ ({{limitSeconds}} s).",
     "warn_opposition_low": "Amzer enebadeg dindan {{percent}} % eus ar padelezh.",

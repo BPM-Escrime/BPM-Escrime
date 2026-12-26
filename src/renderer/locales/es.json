@@ -6031,6 +6031,14 @@
     "failed": "Anulación rechazada: {{message}}"
   },
   "choreo": {
+    "stage_title": "Vista superior",
+    "stage_audience": "Lado del público",
+    "stage_play": "Reproducir",
+    "stage_pause": "Pausa",
+    "stage_time": "Instante",
+    "origin_written": "posición escrita",
+    "origin_deduced": "posición deducida",
+    "origin_unknown": "desplazamiento desconocido",
     "warn_duration_short": "Duración declarada por debajo del mínimo ({{limitSeconds}} s).",
     "warn_duration_long": "Duración declarada por encima del máximo ({{limitSeconds}} s).",
     "warn_opposition_low": "Tiempo de oposición inferior al {{percent}} % de la duración.",

@@ -1,0 +1,106 @@
+/** Moteur de la scène (docs/adr/0123, lot 2) : repère, déplacements, origine des poses */
+import { describe, expect, it } from 'vitest';
+import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
+import type { Choreography, ChoreographyMove } from '../choreography.types';
+import { ASL_FOOTWORK } from '../vocabulary';
+import { footworkGesture } from './footwork';
+import { distance, fromBody, lerpAngle, solveJoint, vec } from './geometry';
+import { sceneAt, sceneDuration, startPosition, timeline } from './scene';
+
+const duel = (...actions: ChoreographyMove[][]): Choreography => {
+  const base = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
+  return {
+    ...base,
+    sequences: [{ ...base.sequences[0], actions: actions.map(moves => ({ moves })) }],
+  };
+};
+const walk = (footwork: string, extra: Partial<ChoreographyMove> = {}): ChoreographyMove => ({
+  ...emptyMove(1),
+  footwork,
+  ...extra,
+});
+
+describe('repère', () => {
+  it('x à droite, y au fond, angle 0 vers +x, sens direct', () => {
+    expect(fromBody(0, 0, 0, 10, 0, 0)).toMatchObject({ x: 10, y: 0 });
+    const north = fromBody(0, 0, 90, 10, 0, 0);
+    expect(north.x).toBeCloseTo(0);
+    expect(north.y).toBeCloseTo(10);
+    expect(fromBody(0, 0, 0, 0, 10, 0).y).toBeCloseTo(10);
+    expect(lerpAngle(350, 10, 0.5)).toBe(0);
+  });
+
+  it('deux combattants face à face de part et d’autre du centre', () => {
+    const doc = duel();
+    expect(startPosition(doc, 0)).toEqual({ xCm: -150, yCm: 0, facingDeg: 0 });
+    expect(startPosition(doc, 1)).toEqual({ xCm: 150, yCm: 0, facingDeg: 180 });
+  });
+
+  it('coude et genou à longueur de segment ; hors de portée, membre tendu', () => {
+    const root = vec(0, 0, 100);
+    const joint = solveJoint(root, vec(40, 0, 100), 30, 28, vec(0, 0, -1));
+    expect(distance(root, joint)).toBeCloseTo(30);
+    expect(distance(joint, vec(40, 0, 100))).toBeCloseTo(28);
+    expect(solveJoint(root, vec(500, 0, 100), 30, 28, vec(0, 0, -1)).z).toBeCloseTo(100, 1);
+  });
+});
+
+describe('table des déplacements', () => {
+  it('couvre tous les libellés ASL, en 2 à 12 temps de 0 à 1', () => {
+    for (const label of ASL_FOOTWORK) {
+      const gesture = footworkGesture(label);
+      expect(gesture, label).toBeDefined();
+      expect(gesture!.keys.length).toBeGreaterThanOrEqual(2);
+      expect(gesture!.keys.length).toBeLessThanOrEqual(12);
+      expect([gesture!.keys[0].at, gesture!.keys[gesture!.keys.length - 1].at]).toEqual([0, 1]);
+    }
+  });
+});
+
+describe('sceneAt', () => {
+  it('temps : durée écrite, sinon une seconde ; pause et début de phrase respectés', () => {
+    const doc = duel([], []);
+    doc.sequences[0] = {
+      ...doc.sequences[0],
+      startMs: 500,
+      actions: [{ moves: [], durationMs: 200 }, { moves: [] }],
+    };
+    expect(timeline(doc).map(s => [s.startMs, s.durationMs])).toEqual([
+      [500, 200],
+      [700, 1000],
+    ]);
+    expect(sceneDuration(doc)).toBe(1700);
+  });
+
+  it('les déplacements se cumulent et le même instant donne les mêmes points', () => {
+    const doc = duel([walk('Grande avancée')], [walk('Glissement arrière')]);
+    expect(sceneAt(doc, 500)[0].at.xCm).toBeCloseTo(-75);
+    expect(sceneAt(doc, 2000)[0].at.xCm).toBeCloseTo(-35);
+    expect(sceneAt(doc, 500)).toEqual(sceneAt(doc, 500));
+    expect(sceneAt(doc, 500)[0].origin).toBe('deduced');
+  });
+
+  it('la place écrite l’emporte sur la place déduite', () => {
+    const position = { xCm: 0, yCm: 100, facingDeg: 90 };
+    const [pose] = sceneAt(duel([walk('Fente', { position })]), 1000);
+    expect(pose.at.xCm).toBeCloseTo(0);
+    expect(pose.at.yCm).toBeCloseTo(100);
+    expect(pose.at.facingDeg).toBeCloseTo(90);
+    expect(pose.origin).toBe('written');
+  });
+
+  it('déplacement sans geste : pose immobile, origine inconnue, libellé gardé', () => {
+    const [pose] = sceneAt(duel([walk('Pas de côté maison')]), 500);
+    expect(pose).toMatchObject({ origin: 'unknown', unknownLabel: 'Pas de côté maison' });
+    expect(pose.at.xCm).toBeCloseTo(-150);
+  });
+
+  it('lames : armes écrites, sinon une lame à droite', () => {
+    const doc = duel([]);
+    doc.fighters[1] = { ...doc.fighters[1], weapons: { right: 'none', left: 'dagger' } };
+    const [one, two] = sceneAt(doc, 0);
+    expect(one.blades).toMatchObject([{ hand: 'right', kind: 'saber' }]);
+    expect(two.blades).toMatchObject([{ hand: 'left', kind: 'dagger' }]);
+    expect(two.blades[0].tip.x).toBeLessThan(two.blades[0].base.x);
+  });
+});
