@@ -21,7 +21,7 @@ import { ToggleChip, ToggleChipGroup } from '../common/ToggleChip';
 import { FencerPhoto } from '../FencerPhoto';
 import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
 import { CLUB_WEAPON_CHOICES, clubWeaponLabel } from './ClubWeaponSelect';
-import { ApiError } from '../../../shared/api/client';
+import { clubErrorText } from './clubErrorText';
 import { localToday } from '../../../shared/utils/birthDate';
 import { dateFormatLang, useDateFormat } from '../../services/dateFormat';
 
@@ -85,10 +85,7 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
       else if (onCreate) await onCreate(data);
       onClose();
     } catch (e) {
-      // Refus traduit (ADR-0009) ; les autres gardent le message du moteur
-      if (e instanceof ApiError && e.code === 'license_duplicate')
-        setError(t(`apiError.${e.code}`));
-      else setError(e instanceof Error ? e.message : String(e));
+      setError(clubErrorText(e, t));
     } finally {
       setSaving(false);
     }
