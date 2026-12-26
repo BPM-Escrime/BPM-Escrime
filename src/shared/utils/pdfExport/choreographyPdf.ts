@@ -14,7 +14,8 @@ import {
 import { exportFileName } from '../fileNames';
 import { escHtml as esc } from './bookToc';
 import { BASE_CSS, pdfLang, pdfT, uiT } from './core';
-import { FFE_CSS, ffeCover, ffeSequenceTable } from './ffeSheet';
+import { timeline } from '../../domain/choreography/scene';
+import { FFE_CSS, ffeCover, ffeSequenceTable, thumb } from './ffeSheet';
 import { savePDF } from './output';
 
 const disciplineLabel = (d: Choreography['discipline']): string =>
@@ -45,6 +46,8 @@ const CSS = `
   .choreo-page { page-break-before: always; }
   .choreo-num { width: 8mm; font-weight: 700; }
   .choreo-comment { color: var(--gray-dark); font-style: italic; }
+  .choreo-thumb { width: 38mm; }
+  .choreo-thumb svg { width: 36mm; }
 `;
 
 export function generateChoreographyHTML(doc: Choreography): string {
@@ -81,13 +84,19 @@ export function generateChoreographyHTML(doc: Choreography): string {
           .join('')}</tbody></table>`
       : '';
 
-  const grid = (s: (typeof doc.sequences)[number]): string =>
-    `<table><thead><tr><th class="choreo-num">#</th>${doc.fighters
+  // Planche : la vue de dessus au milieu de chaque action (docs/adr/0123)
+  const picture = (sequence: number, action: number): string => {
+    const step = timeline(doc).find(s => s.sequence === sequence && s.action === action);
+    return step ? thumb(doc, step.startMs + step.durationMs / 2) : '';
+  };
+
+  const grid = (s: (typeof doc.sequences)[number], i: number): string =>
+    `<table><thead><tr><th class="choreo-num">#</th><th class="choreo-thumb"></th>${doc.fighters
       .map(f => `<th>${esc(name(f))}</th>`)
       .join('')}</tr></thead><tbody>${s.actions
       .map(
         (_, a) =>
-          `<tr><td class="choreo-num">${a + 1}</td>${doc.fighters
+          `<tr><td class="choreo-num">${a + 1}</td><td class="choreo-thumb">${picture(i, a)}</td>${doc.fighters
             .map(f => `<td>${cell(moveOf(s, a, f.id))}</td>`)
             .join('')}</tr>`
       )
@@ -100,7 +109,7 @@ export function generateChoreographyHTML(doc: Choreography): string {
       (s, i) => `<section class="choreo-page">
     <h2>${i + 1}. ${esc(typeLabel(s.type))}</h2>
     ${s.description ? `<p class="choreo-plot">${esc(s.description)}</p>` : ''}
-    ${artistic ? ffeSequenceTable(doc, s, i, name) : grid(s)}</section>`
+    ${artistic ? ffeSequenceTable(doc, s, i, name) : grid(s, i)}</section>`
     )
     .join('');
 

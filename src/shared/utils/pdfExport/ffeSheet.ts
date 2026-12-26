@@ -94,7 +94,7 @@ export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => st
 }
 
 /** Vue de dessus au milieu d'une action */
-function thumb(doc: Choreography, ms: number): string {
+export function thumb(doc: Choreography, ms: number): string {
   const { widthCm: w, depthCm: d } = doc.stage ?? DEFAULT_STAGE;
   const figures = sceneAt(doc, ms)
     .map((p, i) => {

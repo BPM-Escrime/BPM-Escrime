@@ -4,3 +4,4 @@ export * from './scene';
 export * from './techniques';
 export * from './zones';
 export * from './camera';
+export * from './checks';

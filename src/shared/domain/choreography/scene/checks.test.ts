@@ -1,0 +1,70 @@
+/** Traversée de lame et touche masquée au public (docs/adr/0123, lot 5) */
+import { describe, expect, it } from 'vitest';
+import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
+import type { Choreography } from '../choreography.types';
+import { audienceEye, sceneWarnings } from './checks';
+
+const stage = { widthCm: 800, depthCm: 600, audience: 'front' as const };
+/** Duel d'estoc ; `extra` : places d'autres combattants */
+const scene = (
+  audience: 'front' | 'back' | 'left' | 'right' = 'front',
+  extra: { xCm: number; yCm: number }[] = []
+): Choreography => {
+  let base = addFighter(addFighter(emptyChoreography('t')));
+  extra.forEach(() => (base = addFighter(base)));
+  base = addSequence(base, 'phrase');
+  const places = [{ xCm: -100, yCm: 0 }, { xCm: 100, yCm: 0 }, ...extra];
+  return {
+    ...base,
+    stage: { ...stage, audience },
+    fighters: base.fighters.map((f, i) => ({
+      ...f,
+      start: { ...places[i], facingDeg: i === 1 ? 180 : 0 },
+    })),
+    sequences: [
+      {
+        ...base.sequences[0],
+        actions: [
+          {
+            moves: [
+              { ...emptyMove(1), rightHand: { technique: 'Estoc', zone: 'Poitrine', target: 2 } },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+};
+
+describe('aides à la relecture', () => {
+  it('duel de profil pour le public : rien', () => {
+    expect(sceneWarnings(scene())).toEqual([]);
+  });
+
+  it('une lame à travers un combattant non visé est signalée avec la phrase et l’action', () => {
+    // Le troisième se tient sur le trajet de la lame
+    expect(sceneWarnings(scene('front', [{ xCm: 0, yCm: -20 }]))).toContainEqual({
+      kind: 'crossing',
+      fighter: 1,
+      other: 3,
+      sequence: 0,
+      action: 0,
+    });
+  });
+
+  it('public du côté de l’attaquant : la touche est masquée par un corps', () => {
+    expect(sceneWarnings(scene('left'))).toContainEqual({
+      kind: 'hidden',
+      fighter: 1,
+      sequence: 0,
+      action: 0,
+    });
+  });
+
+  it('l’œil suit le bord déclaré', () => {
+    expect(audienceEye(scene('front')).y).toBeLessThan(-300);
+    expect(audienceEye(scene('back')).y).toBeGreaterThan(300);
+    expect(audienceEye(scene('left')).x).toBeLessThan(-400);
+    expect(audienceEye(scene('right')).x).toBeGreaterThan(400);
+  });
+});
