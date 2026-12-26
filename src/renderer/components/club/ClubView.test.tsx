@@ -11,6 +11,10 @@ vi.mock('../../hooks/useTranslation', () => import('../../testUtils/i18nMock'));
 import { ClubView } from './ClubView';
 import { clubElectron } from '../../testUtils/clubBridge';
 
+vi.mock('./ClubChoreographiesPanel', () => ({
+  ClubChoreographiesPanel: ({ clubId }: { clubId: string }) => <p>chorégraphies de {clubId}</p>,
+}));
+
 const member = {
   id: 'm1',
   clubId: 'c1',
@@ -74,6 +78,13 @@ describe('ClubView', () => {
     expect(api.listMembers).toHaveBeenCalledWith('c1', false);
     fireEvent.click(screen.getByRole('button', { name: 'Séances' }));
     expect(await screen.findByRole('button', { name: 'Ouvrir la séance' })).toBeInTheDocument();
+  });
+
+  it('onglet Chorégraphies : le même écran, filtré sur le club (ADR-0123)', async () => {
+    render(<ClubView clubId="c1" onSelectClub={vi.fn()} />);
+    await screen.findByText('MARTIN');
+    fireEvent.click(screen.getByRole('button', { name: 'Chorégraphies' }));
+    expect(await screen.findByText('chorégraphies de c1')).toBeInTheDocument();
   });
 
   it('ajoute un membre', async () => {

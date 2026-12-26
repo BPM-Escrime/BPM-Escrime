@@ -54,6 +54,8 @@ describe('chorégraphies', () => {
   it('ouvre, saisit combattants et action, enregistre avec la révision lue', async () => {
     render(<ClubChoreographiesPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('actions.edit'));
+    // Onglet du club : liste filtrée sur ce club
+    expect(api.listChoreographies).toHaveBeenCalledWith('c1');
     fireEvent.click(await screen.findByText('choreo.add_fighter'));
     fireEvent.click(screen.getByText('choreo.type_phrase'));
     fireEvent.click(screen.getByText('choreo.add_action'));
