@@ -52,6 +52,20 @@ const tags = (xml: string, parent: string): string[] => {
     .map(l => l.slice(1).split('>')[0].replace('/', ''));
 };
 
+describe('mouvement imposé', () => {
+  it('marqué sans référence : conservé à l’aller-retour .chore', () => {
+    const imposed = { form: '', brick: '', pass: '' };
+    const source = doc({
+      fighters: [],
+      sequences: [
+        { type: 'phrase', description: '', actions: [{ moves: [move(1, { imposed })] }] },
+      ],
+    });
+    const back = readChoreography(writeChoreFile(source));
+    expect(back.sequences[0].actions[0].moves[0].imposed).toEqual(imposed);
+  });
+});
+
 describe('champs de scène (docs/adr/0123)', () => {
   const position = { xCm: -250, yCm: 100, facingDeg: 180 };
   const base = doc();

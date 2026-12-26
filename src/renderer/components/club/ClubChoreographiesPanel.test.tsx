@@ -174,6 +174,39 @@ describe('chorégraphies', () => {
     expect(level.value).toBe('advanced');
   });
 
+  it('mouvement imposé : coché, référence saisie, puis retiré', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    fireEvent.click(await screen.findByText('choreo.add_fighter'));
+    fireEvent.click(screen.getByText('choreo.type_phrase'));
+    fireEvent.click(screen.getByText('choreo.add_action'));
+    const flag = screen.getByLabelText('1 · choreo.fighter 1 · choreo.imposed');
+    fireEvent.click(flag);
+    const form = screen.getByLabelText('1 · choreo.fighter 1 · choreo.imposed_form');
+    fireEvent.change(form, { target: { value: 'Forme 2' } });
+    expect((form as HTMLInputElement).value).toBe('Forme 2');
+    fireEvent.click(flag);
+    expect(screen.queryByLabelText('1 · choreo.fighter 1 · choreo.imposed_form')).toBeNull();
+  });
+
+  it('plateau : taille et côté du public enregistrés ; frappe incomplète ignorée', async () => {
+    api.updateChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    const width = (await screen.findByLabelText('choreo.stage_width')) as HTMLInputElement;
+    fireEvent.change(width, { target: { value: '12' } });
+    fireEvent.change(width, { target: { value: '1200' } });
+    fireEvent.change(screen.getByLabelText('choreo.stage_depth'), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText('choreo.stage_audience'), {
+      target: { value: 'left' },
+    });
+    fireEvent.click(screen.getAllByText('actions.save')[0]);
+    await waitFor(() => expect(api.updateChoreography).toHaveBeenCalled());
+    expect(JSON.stringify(api.updateChoreography.mock.calls[0])).toContain(
+      '"stage":{"widthCm":1200,"depthCm":600,"audience":"left"}'
+    );
+  });
+
   it('outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club', async () => {
     api.listChoreographies.mockClear();
     api.createChoreography.mockClear();

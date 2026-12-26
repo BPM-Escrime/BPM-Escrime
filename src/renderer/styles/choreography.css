@@ -137,3 +137,15 @@
   align-items: center;
   gap: 0.35rem;
 }
+
+/* Mouvement imposé : repéré dans la grille sans compter sur la couleur seule (case cochée) */
+.choreo-table td.choreo-imposed {
+  box-shadow: inset 4px 0 0 var(--color-warning);
+}
+
+.choreo-imposed-flag {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 600;
+}

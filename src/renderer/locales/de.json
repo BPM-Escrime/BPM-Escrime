@@ -1571,7 +1571,8 @@
     "artistic_rejected": "Abgelehnt",
     "artistic_provisional": "Vorläufiges Ergebnis: Regeln nicht bestätigt.",
     "artistic_scope_published": "Veröffentlichte Ergebnisse",
-    "artistic_scope_validated": "Validierte Ergebnisse"
+    "artistic_scope_validated": "Validierte Ergebnisse",
+    "choreo_imposed": "Pflicht"
   },
   "rsm": {
     "strip_plan": "Bahnplan",
@@ -6220,6 +6221,16 @@
     "beat": "Takt schlagen",
     "beat_tap": "Schlagen (Leertaste) · Aktion {{n}} / {{total}}",
     "beat_hint": "Einmal zum Start, dann am Ende jeder Aktion.",
-    "beat_keep": "Geschlagene Dauern übernehmen"
+    "beat_keep": "Geschlagene Dauern übernehmen",
+    "imposed": "Pflichtbewegung",
+    "imposed_form": "Form",
+    "imposed_brick": "Baustein",
+    "imposed_pass": "Passage",
+    "stage_width": "Bühnenbreite (cm)",
+    "stage_depth": "Bühnentiefe (cm)",
+    "audience_front": "Vorne",
+    "audience_back": "Hinten",
+    "audience_left": "Links",
+    "audience_right": "Rechts"
   }
 }

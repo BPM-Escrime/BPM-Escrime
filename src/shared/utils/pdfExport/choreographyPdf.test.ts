@@ -97,6 +97,22 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     expect(page.querySelector('.ffe-sheet i')).toBeNull();
   });
 
+  it.each(['artistic', 'laserChoreography'] as const)(
+    'mouvement imposé marqué, référence échappée (%s)',
+    discipline => {
+      let doc = addFighter(addFighter(emptyChoreography('t', discipline)));
+      doc = addSequence(doc, 'phrase');
+      const phrase = setMove(addAction(doc.sequences[0]), 0, {
+        ...emptyMove(1),
+        imposed: { form: '<b>3</b>', brick: '', pass: 'P1' },
+      });
+      const page = parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+      const marks = page.querySelectorAll('div.choreo-imposed');
+      expect(marks).toHaveLength(1);
+      expect(marks[0].textContent).toContain('<b>3</b> · P1');
+    }
+  );
+
   it('vignette : têtes vues de dessus, aux points de la scène au milieu de l’action', () => {
     let doc = addFighter(addFighter(emptyChoreography('t', 'artistic')));
     doc = addSequence(doc, 'phrase');
