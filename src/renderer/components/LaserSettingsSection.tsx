@@ -37,7 +37,7 @@ const LaserToggle: React.FC<LaserToggleProps> = ({
   const [enabled, setEnabled] = useState<boolean | null>(null);
 
   const readEnabled = (s: Partial<Record<LaserKey, boolean>>): boolean =>
-    settingKey === 'laserSalve' ? s[settingKey] !== false : s[settingKey] === true;
+    settingKey === 'laserCounterAttack' ? s[settingKey] === true : s[settingKey] !== false;
 
   useEffect(() => {
     let alive = true;
@@ -88,7 +88,7 @@ const LaserToggle: React.FC<LaserToggleProps> = ({
 const ITEMS = {
   laser_counter_attack: { settingKey: 'laserCounterAttack', defaultOn: false },
   laser_salve: { settingKey: 'laserSalve', defaultOn: true },
-  laser_card_correction: { settingKey: 'laserCardCorrection', defaultOn: false },
+  laser_card_correction: { settingKey: 'laserCardCorrection', defaultOn: true },
 } as const;
 
 /** Section « Sabre Laser » : un réglage par item (contre-attaque, salve, correction d'un carton) */

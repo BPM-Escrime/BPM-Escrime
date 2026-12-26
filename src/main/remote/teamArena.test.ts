@@ -503,6 +503,7 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     const cancel = () =>
       handlers.team_card_cancel({ arenaId: '1', target: { kind: 'team', teamId: fx.teamAId } });
     (remote as unknown as { sessionWeapon: string }).sessionWeapon = 'L';
+    fx.db.settings.updateSettings({ laserCardCorrection: false });
     cancel();
     expect(teamCards()).toBe(1);
     for (const weapon of ['E', 'F', 'S']) {
@@ -515,6 +516,15 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(errors()).toEqual([]);
     expect(teamCards()).toBe(0);
     expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
+  });
+
+  it('jamais réglé : activé par défaut en Sabre Laser (§ 8)', async () => {
+    const { handlers, errors } = await laser();
+    handlers.team_card({ arenaId: '1', teamId: fx.teamAId, type: 'yellow' });
+    (remote as unknown as { sessionWeapon: string }).sessionWeapon = 'L';
+    handlers.team_card_cancel({ arenaId: '1', target: { kind: 'team', teamId: fx.teamAId } });
+    expect(errors()).toEqual([]);
+    expect(teamCards()).toBe(0);
   });
 
   it('réglage actif : état diffusé, puis rediffusé après annulation (§ 8)', async () => {

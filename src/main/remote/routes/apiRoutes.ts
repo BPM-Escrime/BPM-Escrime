@@ -424,12 +424,12 @@ export function developerModeEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean 
   }
 }
 
-/** Correction d'un carton (réglage du poste `laserCardCorrection`) ; éteinte si illisible */
+/** Correction d'un carton (réglage du poste `laserCardCorrection`) ; activée si illisible */
 export function laserCardCorrectionEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
   try {
-    return ctx.db.settings.getSetting('laserCardCorrection') === true;
+    return ctx.db.settings.getSetting('laserCardCorrection') !== false;
   } catch {
-    return false;
+    return true;
   }
 }
 

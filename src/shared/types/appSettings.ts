@@ -62,7 +62,7 @@ export interface AppSettings {
   laserSalve: boolean;
   /**
    * Correction d'un carton par l'arbitre (docs/adr/0104 § 8), épreuves de Sabre Laser seulement :
-   * appui long sur la tablette. Désactivée par défaut ; vérifiée par le serveur distant.
+   * appui long sur la tablette. Activée par défaut ; vérifiée par le serveur distant.
    */
   laserCardCorrection: boolean;
   /**
@@ -126,7 +126,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   clubBirthdayCake: true,
   laserCounterAttack: false,
   laserSalve: true,
-  laserCardCorrection: false,
+  laserCardCorrection: true,
   formulaPreview: true,
   formulaExpert: false,
   developerMode: false,

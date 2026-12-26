@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Paramètres → Sabre Laser : correction d'un carton (docs/adr/0104 § 8), désactivée par défaut.
+ * Paramètres → Sabre Laser : correction d'un carton (docs/adr/0104 § 8), activée par défaut.
  */
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -25,12 +25,12 @@ describe('LaserSettingsSection : correction d’un carton', () => {
     expect(laser?.items.map(i => i.id)).toContain('laser_card_correction');
   });
 
-  it('décochée par défaut ; cochée, écrit le réglage du poste', async () => {
+  it('cochée par défaut ; décochée, écrit le réglage du poste', async () => {
     render(<LaserSettingsSection item="laser_card_correction" />);
     const box = screen.getByRole('checkbox') as HTMLInputElement;
     await waitFor(() => expect(box.disabled).toBe(false));
-    expect(box.checked).toBe(false);
+    expect(box.checked).toBe(true);
     fireEvent.click(box);
-    await waitFor(() => expect(update).toHaveBeenCalledWith({ laserCardCorrection: true }));
+    await waitFor(() => expect(update).toHaveBeenCalledWith({ laserCardCorrection: false }));
   });
 });
