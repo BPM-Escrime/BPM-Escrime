@@ -3094,10 +3094,13 @@
 <h3 id="une-seule-projection-plusieurs-vues">Une seule projection, plusieurs vues<a class="headerlink" href="#une-seule-projection-plusieurs-vues" title="Permanent link">&para;</a></h3>
 <ul>
 <li>On affiche les mêmes points partout : 3D orbitale, <strong>ma partie</strong> (à travers les yeux du
-  combattant N), vue de dessus avec traces des déplacements, repli SVG sans WebGL, et
-  <strong>planche imprimable</strong> (une vignette de dessus par action, dans le PDF existant).</li>
-<li>On confine <code>three</code> au composant d'affichage, chargé à la demande. Il dessine des segments et
-  des capsules ; il ne contient aucune règle.</li>
+  combattant N), vue de dessus avec traces des déplacements, et <strong>planche imprimable</strong> (une
+  vignette de dessus par action, dans le PDF existant).</li>
+<li>La 3D est une projection en perspective calculée dans <code>scene/</code>, pure, et dessinée en SVG, sans
+  bibliothèque 3D ni WebGL : des segments et des disques, triés par profondeur ; le composant ne
+  contient aucune règle. <em>(Amendé le 2026-12-26, validé par le mainteneur en session (« 3D maison
+  en SVG ») : remplace « repli SVG sans WebGL » et « On confine <code>three</code> au composant d'affichage,
+  chargé à la demande. Il dessine des segments et des capsules ; il ne contient aucune règle. »)</em></li>
 <li><strong>Battre la mesure</strong> : à la répétition, une touche du clavier frappée à chaque action écrit les
   durées.</li>
 </ul>
@@ -3131,8 +3134,10 @@
 <li>La résolution de mesure et de contact est géométrique : ni physique, ni équilibre du corps.</li>
 <li>Une version antérieure à ces champs les efface si elle réenregistre le document (le schéma
   écarte les clés inconnues).</li>
-<li><code>three</code> pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
-  demande l'accord du mainteneur.</li>
+<li>Aucune dépendance 3D : le budget du bundle ne change pas. <em>(Amendé le 2026-12-26 : remplace
+  « <code>three</code> pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
+  demande l'accord du mainteneur. » ; mesuré : 2,2 Mo pour 0,3 Mo de marge. Validé par le mainteneur en
+  session : « 3D maison en SVG ».)</em></li>
 <li>Lots (#3033) : 1. champs et <code>.chore</code> ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
   contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF ; 6. éditeur
   de gestes du club ; 7. outil autonome (livrable avant les lots 1 à 6).</li>
@@ -3141,8 +3146,8 @@
 <ul>
 <li>Un clip d'animation par terme (fichiers glTF, capture de mouvement) — des dizaines de clips à
   produire, encore autant pour les termes ajoutés ensuite, et la lame ne s'adapte pas à la cible.</li>
-<li>Animation codée dans le composant 3D — non testable sans carte graphique ; le repli 2D et la
-  planche PDF la réécriraient.</li>
+<li>Animation codée dans le composant 3D — non testable ; la planche PDF la
+  réécrirait.</li>
 <li>Moteur physique — lourd, non déterministe d'une machine à l'autre, inutile pour un plan.</li>
 <li>Génération de vidéo par un service d'IA — réseau, données des combattants envoyées hors du
   poste, résultat non reproductible.</li>
