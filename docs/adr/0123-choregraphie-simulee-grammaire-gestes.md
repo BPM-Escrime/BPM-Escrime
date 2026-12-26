@@ -76,10 +76,13 @@
 ### Une seule projection, plusieurs vues
 
 - On affiche les mêmes points partout : 3D orbitale, **ma partie** (à travers les yeux du
-  combattant N), vue de dessus avec traces des déplacements, repli SVG sans WebGL, et
-  **planche imprimable** (une vignette de dessus par action, dans le PDF existant).
-- On confine `three` au composant d'affichage, chargé à la demande. Il dessine des segments et
-  des capsules ; il ne contient aucune règle.
+  combattant N), vue de dessus avec traces des déplacements, et **planche imprimable** (une
+  vignette de dessus par action, dans le PDF existant).
+- La 3D est une projection en perspective calculée dans `scene/`, pure, et dessinée en SVG, sans
+  bibliothèque 3D ni WebGL : des segments et des disques, triés par profondeur ; le composant ne
+  contient aucune règle. _(Amendé le 2026-12-26, validé par le mainteneur en session (« 3D maison
+  en SVG ») : remplace « repli SVG sans WebGL » et « On confine `three` au composant d'affichage,
+  chargé à la demande. Il dessine des segments et des capsules ; il ne contient aucune règle. »)_
 - **Battre la mesure** : à la répétition, une touche du clavier frappée à chaque action écrit les
   durées.
 
@@ -113,8 +116,9 @@
 - La résolution de mesure et de contact est géométrique : ni physique, ni équilibre du corps.
 - Une version antérieure à ces champs les efface si elle réenregistre le document (le schéma
   écarte les clés inconnues).
-- `three` pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
-  demande l'accord du mainteneur.
+- Aucune dépendance 3D : le budget du bundle ne change pas. _(Amendé le 2026-12-26 : remplace
+  « `three` pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
+  demande l'accord du mainteneur. » ; mesuré : 2,2 Mo pour 0,3 Mo de marge.)_
 - Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
   contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF ; 6. éditeur
   de gestes du club ; 7. outil autonome (livrable avant les lots 1 à 6).

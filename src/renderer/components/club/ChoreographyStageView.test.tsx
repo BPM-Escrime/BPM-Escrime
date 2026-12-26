@@ -98,6 +98,21 @@ describe('ChoreographyStageView', () => {
     vi.mocked(sceneAt).mockReset();
   });
 
+  it('vue 3D tournante, puis « ma partie » sans ma tête ni curseurs', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    const view = screen.getByLabelText('choreo.stage_view');
+    fireEvent.change(view, { target: { value: '3d' } });
+    const heads = () => container.querySelectorAll('.choreo-stage-3d [data-part="head"]');
+    expect(heads()).toHaveLength(2);
+    const x = () => heads()[0].getAttribute('cx');
+    const before = x();
+    fireEvent.change(screen.getByLabelText('choreo.stage_rotate'), { target: { value: '90' } });
+    expect(x()).not.toBe(before);
+    fireEvent.change(view, { target: { value: '1' } });
+    expect(heads()).toHaveLength(1);
+    expect(screen.queryByLabelText('choreo.stage_rotate')).toBeNull();
+  });
+
   it('rien sans combattant', () => {
     const { container } = render(<ChoreographyStageView doc={emptyChoreography('t')} />);
     expect(container.innerHTML).toBe('');

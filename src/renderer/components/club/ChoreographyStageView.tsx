@@ -14,6 +14,7 @@ import {
   type FighterPose,
   type Vec3,
 } from '../../../shared/domain/choreography/scene';
+import { ChoreographyStage3d } from './ChoreographyStage3d';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
 
@@ -55,6 +56,8 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   const { t } = useTranslation();
   const [ms, setMs] = useState(0);
   const [playing, setPlaying] = useState(false);
+  /** 'top', '3d', ou le numéro du combattant dont on prend les yeux */
+  const [view, setView] = useState('top');
   const duration = sceneDuration(doc);
   const time = Math.min(ms, duration);
   const stage = doc.stage ?? DEFAULT_STAGE;
@@ -98,48 +101,71 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   return (
     <section className="club-card">
       <h3 className="club-card-title">{t('choreo.stage_title')}</h3>
-      <svg
-        viewBox={`${-w / 2 - 20} ${-d / 2 - 20} ${w + 40} ${d + 40}`}
-        className="choreo-stage"
-        role="img"
-        aria-label={t('choreo.stage_title')}
+      <select
+        value={view}
+        aria-label={t('choreo.stage_view')}
+        onChange={e => setView(e.target.value)}
       >
-        <rect x={-w / 2} y={-d / 2} width={w} height={d} fill="none" stroke="currentColor" />
-        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={10}>
-          <title>{t('choreo.stage_audience')}</title>
-        </line>
-        {trails.map((points, i) => (
-          <polyline
-            key={doc.fighters[i].id}
-            points={points}
-            fill="none"
-            stroke={COLORS[i % COLORS.length]}
-            strokeWidth={3}
-            strokeDasharray="10 8"
-            opacity={0.5}
-          />
+        <option value="top">{t('choreo.stage_view_top')}</option>
+        <option value="3d">{t('choreo.stage_view_3d')}</option>
+        {doc.fighters.map(f => (
+          <option key={f.id} value={String(f.id)}>
+            {t('choreo.stage_view_eyes', { fighter: f.id })}
+          </option>
         ))}
-        {poses.map((pose, i) => (
-          <Figure key={pose.fighterId} pose={pose} color={COLORS[i % COLORS.length]} />
-        ))}
-        {poses.map(
-          pose =>
-            pose.contact && (
-              <circle
-                key={`contact-${pose.fighterId}`}
-                className="choreo-contact"
-                cx={pose.contact.x}
-                cy={-pose.contact.y}
-                r={14}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={5}
-              >
-                <title>{t('choreo.stage_contact')}</title>
-              </circle>
-            )
-        )}
-      </svg>
+      </select>
+      {view !== 'top' && (
+        <ChoreographyStage3d
+          poses={poses}
+          stage={stage}
+          colors={COLORS}
+          eyesOf={view === '3d' ? undefined : Number(view)}
+        />
+      )}
+      {view === 'top' && (
+        <svg
+          viewBox={`${-w / 2 - 20} ${-d / 2 - 20} ${w + 40} ${d + 40}`}
+          className="choreo-stage"
+          role="img"
+          aria-label={t('choreo.stage_title')}
+        >
+          <rect x={-w / 2} y={-d / 2} width={w} height={d} fill="none" stroke="currentColor" />
+          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={10}>
+            <title>{t('choreo.stage_audience')}</title>
+          </line>
+          {trails.map((points, i) => (
+            <polyline
+              key={doc.fighters[i].id}
+              points={points}
+              fill="none"
+              stroke={COLORS[i % COLORS.length]}
+              strokeWidth={3}
+              strokeDasharray="10 8"
+              opacity={0.5}
+            />
+          ))}
+          {poses.map((pose, i) => (
+            <Figure key={pose.fighterId} pose={pose} color={COLORS[i % COLORS.length]} />
+          ))}
+          {poses.map(
+            pose =>
+              pose.contact && (
+                <circle
+                  key={`contact-${pose.fighterId}`}
+                  className="choreo-contact"
+                  cx={pose.contact.x}
+                  cy={-pose.contact.y}
+                  r={14}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={5}
+                >
+                  <title>{t('choreo.stage_contact')}</title>
+                </circle>
+              )
+          )}
+        </svg>
+      )}
       <div className="club-row">
         <Button
           icon={playing ? <Pause size={15} /> : <Play size={15} />}

@@ -6053,6 +6053,13 @@
     "failed": "Anulación rechazada: {{message}}"
   },
   "choreo": {
+    "stage_view": "Vista",
+    "stage_view_top": "Cenital",
+    "stage_view_3d": "3D",
+    "stage_view_eyes": "Mi parte: combatiente {{fighter}}",
+    "stage_rotate": "Rotación",
+    "stage_tilt": "Inclinación",
+    "stage_zoom": "Distancia",
     "stage_contact": "Contacto",
     "stage_out_of_measure": "fuera de distancia",
     "stage_zone_unconfirmed": "ubicación de la zona no confirmada",

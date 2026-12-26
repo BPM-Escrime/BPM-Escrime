@@ -1,0 +1,48 @@
+/** Projection en perspective et « ma partie » (docs/adr/0123, lot 4) */
+import { describe, expect, it } from 'vitest';
+import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
+import { eyeCamera, orbitCamera, projectScene, type Shape } from './camera';
+import { DEFAULT_STAGE, sceneAt } from './scene';
+
+const base = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
+const doc = {
+  ...base,
+  sequences: [{ ...base.sequences[0], actions: [{ moves: [emptyMove(1)] }] }],
+};
+const poses = sceneAt(doc, 0);
+const heads = (shapes: Shape[]) =>
+  shapes.flatMap(s => (s.kind === 'disc' && s.part === 'head' ? [s] : []));
+
+describe('projection', () => {
+  it('vue de face : le combattant 1 à gauche, la tête au-dessus des pieds, triés par profondeur', () => {
+    const shapes = projectScene(poses, DEFAULT_STAGE, orbitCamera(0, 15, 700));
+    const [a, b] = [1, 2].map(id => heads(shapes).find(h => h.fighterId === id)!);
+    expect(a.at.x).toBeLessThan(0);
+    expect(b.at.x).toBeGreaterThan(0);
+    const foot = shapes.find(s => s.kind === 'disc' && s.part === 'foot' && s.fighterId === 1);
+    expect(foot?.kind === 'disc' && foot.at.y > a.at.y).toBe(true);
+    const depths = shapes.map(s => s.depth);
+    expect(depths).toEqual([...depths].sort((x, y) => y - x));
+  });
+
+  it('tourner la caméra de 180° inverse la gauche et la droite ; loin = petit', () => {
+    const back = heads(projectScene(poses, DEFAULT_STAGE, orbitCamera(180, 15, 700)));
+    expect(back.find(h => h.fighterId === 1)!.at.x).toBeGreaterThan(0);
+    const near = heads(projectScene(poses, DEFAULT_STAGE, orbitCamera(0, 15, 500)));
+    const far = heads(projectScene(poses, DEFAULT_STAGE, orbitCamera(0, 15, 1500)));
+    expect(far[0].radius).toBeLessThan(near[0].radius);
+  });
+
+  it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {
+    for (const [me, other] of [
+      [0, 2],
+      [1, 1],
+    ]) {
+      const shapes = projectScene(poses, DEFAULT_STAGE, eyeCamera(poses[me]), poses[me].fighterId);
+      const seen = heads(shapes);
+      expect(seen.map(h => h.fighterId)).toEqual([other]);
+      expect(Math.abs(seen[0].at.x)).toBeLessThan(30);
+      expect(shapes.every(s => s.depth > 0)).toBe(true);
+    }
+  });
+});
