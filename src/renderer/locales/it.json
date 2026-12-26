@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Molto basso",
     "gesture_stance_narrow": "Stretti",
     "gesture_stance_guard": "In guardia",
-    "gesture_stance_wide": "Larghi"
+    "gesture_stance_wide": "Larghi",
+    "beat": "Battere il tempo",
+    "beat_tap": "Battere (spazio) · azione {{n}} / {{total}}",
+    "beat_hint": "Un colpo per partire, poi uno alla fine di ogni azione.",
+    "beat_keep": "Tieni le durate battute"
   }
 }

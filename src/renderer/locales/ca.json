@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Molt baix",
     "gesture_stance_narrow": "Junts",
     "gesture_stance_guard": "En guàrdia",
-    "gesture_stance_wide": "Oberts"
+    "gesture_stance_wide": "Oberts",
+    "beat": "Marcar el compàs",
+    "beat_tap": "Picar (espai) · acció {{n}} / {{total}}",
+    "beat_hint": "Un cop per començar, després un al final de cada acció.",
+    "beat_keep": "Conservar les durades marcades"
   }
 }

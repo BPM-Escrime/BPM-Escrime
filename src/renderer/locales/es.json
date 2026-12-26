@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Muy bajo",
     "gesture_stance_narrow": "Juntos",
     "gesture_stance_guard": "En guardia",
-    "gesture_stance_wide": "Separados"
+    "gesture_stance_wide": "Separados",
+    "beat": "Marcar el compás",
+    "beat_tap": "Pulsar (espacio) · acción {{n}} / {{total}}",
+    "beat_hint": "Una pulsación para empezar, luego al final de cada acción.",
+    "beat_keep": "Conservar las duraciones marcadas"
   }
 }

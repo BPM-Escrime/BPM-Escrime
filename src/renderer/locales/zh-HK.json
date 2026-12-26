@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "極低",
     "gesture_stance_narrow": "併攏",
     "gesture_stance_guard": "戒備姿勢",
-    "gesture_stance_wide": "寬闊"
+    "gesture_stance_wide": "寬闊",
+    "beat": "打拍子",
+    "beat_tap": "按下（空白鍵）· 動作 {{n}} / {{total}}",
+    "beat_hint": "先按一下開始，之後每個動作結束時按一下。",
+    "beat_keep": "保留已打的時長"
   }
 }

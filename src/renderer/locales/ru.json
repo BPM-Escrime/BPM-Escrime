@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Очень низко",
     "gesture_stance_narrow": "Узко",
     "gesture_stance_guard": "В стойке",
-    "gesture_stance_wide": "Широко"
+    "gesture_stance_wide": "Широко",
+    "beat": "Отбивать такт",
+    "beat_tap": "Нажать (пробел) · действие {{n}} / {{total}}",
+    "beat_hint": "Одно нажатие для старта, затем в конце каждого действия.",
+    "beat_keep": "Сохранить отбитые длительности"
   }
 }

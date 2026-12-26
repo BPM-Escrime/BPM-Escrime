@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Très bas",
     "gesture_stance_narrow": "Serrés",
     "gesture_stance_guard": "En garde",
-    "gesture_stance_wide": "Larges"
+    "gesture_stance_wide": "Larges",
+    "beat": "Battre la mesure",
+    "beat_tap": "Frapper (espace) · action {{n}} / {{total}}",
+    "beat_hint": "Première frappe pour partir, puis une à la fin de chaque action.",
+    "beat_keep": "Garder les durées battues"
   }
 }
