@@ -21,6 +21,7 @@ import { ToggleChip, ToggleChipGroup } from '../common/ToggleChip';
 import { FencerPhoto } from '../FencerPhoto';
 import type { ClubWeaponCode } from '../../../shared/utils/clubWeapon';
 import { CLUB_WEAPON_CHOICES, clubWeaponLabel } from './ClubWeaponSelect';
+import { clubErrorText } from './clubErrorText';
 import { localToday } from '../../../shared/utils/birthDate';
 import { dateFormatLang, useDateFormat } from '../../services/dateFormat';
 
@@ -84,7 +85,7 @@ export const ClubMemberEditModal: React.FC<ClubMemberEditModalProps> = ({
       else if (onCreate) await onCreate(data);
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(clubErrorText(e, t));
     } finally {
       setSaving(false);
     }

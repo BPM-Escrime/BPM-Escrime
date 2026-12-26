@@ -5,6 +5,7 @@
  * Tablettes, synchro et sauvegardes : clubStation.ts (ports du CommandContext).
  * Licensed under GPL-3.0
  */
+import { fencersWithLicense, normalizeLicense } from '../../../shared/domain/fencers/memberCheckIn';
 import type { z } from 'zod';
 import type { clubOperations } from '../../../shared/api/contractClub';
 import type { DatabaseManager } from '../../../database';
@@ -23,7 +24,7 @@ import {
 import { inAgeRange, memberAgeCategory } from '../../../shared/utils/clubAge';
 import { sessionCoversWeapon } from '../../../shared/utils/clubWeapon';
 import { buildMemberTimeline } from '../../../shared/domain/club/memberTimeline';
-import type { CommandContext } from './context';
+import { CommandError, type CommandContext } from './context';
 import { refusing, refusingAsync } from './refusal';
 
 type Ops = typeof clubOperations;
@@ -89,6 +90,27 @@ export const refuseAsync = <T>(fn: () => Promise<T>): Promise<T> =>
   refusingAsync('club_refused', fn);
 
 const repo = (ctx: CommandContext) => ctx.db.club;
+
+/** Licence enregistrée normalisée (docs/adr/0051) ; chaîne vide : effacée, comme avant */
+const withNormalizedLicense = <D extends { license?: string | null }>(details: D): D =>
+  typeof details.license === 'string'
+    ? { ...details, license: normalizeLicense(details.license) ?? '' }
+    : details;
+
+/** Refus d'une licence déjà portée par un autre membre actif du club (docs/adr/0051) */
+function assertLicenseFree(
+  ctx: CommandContext,
+  clubId: string,
+  license: string | null | undefined,
+  memberId?: string
+): void {
+  const others = repo(ctx)
+    .listMembers(clubId)
+    .filter(m => m.id !== memberId);
+  if (fencersWithLicense(others, license).length > 0) {
+    throw new CommandError('license_duplicate', 'Licence déjà portée par un autre membre actif');
+  }
+}
 const inv = (ctx: CommandContext) => ctx.db.clubInventory;
 const exerciseRepo = (ctx: CommandContext) => ctx.db.clubExercises;
 
@@ -184,10 +206,23 @@ export const clubHandlers: { [N in DbOps]: ClubHandler<N> } = {
   // ── Membres ──
   listClubMembers: (ctx, { clubId, includeInactive }) =>
     refuse(() => repo(ctx).listMembers(clubId, includeInactive === true)),
-  registerClubMember: (ctx, { clubId, details }) =>
-    refuse(() => repo(ctx).createMember(clubId, details)),
-  updateClubMemberDetails: (ctx, { memberId, details }) =>
-    refuse(() => repo(ctx).updateMember(memberId, details)),
+  registerClubMember: (ctx, { clubId, details }) => {
+    const data = withNormalizedLicense(details);
+    if (data.active !== false) assertLicenseFree(ctx, clubId, data.license);
+    return refuse(() => repo(ctx).createMember(clubId, data));
+  },
+  updateClubMemberDetails: (ctx, { memberId, details }) => {
+    const data = withNormalizedLicense(details);
+    const member = refuse(() => repo(ctx).getMember(memberId));
+    if (member && (data.active ?? member.active)) {
+      const license = data.license ?? member.license;
+      // Doublon déjà en base : la fiche reste modifiable tant que la licence ne change pas
+      const changed =
+        normalizeLicense(license) !== normalizeLicense(member.license) || !member.active;
+      if (changed) assertLicenseFree(ctx, member.clubId, license, memberId);
+    }
+    return refuse(() => repo(ctx).updateMember(memberId, data));
+  },
   removeClubMember: (ctx, { memberId }) => refuse(() => repo(ctx).deleteMember(memberId)),
   importClubMembers: (ctx, { clubId, members }) =>
     refuse(() => repo(ctx).importMembers(clubId, members)),

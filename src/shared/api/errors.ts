@@ -174,6 +174,7 @@ export const ERRORS = {
   no_referees: e('rule', 'Aucun arbitre disponible'),
   not_enough_fencers: e('rule', 'Pas assez de tireurs'),
   not_enough_qualifiers: e('rule', 'Pas assez de qualifiés'),
+  license_duplicate: e('conflict', 'Licence déjà portée par un autre membre actif du club'),
   member_license_missing: e(
     'rule',
     'Membre du club sans licence : carte inutilisable en compétition'

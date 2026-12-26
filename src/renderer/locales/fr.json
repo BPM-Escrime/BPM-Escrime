@@ -5395,6 +5395,7 @@
     "login_taken": "Identifiant déjà pris",
     "weak_password": "Mot de passe trop court : 8 caractères minimum",
     "member_card_unknown": "Carte inconnue ou membre archivé",
+    "license_duplicate": "Licence déjà portée par un autre membre actif du club",
     "member_license_missing": "Licence absente de la fiche du membre",
     "fencer_not_found": "Tireur non inscrit à cette épreuve",
     "license_ambiguous": "Plusieurs tireurs portent cette licence",

@@ -33,16 +33,16 @@ avec un simple navigateur.
 3. **Démarrer**, puis saisir les touches (**+1 / +3 / +5**) et les cartons (**B J R N** ou **P**).
 4. **Terminer**, puis **Confirmer**. Match suivant.
 
-| Geste               | Effet                                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Tap +1/+3/+5        | Ajoute des points                                                                                    |
-| Appui long +1/+3/+5 | Retire des points                                                                                    |
+| Geste               | Effet                                                                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tap +1/+3/+5        | Ajoute des points                                                                                                                                        |
+| Appui long +1/+3/+5 | Retire des points                                                                                                                                        |
 | Appui long carton   | Option « L'arbitre peut corriger un carton » : annule le dernier carton après confirmation. Sinon, Directoire technique au poste (entraînement : retire) |
-| Tap chrono          | Pause / reprise                                                                                      |
-| Appui long chrono   | Remise à zéro                                                                                        |
-| Annuler             | Annule la dernière action (jusqu'à 10)                                                               |
-| ⇄                   | Inverse rouge/vert                                                                                   |
-| 📣                  | Appel DT (appui long = annuler)                                                                      |
+| Tap chrono          | Pause / reprise                                                                                                                                          |
+| Appui long chrono   | Remise à zéro                                                                                                                                            |
+| Annuler             | Annule la dernière action (jusqu'à 10)                                                                                                                   |
+| ⇄                   | Inverse rouge/vert                                                                                                                                       |
+| 📣                  | Appel DT (appui long = annuler)                                                                                                                          |
 
 ![Tablette d'arbitre pendant un match](screenshots/27-tablette-arbitre.png)
 
@@ -114,7 +114,7 @@ ses résultats.
 | `/equipe{N}`, `/equipe{N}/arbitre` | Sabre Laser équipe (format arène)                                                                                     | arbitre : mot de passe                    |
 | `/kiosk`                           | Affichage public (tableau, poules, classement), configurable                                                          | libre                                     |
 | `/poule-ocr`                       | Saisie d'une feuille de poule par photo (reconnaissance de texte)                                                     | avec mot de passe                         |
-| `/appel`                           | Pointage tireurs/arbitres                                                                                             | mot de passe d'appel obligatoire          |
+| `/appel`                           | Pointage tireurs/arbitres ; carte de membre du club (caméra en HTTPS, ou code saisi)                                  | mot de passe d'appel obligatoire          |
 | `/formateur`                       | Commentaires des formateurs sur les arbitres                                                                          | mot de passe formateur (option à activer) |
 | `/inscription`                     | Pré-inscription tireur                                                                                                | selon ouverture                           |
 | `/competition/:id/results`         | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre                                     |

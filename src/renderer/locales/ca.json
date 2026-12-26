@@ -5395,6 +5395,7 @@
     "login_taken": "Usuari ja en ús",
     "weak_password": "Contrasenya massa curta: mínim 8 caràcters",
     "member_card_unknown": "Carnet desconegut o soci arxivat",
+    "license_duplicate": "Un altre soci actiu del club ja té aquesta llicència",
     "member_license_missing": "Falta la llicència a la fitxa del soci",
     "fencer_not_found": "Tirador no inscrit a aquesta prova",
     "license_ambiguous": "Diversos tiradors tenen aquesta llicència",

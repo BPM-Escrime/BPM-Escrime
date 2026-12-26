@@ -162,6 +162,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `no_referees` | rule | Aucun arbitre disponible |
 | `not_enough_fencers` | rule | Pas assez de tireurs |
 | `not_enough_qualifiers` | rule | Pas assez de qualifiés |
+| `license_duplicate` | conflict | Licence déjà portée par un autre membre actif du club |
 | `member_license_missing` | rule | Membre du club sans licence : carte inutilisable en compétition |
 | `fencer_already_in_pool` | rule | Tireur déjà dans une poule |
 | `tableau_complete` | rule | Tableau terminé |

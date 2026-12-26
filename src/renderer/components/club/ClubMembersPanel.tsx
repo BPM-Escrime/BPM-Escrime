@@ -56,6 +56,7 @@ import {
   saveMemberColumns,
   type MemberColumn,
 } from './memberColumns';
+import { clubErrorText } from './clubErrorText';
 import { EmptyState } from '../common/EmptyState';
 import { ToggleChip } from '../common/ToggleChip';
 import { useConfirm } from '../ConfirmDialog';
@@ -133,7 +134,8 @@ export const ClubMembersPanel: React.FC<ClubMembersPanelProps> = ({
       await fn();
       await load();
     } catch (e) {
-      showToast(errText(e), 'error');
+      // Désarchivage compris : refus `license_duplicate` traduit
+      showToast(clubErrorText(e, t), 'error');
     }
   };
 

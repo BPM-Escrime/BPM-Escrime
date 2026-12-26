@@ -190,3 +190,72 @@ describe('pointage autonome /api/competitions/:id/self-checkin (#1858)', () => {
     expect(updateFencer).not.toHaveBeenCalled();
   });
 });
+
+describe('POST /api/checkin/card (#2383, ADR-0051)', () => {
+  function setupCard(license: string | null = 'ab 12', denied: unknown = null) {
+    const handlers: Record<string, (req: any, res: any) => unknown> = {};
+    const updateFencer = vi.fn();
+    const fencer = { id: 'f1', ref: 1, lastName: 'DUPONT', firstName: 'Léa', license: 'AB12' };
+    const ctx: any = {
+      app: {
+        get: vi.fn(),
+        post: (path: string, h: any) => {
+          handlers[path] = h;
+        },
+        put: vi.fn(),
+        delete: vi.fn(),
+      },
+      session: { competitionId: 'c1' },
+      checkinGuard: () => denied,
+      db: {
+        getCompetition: (id: string) => (id === 'c1' ? { id } : null),
+        getFencersByCompetition: () => [{ ...fencer, status: 'N' }],
+        transaction: <T>(fn: () => T) => fn(),
+        updateFencer,
+        club: {
+          findMemberByCardCode: (code: string) =>
+            code === '0123456789' ? { firstName: 'Léa', lastName: 'DUPONT', license } : null,
+        },
+      },
+    };
+    registerRegistrationRoutes(ctx);
+    const call = (card: unknown) => {
+      const res: any = { statusCode: 200 };
+      res.status = (c: number) => ((res.statusCode = c), res);
+      res.json = (b: unknown) => ((res.body = b), res);
+      handlers['/api/checkin/card']({ body: { card }, headers: {} }, res);
+      return res;
+    };
+    return { call, updateFencer };
+  }
+
+  it('QR lu : tireur de même licence pointé présent', () => {
+    const { call, updateFencer } = setupCard();
+    expect(call('BPC1:M:0123456789').body).toEqual({
+      success: true,
+      lastName: 'DUPONT',
+      firstName: 'Léa',
+      alreadyPresent: false,
+    });
+    expect(updateFencer).toHaveBeenCalledWith('f1', { status: 'P' });
+  });
+
+  it('carte inconnue, licence absente, saisie invalide : code du catalogue, rien d’écrit', () => {
+    const unknown = setupCard();
+    expect(unknown.call('FFFFFFFFFF')).toMatchObject({
+      statusCode: 404,
+      body: { error: 'member_card_unknown' },
+    });
+    expect(unknown.call(42).statusCode).toBe(400);
+    expect(setupCard(null).call('0123456789')).toMatchObject({
+      statusCode: 422,
+      body: { error: 'member_license_missing' },
+    });
+    expect(unknown.updateFencer).not.toHaveBeenCalled();
+  });
+
+  it('sans session d’appel : refusé par la garde', () => {
+    const { call } = setupCard('AB12', { status: 401, body: { error: 'unauthorized' } });
+    expect(call('0123456789').statusCode).toBe(401);
+  });
+});

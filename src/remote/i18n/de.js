@@ -21,6 +21,15 @@
   'checkin.present': '✓ Anwesend',
   'checkin.absent': 'Abwesend',
   'checkin.empty': 'Keine Ergebnisse',
+  'checkin.scan': 'Karte scannen',
+  'checkin.scan_stop': 'Kamera anhalten',
+  'checkin.card_code': 'Kartencode',
+  'checkin.card_ok': '{{name}} als anwesend erfasst',
+  'checkin.card_already': '{{name}} war bereits anwesend',
+  'error.member_card_unknown': 'Unbekannte Mitgliedskarte',
+  'error.member_license_missing': 'Keine Lizenz im Vereinseintrag',
+  'error.license_ambiguous': 'Mehrere Fechter haben diese Lizenz',
+  'error.fencer_status_locked': 'Fechter zurückgezogen, ausgeschlossen oder nicht angetreten',
   'checkin.closed':
     'Die Anwesenheitskontrolle ist geschlossen (Turnier gestartet oder Server gestoppt).',
   'checkin.not_configured':
