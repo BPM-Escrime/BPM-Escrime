@@ -278,6 +278,10 @@ d('bibliothèque', () => {
       terms,
       revision: 1,
     });
+    // Même table que celle des clubs, sous une clé vide (ADR-0027 § 3)
+    const raw = db as unknown as { db: { prepare(sql: string): { all(): unknown[] } } };
+    const rows = raw.db.prepare('SELECT club_id FROM choreography_vocabularies').all();
+    expect(rows).toEqual([expect.objectContaining({ club_id: '' })]);
     const merged = await op('importChoreographyVocabulary', {
       clubId: null,
       content: b64('Main;Deplacement;Zone\n;Appel;\n'),
