@@ -116,3 +116,26 @@ export function shifted<T>(list: readonly T[], index: number, delta: -1 | 1): T[
   [out[index], out[to]] = [out[to], out[index]];
   return out;
 }
+
+const MAX_BEAT_MS = 3_600_000;
+
+/**
+ * Durées battues à la répétition (docs/adr/0123) : `marks` sont les instants des frappes, la
+ * première ouvre la première action, chaque suivante ferme une action. Les actions non battues
+ * gardent leur durée.
+ */
+export function beatDurations(doc: Choreography, marks: readonly number[]): Choreography {
+  let index = 0;
+  return {
+    ...doc,
+    sequences: doc.sequences.map(sequence => ({
+      ...sequence,
+      actions: sequence.actions.map(action => {
+        const i = index++;
+        if (i + 1 >= marks.length) return action;
+        const durationMs = Math.min(MAX_BEAT_MS, Math.max(0, Math.round(marks[i + 1] - marks[i])));
+        return { ...action, durationMs };
+      }),
+    })),
+  };
+}

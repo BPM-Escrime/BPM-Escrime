@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Izel-kenañ",
     "gesture_stance_narrow": "Stok",
     "gesture_stance_guard": "E gward",
-    "gesture_stance_wide": "Ledan"
+    "gesture_stance_wide": "Ledan",
+    "beat": "Skeiñ ar mentad",
+    "beat_tap": "Skeiñ (espacenn) · ober {{n}} / {{total}}",
+    "beat_hint": "Ur stok evit kregiñ, ha neuze unan e fin pep ober.",
+    "beat_keep": "Mirout ar padelezhioù skoet"
   }
 }

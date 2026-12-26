@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Very low",
     "gesture_stance_narrow": "Close",
     "gesture_stance_guard": "Guard",
-    "gesture_stance_wide": "Wide"
+    "gesture_stance_wide": "Wide",
+    "beat": "Tap the tempo",
+    "beat_tap": "Tap (space) · action {{n}} / {{total}}",
+    "beat_hint": "Tap once to start, then at the end of each action.",
+    "beat_keep": "Keep the tapped durations"
   }
 }

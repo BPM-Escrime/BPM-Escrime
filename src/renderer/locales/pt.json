@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Muito baixo",
     "gesture_stance_narrow": "Juntos",
     "gesture_stance_guard": "Em guarda",
-    "gesture_stance_wide": "Afastados"
+    "gesture_stance_wide": "Afastados",
+    "beat": "Marcar o compasso",
+    "beat_tap": "Bater (espaço) · ação {{n}} / {{total}}",
+    "beat_hint": "Um toque para começar, depois no fim de cada ação.",
+    "beat_keep": "Guardar as durações marcadas"
   }
 }

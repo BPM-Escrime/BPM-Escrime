@@ -6216,6 +6216,10 @@
     "gesture_level_deep": "Sehr tief",
     "gesture_stance_narrow": "Eng",
     "gesture_stance_guard": "Fechtstellung",
-    "gesture_stance_wide": "Weit"
+    "gesture_stance_wide": "Weit",
+    "beat": "Takt schlagen",
+    "beat_tap": "Schlagen (Leertaste) · Aktion {{n}} / {{total}}",
+    "beat_hint": "Einmal zum Start, dann am Ende jeder Aktion.",
+    "beat_keep": "Geschlagene Dauern übernehmen"
   }
 }
