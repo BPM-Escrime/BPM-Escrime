@@ -389,8 +389,14 @@
           $('scan-toggle').textContent = window.T('checkin.scan');
         }
 
-        async function sendCard(card) {
-          if (sending || !card) return;
+        async function sendCard(text) {
+          if (sending || !text) return;
+          // Seul le code de la carte circule (docs/adr/0051) : un autre QR n'est pas envoyé
+          const card = window.BPRefereeClubCards.parseCard(text);
+          if (!card) {
+            $('card-result').textContent = window.T('error.member_card_unknown');
+            return;
+          }
           sending = true;
           try {
             const res = await fetch('/api/checkin/card', {
