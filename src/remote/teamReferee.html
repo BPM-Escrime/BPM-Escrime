@@ -370,7 +370,7 @@
           container.appendChild(minus);
         }
 
-        // Appui long : annuler le dernier carton (réglage de la saisie distante, ADR-0028 § 1)
+        // Appui long : annuler le dernier carton (réglage du poste, Sabre Laser, ADR-0028 § 1)
         let cancelTarget = null;
         let pressTimer = null;
         let pressFired = false;
@@ -587,11 +587,11 @@
             winner ? tk('team.passivity_black_winner', { team: winner }) : '',
           ].filter(Boolean).join(' ');
         }
-        cardButton(document.getElementById('passivity-btn'), { kind: 'passivity' }, () => {
+        document.getElementById('passivity-btn').onclick = () => {
           if (locked('referee.cyrano_master_card_lock')) return;
           passivityAsk = null;
           socket.emit('team_passivity_card', { arenaId });
-        });
+        };
         document.getElementById('passivity-confirm-cancel').onclick = () => {
           passivityAsk = null;
           render();

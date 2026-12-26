@@ -68,9 +68,10 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    […] (`cardCorrection`) », toutes armes)_. En épée, fleuret et sabre, la tablette n'annule
    pas. Il n'y a pas de carton P en Sabre Laser (ADR-0028). Activé, un appui long sur un bouton de
    carton de la tablette, confirmé, annule le **dernier** carton du tireur par `cancelMatchCard`
-   (`source: 'tablet'`), match non terminé seulement. Carton P : les deux cartons P de la paire
-   sont annulés. La tablette retire les points que le carton avait donnés, après l'accord du
-   serveur. Restent au Directoire technique : match terminé, carton plus ancien, autres armes. Le carton noir
+   (`source: 'tablet'`), match non terminé seulement. Un carton P ne s'annule pas à la tablette
+   _(amendé le 2026-12-26, remplace « Carton P : les deux cartons P de la paire sont annulés »)_. La tablette retire les points que le carton avait donnés, après l'accord du
+   serveur. Restent au Directoire technique : match terminé, carton plus ancien, carton P, autres armes
+   _(amendé le 2026-12-26, ajout « carton P, autres armes »)_. Le carton noir
    n'est pas concerné par ce geste : son annulation est inchangée (`reinstateFencer`,
    [ADR-0016](0016-retrait-reintegration-tireur.md), y compris depuis la liste des cartons noirs
    de la tablette en poule, sans le réglage). Appareil de piste maître : annulation refusée sur la tablette, comme le

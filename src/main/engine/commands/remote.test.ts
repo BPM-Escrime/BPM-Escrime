@@ -228,8 +228,6 @@ describe('cycle de vie du serveur', () => {
 describe('session et pistes', () => {
   beforeEach(() => running.add('c1'));
 
-  it('correction d’un carton : le réglage arrive au serveur (ADR-0104 § 8)', async () => {});
-
   it('session : démarrage, lecture, nombre de pistes, arrêt', async () => {
     await invoke(ctx, 'startRemoteSession', {
       competitionId: 'c1',

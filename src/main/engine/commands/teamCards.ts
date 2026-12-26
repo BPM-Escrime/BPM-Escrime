@@ -496,9 +496,8 @@ export function cancelTeamCard(
       'Noir P : la rencontre est décidée ; le résultat se corrige d’abord (Directoire technique)'
     );
   }
-  const held = passivity
-    ? passivities.map(c => ({ id: c.id, holder: 'p', black: c.type === 'black' }))
-    : teamCards.map(c => ({ id: c.id, holder: c.teamId, black: c.type === 'black' }));
+  // Un carton P n'est pas dans la liste : la tablette ne l'annule pas (ADR-0028 § 1)
+  const held = teamCards.map(c => ({ id: c.id, holder: c.teamId, black: c.type === 'black' }));
   assertTabletCancel(ctx, m.status, held, input.cardId);
   const out = { matchId: m.id, cardId: input.cardId };
   if (input.dryRun) return { dryRun: true, ...out };

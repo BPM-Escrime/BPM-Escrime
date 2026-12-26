@@ -256,7 +256,7 @@ describe('tablette équipe — démo et inactivité (ADR-0101)', () => {
       const { dom, handlers, emitted } = loaded;
       const doc = dom.window.document;
       handlers.team_arena_state({ ...state(null), passivityEnabled: true, cardCorrection });
-      const button = doc.getElementById('passivity-btn') as HTMLButtonElement;
+      const button = doc.querySelector('.card-btn') as HTMLButtonElement;
       button.dispatchEvent(new dom.window.Event('pointerdown'));
       await new Promise(resolve => setTimeout(resolve, 900));
       const box = doc.getElementById('card-cancel') as HTMLElement;
@@ -268,7 +268,7 @@ describe('tablette équipe — démo et inactivité (ADR-0101)', () => {
     it('appui long puis confirmation : annulation demandée', async () => {
       expect(await press(true, 'card-cancel-yes')).toEqual({
         asked: true,
-        sent: [['team_card_cancel', { arenaId: '1', target: { kind: 'passivity' } }]],
+        sent: [['team_card_cancel', { arenaId: '1', target: { kind: 'team', teamId: 'tA' } }]],
       });
     });
 

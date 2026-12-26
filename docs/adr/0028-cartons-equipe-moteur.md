@@ -194,8 +194,10 @@ technique sur réclamation ou d'office (t.164, t.172) »)_. _(Amendé le 2026-12
 « L'arbitre peut corriger un carton » ([ADR-0104](0104-cartons-individuels-moteur.md) § 8,
 réglage du poste, désactivé par défaut), en épreuve de **Sabre Laser seulement** _(amendé le
 2026-12-26, ajout)_, la tablette annule aussi, après un appui long confirmé, le **dernier**
-carton de l'équipe (cartons E), du tireur en piste (relais) ou de la rencontre (cartons P),
-rencontre non terminée. Jamais un carton noir (E, individuel ou P). L'appareil de piste
+carton de l'équipe (cartons E) ou du tireur en piste (relais), rencontre non terminée. Jamais un
+carton noir (E ou individuel), ni un carton P : il n'y en a pas en Sabre Laser _(amendé le
+2026-12-26, remplace « ou de la rencontre (cartons P) » et « Jamais un carton noir (E,
+individuel ou P) »)_. L'appareil de piste
 n'annule pas. Le noir individuel ne s'annule pas ainsi (§ 4).
 
 ### 2. La règle dans le domaine, pure

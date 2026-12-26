@@ -521,15 +521,11 @@ export function handleArenaControl(
       const matchId = arena.currentMatch?.id;
       if (ctx.isTrainingMode || !competitionId || !matchId) break;
       if (data.side !== 'A' && data.side !== 'B') break;
-      const passivity = data.passivity === true;
       const allowed = ctx.sessionCardCorrection && !cardLock && arena.status !== 'finished';
       socket.emit(`arena:${data.arenaId}:card_cancelled`, {
         matchId,
         side: data.side,
-        passivity,
-        card: allowed
-          ? cancelLastArenaCard(ctx.db, { competitionId, matchId }, data.side, passivity)
-          : null,
+        card: allowed ? cancelLastArenaCard(ctx.db, { competitionId, matchId }, data.side) : null,
       });
       break;
     }

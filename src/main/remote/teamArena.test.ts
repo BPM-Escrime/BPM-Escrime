@@ -52,7 +52,7 @@ vi.mock('better-sqlite3-multiple-ciphers', async () => ({
 }));
 
 import { RemoteScoreServer } from '../remoteScoreServer';
-import { FencerStatus } from '../../shared/types';
+import { FencerStatus, type Weapon } from '../../shared/types';
 import { hasNodeSqlite } from '../../database/testing/nodeSqliteDatabase';
 import { invokeCommandSync } from '../engine/api/engine';
 import { getPublicTeamArenaState } from './teamArena';
@@ -484,42 +484,57 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     (remote as unknown as { sessionWeapon: string }).sessionWeapon = weapon;
   };
 
-  it('team_card_cancel : refusé réglage coupé ; activé, le dernier carton (ADR-0028 § 1)', async () => {
-    const { handlers, errors } = await setup();
-    handlers.team_passivity_card({ arenaId: '1' });
-    const types = () => fx.db.teams.getPassivityCards(fx.matchId).map(c => c.type);
-    const cancel = () => handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
+  // Sabre Laser en arène : calendrier figé pour 8 équipes
+  const laser = () =>
+    setup(undefined, {
+      weapon: 'L' as Weapon,
+      settings: { teamFormat: 'laser-arena' },
+      teams: Array.from({ length: 8 }, (_, i) => ({
+        name: `Club ${i + 1}`,
+        fencers: ['A', 'B', 'C'].map(x => ({ lastName: `${x}${i}`, firstName: 'Jo' })),
+      })),
+    });
+  const teamCards = () => fx.db.teams.getTeamMatchCards(fx.matchId).length;
+
+  it('team_card_cancel : réglage coupé ou autre arme, refusé ; Sabre Laser, carton E (§ 1)', async () => {
+    const { handlers, errors } = await laser();
+    handlers.team_card({ arenaId: '1', teamId: fx.teamAId, type: 'yellow' });
+    expect(teamCards()).toBe(1);
+    const cancel = () =>
+      handlers.team_card_cancel({ arenaId: '1', target: { kind: 'team', teamId: fx.teamAId } });
+    (remote as unknown as { sessionWeapon: string }).sessionWeapon = 'L';
     cancel();
-    expect(types()).toEqual(['red']);
-    // Réglage coché mais autre arme : rien (ADR-0104 § 8, Sabre Laser seulement)
-    allowCorrection('E');
-    cancel();
-    expect(types()).toEqual(['red']);
+    expect(teamCards()).toBe(1);
+    for (const weapon of ['E', 'F', 'S']) {
+      allowCorrection(weapon);
+      cancel();
+      expect(teamCards()).toBe(1);
+    }
     allowCorrection();
     cancel();
     expect(errors()).toEqual([]);
-    expect(types()).toEqual([]);
+    expect(teamCards()).toBe(0);
     expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
   });
 
   it('réglage actif : état diffusé, puis rediffusé après annulation (§ 8)', async () => {
-    const { handlers } = await setup();
+    const { handlers } = await laser();
     const io = (remote as unknown as { io: { emit: ReturnType<typeof vi.fn> } }).io;
     const states = () =>
       io.emit.mock.calls
         .filter(c => c[0] === 'team_arena_state')
-        .map(c => c[1] as { cardCorrection: boolean; passivityCards: unknown[] });
+        .map(c => c[1] as { cardCorrection: boolean; cards: unknown[] });
     const last = () => states()[states().length - 1];
     (remote as unknown as { session: unknown }).session = {
       competitionId: fx.competitionId,
       strips: [],
     };
     allowCorrection();
-    handlers.team_passivity_card({ arenaId: '1' });
+    handlers.team_card({ arenaId: '1', teamId: fx.teamAId, type: 'yellow' });
     expect(last()).toMatchObject({ cardCorrection: true });
-    expect(last().passivityCards).toHaveLength(1);
-    handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
-    expect(last().passivityCards).toEqual([]);
+    expect(last().cards).toHaveLength(1);
+    handlers.team_card_cancel({ arenaId: '1', target: { kind: 'team', teamId: fx.teamAId } });
+    expect(last().cards).toEqual([]);
   });
 
   it('team_card_cancel : tireur en piste du relais (ADR-0028 § 1)', async () => {
