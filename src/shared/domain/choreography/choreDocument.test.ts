@@ -89,6 +89,62 @@ describe('champs de scène (docs/adr/0123)', () => {
   });
 });
 
+describe('bornes et listes des champs de scène (docs/adr/0123)', () => {
+  const stage = { widthCm: 1, depthCm: 10_000, audience: 'front' };
+  const start = { xCm: -10_000, yCm: 10_000, facingDeg: 0 };
+  const weapons = { right: 'none', left: 'none' };
+  const valid = (s: object, p: object, w: object, durationMs: number): boolean => {
+    const base = doc();
+    return ChoreographySchema.safeParse({
+      ...base,
+      stage: s,
+      fighters: [{ ...base.fighters[0], start: p, weapons: w }],
+      sequences: [{ ...base.sequences[0], actions: [{ moves: [], durationMs }] }],
+    }).success;
+  };
+
+  it('accepte les bornes, les quatre côtés et les sept armes', () => {
+    expect(valid(stage, start, weapons, 0)).toBe(true);
+    expect(valid(stage, { ...start, facingDeg: 359 }, weapons, 3_600_000)).toBe(true);
+    for (const audience of ['front', 'back', 'left', 'right'])
+      expect(valid({ ...stage, audience }, start, weapons, 0)).toBe(true);
+    for (const w of ['none', 'saber', 'staffSaber', 'sword', 'dagger', 'staff', 'other'])
+      expect(valid(stage, start, { right: w, left: w }, 0)).toBe(true);
+  });
+
+  it('refuse hors bornes et les nombres non entiers', () => {
+    for (const s of [{ widthCm: 0 }, { depthCm: 10_001 }, { widthCm: 1.5 }])
+      expect(valid({ ...stage, ...s }, start, weapons, 0)).toBe(false);
+    for (const p of [{ xCm: 10_001 }, { yCm: 1.5 }, { facingDeg: -1 }, { facingDeg: 360 }])
+      expect(valid(stage, { ...start, ...p }, weapons, 0)).toBe(false);
+    for (const d of [-1, 1.5, 3_600_001]) expect(valid(stage, start, weapons, d)).toBe(false);
+  });
+
+  it('l’éditeur viickel ignore les nouvelles balises', () => {
+    const base = doc();
+    const at = { xCm: 0, yCm: 0, facingDeg: 90 };
+    const xml = writeChoreFile(
+      doc({
+        stage: { widthCm: 800, depthCm: 600, audience: 'back' },
+        fighters: [
+          { ...base.fighters[0], start: at, weapons: { right: 'saber', left: 'none' } },
+          base.fighters[1],
+        ],
+        sequences: [
+          {
+            ...base.sequences[0],
+            actions: [{ moves: [move(1, { position: at })], durationMs: 5 }],
+          },
+        ],
+      })
+    );
+    const plain = doc({
+      sequences: [{ ...base.sequences[0], actions: [{ moves: [move(1)] }] }],
+    });
+    expect(parseChoreFile(xml)).toEqual(parseChoreFile(writeChoreFile(plain)));
+  });
+});
+
 describe('writeChoreFile', () => {
   const xml = writeChoreFile(doc());
 
