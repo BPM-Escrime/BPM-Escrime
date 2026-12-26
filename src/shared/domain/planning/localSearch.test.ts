@@ -55,6 +55,17 @@ describe('recherche locale du planning (#2704)', () => {
     );
   });
 
+  it("n'aggrave pas un bloc déplacé déjà décalé au départ", () => {
+    const pinned = [{ id: 'b:pool:1', strips: [1], start: 8 * HOUR }];
+    const r = improvePlan({ ...input, pinned }, { seed: 2, iterations: 200 });
+    expect(r.initial[1]).toBe(HOUR);
+    expect(r.cost[1]).toBe(HOUR);
+    expect(r.plan.blocks.find(x => x.id === 'b:pool:1')).toMatchObject({
+      strips: [1],
+      start: 9 * HOUR,
+    });
+  });
+
   it('journée vide : plan vide', () => {
     expect(improvePlan({ events: [], strips: [] }, { seed: 1 }).plan.blocks).toEqual([]);
   });
