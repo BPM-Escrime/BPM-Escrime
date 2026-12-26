@@ -399,8 +399,8 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   if (strike && aimed && k > 0) {
     const s = body(placement, hands);
     const shoulder = strike.side === 'right' ? s.rightShoulder : s.leftShoulder;
-    // Une feinte (amplitude réduite) s'arrête en chemin
-    const goal = between(shoulder, aimed, Math.min(1, 0.4 + 0.6 * strike.gesture.params.amplitude));
+    // Une feinte s'arrête en chemin ; un geste réglé moins ample atteint quand même la zone
+    const goal = between(shoulder, aimed, strike.gesture.feint ? 0.7 : 1);
     const reach = distance(shoulder, goal) - length(strike.side);
     const arm = Math.max(15, Math.min(ARM.upper + ARM.lower, reach));
     blend(strike.side, toward(shoulder, goal, arm), goal);
@@ -426,7 +426,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   // La mesure se juge sur la pointe réellement posée au contact (orientation comprise)
   const tip = strike && held.find(b => b.hand === strike.side)?.tip;
   const outOfMeasure =
-    k > 0.99 && !!aimed && !!tip && strike!.gesture.params.amplitude >= 1
+    k > 0.99 && !!aimed && !!tip && !strike!.gesture.feint
       ? distance(tip, aimed) > MEASURE.tolerance
       : false;
   // Contact seulement si les deux lames se touchent vraiment

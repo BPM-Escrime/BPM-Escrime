@@ -69,6 +69,42 @@ describe('gestes réglés', () => {
     );
   });
 
+  it('un geste moins ample garde la mesure : atteint de près, « hors de mesure » de loin', () => {
+    const played = (gap: number) => {
+      const doc = previewChoreography('technique', 'Botte', {
+        ...defaultTuning('Estoc'),
+        amplitude: 0.5,
+      });
+      doc.fighters = doc.fighters.map((f, i) => ({
+        ...f,
+        start: { ...f.start!, xCm: i === 0 ? -gap : gap },
+      }));
+      return sceneAt(doc, 500)[0].outOfMeasure;
+    };
+    expect(played(100)).toBeUndefined();
+    expect(played(300)).toBe(true);
+  });
+
+  it('sens inverse, côté d’un pas, hors de portée signalé', () => {
+    const tipOf = (sense: 1 | -1) =>
+      sceneAt(
+        previewChoreography('technique', 'Ronde', { ...defaultTuning('Orbite'), sense }),
+        250
+      )[0].blades[0].tip.y;
+    expect(tipOf(-1)).not.toBeCloseTo(tipOf(1));
+    const yOf = (side: 1 | -1) =>
+      sceneAt(
+        previewChoreography('footwork', 'Écart', {
+          ...defaultTuning('Déplacement latéral interne'),
+          side,
+        }),
+        1000
+      )[0].at.yCm;
+    expect(yOf(-1)).toBeCloseTo(-yOf(1));
+    const low = previewChoreography('technique', 'Ras', { ...defaultTuning('Estoc'), height: -60 });
+    expect(sceneAt(low, 250)[0].limited).toBe(true);
+  });
+
   it('copie limitée aux termes employés', () => {
     const other = { ...term, label: 'Autre' };
     expect(withGestures(written(), [term, other]).gestures).toHaveLength(1);
