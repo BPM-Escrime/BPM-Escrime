@@ -118,7 +118,8 @@
   écarte les clés inconnues).
 - Aucune dépendance 3D : le budget du bundle ne change pas. _(Amendé le 2026-12-26 : remplace
   « `three` pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
-  demande l'accord du mainteneur. » ; mesuré : 2,2 Mo pour 0,3 Mo de marge.)_
+  demande l'accord du mainteneur. » ; mesuré : 2,2 Mo pour 0,3 Mo de marge. Validé par le mainteneur en
+  session : « 3D maison en SVG ».)_
 - Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
   contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF ; 6. éditeur
   de gestes du club ; 7. outil autonome (livrable avant les lots 1 à 6).
@@ -127,8 +128,8 @@
 
 - Un clip d'animation par terme (fichiers glTF, capture de mouvement) — des dizaines de clips à
   produire, encore autant pour les termes ajoutés ensuite, et la lame ne s'adapte pas à la cible.
-- Animation codée dans le composant 3D — non testable sans carte graphique ; le repli 2D et la
-  planche PDF la réécriraient.
+- Animation codée dans le composant 3D — non testable ; la planche PDF la
+  réécrirait.
 - Moteur physique — lourd, non déterministe d'une machine à l'autre, inutile pour un plan.
 - Génération de vidéo par un service d'IA — réseau, données des combattants envoyées hors du
   poste, résultat non reproductible.

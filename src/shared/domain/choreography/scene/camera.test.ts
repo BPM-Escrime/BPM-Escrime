@@ -51,6 +51,20 @@ describe('projection', () => {
     }
   });
 
+  it('lames, contact, plateau et bord du public : les points de la scène', () => {
+    const contact = { x: 0, y: 0, z: 120 };
+    const marked = [{ ...poses[0], contact }, poses[1]];
+    const shapes = projectScene(marked, DEFAULT_STAGE, orbitCamera(0, 15, 900));
+    const part = (name: string) => shapes.filter(s => s.part === name);
+    expect(part('blade')).toHaveLength(poses.flatMap(p => p.blades).length);
+    expect(part('contact')).toHaveLength(1);
+    expect(part('floor')).toHaveLength(3);
+    // Public devant : le bord le plus bas à l'écran
+    const y = (s: Shape) => (s.kind === 'line' ? (s.from.y + s.to.y) / 2 : s.at.y);
+    expect(part('audience')).toHaveLength(1);
+    expect(y(part('audience')[0])).toBeGreaterThan(Math.max(...part('floor').map(y)) - 0.1);
+  });
+
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {
     for (const [me, other] of [
       [0, 2],

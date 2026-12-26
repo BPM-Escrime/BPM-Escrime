@@ -113,6 +113,28 @@ describe('ChoreographyStageView', () => {
     expect(screen.queryByLabelText('choreo.stage_rotate')).toBeNull();
   });
 
+  it('en 3D, le terme sans geste est translucide, lames et contact dessinés', () => {
+    const [one, two] = vi.mocked(sceneAt)(doc, 0);
+    vi.mocked(sceneAt).mockReturnValue([
+      { ...one, unknownLabel: 'Pas inventé', contact: { x: 0, y: 0, z: 120 } },
+      two,
+    ]);
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const all = (part: string) => [
+      ...container.querySelectorAll(`.choreo-stage-3d [data-part="${part}"]`),
+    ];
+    expect(
+      all('head')
+        .map(h => h.getAttribute('opacity'))
+        .sort()
+    ).toEqual(['0.4', '1']);
+    expect(all('blade').length).toBeGreaterThan(0);
+    expect(all('contact')).toHaveLength(1);
+    expect(all('audience')).toHaveLength(1);
+    vi.mocked(sceneAt).mockReset();
+  });
+
   it('rien sans combattant', () => {
     const { container } = render(<ChoreographyStageView doc={emptyChoreography('t')} />);
     expect(container.innerHTML).toBe('');
