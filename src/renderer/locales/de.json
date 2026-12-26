@@ -6055,6 +6055,13 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "stage_view": "Ansicht",
+    "stage_view_top": "Von oben",
+    "stage_view_3d": "3D",
+    "stage_view_eyes": "Mein Part: Kämpfer {{fighter}}",
+    "stage_rotate": "Drehen",
+    "stage_tilt": "Neigung",
+    "stage_zoom": "Abstand",
     "stage_contact": "Kontakt",
     "stage_out_of_measure": "außer Mensur",
     "stage_zone_unconfirmed": "Lage der Zone nicht bestätigt",

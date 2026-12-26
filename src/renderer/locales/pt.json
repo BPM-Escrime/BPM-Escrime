@@ -6055,6 +6055,13 @@
     "failed": "Anulação recusada: {{message}}"
   },
   "choreo": {
+    "stage_view": "Vista",
+    "stage_view_top": "De cima",
+    "stage_view_3d": "3D",
+    "stage_view_eyes": "A minha parte: combatente {{fighter}}",
+    "stage_rotate": "Rotação",
+    "stage_tilt": "Inclinação",
+    "stage_zoom": "Distância",
     "stage_contact": "Contacto",
     "stage_out_of_measure": "fora de distância",
     "stage_zone_unconfirmed": "localização da zona não confirmada",

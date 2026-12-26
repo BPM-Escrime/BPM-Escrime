@@ -6055,6 +6055,13 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "stage_view": "視角",
+    "stage_view_top": "俯視",
+    "stage_view_3d": "3D",
+    "stage_view_eyes": "我的部分：選手 {{fighter}}",
+    "stage_rotate": "旋轉",
+    "stage_tilt": "俯角",
+    "stage_zoom": "距離",
     "stage_contact": "接觸",
     "stage_out_of_measure": "超出距離",
     "stage_zone_unconfirmed": "區域位置未確認",

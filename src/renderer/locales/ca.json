@@ -6055,6 +6055,13 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "stage_view": "Vista",
+    "stage_view_top": "Zenital",
+    "stage_view_3d": "3D",
+    "stage_view_eyes": "La meva part: combatent {{fighter}}",
+    "stage_rotate": "Rotació",
+    "stage_tilt": "Inclinació",
+    "stage_zoom": "Distància",
     "stage_contact": "Contacte",
     "stage_out_of_measure": "fora de mesura",
     "stage_zone_unconfirmed": "ubicació de la zona no confirmada",

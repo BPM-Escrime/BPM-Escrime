@@ -6055,6 +6055,13 @@
     "failed": "Отмена отклонена: {{message}}"
   },
   "choreo": {
+    "stage_view": "Вид",
+    "stage_view_top": "Сверху",
+    "stage_view_3d": "3D",
+    "stage_view_eyes": "Моя партия: боец {{fighter}}",
+    "stage_rotate": "Поворот",
+    "stage_tilt": "Наклон",
+    "stage_zoom": "Расстояние",
     "stage_contact": "Контакт",
     "stage_out_of_measure": "вне дистанции",
     "stage_zone_unconfirmed": "расположение зоны не подтверждено",
