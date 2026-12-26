@@ -63,6 +63,7 @@ export function cancelLastArenaCard(
   return out.ok ? { type: last.cardType, group: last.cardGroup } : null;
 }
 
+/** Cartons montrés par l'appareil et pas encore enregistrés (le noir : fin de match) */
 export function recordDeviceMatchCards(
   db: DatabaseManager,
   match: ArenaCardMatch,

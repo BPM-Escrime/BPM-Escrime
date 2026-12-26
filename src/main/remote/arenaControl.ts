@@ -89,8 +89,6 @@ export function handleArenaControl(
     resting?: boolean;
     fencer?: 'A' | 'B';
     cardType?: 'white' | 'yellow' | 'red';
-    /** `card_cancel` : annuler la paire de cartons P */
-    passivity?: boolean;
     /** Carton donné (action `card_given`, docs/adr/0104) */
     side?: 'A' | 'B';
     reason?: string;
