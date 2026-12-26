@@ -47,6 +47,19 @@ describe('déplacement placé à la main', () => {
     }
   });
 
+  it('demi-tour seul à gauche, pieds tenus en garde après le dernier temps', () => {
+    const doc = played([step(40, { turn: 'half', stance: 'wide' })]);
+    expect(sceneAt(doc, 200)[0].at.facingDeg).toBe(90);
+    const { keys } = composeFootwork(footworkGesture('Marche')!, doc.gestures![0].gesture.steps!);
+    expect(keys[keys.length - 1]).toMatchObject({ at: 1, turn: 180, stride: 60, lift: 0 });
+  });
+
+  it('le réglage s’applique aux temps placés', () => {
+    const doc = played([step(100, { advance: 'forward' })]);
+    doc.gestures![0].gesture.amplitude = 0.5;
+    expect(sceneAt(doc, 1000)[0].at.xCm).toBeCloseTo(-75);
+  });
+
   it('validés par le schéma et gardés par le .chore', () => {
     const steps = [step(30, { turn: 'fullRight', level: 'jump', stance: 'narrow' }), step(100)];
     const doc = played(steps);
