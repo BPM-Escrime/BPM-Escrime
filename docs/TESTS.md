@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 408 |
-| `src/main/` | 289 | 2989 |
+| `src/main/` | 289 | 2993 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 241 | 1653 |
+| `src/renderer/components/` | 244 | 1656 |
 | E2E Playwright (`e2e/`) | 30 | 71 |
-| `src/remote/` | 77 | 600 |
+| `src/remote/` | 78 | 602 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1131** | **9967** |
+| **Total** | **1135** | **9976** |
 
-Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1105 fichiers, 9905 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4045,12 +4045,13 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/club.test.ts</code> — 27 tests</summary>
+<summary><code>src/main/engine/commands/club.test.ts</code> — 28 tests</summary>
 
 - crée, relit, modifie et supprime un club
 - inscrit, modifie, archive et efface un membre
 - carte : retrouve le membre par son code, le code régénéré invalide l’ancien
 - import en lot : créés puis doublons ignorés
+- licence normalisée et unique parmi les membres actifs (ADR-0051)
 - entrée hors bornes : invalid\_input ; refus du dépôt : club\_refused avec son message
 - diplôme écrit et retiré par les commandes (ADR-0103)
 - maîtres d’armes : ajout, archivage, suppression
@@ -7149,7 +7150,7 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/registrationRoutes.test.ts</code> — 9 tests</summary>
+<summary><code>src/main/remote/routes/registrationRoutes.test.ts</code> — 12 tests</summary>
 
 - **POST /api/register**
   - refuse un champ texte de plus de 200 caractères sans le traiter
@@ -7162,6 +7163,10 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - date fausse : refus générique et échec compté
   - statut sportif verrouillé, compétition inactive, saisie invalide
   - déjà présent : succès sans réécriture
+- **POST /api/checkin/card (#2383, ADR-0051)**
+  - QR lu : tireur de même licence pointé présent
+  - carte inconnue, licence absente, saisie invalide : code du catalogue, rien d’écrit
+  - sans session d’appel : refusé par la garde
 
 </details>
 
@@ -11091,6 +11096,14 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ClubMemberEditModal.test.tsx</code> — 1 test</summary>
+
+- **ClubMemberEditModal**
+  - licence en double : message traduit, pas celui du moteur
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ClubMemberQrModal.test.tsx</code> — 2 tests</summary>
 
 - **ClubMemberQrModal (#1872)**
@@ -11107,6 +11120,14 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - rien à montrer → rien
 - **ClubMemberTimeline : combat de compétition (ADR-0100)**
   - l’info-bulle du point porte la marque « Compétition »
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/ClubMembersPanel.unarchive.test.tsx</code> — 1 test</summary>
+
+- **ClubMembersPanel**
+  - désarchivage refusé : clé traduite en notification
 
 </details>
 
@@ -11232,6 +11253,14 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - liste entière jointe par « + »
   - séance sans liste : repli sur l’arme seule
   - séance sans arme : libellé vide
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/clubErrorText.test.ts</code> — 1 test</summary>
+
+- **clubErrorText**
+  - licence en double : clé traduite ; autres erreurs : message du moteur
 
 </details>
 
@@ -13268,6 +13297,15 @@ Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - applique la politique de reconnexion commune
   - permet de surcharger ou compléter les options sans modifier les défauts
   - aucune page distante ne reconstruit ces options à la main
+
+</details>
+
+<details>
+<summary><code>src/remote/checkinCard.test.ts</code> — 2 tests</summary>
+
+- **checkin.html : pointage par carte**
+  - QR lu par la caméra : seul le code est envoyé, une fois ; l’onglet Arbitres coupe la caméra
+  - QR étranger : rien n’est envoyé
 
 </details>
 
