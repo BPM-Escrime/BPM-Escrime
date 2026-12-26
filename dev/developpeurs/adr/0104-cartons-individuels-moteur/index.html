@@ -3072,7 +3072,7 @@
 
 <h1 id="adr-0104--les-cartons-des-matchs-individuels-passent-par-le-moteur">ADR-0104 — Les cartons des matchs individuels passent par le moteur<a class="headerlink" href="#adr-0104--les-cartons-des-matchs-individuels-passent-par-le-moteur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec <code>score</code> ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers <code>matches</code> ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§ 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec <code>score</code> ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers <code>matches</code> ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-22</li>
 <li><strong>Tickets</strong> : #2187 ; suite annoncée par l'<a href="../0028-cartons-equipe-moteur/">ADR-0028</a> (question 7)</li>
 </ul>
@@ -3092,7 +3092,8 @@ expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (t
      2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)</em> (sans motif connu :
      appareil, tablette, noir de fin de match ; ou carton P) ;</li>
 <li><code>cancelMatchCard</code>, à l'écran et par MCP ; à la tablette pour le dernier carton, si le
-     réglage l'autorise (§ 8) <em>(Amendé le 2026-12-25, remplace « écran et MCP seulement »)</em> ; un noir s'annule par <code>reinstateFencer</code>
+     réglage l'autorise (Sabre Laser, § 8) <em>(Amendé le 2026-12-25, remplace « écran et MCP seulement » ;
+     le 2026-12-26, ajout « Sabre Laser »)</em> ; un noir s'annule par <code>reinstateFencer</code>
      (ADR-0028 § 4).
      <em>(Amendé le 2026-12-22, ajout)</em> <code>score { scoreA, scoreB }</code> : carton noir de fin de match (§ 4).</li>
 <li><strong>Journal</strong> : <code>MatchCardGiven { matchId, fencerId, cardId, type, reason | null }</code> et
@@ -3133,12 +3134,16 @@ expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (t
 </li>
 <li>
 <p><strong>Correction par l'arbitre</strong> <em>(amendé le 2026-12-25, ajout ; remplace « <code>cancelMatchCard</code>,
-   écran et MCP seulement » du § 1)</em> : réglage de la saisie distante « L'arbitre peut corriger un
-   carton » (<code>cardCorrection</code>), <strong>désactivé par défaut</strong>. Activé, un appui long sur un bouton de
+   écran et MCP seulement » du § 1)</em> : réglage du poste « L'arbitre peut corriger un carton »
+   (<code>laserCardCorrection</code>, Paramètres → Sabre Laser), <strong>activé par défaut</strong> <em>(amendé le 2026-12-26, remplace « désactivé par défaut »)</em>, pour les épreuves
+   de <strong>Sabre Laser seulement</strong> <em>(amendé le 2026-12-26, remplace « réglage de la saisie distante
+   […] (<code>cardCorrection</code>) », toutes armes)</em>. En épée, fleuret et sabre, la tablette n'annule
+   pas. Il n'y a pas de carton P en Sabre Laser (ADR-0028). Activé, un appui long sur un bouton de
    carton de la tablette, confirmé, annule le <strong>dernier</strong> carton du tireur par <code>cancelMatchCard</code>
-   (<code>source: 'tablet'</code>), match non terminé seulement. Carton P : les deux cartons P de la paire
-   sont annulés. La tablette retire les points que le carton avait donnés, après l'accord du
-   serveur. Restent au Directoire technique : match terminé, carton plus ancien. Le carton noir
+   (<code>source: 'tablet'</code>), match non terminé seulement. Un carton P ne s'annule pas à la tablette
+   <em>(amendé le 2026-12-26, remplace « Carton P : les deux cartons P de la paire sont annulés »)</em>. La tablette retire les points que le carton avait donnés, après l'accord du
+   serveur. Restent au Directoire technique : match terminé, carton plus ancien, carton P, autres armes
+   <em>(amendé le 2026-12-26, ajout « carton P, autres armes »)</em>. Le carton noir
    n'est pas concerné par ce geste : son annulation est inchangée (<code>reinstateFencer</code>,
    <a href="../0016-retrait-reintegration-tireur/">ADR-0016</a>, y compris depuis la liste des cartons noirs
    de la tablette en poule, sans le réglage). Appareil de piste maître : annulation refusée sur la tablette, comme le
