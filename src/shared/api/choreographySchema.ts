@@ -3,6 +3,7 @@
  * contrat à venir. Ajouter un champ facultatif ne change pas `schemaVersion`.
  * Licensed under GPL-3.0
  */
+import { GESTURE_KINDS, GESTURE_LIMITS, MAX_GESTURES } from '../domain/choreography/gestures';
 import { z } from 'zod';
 import {
   MAX_TERM_LENGTH,
@@ -67,6 +68,14 @@ const SequenceSchema = z.object({
     .max(500),
 });
 
+const GestureTuningSchema = z.object({
+  base: z.string().max(MAX_TERM_LENGTH),
+  height: z.number().int().min(-GESTURE_LIMITS.heightCm).max(GESTURE_LIMITS.heightCm),
+  side: z.union([z.literal(1), z.literal(-1)]),
+  sense: z.union([z.literal(1), z.literal(-1)]),
+  amplitude: z.number().min(GESTURE_LIMITS.minAmplitude).max(GESTURE_LIMITS.maxAmplitude),
+});
+
 export const ChoreographySchema: z.ZodType<Choreography> = z.object({
   schemaVersion: z.literal(CHOREOGRAPHY_SCHEMA_VERSION),
   discipline: z.enum(CHOREOGRAPHY_DISCIPLINES),
@@ -98,6 +107,16 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
     .max(100),
   sequences: z.array(SequenceSchema).max(200),
   stage: z.object({ widthCm: Size, depthCm: Size, audience: z.enum(AUDIENCE_SIDES) }).optional(),
+  gestures: z
+    .array(
+      z.object({
+        kind: z.enum(GESTURE_KINDS),
+        label: z.string().max(MAX_TERM_LENGTH),
+        gesture: GestureTuningSchema,
+      })
+    )
+    .max(MAX_GESTURES)
+    .optional(),
 });
 
 /** Document JSON d'une sauvegarde → document validé (même règle qu'à chaque écriture) */
@@ -113,6 +132,7 @@ export const ChoreographyTermSchema = z.object({
   kind: z.enum(TERM_KINDS),
   label: z.string().max(MAX_TERM_LENGTH),
   level: z.enum(TECHNIQUE_LEVELS).optional(),
+  gesture: GestureTuningSchema.optional(),
 });
 
 /** Lecture des documents d'une sauvegarde .bpclub (même règle qu'à chaque écriture) */

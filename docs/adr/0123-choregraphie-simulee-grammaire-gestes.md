@@ -42,6 +42,14 @@
   facultatif `gestures`, balise `Bpm…` dans le `.chore`). La copie l'emporte : une chorégraphie
   échangée se joue ailleurs, et changer un geste du vocabulaire ne la modifie pas sans demande.
 - Ce qui ne s'écrit pas avec ces repères (porté, contact au sol à plusieurs) reste sans geste.
+- _(Amendé le 2026-12-26 : ordre de livraison et format, validés par le mainteneur en session
+  (« Régler un geste existant »).)_ Le lot 6 livre le **réglage d'un geste existant** ; les temps
+  placés à la main, repère par repère, viennent ensuite. Un terme de technique ou de déplacement
+  du vocabulaire porte alors `gesture` = `base` (libellé par défaut qui a un geste), `height`
+  (cm entiers, −60 à 60), `side` (1, ou −1 : côté opposé), `sense` (1, ou −1 : sens inverse),
+  `amplitude` (0,2 à 1). La copie du document est `gestures`, liste de `kind`, `label`, `gesture`,
+  écrite dans le `.chore` en balises `BpmGestures`. Les noms de champs et les centimètres entiers
+  ont été précisés à l'écriture du lot et signalés au mainteneur.
 
 ### Le moteur résout, il ne joue pas
 
@@ -101,7 +109,8 @@
   `start` et `position` = `xCm`, `yCm`, `facingDeg` ; `weapons` = `right` et `left`, chacune parmi
   `none`, `saber`, `staffSaber` (sabre double), `sword`, `dagger`, `staff`, `other` ;
   `durationMs` = entier positif ou nul. Bornes : tailles de 1 à 10 000 cm, coordonnées de −10 000
-  à 10 000 cm, durée d'une heure au plus. La copie `gestures` est définie avec le lot 6.
+  à 10 000 cm, durée d'une heure au plus. La copie `gestures` est définie avec le lot 6 (voir « Les
+  gestes composés »).
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

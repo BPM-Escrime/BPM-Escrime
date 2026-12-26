@@ -6055,6 +6055,14 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "gesture": "Geste",
+    "gesture_none": "Keine Geste",
+    "gesture_height": "Höhe (cm)",
+    "gesture_amplitude": "Ausmaß",
+    "gesture_side": "Andere Seite",
+    "gesture_sense": "Umgekehrte Richtung",
+    "gesture_preview": "Vorschau",
+    "gesture_refresh": "Gesten aus dem Wortschatz übernehmen",
     "example": "Zufallsbeispiel",
     "example_title": "Beispielduell",
     "stage_review_note": "Lesehilfe, keine Sicherheitsprüfung.",

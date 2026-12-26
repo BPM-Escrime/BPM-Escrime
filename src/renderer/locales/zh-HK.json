@@ -6055,6 +6055,14 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "gesture": "動作",
+    "gesture_none": "無動作",
+    "gesture_height": "高度（厘米）",
+    "gesture_amplitude": "幅度",
+    "gesture_side": "另一側",
+    "gesture_sense": "反方向",
+    "gesture_preview": "預覽",
+    "gesture_refresh": "重新採用詞彙表的動作",
     "example": "隨機範例",
     "example_title": "對決範例",
     "stage_review_note": "僅作檢視輔助，並非安全檢查。",

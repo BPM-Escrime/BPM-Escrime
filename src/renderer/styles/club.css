@@ -1437,3 +1437,8 @@
 .choreo-stage-time {
   flex: 1;
 }
+
+.choreo-gesture {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+}

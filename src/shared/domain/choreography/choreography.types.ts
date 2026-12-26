@@ -4,6 +4,8 @@
  * Licensed under GPL-3.0
  */
 
+import type { DocumentGesture } from './gestures';
+
 export const CHOREOGRAPHY_SCHEMA_VERSION = 1;
 
 export const CHOREOGRAPHY_DISCIPLINES = [
@@ -137,6 +139,8 @@ export interface Choreography {
   assistants: ChoreographyAssistant[];
   sequences: ChoreographySequence[];
   stage?: ChoreographyStage;
+  /** Copie des gestes réglés employés (docs/adr/0123) */
+  gestures?: DocumentGesture[];
 }
 
 /** Arme du Mode Club d'une discipline : escrime artistique « A », sabre laser « L » */
