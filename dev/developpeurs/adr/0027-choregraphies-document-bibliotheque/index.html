@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0027--une-chorégraphie-est-un-document-versionné-de-la-bibliothèque-du-poste-compatible-chore">ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible <code>.chore</code><a class="headerlink" href="#adr-0027--une-chorégraphie-est-un-document-versionné-de-la-bibliothèque-du-poste-compatible-chore" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre)</li>
 <li><strong>Date</strong> : 2026-11-23</li>
 <li><strong>Tickets</strong> : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)</li>
 </ul>
@@ -3091,8 +3091,13 @@ besoin de chercher une action précise dans la base.</p>
    <code>updated_at</code>. Une ligne par chorégraphie ; pas de tables par phrase, action ou mouvement.
    Le vocabulaire du club a sa propre table, <code>choreography_vocabularies</code> (<code>club_id</code> clé, <code>document</code>
    JSON texte, <code>revision</code>, <code>updated_at</code>) : une ligne par club, liste de termes (technique,
-   déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement).
-   <em>(Amendé le 2026-12-24 : ajout)</em></li>
+   déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement) et un
+   geste facultatif (techniques et déplacements, <a href="../0123-choregraphie-simulee-grammaire-gestes/">ADR-0123</a>).
+   <em>(Amendé le 2026-12-24 : ajout)</em> <em>(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
+   défaut facultatif (techniques seulement). » ; le geste est à effet avec le lot de #3033 qui le
+   livre)</em>
+   Hors club, le poste a son propre vocabulaire : même table, clé
+   vide, sans migration. <em>(Amendé le 2026-12-26 : ajout ; à effet avec le lot de #3033 qui le livre)</em></li>
 <li><strong>Opérations du contrat</strong> (<a href="../0008-nommage-contrat/">ADR-0008</a>), droits <code>club:read</code> /
    <code>club:write</code>, fonctions du poste sans journal (<a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a>) :
    <code>listChoreographies</code>, <code>getChoreography</code>, <code>createChoreography</code>, <code>updateChoreography</code>
@@ -3101,7 +3106,9 @@ besoin de chercher une action précise dans la base.</p>
    Vocabulaire du club : <code>getChoreographyVocabulary</code>, <code>updateChoreographyVocabulary</code> (liste
    entière, <code>expectedRevision</code>), <code>importChoreographyVocabulary</code> (<code>OptionsMouvements.csv</code> en
    contenu, ajoute les termes absents). Catalogue du club entier : écriture refusée à un compte
-   limité à des armes. <em>(Amendé le 2026-12-24 : ajout)</em>
+   limité à des armes. <em>(Amendé le 2026-12-24 : ajout)</em> Les trois opérations de vocabulaire
+   acceptent l'absence de club (<code>clubId</code> nul) : vocabulaire du poste. <em>(Amendé le 2026-12-26 :
+   ajout ; à effet avec le lot de #3033 qui le livre)</em>
    Le moteur valide le document à chaque écriture (même règle que la formule,
    <a href="../0012-formule-domaine/">ADR-0012</a>).</li>
 <li><strong>Échanges, en contenu et jamais en chemin</strong> (<a href="../0021-services-plateforme/">ADR-0021</a>) :</li>
@@ -3110,10 +3117,16 @@ besoin de chercher une action précise dans la base.</p>
      régulière de nettoyage. Les champs propres à BPM sont écrits dans des balises que
      l'éditeur viickel ignore ; un aller-retour par lui les perd, sans casser le fichier ;</li>
 <li><code>.bpchoreo</code> : le document JSON tel quel ;</li>
-<li><code>OptionsMouvements.csv</code> : importé comme vocabulaire du club.</li>
+<li><code>OptionsMouvements.csv</code> : importé comme vocabulaire du club ou, hors club, du poste
+     <em>(Amendé le 2026-12-26 : remplace « importé comme vocabulaire du club. » ; à effet avec le lot
+     de #3033 qui le livre)</em>.</li>
 <li><strong>Vocabulaire</strong> : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
-   défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club) ne fait que
-   proposer et porter le niveau par défaut de chaque technique.</li>
+   défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
+   proposer, porter le niveau par défaut de chaque technique et, pour le vocabulaire du club ou du poste, le geste d'un terme
+   (<a href="../0123-choregraphie-simulee-grammaire-gestes/">ADR-0123</a>). <em>(Amendé le 2026-12-26 : remplace
+   « proposer et porter le niveau par défaut de chaque technique. », et ajoute le vocabulaire du
+   poste ; le geste est à effet avec le
+   lot de #3033 qui le livre)</em></li>
 <li><strong>Contrôles réglementaires</strong> : fonctions pures par discipline et par saison
    (<code>choreography/rules/</code>), qui rendent des <strong>avertissements</strong> (difficulté, passes, temps,
    répartition des armes, cellules). Ils n'empêchent jamais d'enregistrer.</li>
