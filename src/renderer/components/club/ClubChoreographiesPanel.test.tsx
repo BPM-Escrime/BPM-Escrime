@@ -286,6 +286,8 @@ describe('chorégraphies', () => {
     fireEvent.change(screen.getByLabelText(`${n} · 1 · choreo.gesture_step_turn`), {
       target: { value: 'half' },
     });
+    // Le déplacement repris finit à 100 : un temps s'ajoute avant la fin
+    fireEvent.click(screen.getByText('choreo.gesture_key_add'));
     fireEvent.click(screen.getByText('actions.save'));
     await waitFor(() => expect(api.updateChoreographyVocabulary).toHaveBeenCalled());
     const terms = (api.updateChoreographyVocabulary.mock.calls[0] as unknown[])[1] as {
@@ -293,7 +295,7 @@ describe('chorégraphies', () => {
       gesture?: { steps?: { at: number; turn: string }[] };
     }[];
     const steps = terms.find(x => x.label === 'Pas maison')!.gesture!.steps!;
-    expect(steps.map(s => s.at)).toEqual([50, 100]);
+    expect(steps.map(s => s.at)).toEqual([50, 75, 100]);
     expect(steps[0].turn).toBe('half');
   });
 

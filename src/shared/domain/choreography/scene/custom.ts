@@ -150,7 +150,8 @@ export function stepsOf(base: FootworkGesture): FootworkStep[] {
       at: Math.round(k.at * 100),
       advance: nearest(STEP_ADVANCES, ADVANCE, k.ahead),
       side: nearest(STEP_SIDES, SHIFT, k.left),
-      turn: nearest(STEP_TURNS, TURN, k.turn),
+      // Demi-tour dans l'autre sens : même orientation finale, pas un quart de tour
+      turn: nearest(STEP_TURNS, TURN, k.turn === -180 ? 180 : k.turn),
       level: nearest(STEP_LEVELS, LEVEL, k.lift),
       stance: nearest(STEP_STANCES, STANCE, k.stride),
     }));

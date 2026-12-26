@@ -49,6 +49,15 @@ export const ChoreographyStepFields: React.FC<{
   const set = (i: number, patch: Partial<FootworkStep>) =>
     onChange(steps.map((s, j) => (j === i ? { ...s, ...patch } : s)));
   const last = steps[steps.length - 1];
+  // Après le dernier temps ; s'il finit le geste, juste avant lui
+  const atEnd = last.at >= 100;
+  const before = atEnd ? steps[steps.length - 2] : last;
+  const free = atEnd ? Math.floor(((before?.at ?? 0) + 100) / 2) : Math.ceil((last.at + 100) / 2);
+  const canAdd = steps.length < MAX_GESTURE_KEYS && free > (atEnd ? (before?.at ?? 0) : last.at);
+  const add = () => {
+    const added = { ...(before ?? last), at: free };
+    onChange(atEnd ? [...steps.slice(0, -1), added, last] : [...steps, added]);
+  };
 
   return (
     <div className="choreo-keys">
@@ -100,11 +109,7 @@ export const ChoreographyStepFields: React.FC<{
           </fieldset>
         );
       })}
-      <Button
-        variant="secondary"
-        disabled={steps.length >= MAX_GESTURE_KEYS || last.at >= 100}
-        onClick={() => onChange([...steps, { ...last, at: Math.ceil((last.at + 100) / 2) }])}
-      >
+      <Button variant="secondary" disabled={!canAdd} onClick={add}>
         {t('choreo.gesture_key_add')}
       </Button>
       <Button variant="secondary" onClick={() => onChange(undefined)}>

@@ -38,6 +38,11 @@ describe('déplacement placé à la main', () => {
     expect(steps[0]).toMatchObject({ advance: 'forward', stance: 'wide' });
   });
 
+  it('une demi-volte externe garde son orientation finale', () => {
+    const steps = stepsOf(footworkGesture('Demi-Volte avant externe')!);
+    expect(steps[steps.length - 1].turn).toBe('half');
+  });
+
   it('validés par le schéma et gardés par le .chore', () => {
     const steps = [step(30, { turn: 'fullRight', level: 'jump', stance: 'narrow' }), step(100)];
     const doc = played(steps);
