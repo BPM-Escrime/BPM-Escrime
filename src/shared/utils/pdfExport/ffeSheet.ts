@@ -11,6 +11,7 @@ import {
   moveOf,
   type Choreography,
   type ChoreographyFighter,
+  type ChoreographyMove,
   type ChoreographySequence,
   type HandMove,
   type WeaponKind,
@@ -51,6 +52,16 @@ const formatLabel = (doc: Choreography): string => {
     ensemble: pdfT('choreo_format_ensemble', 'Ensemble'),
   }[category];
 };
+
+/** Mouvement imposé : marque et référence (forme · brique · passe), pour les deux feuilles */
+export function imposedMark(move: ChoreographyMove): string {
+  if (!move.imposed) return '';
+  const { form, brick, pass } = move.imposed;
+  const reference = [form, brick, pass].filter(Boolean).join(' · ');
+  return `<div class="choreo-imposed">★ ${esc(pdfT('choreo_imposed', 'Imposé'))}${
+    reference ? ` : ${esc(reference)}` : ''
+  }</div>`;
+}
 
 /** Fiche technique : les cases que le document ne porte pas restent à remplir à la main */
 export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => string): string {
@@ -155,7 +166,7 @@ export function ffeSequenceTable(
         ]
           .map((v, i) => {
             const note = i === 3 && m.comment ? `<div><i>${esc(m.comment)}</i></div>` : '';
-            return `<td>${esc(v)}${note}</td>`;
+            return `<td>${i === 0 ? imposedMark(m) : ''}${esc(v)}${note}</td>`;
           })
           .join(''),
       };

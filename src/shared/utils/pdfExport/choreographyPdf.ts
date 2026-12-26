@@ -15,7 +15,7 @@ import { exportFileName } from '../fileNames';
 import { escHtml as esc } from './bookToc';
 import { BASE_CSS, pdfLang, pdfT, uiT } from './core';
 import { keyInstant, timeline } from '../../domain/choreography/scene';
-import { FFE_CSS, ffeCover, ffeSequenceTable, thumb } from './ffeSheet';
+import { FFE_CSS, ffeCover, ffeSequenceTable, imposedMark, thumb } from './ffeSheet';
 import { savePDF } from './output';
 
 const disciplineLabel = (d: Choreography['discipline']): string =>
@@ -46,6 +46,7 @@ const CSS = `
   .choreo-page { page-break-before: always; }
   .choreo-num { width: 8mm; font-weight: 700; }
   .choreo-comment { color: var(--gray-dark); font-style: italic; }
+  .choreo-imposed { font-weight: 700; border: 1.5px solid currentColor; padding: 0 4px; margin-bottom: 2px; display: inline-block; }
   .choreo-thumb { width: 38mm; }
   .choreo-thumb svg { width: 36mm; }
 `;
@@ -67,7 +68,7 @@ export function generateChoreographyHTML(doc: Choreography): string {
     }</div>`;
   };
   const cell = (m: ChoreographyMove): string =>
-    `${hand(pdfT('choreo_right_hand', 'MD'), m.rightHand)}${hand(
+    `${imposedMark(m)}${hand(pdfT('choreo_right_hand', 'MD'), m.rightHand)}${hand(
       pdfT('choreo_left_hand', 'MG'),
       m.leftHand
     )}${m.footwork ? `<div>${esc(m.footwork)}</div>` : ''}${

@@ -1571,7 +1571,8 @@
     "artistic_rejected": "Respinto",
     "artistic_provisional": "Risultato provvisorio: regole da confermare.",
     "artistic_scope_published": "Risultati pubblicati",
-    "artistic_scope_validated": "Risultati convalidati"
+    "artistic_scope_validated": "Risultati convalidati",
+    "choreo_imposed": "Obbligato"
   },
   "rsm": {
     "strip_plan": "Piano delle pedane",
@@ -6220,6 +6221,16 @@
     "beat": "Battere il tempo",
     "beat_tap": "Battere (spazio) · azione {{n}} / {{total}}",
     "beat_hint": "Un colpo per partire, poi uno alla fine di ogni azione.",
-    "beat_keep": "Tieni le durate battute"
+    "beat_keep": "Tieni le durate battute",
+    "imposed": "Movimento obbligato",
+    "imposed_form": "Forma",
+    "imposed_brick": "Blocco",
+    "imposed_pass": "Passata",
+    "stage_width": "Larghezza del palco (cm)",
+    "stage_depth": "Profondità del palco (cm)",
+    "audience_front": "Davanti",
+    "audience_back": "Fondo",
+    "audience_left": "Sinistra",
+    "audience_right": "Destra"
   }
 }
