@@ -72,7 +72,9 @@ besoin de chercher une action précise dans la base.
      régulière de nettoyage. Les champs propres à BPM sont écrits dans des balises que
      l'éditeur viickel ignore ; un aller-retour par lui les perd, sans casser le fichier ;
    - `.bpchoreo` : le document JSON tel quel ;
-   - `OptionsMouvements.csv` : importé comme vocabulaire du club.
+   - `OptionsMouvements.csv` : importé comme vocabulaire du club ou, hors club, du poste
+     _(Amendé le 2026-12-26 : remplace « importé comme vocabulaire du club. » ; à effet avec le lot
+     de #3033 qui le livre)_.
 6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
    défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
    proposer, porter le niveau par défaut de chaque technique et, pour le vocabulaire du club ou du poste, le geste d'un terme
