@@ -74,7 +74,8 @@ export function planCost(plan: DayPlan, goals: PlanGoals = {}): PlanCost {
   }
   return [
     plan.alerts.filter(a => a.type === 'no_strip').length,
-    plan.alerts.filter(a => a.type === 'pin_shifted').length,
+    // Ampleur des décalages des blocs déplacés, pas leur nombre
+    plan.alerts.reduce((ms, a) => ms + (a.type === 'pin_shifted' ? a.start - a.requested : 0), 0),
     afterClose,
     afterTarget,
     away,
@@ -117,7 +118,10 @@ export function improvePlan(input: PlannerInput, options: SearchOptions): Search
   const random = mulberry32(options.seed);
   const pick = (n: number) => Math.floor(random() * n);
   const base = input.events;
-  const started = new Set((input.fixed ?? []).map(f => f.id.split(':')[0]));
+  // Épreuve commencée ou avec un bloc déplacé par le DT : son début n'est pas retardé
+  const held = new Set(
+    [...(input.fixed ?? []), ...(input.pinned ?? [])].map(b => b.id.split(':')[0])
+  );
   const apply = (g: Genes): PlannerInput => ({
     ...input,
     events: base.map((e, i): PlannerEvent => ({
@@ -144,7 +148,7 @@ export function improvePlan(input: PlannerInput, options: SearchOptions): Search
         break;
       }
       default:
-        if (!started.has(base[i].id)) next.delay[i] = pick(MAX_DELAY_STEPS + 1);
+        if (!held.has(base[i].id)) next.delay[i] = pick(MAX_DELAY_STEPS + 1);
     }
     return next;
   };

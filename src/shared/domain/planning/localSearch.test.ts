@@ -46,6 +46,15 @@ describe('recherche locale du planning (#2704)', () => {
     expect(r.tried).toBeLessThan(10);
   });
 
+  it("ne retarde pas une épreuve dont le DT a déplacé un bloc, ni ne l'aggrave", () => {
+    const pinned = [{ id: 'b:pool:1', strips: [1], start: 9 * HOUR }];
+    const r = improvePlan({ ...input, pinned }, { seed: 2, iterations: 200 });
+    expect(r.cost[1]).toBeLessThanOrEqual(r.initial[1]);
+    expect(Math.min(...r.plan.blocks.filter(x => x.eventId === 'b').map(x => x.start))).toBe(
+      9 * HOUR
+    );
+  });
+
   it('journée vide : plan vide', () => {
     expect(improvePlan({ events: [], strips: [] }, { seed: 1 }).plan.blocks).toEqual([]);
   });
