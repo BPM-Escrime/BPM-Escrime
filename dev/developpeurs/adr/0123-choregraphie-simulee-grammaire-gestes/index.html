@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0123--la-simulation-dune-chorégraphie-est-calculée-par-une-grammaire-de-gestes-pure">ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure<a class="headerlink" href="#adr-0123--la-simulation-dune-chorégraphie-est-calculée-par-une-grammaire-de-gestes-pure" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » »)</li>
 <li><strong>Date</strong> : 2026-12-26</li>
 <li><strong>Tickets</strong> : #3033 (simulation 3D) ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a></li>
 </ul>
@@ -3083,6 +3083,16 @@
   <code>right</code>). Le réglage (hauteur, côté, sens, amplitude) s'applique ensuite. Dans le <code>.chore</code> :
   <code>BpmTemps</code> sous le geste. Les déplacements placés à la main viennent dans un second lot.</p>
 </li>
+<li><em>(Amendé le 2026-12-26 : second lot, déplacements ; même saisie par listes nommées, validée par
+  le mainteneur en session ; noms, valeurs et bornes précisés à l'écriture et signalés.)</em> <code>gesture</code>
+  d'un déplacement accepte <code>steps</code>, de 1 à 10 temps depuis le départ, qui remplacent ceux de
+  <code>base</code> : <code>at</code> (pour cent entier 1 à 100, croissant), <code>advance</code> (<code>farBack</code>, <code>back</code>, <code>none</code>,
+  <code>forward</code>, <code>farForward</code>), <code>side</code> (<code>left</code>, <code>none</code>, <code>right</code>), <code>turn</code> (<code>none</code>, <code>left</code>, <code>right</code>,
+  <code>half</code>, <code>fullLeft</code>, <code>fullRight</code>), <code>level</code> (<code>jump</code>, <code>none</code>, <code>slight</code>, <code>deep</code>), <code>stance</code>
+  (<code>narrow</code>, <code>guard</code>, <code>wide</code>). <code>half</code> tourne dans le sens
+  du temps tourné précédent, sinon suivant, sinon à gauche. Sans temps à 100, la dernière place est
+  tenue, pieds en garde. Le
+  réglage s'applique ensuite. Dans le <code>.chore</code> : <code>BpmAppuis</code> sous le geste.</li>
 </ul>
 <h3 id="le-moteur-résout-il-ne-joue-pas">Le moteur résout, il ne joue pas<a class="headerlink" href="#le-moteur-résout-il-ne-joue-pas" title="Permanent link">&para;</a></h3>
 <ul>
