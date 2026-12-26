@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -63,7 +63,7 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
 
 8. **Correction par l'arbitre** _(amendé le 2026-12-25, ajout ; remplace « `cancelMatchCard`,
    écran et MCP seulement » du § 1)_ : réglage du poste « L'arbitre peut corriger un carton »
-   (`laserCardCorrection`, Paramètres → Sabre Laser), **désactivé par défaut**, pour les épreuves
+   (`laserCardCorrection`, Paramètres → Sabre Laser), **activé par défaut** _(amendé le 2026-12-26, remplace « désactivé par défaut »)_, pour les épreuves
    de **Sabre Laser seulement** _(amendé le 2026-12-26, remplace « réglage de la saisie distante
    […] (`cardCorrection`) », toutes armes)_. En épée, fleuret et sabre, la tablette n'annule
    pas. Il n'y a pas de carton P en Sabre Laser (ADR-0028). Activé, un appui long sur un bouton de
