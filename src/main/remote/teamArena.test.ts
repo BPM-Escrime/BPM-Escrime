@@ -479,6 +479,11 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(getPublicTeamArenaState(remote.teamArenaCtx, '1')).toMatchObject({ target: 10 });
   });
 
+  const allowCorrection = (weapon = 'L') => {
+    fx.db.settings.updateSettings({ laserCardCorrection: true });
+    (remote as unknown as { sessionWeapon: string }).sessionWeapon = weapon;
+  };
+
   it('team_card_cancel : refusé réglage coupé ; activé, le dernier carton (ADR-0028 § 1)', async () => {
     const { handlers, errors } = await setup();
     handlers.team_passivity_card({ arenaId: '1' });
@@ -486,14 +491,18 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     const cancel = () => handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
     cancel();
     expect(types()).toEqual(['red']);
-    (remote as unknown as { sessionCardCorrection: boolean }).sessionCardCorrection = true;
+    // Réglage coché mais autre arme : rien (ADR-0104 § 8, Sabre Laser seulement)
+    allowCorrection('E');
+    cancel();
+    expect(types()).toEqual(['red']);
+    allowCorrection();
     cancel();
     expect(errors()).toEqual([]);
     expect(types()).toEqual([]);
     expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
   });
 
-  it('réglage activé par le serveur : état envoyé et rediffusé après annulation (§ 8)', async () => {
+  it('réglage actif : état diffusé, puis rediffusé après annulation (§ 8)', async () => {
     const { handlers } = await setup();
     const io = (remote as unknown as { io: { emit: ReturnType<typeof vi.fn> } }).io;
     const states = () =>
@@ -501,12 +510,12 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
         .filter(c => c[0] === 'team_arena_state')
         .map(c => c[1] as { cardCorrection: boolean; passivityCards: unknown[] });
     const last = () => states()[states().length - 1];
-    handlers.team_passivity_card({ arenaId: '1' });
     (remote as unknown as { session: unknown }).session = {
       competitionId: fx.competitionId,
       strips: [],
     };
-    remote.updateCardCorrection(true);
+    allowCorrection();
+    handlers.team_passivity_card({ arenaId: '1' });
     expect(last()).toMatchObject({ cardCorrection: true });
     expect(last().passivityCards).toHaveLength(1);
     handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
@@ -518,7 +527,7 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     handlers.team_fencer_card({ arenaId: '1', side: 'A', reason: 'fie_unarmed_arm' });
     const cards = () => fx.db.teams.getTeamBoutCards(fx.matchId).length;
     expect(cards()).toBe(1);
-    (remote as unknown as { sessionCardCorrection: boolean }).sessionCardCorrection = true;
+    allowCorrection();
     handlers.team_card_cancel({ arenaId: '1', target: { kind: 'fencer', side: 'A' } });
     expect(errors()).toEqual([]);
     expect(cards()).toBe(0);

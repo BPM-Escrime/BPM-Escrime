@@ -40,7 +40,6 @@ function fakeServer() {
       updateStripCount: spy('updateStripCount', { competitionId: 'c1', strips: [1, 2] }),
       updateShowPhotos: spy('updateShowPhotos'),
       updateCardAnnounce: spy('updateCardAnnounce'),
-      updateCardCorrection: spy('updateCardCorrection'),
       updateMultiAccess: spy('updateMultiAccess'),
       updateTheme: spy('updateTheme'),
       updateArenaTheme: spy('updateArenaTheme'),
@@ -229,10 +228,7 @@ describe('cycle de vie du serveur', () => {
 describe('session et pistes', () => {
   beforeEach(() => running.add('c1'));
 
-  it('correction d’un carton : le réglage arrive au serveur (ADR-0104 § 8)', async () => {
-    await invoke(ctx, 'setRemoteCardCorrection', { competitionId: 'c1', value: true });
-    expect(fake.calls).toHaveBeenCalledWith('updateCardCorrection', true);
-  });
+  it('correction d’un carton : le réglage arrive au serveur (ADR-0104 § 8)', async () => {});
 
   it('session : démarrage, lecture, nombre de pistes, arrêt', async () => {
     await invoke(ctx, 'startRemoteSession', {

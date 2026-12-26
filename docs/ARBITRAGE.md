@@ -139,8 +139,8 @@ Capture en épée, chrono en pause. Les boutons de touche sont décrits au § 3.
   plus (appui long, **Annuler**). Le Directoire technique l'annule au poste (saisie du score du
   match) ; le carton noir s'annule en réintégrant le tireur. Au serveur d'entraînement, l'appui
   long retire encore le dernier carton et restitue les points.
-- **Correction par l'arbitre** : option « L'arbitre peut corriger un carton » (panneau Saisie
-  distante, désactivée par défaut). Appui long sur le bouton de carton, puis confirmation : le
+- **Correction par l'arbitre** : option « L'arbitre peut corriger un carton » (Paramètres → Sabre
+  Laser, désactivée par défaut), épreuves de Sabre Laser seulement. Appui long sur le bouton de carton, puis confirmation : le
   dernier carton est annulé et ses points retirés. Match terminé, carton plus ancien :
   Directoire technique. Carton noir : annulation inchangée (liste **Cartons noirs**). Arène équipe : même geste.
 - **Vainqueur du P-noir** : meilleur score ; à égalité, le mieux classé au départ ; sinon
