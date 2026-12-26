@@ -219,7 +219,7 @@ phases individuelles poules/tableau disparaissent). Après l'appel, « Composer 
   `giveRelayCard` (carton d'un tireur dans un relais : `reason`, type par l'escalade sur la
   rencontre, ou `type` imposé par l'appareil de piste), `giveTeamCard` (carton E, arène Sabre
   Laser), `cancelRelayCard` / `cancelTeamCard` (Directoire technique : écran et MCP ; tablette
-  pour le dernier carton si `cardCorrection`, jamais l'appareil), `withdrawTeam` (abandon d'une équipe incomplète, o.99.7.a) ; outils
+  pour le dernier carton en Sabre Laser si `laserCardCorrection`, jamais l'appareil), `withdrawTeam` (abandon d'une équipe incomplète, o.99.7.a) ; outils
   MCP du même nom en snake_case ; journal `RelayCardGiven`, `TeamCardGiven`,
   `RelayCardCancelled`, `TeamCardCancelled`, `TeamWithdrawn`. Le bloc `teams` rend les cartons
   (`bouts[].cards`, `teamCards`) et les équipes retirées (`withdrawn`). Un carton se donne sur le

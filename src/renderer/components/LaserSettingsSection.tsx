@@ -1,7 +1,8 @@
 /**
  * BPM - Escrime - Paramètres → Sabre Laser
- * Réglages du poste `laserCounterAttack` (bouton « CA » par tireur) et `laserSalve` (bouton Salve),
- * lus par la tablette arbitre à son chargement (/api/session).
+ * Réglages du poste `laserCounterAttack` (bouton « CA » par tireur), `laserSalve` (bouton Salve),
+ * lus par la tablette arbitre à son chargement (/api/session), et `laserCardCorrection`
+ * (correction d'un carton, docs/adr/0104 § 8), vérifié par le serveur distant.
  * Licensed under GPL-3.0
  */
 
@@ -11,7 +12,7 @@ import { useToast } from './Toast';
 import { stationAvailable, useStationApi } from '../api/stationApi';
 import { HINT, BOLD, TOGGLE_LABEL } from './settingsModal.styles';
 
-type LaserKey = 'laserCounterAttack' | 'laserSalve';
+type LaserKey = 'laserCounterAttack' | 'laserSalve' | 'laserCardCorrection';
 
 interface LaserToggleProps {
   settingKey: LaserKey;
@@ -36,7 +37,7 @@ const LaserToggle: React.FC<LaserToggleProps> = ({
   const [enabled, setEnabled] = useState<boolean | null>(null);
 
   const readEnabled = (s: Partial<Record<LaserKey, boolean>>): boolean =>
-    settingKey === 'laserSalve' ? s[settingKey] !== false : s[settingKey] === true;
+    settingKey === 'laserCounterAttack' ? s[settingKey] === true : s[settingKey] !== false;
 
   useEffect(() => {
     let alive = true;
@@ -59,9 +60,7 @@ const LaserToggle: React.FC<LaserToggleProps> = ({
   const handleChange = async (checked: boolean) => {
     setEnabled(checked);
     try {
-      const s = await api.update(
-        settingKey === 'laserSalve' ? { laserSalve: checked } : { laserCounterAttack: checked }
-      );
+      const s = await api.update({ [settingKey]: checked });
       setEnabled(readEnabled(s));
     } catch {
       setEnabled(!checked);
@@ -86,26 +85,21 @@ const LaserToggle: React.FC<LaserToggleProps> = ({
   );
 };
 
-/** Section « Sabre Laser » : un réglage par item (contre-attaque, salve) */
-export const LaserSettingsSection: React.FC<{ item: 'laser_counter_attack' | 'laser_salve' }> = ({
-  item,
-}) =>
-  item === 'laser_counter_attack' ? (
-    <LaserToggle
-      settingKey="laserCounterAttack"
-      defaultOn={false}
-      titleKey="settings.laser_counter_attack_title"
-      hintKey="settings.laser_counter_attack_hint"
-      enableKey="settings.laser_counter_attack_enable"
-    />
-  ) : (
-    <LaserToggle
-      settingKey="laserSalve"
-      defaultOn
-      titleKey="settings.laser_salve_title"
-      hintKey="settings.laser_salve_hint"
-      enableKey="settings.laser_salve_enable"
-    />
-  );
+const ITEMS = {
+  laser_counter_attack: { settingKey: 'laserCounterAttack', defaultOn: false },
+  laser_salve: { settingKey: 'laserSalve', defaultOn: true },
+  laser_card_correction: { settingKey: 'laserCardCorrection', defaultOn: true },
+} as const;
+
+/** Section « Sabre Laser » : un réglage par item (contre-attaque, salve, correction d'un carton) */
+export const LaserSettingsSection: React.FC<{ item: keyof typeof ITEMS }> = ({ item }) => (
+  <LaserToggle
+    key={item}
+    {...ITEMS[item]}
+    titleKey={`settings.${item}_title`}
+    hintKey={`settings.${item}_hint`}
+    enableKey={`settings.${item}_enable`}
+  />
+);
 
 export default LaserSettingsSection;

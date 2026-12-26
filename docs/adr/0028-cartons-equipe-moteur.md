@@ -1,6 +1,6 @@
 # ADR-0028 — Les cartons des épreuves par équipes passent par le moteur
 
-- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22) ; amendée le 2026-12-25 (§§ 1, 8, 9 et question 3 : correction du dernier carton par l'arbitre, réglage désactivé par défaut ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-11-23), questions tranchées par les règlements (§ « Questions tranchées ») ; amendée le 2026-11-24 (migration 49, cartons P) ; amendée le 2026-12-09 (références réglementaires précisées : t.159 limité au match, annulation rattachée à t.139 / t.164 et t.172 à t.174 ; décision inchangée ; validé par le mainteneur) ; amendée le 2026-12-09 (#2184 : motif du carton E absent quand le type est choisi, `TeamCardGiven.reason`, `team_match_cards.reason` nullable ; option (a), motif vide assumé à la tablette, escalade sur tous les cartons E : choix du mainteneur ; validé par le mainteneur le 2026-12-10 ; code : lot M, migration 58) ; amendée le 2026-12-09 (cartons P : rouge P puis noir P, t.124 du Règlement technique FIE d'août 2026, plus de jaune P ; poule individuelle et hors escrime olympique : aucun carton P ; validé par le mainteneur); amendée le 2026-12-22 par l'[ADR-0104](0104-cartons-individuels-moteur.md) (carton P individuel par `giveMatchCard`, refusé au lieu d'être écarté ; validé par le mainteneur le 2026-12-22) ; amendée le 2026-12-25 (§§ 1, 8, 9 et question 3 : correction du dernier carton par l'arbitre, réglage désactivé par défaut ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 1 et question 3 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 1 : correction activée par défaut ; demandée par le mainteneur)
 - **Date** : 2026-11-23
 - **Tickets** : #2100 (suite), #1980, #1981 (épique #1978), #2184 (amendement du motif du carton E)
 
@@ -192,9 +192,12 @@ réclamation (t.172 à t.174) _(Amendé le 2026-12-09 : remplace « c'est la dé
 technique sur réclamation ou d'office (t.164, t.172) »)_. _(Amendé le 2026-12-25, remplace
 « écran et MCP seulement » et « Ni la tablette ni l'appareil n'annulent »)_ Avec le réglage
 « L'arbitre peut corriger un carton » ([ADR-0104](0104-cartons-individuels-moteur.md) § 8,
-désactivé par défaut), la tablette annule aussi, après un appui long confirmé, le **dernier**
-carton de l'équipe (cartons E), du tireur en piste (relais) ou de la rencontre (cartons P),
-rencontre non terminée. Jamais un carton noir (E, individuel ou P). L'appareil de piste
+réglage du poste, activé par défaut _(amendé le 2026-12-26, remplace « désactivé par défaut »)_), en épreuve de **Sabre Laser seulement** _(amendé le
+2026-12-26, ajout)_, la tablette annule aussi, après un appui long confirmé, le **dernier**
+carton de l'équipe (cartons E) ou du tireur en piste (relais), rencontre non terminée. Jamais un
+carton noir (E ou individuel), ni un carton P : il n'y en a pas en Sabre Laser _(amendé le
+2026-12-26, remplace « ou de la rencontre (cartons P) » et « Jamais un carton noir (E,
+individuel ou P) »)_. L'appareil de piste
 n'annule pas. Le noir individuel ne s'annule pas ainsi (§ 4).
 
 ### 2. La règle dans le domaine, pure
@@ -481,7 +484,7 @@ avaient déjà été abaissés par les lots C2 et C3.
    tireur seul suspendu (t.160), pas de remplacement. Abandon sans remplaçant : `withdrawTeam`,
    l'équipe garde sa place (o.99.7.a) (§ 4).
 3. **Annulation** : oui, dès C1, par le Directoire technique ; le dernier carton aussi par l'arbitre
-   si le réglage l'autorise _(Amendé le 2026-12-25, § 1 : remplace « par le Directoire technique
+   si le réglage l'autorise, en Sabre Laser _(amendé le 2026-12-26, ajout)_ _(Amendé le 2026-12-25, § 1 : remplace « par le Directoire technique
    seulement »)_ (t.139, t.164 ;
    réclamation : t.172 à t.174) (§ 1) _(Amendé le 2026-12-09 : remplace « (t.164, t.172) »)_.
 4. **Noir et `blackCardEnabled`** : aucun règlement ne permet de désactiver le carton noir

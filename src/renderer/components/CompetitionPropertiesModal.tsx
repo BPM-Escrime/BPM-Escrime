@@ -97,7 +97,7 @@ const CompetitionPropertiesModal: React.FC<CompetitionPropertiesModalProps> = ({
   const [saving, setSaving] = useState(false);
   // Signature des matchs de tableau : onglet Arbitrage (#2013, Q10)
   const [signTableauMatches, setSignTableauMatches] = useState(
-    competition.settings?.signTableauMatches ?? false
+    competition.settings?.signTableauMatches ?? true
   );
   // Relevé après changement de catégorie / arme : « Garder » masque l'alerte
   const [coherenceKept, setCoherenceKept] = useState(false);

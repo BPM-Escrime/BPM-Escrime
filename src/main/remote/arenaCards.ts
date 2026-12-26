@@ -43,30 +43,24 @@ export function giveArenaCard(
 }
 
 /**
- * Annule le dernier carton d'un tireur à la demande de l'arbitre (ADR-0104 § 8) ; carton P : la
- * paire. Null : rien à annuler ou refus du moteur.
+ * Annule le dernier carton d'un tireur à la demande de l'arbitre (ADR-0104 § 8), jamais un carton
+ * P. Null : rien à annuler ou refus du moteur.
  */
 export function cancelLastArenaCard(
   db: DatabaseManager,
   match: ArenaCardMatch,
-  side: 'A' | 'B',
-  passivity: boolean
+  side: 'A' | 'B'
 ): { type: string; group: number | null } | null {
   const found = findCardMatch({ db }, match.competitionId, match.matchId);
   if (!found) return null;
-  const cancel = (fencerId: string | null) => {
-    const own = db
-      .getCards(found.id)
-      .filter(c => c.fencerId === fencerId && c.cardType.startsWith('p-') === passivity);
-    const last = own[own.length - 1];
-    if (!last) return null;
-    const out = runRemoteCommand(db, 'cancelMatchCard', { ...match, cardId: last.id }, 'tablet');
-    return out.ok ? { type: last.cardType, group: last.cardGroup } : null;
-  };
-  if (!passivity) return cancel(side === 'A' ? found.fencerAId : found.fencerBId);
-  const a = cancel(found.fencerAId);
-  const b = cancel(found.fencerBId);
-  return a ?? b;
+  const fencerId = side === 'A' ? found.fencerAId : found.fencerBId;
+  const own = db
+    .getCards(found.id)
+    .filter(c => c.fencerId === fencerId && !c.cardType.startsWith('p-'));
+  const last = own[own.length - 1];
+  if (!last) return null;
+  const out = runRemoteCommand(db, 'cancelMatchCard', { ...match, cardId: last.id }, 'tablet');
+  return out.ok ? { type: last.cardType, group: last.cardGroup } : null;
 }
 
 /** Cartons montrés par l'appareil et pas encore enregistrés (le noir : fin de match) */

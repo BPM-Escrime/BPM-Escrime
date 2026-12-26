@@ -85,11 +85,11 @@ describe('buildDefaultCompetitionSettings', () => {
 });
 
 describe('signature au tableau (#2941)', () => {
-  it('pré-activée à la création, pas pour une épreuve existante sans réglages', () => {
+  it('activée par défaut, à la création comme pour une épreuve sans réglages', () => {
     const input = { weapon: Weapon.EPEE, category: Category.SENIOR };
     expect(buildDefaultCompetitionSettings(input)?.signTableauMatches).toBe(true);
     expect(getFallbackCompetitionSettings(input.weapon, input.category).signTableauMatches).toBe(
-      false
+      true
     );
   });
 });

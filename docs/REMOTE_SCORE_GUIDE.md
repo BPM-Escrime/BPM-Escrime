@@ -37,7 +37,7 @@ avec un simple navigateur.
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Tap +1/+3/+5        | Ajoute des points                                                                                                                                        |
 | Appui long +1/+3/+5 | Retire des points                                                                                                                                        |
-| Appui long carton   | Option « L'arbitre peut corriger un carton » : annule le dernier carton après confirmation. Sinon, Directoire technique au poste (entraînement : retire) |
+| Appui long carton   | Sabre Laser, option « L'arbitre peut corriger un carton » (Paramètres) : annule le dernier carton après confirmation. Sinon, Directoire technique au poste (entraînement : retire) |
 | Tap chrono          | Pause / reprise                                                                                                                                          |
 | Appui long chrono   | Remise à zéro                                                                                                                                            |
 | Annuler             | Annule la dernière action (jusqu'à 10)                                                                                                                   |

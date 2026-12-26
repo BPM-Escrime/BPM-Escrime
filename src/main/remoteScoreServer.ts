@@ -91,6 +91,7 @@ import { JuryAccess } from './remote/juryAccess';
 import { registerPoolRoutes } from './remote/routes/poolRoutes';
 import { registerMatchRoutes } from './remote/routes/matchRoutes';
 import {
+  laserCardCorrectionEnabled,
   registerApiRoutes,
   type ApiRouteContext,
   API_ROUTE_CONTEXT_KEYS,
@@ -214,7 +215,6 @@ import {
   refreshCompetitionSettings,
   updateBlackCardEnabled,
   updateCardAnnounce,
-  updateCardCorrection,
   updateMultiAccess,
   updateTheme,
   updateArenaTheme,
@@ -299,7 +299,10 @@ export class RemoteScoreServer {
   private sessionMultiAccess = false; // ADR-0101
   private sessionShowPhotos: boolean = false; // Afficher les photos des combattants avant le combat
   private sessionCardAnnounce: boolean = false; // Annoncer les cartons avec raison sur les affichages
-  private sessionCardCorrection: boolean = false; // Correction d’un carton par l’arbitre (ADR-0104 § 8)
+  /** Correction d’un carton par l’arbitre : Sabre Laser et réglage du poste (ADR-0104 § 8) */
+  private get sessionCardCorrection(): boolean {
+    return this.sessionWeapon === 'L' && laserCardCorrectionEnabled({ db: this.db });
+  }
   private sessionRefereeFeatureEnabled: boolean = false; // Fonctionnalité gestion arbitres activée
   // Système de score de la formule personnalisée (arme CUSTOM) : tablettes poules / tableau (#1125)
   private sessionCustomScoring: { pool?: CustomScoringConfig; de?: CustomScoringConfig } | null =
@@ -1325,10 +1328,6 @@ export class RemoteScoreServer {
 
   public updateMultiAccess(value: boolean): void {
     return updateMultiAccess(this.sessionSettingsCtx, value);
-  }
-
-  public updateCardCorrection(value: boolean): void {
-    return updateCardCorrection(this.sessionSettingsCtx, value);
   }
 
   public updateCardAnnounce(value: boolean): void {
