@@ -1,0 +1,139 @@
+/* Chorégraphies (#2164) */
+.choreo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.choreo-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.choreo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.choreo-scroll {
+  overflow-x: auto;
+}
+
+.choreo-table {
+  border-collapse: collapse;
+}
+
+.choreo-table td,
+.choreo-table th {
+  vertical-align: top;
+  padding: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.choreo-table td {
+  min-width: 14rem;
+}
+
+.choreo-table td:last-child {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.choreo-hand {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.choreo-hand .form-input {
+  min-width: 0;
+  flex: 1;
+}
+
+.choreo-warnings {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem 1.75rem;
+  border-left: 4px solid var(--color-warning);
+}
+
+.choreo-stage {
+  width: 100%;
+  max-height: 420px;
+}
+
+.choreo-stage-time {
+  flex: 1;
+}
+
+.choreo-gesture {
+  min-width: 0;
+  width: 100%;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+}
+
+/* Ligne d'un terme : champs à leur largeur, le geste sur toute la suivante */
+.choreo-list li > .form-input,
+.choreo-gesture > .form-input,
+.choreo-gesture label > .form-input {
+  width: auto;
+}
+
+.choreo-gesture-body {
+  min-width: 0;
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.choreo-gesture-body > div:first-child {
+  flex: 1 1 30rem;
+  min-width: 0;
+}
+
+.choreo-gesture-preview {
+  position: sticky;
+  top: 5rem;
+  flex: 0 1 24rem;
+}
+
+.choreo-keys {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.choreo-keys fieldset {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.choreo-keys .form-input {
+  width: auto;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.choreo-keys input[type='number'] {
+  width: 5rem;
+}
+
+.choreo-keys fieldset .club-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.35rem;
+}
