@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 961 |
+| `src/shared/utils/` | 95 | 965 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2995 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 245 | 1659 |
+| `src/renderer/components/` | 246 | 1665 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 602 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 199 | 2438 |
+| `src/shared/domain/` | 200 | 2453 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1137** | **9990** |
+| **Total** | **1139** | **10015** |
 
-Unitaires : 1106 fichiers, 9917 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,12 +1197,17 @@ Unitaires : 1106 fichiers, 9917 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 7 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
   - page de garde puis une page par séquence, textes échappés
   - nom proposé assaini, sans dossier (ADR-0021)
+- **escrime artistique : modèle FFE (docs/adr/0027 § 6)**
+  - colonnes Offensive, Cible, Défensive, Action de jambe, sens et vignette
+  - vignette : têtes vues de dessus, aux points de la scène au milieu de l’action
+  - à trois : la cible est nommée, le commentaire reste, pas de flèche
+  - fiche technique en page de garde, champs absents vides
 
 </details>
 
@@ -11032,7 +11037,19 @@ Unitaires : 1106 fichiers, 9917 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 5 tests</summary>
+
+- **ChoreographyStageView**
+  - dessine la scène, dit l’origine des poses et garde le libellé sans geste
+  - dimensions et côté du public écrits ; terme inconnu translucide même avec une place
+  - la trace suit le déplacement du combattant
+  - signale un geste ramené à la portée
+  - rien sans combattant
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 9 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11040,6 +11057,7 @@ Unitaires : 1106 fichiers, 9917 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - exporte le contenu rendu par le moteur
   - PDF du document complet
   - navigateur sans PDF : bouton masqué (ADR-0021)
+  - propose les termes FFE en escrime artistique, ASL en sabre laser
   - avertissements affichés, texte libre et enregistrement jamais bloqués
   - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
   - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
@@ -15479,12 +15497,38 @@ Unitaires : 1106 fichiers, 9917 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/terms.test.ts</code> — 3 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 14 tests</summary>
+
+- **repère**
+  - x à droite, y au fond, angle 0 vers +x, sens direct
+  - deux combattants face à face de part et d’autre du centre
+  - coude et genou à longueur de segment ; hors de portée, membre tendu
+- **table des déplacements**
+  - couvre tous les libellés ASL, en 2 à 12 temps de 0 à 1
+- **portée et origine**
+  - aucun déplacement ASL ne dépasse la jambe ; au-delà, l’écart est ramené à la limite
+  - paramètres : côté, sens, amplitude et hauteur règlent le geste du libellé
+  - départ écrit : écrit, et le reste tant que le combattant ne bouge pas
+- **sceneAt**
+  - temps : durée écrite, sinon une seconde ; pause et début de phrase respectés
+  - les déplacements se cumulent et le même instant donne les mêmes points
+  - le déplacement suit l’orientation, et le geste fait tourner le corps
+  - interpole entre les temps d’un geste
+  - la place écrite l’emporte sur la place déduite
+  - déplacement sans geste : pose immobile, origine inconnue, libellé gardé
+  - lames : armes écrites, sinon une lame à droite
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/terms.test.ts</code> — 4 tests</summary>
 
 - **vocabulaire**
   - lit les trois colonnes du CSV, sans vides ni doublons
   - fusion : le niveau déjà saisi reste
   - niveau refusé hors des techniques
+- **listes par discipline (docs/adr/0027 § 6)**
+  - escrime artistique : modèle FFE ; sabre laser : liste ASL
 
 </details>
 
