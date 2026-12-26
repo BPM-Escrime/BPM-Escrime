@@ -51,6 +51,18 @@
   écrite dans le `.chore` en balises `BpmGestures`. Les noms de champs et les centimètres entiers
   ont été précisés à l'écriture du lot et signalés au mainteneur.
 
+- _(Amendé le 2026-12-26 : temps placés à la main. Saisie par listes nommées et livraison
+  « techniques puis pieds » validées par le mainteneur en session ; noms, valeurs et bornes
+  précisés à l'écriture et signalés.)_ `gesture` d'une technique accepte `keys`, de 1 à 10 temps
+  entre les deux gardes, qui remplacent ceux de `base` : `at` (pour cent entier 1 à 99, croissant),
+  `hand` et `tip` = `height` (`knee`, `hip`, `chest`, `shoulder`, `head`, `above`), `side`
+  (`left`, `center`, `right`), `reach` (`body`, `front`, `extended`), `tip` pouvant valoir `target`
+  (zone visée, un seul temps par geste, qui en fait une frappe au moment de ce temps ; la parade, la
+  touche masquée et les vignettes suivent ce moment) ; buste facultatif `lean`
+  (`none`, `forward`, `back`), `crouch` (`none`, `slight`, `deep`), `twist` (`none`, `left`,
+  `right`). Le réglage (hauteur, côté, sens, amplitude) s'applique ensuite. Dans le `.chore` :
+  `BpmTemps` sous le geste. Les déplacements placés à la main viennent dans un second lot.
+
 ### Le moteur résout, il ne joue pas
 
 - On calcule dans `src/shared/domain/choreography/scene/`, pur

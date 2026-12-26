@@ -19,6 +19,10 @@ export interface TechniqueKey {
   hand: Mark;
   /** Direction de la pointe depuis la main */
   aim: Mark;
+  /** Buste : avancé (cm), baissé (cm, négatif), tourné (degrés, sens direct) */
+  lean?: number;
+  crouch?: number;
+  twist?: number;
 }
 
 /** `strike` vise un adversaire, `parry` répond à sa lame, `body` n'emploie pas la lame */
@@ -43,6 +47,8 @@ export interface TechniqueGesture {
   lean?: number;
   /** S'arrête en chemin : jamais « hors de mesure » */
   feint?: boolean;
+  /** Moment du contact (0 à 1) ; par défaut la mi-geste */
+  contactAt?: number;
 }
 
 const mark = (ahead: number, left: number, up: number): Mark => ({ ahead, left, up });
@@ -265,5 +271,13 @@ export function techniqueAt(gesture: TechniqueGesture, t: number): TechniqueKey 
     left: x.left + (y.left - x.left) * k,
     up: x.up + (y.up - x.up) * k,
   });
-  return { at, hand: mix(a.hand, b.hand), aim: mix(a.aim, b.aim) };
+  const num = (x = 0, y = 0): number => x + (y - x) * k;
+  return {
+    at,
+    hand: mix(a.hand, b.hand),
+    aim: mix(a.aim, b.aim),
+    lean: num(a.lean, b.lean),
+    crouch: num(a.crouch, b.crouch),
+    twist: num(a.twist, b.twist),
+  };
 }

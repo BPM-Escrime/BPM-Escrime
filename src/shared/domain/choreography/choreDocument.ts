@@ -5,7 +5,21 @@
  * vont dans des balises `Bpm…`, écrites seulement s'ils diffèrent du défaut : l'éditeur les ignore.
  * Licensed under GPL-3.0
  */
-import { GESTURE_KINDS, GESTURE_LIMITS, MAX_GESTURES, type DocumentGesture } from './gestures';
+import {
+  GESTURE_KINDS,
+  GESTURE_LIMITS,
+  MARK_HEIGHTS,
+  MARK_REACHES,
+  MARK_SIDES,
+  MAX_GESTURE_KEYS,
+  MAX_GESTURES,
+  TORSO_CROUCHES,
+  TORSO_LEANS,
+  TORSO_TWISTS,
+  type DocumentGesture,
+  type GestureKey,
+  type NamedMark,
+} from './gestures';
 import {
   choreCategoryOf,
   ChoreFormatError,
@@ -161,6 +175,57 @@ function readSequence(el: XmlElement): ChoreographySequence {
   return sequence;
 }
 
+const readMark = (el: XmlElement | undefined): NamedMark | undefined => {
+  if (!el) return undefined;
+  const height = oneOf(MARK_HEIGHTS, textOf(el, 'Hauteur'));
+  const side = oneOf(MARK_SIDES, textOf(el, 'Cote'));
+  const reach = oneOf(MARK_REACHES, textOf(el, 'Distance'));
+  return height && side && reach ? { height, side, reach } : undefined;
+};
+
+/** Temps placés ; un temps incomplet ou hors d'ordre est ignoré */
+function readKeys(el: XmlElement): GestureKey[] {
+  const keys: GestureKey[] = [];
+  for (const node of listOf(el, 'BpmTemps', 'Temps')) {
+    const at = boundedInt(node, 'Moment', 1, 99);
+    const hand = readMark(child(node, 'Main'));
+    const point = child(node, 'Pointe');
+    const tip = point && textOf(point, 'Zone') === 'visee' ? 'target' : readMark(point);
+    if (tip === 'target' && keys.some(k => k.tip === 'target')) continue;
+    if (at === undefined || !hand || !tip || at <= (keys[keys.length - 1]?.at ?? 0)) continue;
+    const lean = oneOf(TORSO_LEANS, textOf(node, 'Inclinaison'));
+    const crouch = oneOf(TORSO_CROUCHES, textOf(node, 'Flexion'));
+    const twist = oneOf(TORSO_TWISTS, textOf(node, 'Rotation'));
+    keys.push({
+      at,
+      hand,
+      tip,
+      ...(lean && { lean }),
+      ...(crouch && { crouch }),
+      ...(twist && { twist }),
+    });
+  }
+  return keys.slice(0, MAX_GESTURE_KEYS);
+}
+
+const markNodes = (m: NamedMark): Node[] => [
+  ['Hauteur', m.height],
+  ['Cote', m.side],
+  ['Distance', m.reach],
+];
+
+const keyNode = (k: GestureKey): Node => [
+  'Temps',
+  [
+    ['Moment', String(k.at)],
+    ['Main', markNodes(k.hand)],
+    ['Pointe', k.tip === 'target' ? [['Zone', 'visee']] : markNodes(k.tip)],
+    ...optional('Inclinaison', k.lean),
+    ...optional('Flexion', k.crouch),
+    ...optional('Rotation', k.twist),
+  ],
+];
+
 /** Geste réglé ; incomplet ou hors bornes : ignoré */
 function readGesture(el: XmlElement): DocumentGesture[] {
   const kind = oneOf(GESTURE_KINDS, textOf(el, 'Type'));
@@ -172,11 +237,19 @@ function readGesture(el: XmlElement): DocumentGesture[] {
   if (!(amplitude >= GESTURE_LIMITS.minAmplitude && amplitude <= GESTURE_LIMITS.maxAmplitude))
     return [];
   const sign = (tag: string): 1 | -1 => (textOf(el, tag) === '-1' ? -1 : 1);
+  const keys = readKeys(el);
   return [
     {
       kind,
       label,
-      gesture: { base, height, side: sign('Cote'), sense: sign('Sens'), amplitude },
+      gesture: {
+        base,
+        height,
+        side: sign('Cote'),
+        sense: sign('Sens'),
+        amplitude,
+        ...(keys.length && { keys }),
+      },
     },
   ];
 }
@@ -401,6 +474,7 @@ export function writeChoreFile(doc: Choreography): string {
                   ['Cote', String(g.gesture.side)],
                   ['Sens', String(g.gesture.sense)],
                   ['Amplitude', String(g.gesture.amplitude)],
+                  ...(g.gesture.keys ? [['BpmTemps', g.gesture.keys.map(keyNode)] as Node] : []),
                 ],
               ]),
             ] as Node,

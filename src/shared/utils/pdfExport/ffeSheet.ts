@@ -15,7 +15,7 @@ import {
   type HandMove,
   type WeaponKind,
 } from '../../domain/choreography';
-import { DEFAULT_STAGE, sceneAt, timeline } from '../../domain/choreography/scene';
+import { DEFAULT_STAGE, keyInstant, sceneAt, timeline } from '../../domain/choreography/scene';
 import { escHtml as esc } from './bookToc';
 import { pdfT, uiT } from './core';
 
@@ -169,7 +169,7 @@ export function ffeSequenceTable(
     const step = steps[a];
     return `<tr><td class="choreo-num">${a + 1}</td><td class="ffe-thumb">${thumb(
       doc,
-      step.startMs + step.durationMs / 2
+      keyInstant(doc, step)
     )}</td>${line}</tr>`;
   });
 

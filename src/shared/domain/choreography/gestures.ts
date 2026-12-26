@@ -18,7 +18,36 @@ export interface GestureTuning {
   sense: 1 | -1;
   /** 1 : geste entier */
   amplitude: number;
+  /** Temps placés à la main entre les deux gardes ; remplacent ceux du geste repris */
+  keys?: GestureKey[];
 }
+
+/** Repères nommés, relatifs au corps (docs/adr/0123) */
+export const MARK_HEIGHTS = ['knee', 'hip', 'chest', 'shoulder', 'head', 'above'] as const;
+export const MARK_SIDES = ['left', 'center', 'right'] as const;
+export const MARK_REACHES = ['body', 'front', 'extended'] as const;
+export const TORSO_LEANS = ['none', 'forward', 'back'] as const;
+export const TORSO_CROUCHES = ['none', 'slight', 'deep'] as const;
+export const TORSO_TWISTS = ['none', 'left', 'right'] as const;
+
+export interface NamedMark {
+  height: (typeof MARK_HEIGHTS)[number];
+  side: (typeof MARK_SIDES)[number];
+  reach: (typeof MARK_REACHES)[number];
+}
+
+export interface GestureKey {
+  /** Moment du geste, en pour cent entier (1 à 99) */
+  at: number;
+  hand: NamedMark;
+  /** `target` : la pointe atteint la zone visée */
+  tip: NamedMark | 'target';
+  lean?: (typeof TORSO_LEANS)[number];
+  crouch?: (typeof TORSO_CROUCHES)[number];
+  twist?: (typeof TORSO_TWISTS)[number];
+}
+
+export const MAX_GESTURE_KEYS = 10;
 
 export const GESTURE_KINDS = ['technique', 'footwork'] as const;
 export type GestureKind = (typeof GESTURE_KINDS)[number];

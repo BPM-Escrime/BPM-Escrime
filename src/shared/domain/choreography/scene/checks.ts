@@ -101,13 +101,17 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
           if (blades.some(b => capsules(other).some(c => meets(b.base, b.tip, c))))
             add({ kind: 'crossing', fighter: pose.fighterId, other: other.fighterId, ...where });
         }
-        // La touche est jugée à mi-action, quand la frappe arrive
-        if (i !== SAMPLES / 2 || pose.attacks === undefined || pose.outOfMeasure) continue;
-        const tip = pose.blades.find(b => b.hand === pose.attackHand)?.tip;
+        // La touche est jugée à l'instant exact du contact
+        if (i !== 0 || pose.attacks === undefined) continue;
+        const hitMs = step.startMs + step.durationMs * (pose.contactAt ?? 0.5);
+        const hit = sceneAt(doc, Math.min(hitMs, step.startMs + Math.max(0, step.durationMs - 1)));
+        const touching = hit[n];
+        if (touching.outOfMeasure) continue;
+        const tip = touching.blades.find(b => b.hand === touching.attackHand)?.tip;
         if (!tip) continue;
         const length = distance(eye, tip);
         const seen = along(eye, tip, Math.max(0, 1 - TOUCH_MARGIN / length));
-        if (poses.some(p => capsules(p).some(c => meets(eye, seen, c))))
+        if (hit.some(p => capsules(p).some(c => meets(eye, seen, c))))
           add({ kind: 'hidden', fighter: pose.fighterId, ...where });
       }
       before = poses;

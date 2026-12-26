@@ -1442,3 +1442,11 @@
   flex-basis: 100%;
   flex-wrap: wrap;
 }
+
+.choreo-keys {
+  flex-basis: 100%;
+}
+
+.choreo-keys fieldset {
+  flex-wrap: wrap;
+}
