@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 966 |
+| `src/shared/utils/` | 95 | 967 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2996 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 248 | 1678 |
+| `src/renderer/components/` | 248 | 1680 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 604 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 207 | 2518 |
+| `src/shared/domain/` | 207 | 2519 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1148** | **10097** |
+| **Total** | **1148** | **10101** |
 
-Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1117 fichiers, 10028 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,7 +1197,7 @@ Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 9 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
@@ -1205,6 +1205,7 @@ Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage st
   - nom proposé assaini, sans dossier (ADR-0021)
 - **escrime artistique : modèle FFE (docs/adr/0027 § 6)**
   - colonnes Offensive, Cible, Défensive, Action de jambe, sens et vignette
+  - mouvement imposé marqué, référence échappée (%s) _(each)_
   - vignette : têtes vues de dessus, aux points de la scène au milieu de l’action
   - à trois : la cible est nommée, le commentaire reste, pas de flèche
   - sabre laser : une vignette de dessus par action
@@ -11073,7 +11074,7 @@ Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 16 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11084,6 +11085,8 @@ Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage st
   - propose les termes FFE en escrime artistique, ASL en sabre laser
   - avertissements affichés, texte libre et enregistrement jamais bloqués
   - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
+  - mouvement imposé : coché, référence saisie, puis retiré
+  - plateau : taille et côté du public enregistrés ; frappe incomplète ignorée
   - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
   - exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé
   - vocabulaire : régler un geste existant, le voir, l’enregistrer avec le terme
@@ -15458,8 +15461,10 @@ Unitaires : 1117 fichiers, 10024 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 16 tests</summary>
+<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 17 tests</summary>
 
+- **mouvement imposé**
+  - marqué sans référence : conservé à l’aller-retour .chore
 - **champs de scène (docs/adr/0123)**
   - aller-retour .chore, balises Bpm
   - valeur hors bornes ou inconnue : champ absent à la lecture, refusé à l’écriture
