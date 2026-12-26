@@ -30,7 +30,7 @@ const BASE = {
   manualRanking: false,
   defaultRanking: 9999,
   randomScore: false,
-  // Signature des tireurs sur tablette au tableau : pré-activée pour une nouvelle épreuve (#2941)
+  // Signature des tireurs sur tablette au tableau : activée par défaut (#2941)
   signTableauMatches: true,
 } as const;
 
@@ -116,7 +116,6 @@ function fallbackSettings(
     defaultPoolMaxScore: scores.pool,
     defaultTableMaxScore: scores.table,
     thirdPlaceMatch: weapon === Weapon.CUSTOM,
-    signTableauMatches: false,
     blackCardEnabled: false,
     minTeamSize: MIN_TEAM_SIZE,
   };

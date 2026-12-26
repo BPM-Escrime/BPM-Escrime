@@ -245,13 +245,13 @@ describe('CompetitionPropertiesModal', () => {
     expect(call).not.toHaveBeenCalled();
   });
 
-  it('signature des matchs de tableau dans Arbitrage', () => {
+  it('signature des matchs de tableau dans Arbitrage : cochée par défaut, décochable', () => {
     const onSave = vi.fn();
     renderModal(onSave);
     fireEvent.click(screen.getByRole('tab', { name: 'Arbitrage' }));
     fireEvent.click(screen.getByLabelText(/sign/i, { selector: 'input' }));
     save();
-    expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(true);
+    expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(false);
   });
 
   describe('rôles des arbitres (docs/adr/0084 §4, §9)', () => {
@@ -355,7 +355,7 @@ describe('CompetitionPropertiesModal', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Informations générales' }));
     save();
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(true);
+    expect(onSave.mock.calls[0][0].settings.signTableauMatches).toBe(false);
   });
 
   describe('dossier propre de l’épreuve sur ce poste (docs/adr/0030)', () => {
