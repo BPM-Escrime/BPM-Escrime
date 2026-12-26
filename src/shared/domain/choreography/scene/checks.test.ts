@@ -52,6 +52,19 @@ describe('aides à la relecture', () => {
     });
   });
 
+  it('surface balayée : une taille rapide ne saute pas par-dessus un corps', () => {
+    const doc = scene('front', [{ xCm: 50, yCm: -40 }]);
+    doc.fighters[2] = { ...doc.fighters[2], start: { xCm: 50, yCm: -40, facingDeg: 90 } };
+    doc.sequences[0].actions[0].moves[0].rightHand.technique = 'Tranché';
+    expect(sceneWarnings(doc)).toContainEqual({
+      kind: 'crossing',
+      fighter: 1,
+      other: 3,
+      sequence: 0,
+      action: 0,
+    });
+  });
+
   it('public du côté de l’attaquant : la touche est masquée par un corps', () => {
     expect(sceneWarnings(scene('left'))).toContainEqual({
       kind: 'hidden',

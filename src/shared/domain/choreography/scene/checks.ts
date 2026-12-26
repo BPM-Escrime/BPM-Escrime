@@ -6,7 +6,7 @@
  */
 import type { Choreography } from '../choreography.types';
 import { distance, vec, type Vec3 } from './geometry';
-import { DEFAULT_STAGE, sceneAt, timeline, type FighterPose } from './scene';
+import { DEFAULT_STAGE, sceneAt, timeline, type Blade, type FighterPose } from './scene';
 
 export type SceneWarning =
   | { kind: 'crossing'; fighter: number; other: number; sequence: number; action: number }
@@ -14,6 +14,8 @@ export type SceneWarning =
 
 /** Instants relevés par action */
 const SAMPLES = 20;
+/** Entre deux instants, la lame est rejouée tous les tant de cm : c'est la surface balayée */
+const SWEEP_CM = 5;
 const EYE_HEIGHT = 160;
 /** La fin du regard, au ras de la touche, ne compte pas : c'est le corps touché */
 const TOUCH_MARGIN = 18;
@@ -50,6 +52,17 @@ function meets(a: Vec3, b: Vec3, [from, to, radius]: [Vec3, Vec3, number]): bool
   return false;
 }
 
+/** Positions de la lame entre deux instants, bouts compris */
+function swept(from: Blade, to: Blade): Blade[] {
+  const travel = Math.max(distance(from.tip, to.tip), distance(from.base, to.base));
+  const steps = Math.max(1, Math.ceil(travel / SWEEP_CM));
+  return Array.from({ length: steps + 1 }, (_, i) => ({
+    ...to,
+    base: along(from.base, to.base, i / steps),
+    tip: along(from.tip, to.tip, i / steps),
+  }));
+}
+
 /** Œil du public : au milieu du bord déclaré, un peu en retrait */
 export function audienceEye(doc: Choreography): Vec3 {
   const { widthCm, depthCm, audience } = doc.stage ?? DEFAULT_STAGE;
@@ -70,12 +83,17 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
   const add = (w: SceneWarning) => found.set(Object.values(w).join(':'), w);
   for (const step of timeline(doc)) {
     const where = { sequence: step.sequence, action: step.action };
+    let before: FighterPose[] | undefined;
     for (let i = 0; i <= SAMPLES; i++) {
       const poses = sceneAt(doc, step.startMs + (step.durationMs * i) / SAMPLES);
-      for (const pose of poses) {
+      for (const [n, pose] of poses.entries()) {
+        const blades = pose.blades.flatMap(b => {
+          const last = before?.[n].blades.find(x => x.hand === b.hand);
+          return last ? swept(last, b) : [b];
+        });
         for (const other of poses) {
           if (other === pose || other.fighterId === pose.attacks) continue;
-          if (pose.blades.some(b => capsules(other).some(c => meets(b.base, b.tip, c))))
+          if (blades.some(b => capsules(other).some(c => meets(b.base, b.tip, c))))
             add({ kind: 'crossing', fighter: pose.fighterId, other: other.fighterId, ...where });
         }
         // La touche est jugée à mi-action, quand la frappe arrive
@@ -87,6 +105,7 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
         if (poses.some(p => capsules(p).some(c => meets(eye, seen, c))))
           add({ kind: 'hidden', fighter: pose.fighterId, ...where });
       }
+      before = poses;
     }
   }
   return [...found.values()];
