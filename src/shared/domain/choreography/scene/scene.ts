@@ -387,8 +387,10 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   const attackers = guard ? others.filter(o => o.attacks === me) : [];
   const written = guard && doc.fighters.find(f => f.id === guard.target)?.id;
   const attacker = attackers.find(o => o.fighterId === written) ?? attackers[0];
-  const contactAt = strike?.gesture.contactAt ?? attacker?.contactAt ?? 0.5;
+  // Frappe et parade d'un même combattant ont chacune leur moment
+  const contactAt = strike?.gesture.contactAt ?? 0.5;
   const k = reachWeight(state.t, contactAt);
+  const parryK = reachWeight(state.t, attacker?.contactAt ?? 0.5);
   const length = (side: Side): number => {
     const kind = weaponsOf(doc, state.index)[side];
     return kind === 'none' ? 0 : BLADE_CM[kind];
@@ -415,7 +417,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   const { placement, hands, aims } = posed(state, offset);
   if (lean && k > 0) hands.lean = (hands.lean ?? 0) + lean * k;
   /** Fait passer une main et sa pointe vers la solution, selon l'avancement vers le contact */
-  const blend = (side: Side, hand: Vec3, point: Vec3): void => {
+  const blend = (side: Side, hand: Vec3, point: Vec3, k: number): void => {
     const solved = between(hands[side]!, hand, k);
     hands[side] = solved;
     aims[side] = between(aims[side]!, delta(solved, point), k);
@@ -427,17 +429,17 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     const goal = between(shoulder, aimed, strike.gesture.feint ? 0.7 : 1);
     const reach = distance(shoulder, goal) - length(strike.side);
     const arm = Math.max(15, Math.min(ARM.upper + ARM.lower, reach));
-    blend(strike.side, toward(shoulder, goal, arm), goal);
+    blend(strike.side, toward(shoulder, goal, arm), goal, k);
   }
 
   // La parade répond à l'action : sa lame va sur la trajectoire de la lame qu'elle arrête
   const attack = attacker?.blades.find(b => b.hand === attacker.attackHand);
   let contact: Vec3 | undefined;
-  if (guard && attack && k > 0) {
+  if (guard && attack && parryK > 0) {
     const meet = between(attack.base, attack.tip, 0.7);
     const at = hands[guard.side]!;
     const reach = Math.min(distance(meet, at), length(guard.side) * 0.6);
-    blend(guard.side, toward(meet, at, reach), meet);
+    blend(guard.side, toward(meet, at, reach), meet, parryK);
   }
 
   const { limited, ...skeleton } = body(placement, hands);
@@ -449,7 +451,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
       ? distance(tip, aimed) > MEASURE.tolerance
       : false;
   // Contact seulement si les deux lames se touchent vraiment
-  if (guard && attack && k > 0.99) {
+  if (guard && attack && parryK > 0.99) {
     const meet = between(attack.base, attack.tip, 0.7);
     const mine = held.find(b => b.hand === guard.side);
     const hand = guard.side === 'right' ? skeleton.rightHand : skeleton.leftHand;

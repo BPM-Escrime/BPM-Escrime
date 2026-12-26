@@ -3,7 +3,8 @@ import { ChoreographySchema } from '../../../api/choreographySchema';
 import { readChoreography, writeChoreFile } from '../choreDocument';
 import { defaultTuning, previewChoreography, type GestureKey } from '../gestures';
 import { composeTechnique, keysOf } from './custom';
-import { sceneAt } from './scene';
+import { sceneWarnings } from './checks';
+import { keyInstant, sceneAt, timeline } from './scene';
 import { techniqueGesture } from './techniques';
 
 const mark = { height: 'chest', side: 'center', reach: 'front' } as const;
@@ -58,7 +59,7 @@ describe('temps placés à la main', () => {
       }));
       return sceneAt(doc, 500)[0];
     };
-    expect(hit('forward').outOfMeasure).toBe(hit('none').outOfMeasure);
+    expect(hit('forward').skeleton.head.x).toBeGreaterThan(hit('none').skeleton.head.x);
   });
 
   it('flexion bornée et signalée, deux « zone visée » refusées', () => {
@@ -72,6 +73,47 @@ describe('temps placés à la main', () => {
       { at: 60, hand: mark, tip: 'target' },
     ]);
     expect(ChoreographySchema.safeParse(twice).success).toBe(false);
+  });
+
+  it('parer et frapper des deux mains : chacun son moment', () => {
+    const doc = played('Estoc', [{ at: 75, hand: mark, tip: 'target' }]);
+    const move = doc.sequences[0].actions[0].moves[0];
+    move.rightHand = { technique: 'Estoc', zone: '', target: 0 };
+    doc.sequences[0].actions[0].moves.push({
+      ...move,
+      fighterId: 2,
+      rightHand: { technique: 'Botte', zone: '', target: 1 },
+      leftHand: { technique: 'Parade', zone: '', target: 1 },
+    });
+    doc.fighters[1].weapons = { right: 'sword', left: 'dagger' };
+    expect(sceneAt(doc, 500)[1].contact).toBeDefined();
+    expect(sceneAt(doc, 750)[1].contactAt).toBe(0.75);
+  });
+
+  it('la vignette montre le moment de la touche, sinon la mi-action', () => {
+    const doc = played('Estoc', [{ at: 75, hand: mark, tip: 'target' }]);
+    const [step] = timeline(doc);
+    expect(keyInstant(doc, step)).toBe(750);
+    expect(keyInstant(played('Parade', [{ at: 30, hand: mark, tip: mark }]), step)).toBe(500);
+  });
+
+  it('la touche masquée est jugée au moment du contact', () => {
+    const at = (moment: number) => {
+      const doc = played('Estoc', [{ at: moment, hand: mark, tip: 'target' }]);
+      doc.stage = { widthCm: 1000, depthCm: 800, audience: 'right' };
+      return sceneWarnings(doc).some(w => w.kind === 'hidden');
+    };
+    expect(at(75)).toBe(at(50));
+  });
+
+  it('le réglage s’applique aux temps placés', () => {
+    const keys: GestureKey[] = [{ at: 50, hand: mark, tip: mark }];
+    const hand = (height: number) => {
+      const doc = played('Parade', keys);
+      doc.gestures![0].gesture.height = height;
+      return sceneAt(doc, 500)[0].skeleton.rightHand.z;
+    };
+    expect(hand(20)).toBeCloseTo(hand(0) + 20);
   });
 
   it('reprend les temps du geste de départ', () => {

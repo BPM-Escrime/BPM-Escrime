@@ -83,6 +83,7 @@ export function keysOf(base: TechniqueGesture): GestureKey[] {
     .filter(k => k.at > 0 && k.at < 1)
     .map(k => ({
       at: Math.round(k.at * 100),
+      ...(base.lean && { lean: 'forward' as const }),
       hand: {
         height: nearest(MARK_HEIGHTS, UP, k.hand.up),
         side: nearest(MARK_SIDES, HAND_LEFT, k.hand.left),

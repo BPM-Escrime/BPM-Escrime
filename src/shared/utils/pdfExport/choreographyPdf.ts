@@ -84,7 +84,7 @@ export function generateChoreographyHTML(doc: Choreography): string {
           .join('')}</tbody></table>`
       : '';
 
-  // Planche : la vue de dessus au milieu de chaque action (docs/adr/0123)
+  // Planche : la vue de dessus au moment de la touche, sinon au milieu de chaque action (docs/adr/0123)
   const picture = (sequence: number, action: number): string => {
     const step = timeline(doc).find(s => s.sequence === sequence && s.action === action);
     return step ? thumb(doc, keyInstant(doc, step)) : '';
