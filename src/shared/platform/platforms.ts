@@ -153,6 +153,7 @@ const MENU_SUBSCRIBERS: Record<
   nextPhase: api => api.onMenuNextPhase,
   openSettings: api => api.onMenuOpenSettings,
   reportIssue: api => api.onMenuReportIssue,
+  choreographies: api => api.onMenuChoreographies,
   about: api => api.onShowAbout,
 };
 

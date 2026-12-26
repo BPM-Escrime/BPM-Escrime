@@ -165,6 +165,11 @@ export function createMenu(
     {
       label: L.view,
       submenu: [
+        {
+          label: L.choreographies,
+          click: () => getMainWindow()?.webContents.send('menu:choreographies'),
+        },
+        { type: 'separator' },
         { role: 'reload', label: L.reload },
         { role: 'forceReload', label: L.forceReload },
         // F12 : Ctrl+Maj+I est « Signaler un problème » (Aide)

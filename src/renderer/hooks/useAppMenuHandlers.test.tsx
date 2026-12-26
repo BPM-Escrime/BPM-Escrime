@@ -13,6 +13,7 @@ import { fakeDesktop, fakePlatform, type FakeDesktop } from '../../shared/platfo
 const handlers = (over: Partial<AppMenuHandlers> = {}): AppMenuHandlers => ({
   onNewCompetition: vi.fn(),
   onReportIssue: vi.fn(),
+  onChoreographies: vi.fn(),
   onAbout: vi.fn(),
   onOpenSettings: vi.fn(),
   reloadCompetitions: vi.fn(),
@@ -42,6 +43,8 @@ describe('useAppMenuHandlers', () => {
     desktop.emitMenu('openSettings');
     desktop.emitMenu('save');
     desktop.emitMenu('about');
+    desktop.emitMenu('choreographies');
+    expect(second.onChoreographies).toHaveBeenCalledOnce();
     expect(first.onNewCompetition).not.toHaveBeenCalled();
     expect(second.onNewCompetition).toHaveBeenCalledOnce();
     expect(second.onOpenSettings).toHaveBeenCalledOnce();
@@ -87,7 +90,7 @@ describe('useAppMenuHandlers', () => {
     const { unmount } = renderHook(() => useAppMenuHandlers(handlers()), {
       wrapper: wrapper(desktop),
     });
-    expect(desktop.listenerCount()).toBe(8);
+    expect(desktop.listenerCount()).toBe(9);
     unmount();
     expect(desktop.listenerCount()).toBe(0);
   });

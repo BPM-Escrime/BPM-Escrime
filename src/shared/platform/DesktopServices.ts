@@ -38,6 +38,7 @@ export interface MenuEvents {
   nextPhase: void;
   openSettings: void;
   reportIssue: void;
+  choreographies: void;
   about: void;
   export: { format: string };
   /** Nom du fichier choisi et son contenu texte (vides pour l'archive .bpf, choisie par l'écran) */

@@ -40,6 +40,7 @@ const electronApi = {
     subscribe('menu:import', callback),
   onMenuOpenSettings: (callback: () => void) => subscribe('menu:open-settings', callback),
   onMenuReportIssue: (callback: () => void) => subscribe('menu:report-issue', callback),
+  onMenuChoreographies: (callback: () => void) => subscribe('menu:choreographies', callback),
   onShowAbout: (callback: () => void) => subscribe('menu:show-about', callback),
   onFileOpened: (callback: (competitionIds: string[]) => void) =>
     subscribe('file:opened', callback),

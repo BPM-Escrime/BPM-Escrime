@@ -170,6 +170,7 @@ function eventPreload() {
     onMenuImport: sub('menu:import'),
     onMenuOpenSettings: sub('menu:open-settings'),
     onMenuReportIssue: sub('menu:report-issue'),
+    onMenuChoreographies: sub('menu:choreographies'),
     onShowAbout: sub('menu:show-about'),
     onFileOpened: sub('file:opened'),
     onEncryptedFileOpened: sub('privacy:encrypted-bpm'),
@@ -198,6 +199,10 @@ describe('ElectronDesktop : menu, fichiers, fenêtre, langue (lot 3b)', () => {
     const exp = vi.fn();
     const imp = vi.fn();
     const about = vi.fn();
+    const choreographies = vi.fn();
+    d.onMenu('choreographies', choreographies);
+    emit('menu:choreographies');
+    expect(choreographies).toHaveBeenCalledOnce();
     d.onMenu('save', save);
     d.onMenu('export', exp);
     d.onMenu('import', imp);

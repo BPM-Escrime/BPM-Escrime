@@ -186,6 +186,10 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
   useAppMenuHandlers({
     onNewCompetition: () => setShowNewCompetitionModal(true),
     onReportIssue: () => setShowReportIssueModal(true),
+    onChoreographies: () => {
+      setActiveTabId(null);
+      setView('choreographies');
+    },
     onAbout: () => setShowAboutModal(true),
     onOpenSettings: () => setShowSettingsModal(true),
     reloadCompetitions: loadCompetitions,

@@ -395,6 +395,7 @@ export interface MenuAPI {
   onMenuImport: (callback: (format: string, name: string, content: string) => void) => () => void;
   onMenuOpenSettings: (callback: () => void) => () => void;
   onMenuReportIssue: (callback: () => void) => () => void;
+  onMenuChoreographies: (callback: () => void) => () => void;
   onShowAbout: (callback: () => void) => () => void;
   /** Compétitions fusionnées depuis le .bpm ouvert par Fichier → Ouvrir (#1117) */
   onFileOpened: (callback: (competitionIds: string[]) => void) => () => void;

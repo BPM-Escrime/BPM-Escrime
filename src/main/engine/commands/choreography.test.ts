@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import type { OperationName } from '../../../shared/api/contract';
-import type { Choreography } from '../../../shared/domain/choreography';
+import { emptyChoreography, type Choreography } from '../../../shared/domain/choreography';
 import { clubWeaponRefusal, filterClubData } from '../../../shared/domain/stations/clubWeapons';
 import type { StationAccountV2 } from '../../../shared/domain/stations/accountsV2';
 import { choreographyBackupReader } from '../../../shared/api/choreographySchema';
@@ -285,6 +285,13 @@ d('bibliothèque', () => {
     expect(merged.terms).toHaveLength(2);
     expect((await op('getChoreographyVocabulary', { clubId })).terms).toEqual([]);
     expect(JSON.stringify(db.clubBackup.exportClub(clubId))).not.toContain('Botte du poste');
+    // Sans filtre : toute la bibliothèque, chorégraphies de club comprises
+    await op('createChoreography', { clubId, document: emptyChoreography('Du club') });
+    await op('createChoreography', { clubId: null, document: emptyChoreography('Libre') });
+    expect((await op('listChoreographies')).map((c: { title: string }) => c.title)).toEqual([
+      'Du club',
+      'Libre',
+    ]);
   });
 
   it('vocabulaire : aucune écriture au journal, révision lue et écrite dans la transaction', async () => {
