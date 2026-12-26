@@ -6055,6 +6055,11 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "example": "Exemple a l’atzar",
+    "example_title": "Duel d’exemple",
+    "stage_review_note": "Ajuda a la relectura, no un control de seguretat.",
+    "stage_warning_crossing": "Frase {{sequence}}, acció {{action}}: la fulla de {{fighter}} travessa {{other}}",
+    "stage_warning_hidden": "Frase {{sequence}}, acció {{action}}: el toc de {{fighter}} queda amagat al públic",
     "stage_view": "Vista",
     "stage_view_top": "Zenital",
     "stage_view_3d": "3D",

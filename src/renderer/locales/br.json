@@ -6055,6 +6055,11 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "example": "Skouer dre zegouezh",
+    "example_title": "Skouer a zivezad",
+    "stage_review_note": "Ur skoazell da adlenn, n’eo ket ur c’hontroll surentez.",
+    "stage_warning_crossing": "Frazenn {{sequence}}, ober {{action}} : lavnenn {{fighter}} a dreuz {{other}}",
+    "stage_warning_hidden": "Frazenn {{sequence}}, ober {{action}} : taol {{fighter}} a zo kuzhet ouzh an arvesterien",
     "stage_view": "Gwel",
     "stage_view_top": "A-us",
     "stage_view_3d": "3D",

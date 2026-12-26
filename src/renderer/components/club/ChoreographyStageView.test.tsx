@@ -11,12 +11,16 @@ import {
   emptyMove,
   setMove,
 } from '../../../shared/domain/choreography';
-import { sceneAt } from '../../../shared/domain/choreography/scene';
+import { sceneAt, sceneWarnings } from '../../../shared/domain/choreography/scene';
 import { ChoreographyStageView } from './ChoreographyStageView';
 
 vi.mock('../../../shared/domain/choreography/scene', async load => {
   const actual = await load<typeof import('../../../shared/domain/choreography/scene')>();
-  return { ...actual, sceneAt: vi.fn(actual.sceneAt) };
+  return {
+    ...actual,
+    sceneAt: vi.fn(actual.sceneAt),
+    sceneWarnings: vi.fn(actual.sceneWarnings),
+  };
 });
 
 vi.mock('../../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
@@ -133,6 +137,18 @@ describe('ChoreographyStageView', () => {
     expect(all('contact')).toHaveLength(1);
     expect(all('audience')).toHaveLength(1);
     vi.mocked(sceneAt).mockReset();
+  });
+
+  it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {
+    vi.mocked(sceneWarnings).mockReturnValue([
+      { kind: 'crossing', fighter: 1, other: 2, sequence: 0, action: 0 },
+    ]);
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    expect(screen.getByText('choreo.stage_review_note')).toBeTruthy();
+    expect(container.querySelector('.choreo-warnings')!.textContent).toBe(
+      'choreo.stage_warning_crossing'
+    );
+    vi.mocked(sceneWarnings).mockReset();
   });
 
   it('rien sans combattant', () => {

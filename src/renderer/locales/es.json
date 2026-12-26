@@ -6055,6 +6055,11 @@
     "failed": "Anulación rechazada: {{message}}"
   },
   "choreo": {
+    "example": "Ejemplo al azar",
+    "example_title": "Duelo de ejemplo",
+    "stage_review_note": "Ayuda a la relectura, no un control de seguridad.",
+    "stage_warning_crossing": "Frase {{sequence}}, acción {{action}}: la hoja de {{fighter}} atraviesa a {{other}}",
+    "stage_warning_hidden": "Frase {{sequence}}, acción {{action}}: el tocado de {{fighter}} queda oculto al público",
     "stage_view": "Vista",
     "stage_view_top": "Cenital",
     "stage_view_3d": "3D",

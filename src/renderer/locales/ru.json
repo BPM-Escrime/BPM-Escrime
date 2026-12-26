@@ -6055,6 +6055,11 @@
     "failed": "Отмена отклонена: {{message}}"
   },
   "choreo": {
+    "example": "Случайный пример",
+    "example_title": "Пример дуэли",
+    "stage_review_note": "Помощь при проверке, а не контроль безопасности.",
+    "stage_warning_crossing": "Фраза {{sequence}}, действие {{action}}: клинок {{fighter}} проходит сквозь {{other}}",
+    "stage_warning_hidden": "Фраза {{sequence}}, действие {{action}}: укол {{fighter}} скрыт от зрителей",
     "stage_view": "Вид",
     "stage_view_top": "Сверху",
     "stage_view_3d": "3D",

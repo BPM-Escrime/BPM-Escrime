@@ -6055,6 +6055,11 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "example": "隨機範例",
+    "example_title": "對決範例",
+    "stage_review_note": "僅作檢視輔助，並非安全檢查。",
+    "stage_warning_crossing": "第 {{sequence}} 句，第 {{action}} 個動作：{{fighter}} 的劍刃穿過 {{other}}",
+    "stage_warning_hidden": "第 {{sequence}} 句，第 {{action}} 個動作：觀眾看不到 {{fighter}} 的擊中",
     "stage_view": "視角",
     "stage_view_top": "俯視",
     "stage_view_3d": "3D",

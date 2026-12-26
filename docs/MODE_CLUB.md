@@ -232,6 +232,7 @@ par séquence. Enregistrer avant de fermer.
 
 En escrime artistique, la saisie propose les termes du modèle FFE « Rédaction des combats » et le PDF suit ce modèle (fiche technique de performance, puis Offensive, Cible, Défensive, Action de jambe par combattant, avec une vignette vue de dessus). L’éditeur montre aussi les déplacements animés, vus de dessus.
 
+Un bouton « Exemple au hasard » crée un duel complet tiré au hasard, pour donner des idées.
 Saisie assistée par un vocabulaire selon la discipline : ASL-FFE en sabre laser, FFE en escrime
 artistique (texte libre toujours possible). Difficulté de chaque
 phrase d'après les niveaux saisis. Avertissements (saison 2026-2027, sans blocage) : durée et temps

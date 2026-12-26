@@ -10,6 +10,7 @@ import {
   DEFAULT_STAGE,
   sceneAt,
   sceneDuration,
+  sceneWarnings,
   timeline,
   type FighterPose,
   type Vec3,
@@ -77,6 +78,8 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   useEffect(() => {
     if (playing && time >= duration) setPlaying(false);
   }, [playing, time, duration]);
+
+  const warnings = useMemo(() => sceneWarnings(doc), [doc]);
 
   const trails = useMemo(() => {
     const instants = timeline(doc).flatMap(s =>
@@ -204,6 +207,23 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
           </li>
         ))}
       </ul>
+      {warnings.length > 0 && (
+        <>
+          <p className="club-muted">{t('choreo.stage_review_note')}</p>
+          <ul className="club-muted choreo-warnings">
+            {warnings.map((w, i) => (
+              <li key={i}>
+                {t(`choreo.stage_warning_${w.kind}`, {
+                  fighter: w.fighter,
+                  other: w.kind === 'crossing' ? w.other : '',
+                  sequence: w.sequence + 1,
+                  action: w.action + 1,
+                })}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 };

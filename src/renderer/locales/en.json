@@ -6055,6 +6055,11 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "example": "Random example",
+    "example_title": "Example duel",
+    "stage_review_note": "A reading aid, not a safety check.",
+    "stage_warning_crossing": "Phrase {{sequence}}, action {{action}}: the blade of {{fighter}} goes through {{other}}",
+    "stage_warning_hidden": "Phrase {{sequence}}, action {{action}}: the hit by {{fighter}} is hidden from the audience",
     "stage_view": "View",
     "stage_view_top": "Top",
     "stage_view_3d": "3D",

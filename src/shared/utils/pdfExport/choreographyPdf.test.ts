@@ -41,7 +41,7 @@ describe('chorégraphie PDF', () => {
     expect(page.querySelector('script')).toBeNull();
     expect(page.querySelector('h1')!.textContent).toBe('<script>x</script>');
     expect(page.querySelectorAll('.choreo-page')).toHaveLength(2);
-    const cell = page.querySelectorAll('.choreo-page tbody td')[1];
+    const cell = page.querySelectorAll('.choreo-page tbody td')[2];
     expect(cell.textContent).toBe('MD <b>Estoc</b> (Tête) → Combattant 2');
   });
 
@@ -128,6 +128,16 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     expect(row).toContain('Tête → Combattant 3');
     expect(row).toContain('au ralenti');
     expect(page.querySelector('.ffe-arrow')).toBeNull();
+  });
+
+  it('sabre laser : une vignette de dessus par action', () => {
+    let doc = addFighter(addFighter(emptyChoreography('t', 'laserChoreography')));
+    doc = addSequence(doc, 'phrase');
+    doc = { ...doc, sequences: [addAction(addAction(doc.sequences[0]))] };
+    const page = parse(generateChoreographyHTML(doc));
+    const rows = page.querySelectorAll('tbody tr .choreo-thumb svg');
+    expect(rows.length).toBe(doc.sequences[0].actions.length);
+    expect(rows[0].querySelectorAll('circle')).toHaveLength(2);
   });
 
   it('fiche technique en page de garde, champs absents vides', () => {
