@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 46 | 409 |
-| `src/main/` | 289 | 2995 |
+| `src/main/` | 289 | 2996 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 247 | 1674 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
-| `src/remote/` | 78 | 602 |
+| `src/remote/` | 78 | 604 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1145** | **10069** |
+| **Total** | **1145** | **10072** |
 
-Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1114 fichiers, 9999 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -6448,7 +6448,7 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
 - tablette : même commandId rejoué (file hors ligne), un seul carton
 - correction par l’arbitre : dernier carton du tireur, puis le précédent (§ 8)
 - card\_cancel : réglage coupé ou match terminé, rien d’annulé (§ 8)
-- carton P : la tablette ne l’annule pas (§ 8)
+- carton P : la paire est annulée (§ 8)
 - card\_cancel : appareil de piste maître en ligne, rien d’annulé (§ 8)
 
 </details>
@@ -7322,7 +7322,7 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/teamArena.test.ts</code> — 15 tests</summary>
+<summary><code>src/main/remote/teamArena.test.ts</code> — 16 tests</summary>
 
 - relais FIE complet : 9 relais par la tablette, rencontre terminée, rejeu sans écart
 - relais au-delà du palier : refusé par le moteur, motif rendu à la tablette, rien d’écrit
@@ -7335,9 +7335,10 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
 - carton P : refusé quand l’appareil maître fait foi, absent en Sabre Laser (#2227)
 - matchs à suivre (ADR-0044 amendée le 2026-12-11, #2667) : 2 relais à 2 touches, cible 4 lue dans la rencontre
 - mode « points » du Sabre Laser : cible de la règle générale, palier × nombre de relais (ADR-0044 amendée)
-- team\_card\_cancel : réglage coupé ou autre arme, refusé ; Sabre Laser, carton E (§ 1)
-- jamais réglé : activé par défaut en Sabre Laser (§ 8)
+- team\_card\_cancel : réglage coupé, refusé ; activé, toutes armes (§ 1)
+- jamais réglé : activé par défaut (§ 8)
 - réglage actif : état diffusé, puis rediffusé après annulation (§ 8)
+- team\_card\_cancel : carton P, le dernier de la rencontre (§ 1)
 - team\_card\_cancel : tireur en piste du relais (ADR-0028 § 1)
 
 </details>
@@ -9541,6 +9542,15 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/renderer/components/CardCorrectionSettingsSection.test.tsx</code> — 2 tests</summary>
+
+- **CardCorrectionSettingsSection**
+  - rangée dans Paramètres → Arbitrage
+  - cochée par défaut ; décochée, écrit le réglage du poste
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/ClientServerSettingsSection.test.tsx</code> — 28 tests</summary>
 
 - **mode serveur (docs/adr/0029)**
@@ -10000,15 +10010,6 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - applique directement le changement sans prop onLanguageChange
   - délègue à onLanguageChange si fourni (mode sélection)
   - affiche un état de chargement
-
-</details>
-
-<details>
-<summary><code>src/renderer/components/LaserSettingsSection.test.tsx</code> — 2 tests</summary>
-
-- **LaserSettingsSection : correction d’un carton**
-  - rangée dans Paramètres → Sabre Laser
-  - cochée par défaut ; décochée, écrit le réglage du poste
 
 </details>
 
@@ -13808,7 +13809,7 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeApp.test.ts</code> — 43 tests</summary>
+<summary><code>src/remote/js/refereeApp.test.ts</code> — 44 tests</summary>
 
 - **refereeApp.js dans referee.html**
   - referee.html ne contient plus de script inline
@@ -13863,6 +13864,8 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - touche refusée (combat non commencé, appareil maître) : ni point ni zone
 - **inversion de cette tablette seule, demandée par le poste**
   - setScreenSwapped inverse la vue sans toucher à la piste
+- **contre-attaque « CA » en mort subite (Sabre Laser)**
+  - appui court sur CA : +1 à 10-10, alors que le bouton +1 reste refusé
 
 </details>
 
@@ -14125,13 +14128,14 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeSalve.test.ts</code> — 9 tests</summary>
+<summary><code>src/remote/js/refereeSalve.test.ts</code> — 10 tests</summary>
 
 - **refereeSalve.js**
   - Salve se place juste avant le bouton « CA » de la rangée des cartons
   - Salve ouvre la salve : « Fin de salve » clignote, rien n’est compté ni envoyé
   - B, A, C, A puis Fin de salve : marque C seulement, compte la salve, anime les 4 zones
   - A puis B puis C : marque C ; les touches de l’adversaire restent normales
+  - CA seule dans la salve : marquée comme contre-attaque (passe en mort subite)
   - salve vide : annulée, rien n’est compté
   - inversion : le bouton de droite compte pour A et anime à droite
   - combat changé ou terminé : la salve ouverte est abandonnée
@@ -14161,7 +14165,7 @@ Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - slotPoints et zoneLetter : standard puis personnalisé
 - **refereeScoring.js validateAddScore**
   - cas simples
-  - mort subite challenger : seulement +5
+  - mort subite challenger : +5 ou contre-attaque « CA »
   - entraînement : zones autorisées
   - vibrationMs
 - **refereeScoring.js mort subite challenger**
