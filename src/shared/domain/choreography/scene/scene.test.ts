@@ -5,7 +5,7 @@ import type { Choreography, ChoreographyMove } from '../choreography.types';
 import { ASL_FOOTWORK } from '../vocabulary';
 import { footworkGesture } from './footwork';
 import { distance, fromBody, lerpAngle, reachableStride, solveJoint, vec } from './geometry';
-import { sceneAt, sceneDuration, startPosition, timeline } from './scene';
+import { legReach, sceneAt, sceneDuration, startPosition, timeline } from './scene';
 
 const duel = (...actions: ChoreographyMove[][]): Choreography => {
   const base = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
@@ -69,6 +69,19 @@ describe('portée et origine', () => {
     }
     expect(reachableStride(200, 85, 92)).toBeCloseTo(2 * Math.sqrt(92 * 92 - 85 * 85));
     expect(reachableStride(30, 85, 92)).toBe(30);
+    expect(legReach(0, 60)).toEqual({ height: 85, stride: 60, limited: false });
+    expect(legReach(-70, 20)).toEqual({ height: 20, stride: 20, limited: true });
+    expect(legReach(0, 200).limited).toBe(true);
+  });
+
+  it('paramètres : côté, sens, amplitude et hauteur règlent le geste du libellé', () => {
+    const lunge = footworkGesture('Fente')!;
+    const half = footworkGesture('Demi fente')!;
+    expect([lunge.id, half.id]).toEqual(['lunge', 'lunge']);
+    expect(lunge.params).toMatchObject({ amplitude: 60, height: -20, side: 0, sense: 0 });
+    expect(half.params.amplitude).toBeLessThan(lunge.params.amplitude);
+    expect(footworkGesture('Contre Volte avant')!.params.sense).toBe(-360);
+    expect(footworkGesture('Esquive latérale')!.params.side).toBe(60);
   });
 
   it('départ écrit : écrit, et le reste tant que le combattant ne bouge pas', () => {
@@ -92,6 +105,8 @@ describe('sceneAt', () => {
       [700, 1000],
     ]);
     expect(sceneDuration(doc)).toBe(1700);
+    const paused = { ...doc, sequences: [{ ...doc.sequences[0], pauseMs: 300 }, doc.sequences[0]] };
+    expect(timeline(paused)[2].startMs).toBe(2000);
   });
 
   it('les déplacements se cumulent et le même instant donne les mêmes points', () => {

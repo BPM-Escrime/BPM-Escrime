@@ -34,7 +34,7 @@ const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color })
     />
   );
   return (
-    <g opacity={pose.unknownLabel ? 0.4 : 1}>
+    <g opacity={pose.unknownLabel || pose.origin === 'unknown' ? 0.4 : 1}>
       <circle cx={s.rightFoot.x} cy={-s.rightFoot.y} r={7} fill={color} />
       <circle cx={s.leftFoot.x} cy={-s.leftFoot.y} r={7} fill={color} />
       {line([s.rightShoulder, s.leftShoulder], 12)}

@@ -18,8 +18,19 @@ export interface FootworkKey {
   stride: number;
 }
 
+/** Paramètres d'un geste (ADR-0123) : hauteur, côté (+ gauche), sens (+ direct), amplitude avant */
+export interface FootworkParams {
+  height: number;
+  side: number;
+  sense: number;
+  amplitude: number;
+  stride: number;
+}
+
 export interface FootworkGesture {
+  /** Identifiant stable : plusieurs libellés partagent un geste et ne diffèrent que de réglage */
   id: string;
+  params: FootworkParams;
   keys: readonly FootworkKey[];
 }
 
@@ -34,83 +45,84 @@ const key = (
   stride = GUARD_STRIDE
 ): FootworkKey => ({ at, ahead, left, turn, lift, stride });
 
-/** Trois temps : départ en garde, milieu, arrivée en garde */
-const move = (
-  id: string,
-  ahead: number,
-  left = 0,
-  turn = 0,
-  mid: { lift?: number; stride?: number } = {}
-): FootworkGesture => ({
-  id,
-  keys: [
-    key(0),
-    key(0.5, ahead / 2, left / 2, turn / 2, mid.lift ?? 0, mid.stride ?? GUARD_STRIDE),
-    key(1, ahead, left, turn),
-  ],
+const params = (p: Partial<FootworkParams>): FootworkParams => ({
+  height: 0,
+  side: 0,
+  sense: 0,
+  amplitude: 0,
+  stride: GUARD_STRIDE,
+  ...p,
 });
+
+/** Trois temps : départ en garde, milieu, arrivée en garde, ailleurs */
+function travel(id: string, given: Partial<FootworkParams>): FootworkGesture {
+  const p = params(given);
+  return {
+    id,
+    params: p,
+    keys: [
+      key(0),
+      key(0.5, p.amplitude / 2, p.side / 2, p.sense / 2, p.height, p.stride),
+      key(1, p.amplitude, p.side, p.sense),
+    ],
+  };
+}
 
 /** Aller et retour : le combattant revient à son départ (esquive, fente, appel) */
-const reach = (
-  id: string,
-  mid: { ahead?: number; left?: number; lift?: number; stride?: number; turn?: number }
-): FootworkGesture => ({
-  id,
-  keys: [
-    key(0),
-    key(
-      0.5,
-      mid.ahead ?? 0,
-      mid.left ?? 0,
-      mid.turn ?? 0,
-      mid.lift ?? 0,
-      mid.stride ?? GUARD_STRIDE
-    ),
-    key(1),
-  ],
-});
+function reach(id: string, given: Partial<FootworkParams>): FootworkGesture {
+  const p = params(given);
+  return {
+    id,
+    params: p,
+    keys: [key(0), key(0.5, p.amplitude, p.side, p.sense, p.height, p.stride), key(1)],
+  };
+}
 
 const LABELS: Readonly<Record<string, FootworkGesture>> = {
-  Appel: reach('stamp', { lift: 4 }),
-  Balestra: move('balestra', 70, 0, 0, { lift: 20 }),
-  'Bond arrière': move('jumpBack', -90, 0, 0, { lift: 25 }),
-  'Bond avant': move('jumpForward', 90, 0, 0, { lift: 25 }),
-  'Bond en croissant de lune': move('crescentLeap', 90, 90, 90, { lift: 40 }),
-  Butterfly: move('butterfly', 100, 0, 360, { lift: 60 }),
-  'Contre Volte arrière': move('counterVolteBack', -60, 0, -360),
-  'Contre Volte avant': move('counterVolte', 60, 0, -360),
-  'Demi fente': reach('halfLunge', { ahead: 30, lift: -10, stride: 90 }),
-  'Déplacement en croisant arrière': move('crossBack', -60, 30, 0, { stride: 20 }),
-  'Déplacement en croisant de face': move('crossForward', 60, 30, 0, { stride: 20 }),
-  'Double inquartata': reach('doubleInquartata', { left: -80, turn: 180 }),
-  Esquive: reach('evade', { left: 35, lift: -10 }),
-  'Esquive arrière': reach('evadeBack', { ahead: -40 }),
-  'Esquive latérale': reach('evadeSide', { left: 60 }),
-  'Esquive partielle de la jambe': reach('evadeLeg', { lift: 5, stride: 20 }),
-  "Esquive partielle vers l'arrière": reach('leanBack', { ahead: -20 }),
-  'Esquive partielle vers le bas': reach('duck', { lift: -35 }),
-  'Esquive sautée': reach('evadeJump', { lift: 35 }),
-  Fente: reach('lunge', { ahead: 60, lift: -20, stride: 130 }),
-  'Feuille morte': reach('fallingLeaf', { lift: -60, turn: 180 }),
-  'Glissade avant': move('slideForward', 80, 0, 0, { lift: -25, stride: 110 }),
-  'Glissement arrière': move('glideBack', -35),
-  'Glissement avant': move('glideForward', 35),
-  'Grand recul': move('longRetreat', -150),
-  'Grande avancée': move('longAdvance', 150),
-  'Grande avancée marquée': move('markedAdvance', 150, 0, 0, { lift: 12, stride: 70 }),
-  Inquartata: reach('inquartata', { left: -60, turn: 90 }),
-  'Pas chassé': move('crossStep', 60, 0, 0, { lift: 6, stride: 15 }),
-  'Pas croisé arrière': move('passBack', -50, 0, 0, { stride: 10 }),
-  'Pas croisé avant': move('passForward', 50, 0, 0, { stride: 10 }),
-  'Retrait sur la jambe arrière': reach('rearLegWithdraw', { ahead: -30, lift: -8, stride: 20 }),
-  Roue: move('cartwheel', 0, 160, 0, { lift: 30, stride: 70 }),
-  Roulade: move('roll', 140, 0, 0, { lift: -70, stride: 20 }),
-  'Saut du Croissant de lune': move('crescentJump', 60, 60, 180, { lift: 50 }),
-  'Saut en Pleine Lune': move('fullMoonJump', 60, 0, 360, { lift: 55 }),
-  Volte: move('volte', 0, 0, 360),
-  'Volte arrière': move('volteBack', -60, 0, 360),
-  'Volte avant': move('volteForward', 60, 0, 360),
-  'Volte sautée arrière': move('jumpVolteBack', -70, 0, 360, { lift: 35 }),
+  Appel: reach('stamp', { height: 4 }),
+  Balestra: travel('jump', { amplitude: 70, height: 20 }),
+  'Bond arrière': travel('jump', { amplitude: -90, height: 25 }),
+  'Bond avant': travel('jump', { amplitude: 90, height: 25 }),
+  'Bond en croissant de lune': travel('jump', { amplitude: 90, side: 90, sense: 90, height: 40 }),
+  Butterfly: travel('butterfly', { amplitude: 100, sense: 360, height: 60 }),
+  'Contre Volte arrière': travel('volte', { amplitude: -60, sense: -360 }),
+  'Contre Volte avant': travel('volte', { amplitude: 60, sense: -360 }),
+  'Demi fente': reach('lunge', { amplitude: 30, height: -10, stride: 90 }),
+  'Déplacement en croisant arrière': travel('cross', { amplitude: -60, side: 30, stride: 20 }),
+  'Déplacement en croisant de face': travel('cross', { amplitude: 60, side: 30, stride: 20 }),
+  'Double inquartata': reach('inquartata', { side: -80, sense: 180 }),
+  Esquive: reach('evade', { side: 35, height: -10 }),
+  'Esquive arrière': reach('evade', { amplitude: -40 }),
+  'Esquive latérale': reach('evade', { side: 60 }),
+  'Esquive partielle de la jambe': reach('evade', { height: 5, stride: 20 }),
+  "Esquive partielle vers l'arrière": reach('evade', { amplitude: -20 }),
+  'Esquive partielle vers le bas': reach('evade', { height: -35 }),
+  'Esquive sautée': reach('evade', { height: 35 }),
+  Fente: reach('lunge', { amplitude: 60, height: -20, stride: 130 }),
+  'Feuille morte': reach('fallingLeaf', { sense: 180, height: -60 }),
+  'Glissade avant': travel('slide', { amplitude: 80, height: -25, stride: 110 }),
+  'Glissement arrière': travel('step', { amplitude: -35 }),
+  'Glissement avant': travel('step', { amplitude: 35 }),
+  'Grand recul': travel('step', { amplitude: -150 }),
+  'Grande avancée': travel('step', { amplitude: 150 }),
+  'Grande avancée marquée': travel('step', { amplitude: 150, height: 12, stride: 70 }),
+  Inquartata: reach('inquartata', { side: -60, sense: 90 }),
+  'Pas chassé': travel('cross', { amplitude: 60, height: 6, stride: 15 }),
+  'Pas croisé arrière': travel('pass', { amplitude: -50, stride: 10 }),
+  'Pas croisé avant': travel('pass', { amplitude: 50, stride: 10 }),
+  'Retrait sur la jambe arrière': reach('rearLegWithdraw', {
+    amplitude: -30,
+    height: -8,
+    stride: 20,
+  }),
+  Roue: travel('cartwheel', { side: 160, height: 30, stride: 70 }),
+  Roulade: travel('roll', { amplitude: 140, height: -65, stride: 20 }),
+  'Saut du Croissant de lune': travel('jump', { amplitude: 60, side: 60, sense: 180, height: 50 }),
+  'Saut en Pleine Lune': travel('jump', { amplitude: 60, sense: 360, height: 55 }),
+  Volte: travel('volte', { sense: 360 }),
+  'Volte arrière': travel('volte', { amplitude: -60, sense: 360 }),
+  'Volte avant': travel('volte', { amplitude: 60, sense: 360 }),
+  'Volte sautée arrière': travel('volte', { amplitude: -70, sense: 360, height: 35 }),
 };
 
 const normalize = (label: string): string => label.replace(/\s+/g, ' ').trim().toLocaleLowerCase();

@@ -63,7 +63,7 @@ export interface FighterPose {
   blades: Blade[];
 }
 
-/** Actions à la suite ; `startMs` d'une phrase et `pauseMs` écrits sont respectés */
+/** Actions à la suite, avec les pauses ; un `startMs` de phrase ne peut que retarder */
 export function timeline(doc: Choreography): TimelineStep[] {
   const steps: TimelineStep[] = [];
   let cursor = 0;
@@ -146,6 +146,19 @@ const BLADE_CM: Readonly<Record<WeaponKind, number>> = {
   other: 80,
 };
 
+const PELVIS_MIN = 20;
+
+/** Bassin et écart des pieds tenus dans la portée des jambes ; `limited` : un des deux a été ramené */
+export function legReach(
+  lift: number,
+  wanted: number
+): { height: number; stride: number; limited: boolean } {
+  const asked = PELVIS_UP + Math.min(0, lift);
+  const height = Math.max(PELVIS_MIN, asked);
+  const stride = reachableStride(wanted, height, 2 * SEGMENT_LEG_CM);
+  return { height, stride, limited: height > asked || stride < wanted - 0.5 };
+}
+
 /** Mannequin en garde, main droite devant */
 function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: boolean } {
   const point = (ahead: number, left: number, up: number): Vec3 =>
@@ -154,9 +167,8 @@ function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: bo
   const origin = point(0, 0, 0);
   const forward = vec(ahead.x - origin.x, ahead.y - origin.y, 0);
   const down = vec(0, 0, -1);
-  const height = Math.max(20, PELVIS_UP + Math.min(0, lift));
+  const { height, stride, limited } = legReach(lift, wanted);
   const air = Math.max(0, lift);
-  const stride = reachableStride(wanted, height, 2 * SEGMENT_LEG_CM);
   const pelvis = point(0, 0, height + air);
   const rightHip = point(0, -12, height + air);
   const leftHip = point(0, 12, height + air);
@@ -182,7 +194,7 @@ function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: bo
     leftKnee: solveJoint(leftHip, leftFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
     rightFoot,
     leftFoot,
-    limited: stride < wanted - 0.5,
+    limited,
   };
 }
 

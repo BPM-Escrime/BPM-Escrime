@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** Vue de dessus (docs/adr/0123, lot 2) */
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addAction,
   addFighter,
@@ -11,7 +11,13 @@ import {
   emptyMove,
   setMove,
 } from '../../../shared/domain/choreography';
+import { sceneAt } from '../../../shared/domain/choreography/scene';
 import { ChoreographyStageView } from './ChoreographyStageView';
+
+vi.mock('../../../shared/domain/choreography/scene', async load => {
+  const actual = await load<typeof import('../../../shared/domain/choreography/scene')>();
+  return { ...actual, sceneAt: vi.fn(actual.sceneAt) };
+});
 
 vi.mock('../../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 
@@ -24,6 +30,8 @@ const doc = {
 };
 
 describe('ChoreographyStageView', () => {
+  afterEach(cleanup);
+
   it('dessine la scène, dit l’origine des poses et garde le libellé sans geste', () => {
     const { container } = render(<ChoreographyStageView doc={doc} />);
     fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '500' } });
@@ -52,6 +60,14 @@ describe('ChoreographyStageView', () => {
     const side = container.querySelector('line')!;
     expect([side.getAttribute('y1'), side.getAttribute('y2')]).toEqual(['-200', '-200']);
     expect(container.querySelector('g[opacity="0.4"]')).toBeTruthy();
+  });
+
+  it('signale un geste ramené à la portée', () => {
+    const [pose] = vi.mocked(sceneAt)(doc, 0);
+    vi.mocked(sceneAt).mockReturnValue([{ ...pose, limited: true }]);
+    render(<ChoreographyStageView doc={{ ...doc, fighters: [doc.fighters[0]] }} />);
+    expect(screen.getByText(/choreo\.stage_limited/)).toBeTruthy();
+    vi.mocked(sceneAt).mockReset();
   });
 
   it('rien sans combattant', () => {
