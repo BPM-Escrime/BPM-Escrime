@@ -6055,6 +6055,14 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "gesture": "Gesture",
+    "gesture_none": "No gesture",
+    "gesture_height": "Height (cm)",
+    "gesture_amplitude": "Amplitude",
+    "gesture_side": "Opposite side",
+    "gesture_sense": "Reverse direction",
+    "gesture_preview": "Preview",
+    "gesture_refresh": "Take the gestures from the vocabulary",
     "example": "Random example",
     "example_title": "Example duel",
     "stage_review_note": "A reading aid, not a safety check.",

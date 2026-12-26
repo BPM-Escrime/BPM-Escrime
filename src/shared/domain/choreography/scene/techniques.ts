@@ -41,6 +41,8 @@ export interface TechniqueGesture {
   foot?: Mark;
   /** Buste porté en avant au contact (cm) */
   lean?: number;
+  /** S'arrête en chemin : jamais « hors de mesure » */
+  feint?: boolean;
 }
 
 const mark = (ahead: number, left: number, up: number): Mark => ({ ahead, left, up });
@@ -147,7 +149,7 @@ const set = (gesture: TechniqueGesture, ...labels: string[]): void => {
 };
 
 set(thrust(), 'Estoc', 'Coup de pointe', "Attaque du Faucon (l')", 'Flèche', 'Développement');
-set(thrust({ amplitude: 0.5 }), 'Feinte');
+set({ ...thrust({ amplitude: 0.5 }), feint: true }, 'Feinte');
 set(cut(), 'Attaque', 'Tranché', 'Trancher', 'Chasse (la)', 'Banderole');
 set({ ...body('takedown', mark(45, -10, -25)), lean: 25 }, 'Terrassement');
 set(

@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2995 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 247 | 1672 |
+| `src/renderer/components/` | 247 | 1674 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 602 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 204 | 2488 |
+| `src/shared/domain/` | 205 | 2497 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1144** | **10058** |
+| **Total** | **1145** | **10069** |
 
-Unitaires : 1113 fichiers, 9985 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1114 fichiers, 9996 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11063,7 +11063,7 @@ Unitaires : 1113 fichiers, 9985 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 12 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11076,6 +11076,8 @@ Unitaires : 1113 fichiers, 9985 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
   - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
   - exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé
+  - vocabulaire : régler un geste existant, le voir, l’enregistrer avec le terme
+  - enregistrer une chorégraphie garde la copie des gestes employés
 
 </details>
 
@@ -15509,6 +15511,22 @@ Unitaires : 1113 fichiers, 9985 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - n’emploie que les termes FFE (ADR-0027 § 6)
   - salut, deux phrases et un final, tous les termes joués et les distances tenues
   - frappes à portée et aucune lame à travers un corps non visé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/gestures.test.ts</code> — 9 tests</summary>
+
+- **gestes réglés**
+  - sans copie le terme est inconnu ; avec elle il est joué, réglé
+  - la copie l’emporte sur le vocabulaire, qui n’agit que sur demande
+  - déjà enregistré sans copie : le réglage du vocabulaire attend la demande
+  - coup de pied et coup de tête : hauteur, amplitude et côté agissent
+  - un geste moins ample garde la mesure : atteint de près, « hors de mesure » de loin
+  - sens inverse, côté d’un pas, hors de portée signalé
+  - copie limitée aux termes employés
+  - déplacement réglé : amplitude et côté
+  - gardé par le vocabulaire, le schéma et l’aller-retour .chore
 
 </details>
 

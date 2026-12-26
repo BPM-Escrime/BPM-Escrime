@@ -6055,6 +6055,14 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "gesture": "Jestr",
+    "gesture_none": "Jestr ebet",
+    "gesture_height": "Uhelder (cm)",
+    "gesture_amplitude": "Ledander",
+    "gesture_side": "Kostez enep",
+    "gesture_sense": "Tu gin",
+    "gesture_preview": "Rakwel",
+    "gesture_refresh": "Adkemer jestroù ar ger-stur",
     "example": "Skouer dre zegouezh",
     "example_title": "Skouer a zivezad",
     "stage_review_note": "Ur skoazell da adlenn, n’eo ket ur c’hontroll surentez.",

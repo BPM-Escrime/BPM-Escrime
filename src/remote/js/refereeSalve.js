@@ -143,7 +143,8 @@
       return;
     }
     const zones = rec.zones.slice();
-    app.addScore(fencer, app.slotPoints(ZONE_SLOT[best]));
+    // Zone A en mort subite : vient forcément de « CA » (+1 refusé à la saisie), elle doit passer
+    app.addScore(fencer, app.slotPoints(ZONE_SLOT[best]), { counterAttack: best === 'A' });
     if (rec.fencer === 'A') app.salvesA += 1;
     else app.salvesB += 1;
     renderAll(app);

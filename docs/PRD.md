@@ -339,7 +339,7 @@
 
 #### Cas 1 : Le Challenger (pendant le match)
 - Déclenchée quand les deux combattants atteignent **10 points**
-- Continue jusqu'à fin du temps ou touche en **zone C uniquement** (5 pts)
+- Continue jusqu'à fin du temps ou touche en **zone C** (5 pts) ; la contre-attaque « CA » (+1) compte aussi
 - Les autres zones ne comptent plus mais permettent de garder la priorité
 
 #### Cas 2 : Égalité à la fin du temps

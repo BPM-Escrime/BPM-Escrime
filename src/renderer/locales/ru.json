@@ -6055,6 +6055,14 @@
     "failed": "Отмена отклонена: {{message}}"
   },
   "choreo": {
+    "gesture": "Жест",
+    "gesture_none": "Без жеста",
+    "gesture_height": "Высота (см)",
+    "gesture_amplitude": "Амплитуда",
+    "gesture_side": "Другая сторона",
+    "gesture_sense": "Обратное направление",
+    "gesture_preview": "Предпросмотр",
+    "gesture_refresh": "Взять жесты из словаря",
     "example": "Случайный пример",
     "example_title": "Пример дуэли",
     "stage_review_note": "Помощь при проверке, а не контроль безопасности.",
