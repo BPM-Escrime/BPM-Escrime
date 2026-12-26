@@ -1,0 +1,88 @@
+# ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
+
+- **Statut** : Proposée
+- **Date** : 2026-12-26
+- **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
+
+## Contexte
+
+- L'éditeur ([ADR-0027](0027-choregraphies-document-bibliotheque.md)) écrit qui fait quoi, en texte
+  libre : technique et zone par main, cible, déplacement. Il n'a ni position, ni durée par action.
+- #3033 demande de voir la chorégraphie jouée par des mannequins, à deux, trois combattants ou plus.
+- Le vocabulaire par défaut compte une soixantaine de techniques et une quarantaine de
+  déplacements (`vocabulary.ts`) ; chaque club en ajoute. Une animation dessinée à la main par terme
+  ne suit pas, et n'aide pas à vérifier que la lame arrive quelque part.
+
+## Décision
+
+### Gestes en données
+
+- On décrit chaque geste en **données**, pas en code ni en fichier 3D : un identifiant stable
+  (`cut`, `thrust`, `parry`, `orbit`, `volte`, `lunge`…), des paramètres (hauteur, côté, sens,
+  amplitude) et trois temps — préparation, contact, retour. Chaque temps place la main et la
+  pointe sur des **repères** relatifs au corps (« épaule, devant, haut ») ou à l'adversaire
+  (« zone visée »), jamais sur des coordonnées absolues.
+- Un terme du vocabulaire désigne un geste et ses paramètres. Un club compose ainsi un terme
+  nouveau sans développement.
+
+### Le moteur résout, il ne joue pas
+
+- On calcule dans `src/shared/domain/choreography/scene/`, pur
+  ([ADR-0002](0002-couches-et-dependances.md)) : `(document, instant) → squelettes et lames` en
+  points 3D. Même document et même instant, mêmes points. Ni three.js, ni React, ni horloge.
+- **La mesure** : pour une frappe, le moteur ajuste le pas et le buste, dans des bornes, pour que
+  la lame atteigne la zone de la cible. Au-delà des bornes, il ne triche pas : avertissement
+  « hors de mesure ».
+- **La réaction répond à l'action** : une parade n'est pas une pose fixe. Sa lame est placée sur
+  la trajectoire de la lame qu'elle arrête ; le point de rencontre est le **contact**.
+- **Le sillage** : la surface balayée par chaque lame est comparée au corps (capsules) des
+  combattants non visés. Croisement : « la lame de 1 traverse 3 à la phrase 4 ». C'est une aide à
+  la relecture, **pas un contrôle de sécurité**, et l'écran le dit.
+- **L'angle du public** : depuis le bord de scène déclaré « public », le moteur signale une touche
+  masquée par un corps.
+- **Chaque pose dit son origine** : écrite, déduite ou inconnue. Un terme sans geste donne un
+  mannequin translucide avec le libellé ; il n'est jamais remplacé par un geste voisin.
+- Tous les avertissements sont non bloquants (ADR-0027 § 7).
+
+### Une seule projection, plusieurs vues
+
+- On affiche les mêmes points partout : 3D orbitale, **ma partie** (à travers les yeux du
+  combattant N), vue de dessus avec traces des déplacements, repli SVG sans WebGL, et
+  **planche imprimable** (une vignette de dessus par action, dans le PDF existant).
+- On confine `three` au composant d'affichage, chargé à la demande. Il dessine des segments et
+  des capsules ; il ne contient aucune règle.
+- **Battre la mesure** : à la répétition, une touche du clavier frappée à chaque action écrit les
+  durées.
+
+### Document et vocabulaire
+
+- On ajoute au document des champs facultatifs, `schemaVersion` inchangé : `stage` (largeur,
+  profondeur, côté public), `start` et `weapons` par combattant, `durationMs` par action,
+  `position` par mouvement. Une valeur écrite l'emporte sur la valeur déduite.
+- Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
+- L'association terme → geste du club est un champ facultatif des termes du vocabulaire. Elle
+  demande d'amender ADR-0027 § 3 et § 6, avec l'accord du mainteneur, avant le lot qui la code.
+- Aucune migration (documents JSON), aucune opération du contrat, aucun événement du journal.
+- L'emplacement des zones 1 à 6 sur le corps est **non confirmé** : la table est marquée comme
+  telle et la simulation l'affiche jusqu'à validation par un référent.
+
+## Conséquences
+
+- La vue 3D reste schématique : intention, distance et placement, pas la qualité du geste.
+- La résolution de mesure et de contact est géométrique : ni physique, ni équilibre du corps.
+- Une version antérieure à ces champs les efface si elle réenregistre le document (le schéma
+  écarte les clés inconnues).
+- `three` pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
+  demande l'accord du mainteneur.
+- Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
+  contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF, gestes du club.
+
+## Alternatives écartées
+
+- Un clip d'animation par terme (fichiers glTF, capture de mouvement) — des dizaines de clips à
+  produire, aucun pour les termes du club, et la lame ne s'adapte pas à la cible.
+- Animation codée dans le composant 3D — non testable sans carte graphique ; le repli 2D et la
+  planche PDF la réécriraient.
+- Moteur physique — lourd, non déterministe d'une machine à l'autre, inutile pour un plan.
+- Génération de vidéo par un service d'IA — réseau, données des combattants envoyées hors du
+  poste, résultat non reproductible.
