@@ -28,6 +28,7 @@ import {
   type ChoreographyTerm,
   type TermKind,
   type HandMove,
+  newTerms,
   refreshGestures,
   withGestures,
 } from '../../../shared/domain/choreography';
@@ -80,7 +81,8 @@ export const ChoreographyEditor: React.FC<{
   const [revision, setRevision] = useState(record.revision);
   const [dirty, setDirty] = useState(false);
   // Copie des gestes employés (docs/adr/0123) : jouée à l'écran et enregistrée
-  const played = withGestures(doc, terms);
+  const [savedDoc, setSavedDoc] = useState<Choreography>(record.document);
+  const played = withGestures(doc, newTerms(savedDoc, terms));
   const refreshed = refreshGestures(doc, terms);
 
   const change = (next: Choreography) => {
@@ -94,7 +96,9 @@ export const ChoreographyEditor: React.FC<{
   const save = async () => {
     try {
       const saved = await api.updateChoreography(record.id, played, revision);
-      setDoc(played);
+      setSavedDoc(played);
+      // Une saisie faite pendant l'enregistrement n'est pas écrasée
+      setDoc(current => (current === doc ? played : current));
       setRevision(saved.revision);
       setDirty(false);
       showToast(t('choreo.saved'), 'success');

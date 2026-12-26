@@ -74,6 +74,18 @@ export function withGestures(doc: Choreography, terms: readonly ChoreographyTerm
   return gestures.length ? { ...rest, gestures: gestures.slice(0, MAX_GESTURES) } : rest;
 }
 
+/**
+ * Vocabulaire applicable sans demande : un terme que la version enregistrée employait déjà sans
+ * copie garde son jeu.
+ */
+export function newTerms(
+  saved: Choreography,
+  terms: readonly ChoreographyTerm[]
+): ChoreographyTerm[] {
+  const settled = usedKeys(saved);
+  return terms.filter(t => t.kind === 'zone' || !settled.has(gestureKey(t.kind, t.label)));
+}
+
 /** Copie reprise du vocabulaire, à la demande ; un geste que le vocabulaire n'a plus reste */
 export function refreshGestures(
   doc: Choreography,

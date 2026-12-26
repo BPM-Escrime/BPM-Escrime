@@ -26,8 +26,17 @@ export function tuneTechnique(base: TechniqueGesture, t: GestureTuning): Techniq
     up: rest.up + (m.up - rest.up) * t.amplitude + up,
   });
   const middle = (k: { at: number }): boolean => k.at > 0 && k.at < 1;
+  // Pied et buste d'un coup du corps : même réglage, depuis le sol pour le pied
+  const floor = -85;
+  const foot = base.foot && {
+    ahead: base.foot.ahead * t.amplitude,
+    left: (-12 + (base.foot.left + 12) * t.amplitude) * t.side,
+    up: floor + (base.foot.up - floor) * t.amplitude + t.height,
+  };
   return {
     ...base,
+    ...(foot && { foot }),
+    ...(base.lean && { lean: base.lean * t.amplitude }),
     params: {
       ...base.params,
       height: base.params.height + t.height,

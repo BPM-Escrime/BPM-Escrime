@@ -48,7 +48,8 @@
   du vocabulaire porte alors `gesture` = `base` (libellé par défaut qui a un geste), `height`
   (cm entiers, −60 à 60), `side` (1, ou −1 : côté opposé), `sense` (1, ou −1 : sens inverse),
   `amplitude` (0,2 à 1). La copie du document est `gestures`, liste de `kind`, `label`, `gesture`,
-  écrite dans le `.chore` en balises `BpmGestures`.
+  écrite dans le `.chore` en balises `BpmGestures`. Les noms de champs et les centimètres entiers
+  ont été précisés à l'écriture du lot et signalés au mainteneur.
 
 ### Le moteur résout, il ne joue pas
 

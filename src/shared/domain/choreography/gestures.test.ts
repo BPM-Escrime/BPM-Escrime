@@ -4,6 +4,7 @@ import { ChoreographySchema, ChoreographyTermSchema } from '../../api/choreograp
 import { readChoreography, writeChoreFile } from './choreDocument';
 import {
   defaultTuning,
+  newTerms,
   previewChoreography,
   refreshGestures,
   withGestures,
@@ -43,6 +44,29 @@ describe('gestes réglés', () => {
     expect(withGestures(saved, changed).gestures![0].gesture.height).toBe(30);
     expect(refreshGestures(saved, changed).gestures![0].gesture.height).toBe(-20);
     expect(refreshGestures(saved, []).gestures).toEqual(saved.gestures);
+  });
+
+  it('déjà enregistré sans copie : le réglage du vocabulaire attend la demande', () => {
+    const saved = written();
+    expect(newTerms(saved, [term])).toEqual([]);
+    expect(withGestures(saved, newTerms(saved, [term])).gestures).toBeUndefined();
+    const empty = { ...saved, sequences: [] };
+    expect(newTerms(empty, [term])).toEqual([term]);
+  });
+
+  it('coup de pied et coup de tête : hauteur, amplitude et côté agissent', () => {
+    const at = (base: string, patch: Partial<GestureTuning>) =>
+      sceneAt(
+        previewChoreography('technique', 'Ruade', { ...defaultTuning(base), ...patch }),
+        500
+      )[0].skeleton;
+    const full = at('Coup de pied', {});
+    expect(at('Coup de pied', { amplitude: 0.3 }).rightFoot.z).toBeLessThan(full.rightFoot.z);
+    expect(at('Coup de pied', { height: -20 }).rightFoot.z).toBeLessThan(full.rightFoot.z);
+    expect(at('Coup de pied', { side: -1 }).rightFoot.y).not.toBeCloseTo(full.rightFoot.y);
+    expect(at('Coup de tête', { amplitude: 0.3 }).head.x).toBeLessThan(
+      at('Coup de tête', {}).head.x
+    );
   });
 
   it('copie limitée aux termes employés', () => {
