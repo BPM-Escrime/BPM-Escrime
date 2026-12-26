@@ -117,6 +117,16 @@ describe('sceneAt', () => {
     expect(sceneAt(doc, 500)[0].origin).toBe('deduced');
   });
 
+  it('le déplacement suit l’orientation, et le geste fait tourner le corps', () => {
+    const doc = duel([walk('Grande avancée')]);
+    doc.fighters[0] = { ...doc.fighters[0], start: { xCm: 0, yCm: 0, facingDeg: 90 } };
+    const [pose] = sceneAt(doc, 1000);
+    expect(pose.at.xCm).toBeCloseTo(0);
+    expect(pose.at.yCm).toBeCloseTo(150);
+    expect(sceneAt(duel([walk('Volte')]), 500)[0].at.facingDeg).toBe(180);
+    expect(sceneAt(duel([walk('Inquartata')]), 500)[0].at.facingDeg).toBe(90);
+  });
+
   it('interpole entre les temps d’un geste', () => {
     const doc = duel([walk('Grande avancée')]);
     for (const [ms, x] of [
