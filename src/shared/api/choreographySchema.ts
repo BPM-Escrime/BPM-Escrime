@@ -3,7 +3,18 @@
  * contrat à venir. Ajouter un champ facultatif ne change pas `schemaVersion`.
  * Licensed under GPL-3.0
  */
-import { GESTURE_KINDS, GESTURE_LIMITS, MAX_GESTURES } from '../domain/choreography/gestures';
+import {
+  GESTURE_KINDS,
+  GESTURE_LIMITS,
+  MARK_HEIGHTS,
+  MARK_REACHES,
+  MARK_SIDES,
+  MAX_GESTURE_KEYS,
+  TORSO_CROUCHES,
+  TORSO_LEANS,
+  TORSO_TWISTS,
+  MAX_GESTURES,
+} from '../domain/choreography/gestures';
 import { z } from 'zod';
 import {
   MAX_TERM_LENGTH,
@@ -68,7 +79,29 @@ const SequenceSchema = z.object({
     .max(500),
 });
 
+const NamedMarkSchema = z.object({
+  height: z.enum(MARK_HEIGHTS),
+  side: z.enum(MARK_SIDES),
+  reach: z.enum(MARK_REACHES),
+});
+
+const GestureKeysSchema = z
+  .array(
+    z.object({
+      at: z.number().int().min(1).max(99),
+      hand: NamedMarkSchema,
+      tip: z.union([z.literal('target'), NamedMarkSchema]),
+      lean: z.enum(TORSO_LEANS).optional(),
+      crouch: z.enum(TORSO_CROUCHES).optional(),
+      twist: z.enum(TORSO_TWISTS).optional(),
+    })
+  )
+  .min(1)
+  .max(MAX_GESTURE_KEYS)
+  .refine(keys => keys.every((k, i) => i === 0 || k.at > keys[i - 1].at));
+
 const GestureTuningSchema = z.object({
+  keys: GestureKeysSchema.optional(),
   base: z.string().max(MAX_TERM_LENGTH),
   height: z.number().int().min(-GESTURE_LIMITS.heightCm).max(GESTURE_LIMITS.heightCm),
   side: z.union([z.literal(1), z.literal(-1)]),

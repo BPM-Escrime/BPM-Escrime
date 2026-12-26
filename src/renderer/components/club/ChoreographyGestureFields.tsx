@@ -14,6 +14,7 @@ import {
 } from '../../../shared/domain/choreography';
 import { footworkGesture, techniqueGesture } from '../../../shared/domain/choreography/scene';
 import { useTranslation } from '../../hooks/useTranslation';
+import { ChoreographyKeyFields } from './ChoreographyKeyFields';
 import { ChoreographyStageView } from './ChoreographyStageView';
 
 /** Libellés par défaut qui ont un geste */
@@ -99,6 +100,17 @@ export const ChoreographyGestureFields: React.FC<{
             <input type="checkbox" checked={preview} onChange={e => setPreview(e.target.checked)} />
             {t('choreo.gesture_preview')}
           </label>
+          {kind === 'technique' && (
+            <ChoreographyKeyFields
+              name={name}
+              base={value.base}
+              keys={value.keys}
+              onChange={keys => {
+                const { keys: _old, ...rest } = value;
+                onChange(keys ? { ...rest, keys } : rest);
+              }}
+            />
+          )}
           {preview && <ChoreographyStageView doc={previewChoreography(kind, label, value)} />}
         </>
       )}

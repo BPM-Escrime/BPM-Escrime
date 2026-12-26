@@ -235,6 +235,39 @@ describe('chorégraphies', () => {
     });
   });
 
+  it('vocabulaire : placer les temps à la main', async () => {
+    api.updateChoreographyVocabulary.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('choreo.vocabulary_add'));
+    const selects = screen.getAllByRole('combobox', { name: /choreo\.gesture$/ });
+    const select = selects[selects.length - 1];
+    const n = select.getAttribute('aria-label')!.split(' · ')[0];
+    fireEvent.change(screen.getByLabelText(`${n} · choreo.vocabulary_label`), {
+      target: { value: 'Botte placée' },
+    });
+    fireEvent.change(select, { target: { value: 'Estoc' } });
+    fireEvent.click(screen.getByText('choreo.gesture_keys'));
+    fireEvent.click(screen.getByText('choreo.gesture_key_add'));
+    const id = `${n} · 3`;
+    fireEvent.change(
+      screen.getByLabelText(`${id} · choreo.gesture_key_hand · choreo.gesture_mark_height`),
+      { target: { value: 'head' } }
+    );
+    fireEvent.change(screen.getByLabelText(`${id} · choreo.gesture_torso_crouch`), {
+      target: { value: 'deep' },
+    });
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() => expect(api.updateChoreographyVocabulary).toHaveBeenCalled());
+    const terms = (api.updateChoreographyVocabulary.mock.calls[0] as unknown[])[1] as {
+      label: string;
+      gesture?: { keys?: { at: number; tip: unknown; crouch?: string }[] };
+    }[];
+    const keys = terms.find(x => x.label === 'Botte placée')!.gesture!.keys!;
+    expect(keys.map(k => k.at)).toEqual([25, 50, 75]);
+    expect(keys[2].tip).toBe('target');
+    expect(keys[2].crouch).toBe('deep');
+  });
+
   it('enregistrer une chorégraphie garde la copie des gestes employés', async () => {
     // Le panneau peut relire plusieurs fois : la valeur vaut pour tout le test
     const previous = api.getChoreographyVocabulary.getMockImplementation()!;

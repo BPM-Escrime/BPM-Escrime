@@ -195,6 +195,9 @@ interface Hands {
   rightFoot?: Vec3;
   /** Buste porté en avant (cm) */
   lean?: number;
+  /** Buste baissé (cm, négatif) et tourné (degrés) */
+  crouch?: number;
+  twist?: number;
 }
 
 /** Mannequin en garde, mains aux points donnés par les gestes */
@@ -210,12 +213,16 @@ function body(
   const down = vec(0, 0, -1);
   const { height, stride, limited } = legReach(lift, wanted);
   const air = Math.max(0, lift);
-  const pelvis = point(0, 0, height + air);
-  const rightHip = point(0, -12, height + air);
-  const leftHip = point(0, 12, height + air);
+  const crouch = hands.crouch ?? 0;
+  const waist = height + air + crouch;
+  const pelvis = point(0, 0, waist);
+  const rightHip = point(0, -12, waist);
+  const leftHip = point(0, 12, waist);
   const lean = hands.lean ?? 0;
-  const rightShoulder = point(lean, -20, height + air + 52);
-  const leftShoulder = point(lean, 20, height + air + 52);
+  const twist = ((hands.twist ?? 0) * Math.PI) / 180;
+  const across = { ahead: 20 * Math.sin(twist), left: 20 * Math.cos(twist) };
+  const rightShoulder = point(lean + across.ahead, -across.left, waist + 52);
+  const leftShoulder = point(lean - across.ahead, across.left, waist + 52);
   // La main ne dépasse jamais la portée du bras : ramenée à la limite et signalé
   let stretched = false;
   const within = (shoulder: Vec3, hand: Vec3): Vec3 => {
@@ -224,8 +231,8 @@ function body(
     stretched = true;
     return toward(shoulder, hand, max);
   };
-  const rightHand = within(rightShoulder, hands.right ?? point(38, -20, height + air + 25));
-  const leftHand = within(leftShoulder, hands.left ?? point(-5, 30, height + air + 10));
+  const rightHand = within(rightShoulder, hands.right ?? point(38, -20, waist + 25));
+  const leftHand = within(leftShoulder, hands.left ?? point(-5, 30, waist + 10));
   // Un pied levé par un geste ne dépasse pas la jambe
   const kick = (foot: Vec3): Vec3 => {
     if (distance(rightHip, foot) <= 2 * SEGMENT_LEG_CM + 0.5) return foot;
@@ -235,8 +242,8 @@ function body(
   const rightFoot = hands.rightFoot ? kick(hands.rightFoot) : point(stride / 2, -12, air);
   const leftFoot = point(-stride / 2, 12, air);
   return {
-    head: point(lean, 0, height + air + 74),
-    neck: point(lean, 0, height + air + 55),
+    head: point(lean, 0, waist + 74),
+    neck: point(lean, 0, waist + 55),
     pelvis,
     rightShoulder,
     leftShoulder,
@@ -318,9 +325,13 @@ function posed(state: State, offset: number) {
     const mirrored = (m: Mark): Mark => (a.side === 'left' ? { ...m, left: -m.left } : m);
     const hand = mirrored(key.hand);
     const aim = mirrored(key.aim);
-    hands[a.side] = fromBody(moved.x, moved.y, at.facingDeg, hand.ahead, hand.left, base + hand.up);
+    if (key.crouch) hands.crouch = key.crouch;
+    if (key.twist) hands.twist = a.side === 'left' ? -key.twist : key.twist;
+    if (key.lean) hands.lean = key.lean;
+    const up = base + (key.crouch ?? 0) + hand.up;
+    hands[a.side] = fromBody(moved.x, moved.y, at.facingDeg, hand.ahead, hand.left, up);
     aims[a.side] = fromBody(0, 0, at.facingDeg, aim.ahead, aim.left, aim.up);
-    const w = reachWeight(state.t);
+    const w = reachWeight(state.t, a.gesture.contactAt);
     const { foot, lean } = a.gesture;
     if (foot && w > 0) {
       const rest = fromBody(moved.x, moved.y, at.facingDeg, stride / 2, -12, Math.max(0, lift));
@@ -358,13 +369,15 @@ function targetOf(doc: Choreography, index: number, target: number): number {
   return doc.fighters.length === 2 ? 1 - index : -1;
 }
 
-/** Part du geste passée au contact : 0 en garde et en préparation, 1 autour de la mi-action */
-const reachWeight = (t: number): number =>
-  Math.max(0, Math.min(1, (0.25 - Math.abs(t - 0.5)) / 0.2));
+/** Part du geste passée au contact : 0 en garde et en préparation, 1 autour du contact */
+const reachWeight = (t: number, contactAt = 0.5): number => {
+  const half = Math.min(0.25, contactAt, 1 - contactAt);
+  return Math.max(0, Math.min(1, (half - Math.abs(t - contactAt)) / (0.8 * half)));
+};
 
 function pose(doc: Choreography, state: State, others: readonly FighterPose[]): FighterPose {
   const strike = state.acting.find(a => a.gesture.kind === 'strike');
-  const k = reachWeight(state.t);
+  const k = reachWeight(state.t, strike?.gesture.contactAt);
   const length = (side: Side): number => {
     const kind = weaponsOf(doc, state.index)[side];
     return kind === 'none' ? 0 : BLADE_CM[kind];
