@@ -48,10 +48,11 @@ besoin de chercher une action précise dans la base.
    JSON texte, `revision`, `updated_at`) : une ligne par club, liste de termes (technique,
    déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement) et un
    geste facultatif (techniques et déplacements, [ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)).
-   _(Amendé le 2026-12-24 : ajout)_ Hors club, le poste a son propre vocabulaire : même table, clé
-   vide, sans migration. _(Amendé le 2026-12-26 : ajout ; à effet avec le lot de #3033 qui le livre)_ _(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
+   _(Amendé le 2026-12-24 : ajout)_ _(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
    défaut facultatif (techniques seulement). » ; le geste est à effet avec le lot de #3033 qui le
    livre)_
+   Hors club, le poste a son propre vocabulaire : même table, clé
+   vide, sans migration. _(Amendé le 2026-12-26 : ajout ; à effet avec le lot de #3033 qui le livre)_
 4. **Opérations du contrat** ([ADR-0008](0008-nommage-contrat.md)), droits `club:read` /
    `club:write`, fonctions du poste sans journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
    `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
@@ -75,10 +76,11 @@ besoin de chercher une action précise dans la base.
      à effet avec le lot de #3033 qui le livre)_ ;
    - `OptionsMouvements.csv` : importé comme vocabulaire du club.
 6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
-   défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club) ne fait que
-   proposer, porter le niveau par défaut de chaque technique et, pour le club, le geste d'un terme
+   défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
+   proposer, porter le niveau par défaut de chaque technique et, pour le vocabulaire du club ou du poste, le geste d'un terme
    ([ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)). _(Amendé le 2026-12-26 : remplace
-   « proposer et porter le niveau par défaut de chaque technique. » ; le geste est à effet avec le
+   « proposer et porter le niveau par défaut de chaque technique. », et ajoute le vocabulaire du
+   poste ; le geste est à effet avec le
    lot de #3033 qui le livre)_
 7. **Contrôles réglementaires** : fonctions pures par discipline et par saison
    (`choreography/rules/`), qui rendent des **avertissements** (difficulté, passes, temps,
