@@ -268,7 +268,7 @@ describe('tablette équipe — démo et inactivité (ADR-0101)', () => {
     it('appui long puis confirmation : annulation demandée', async () => {
       expect(await press(true, 'card-cancel-yes')).toEqual({
         asked: true,
-        sent: [['team_card_cancel', { arenaId: '1', target: { kind: 'team', teamId: 'tA' } }]],
+        sent: [['team_card_cancel', { arenaId: '1', target: { kind: 'fencer', side: 'A' } }]],
       });
     });
 
