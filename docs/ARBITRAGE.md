@@ -212,15 +212,15 @@ quand un blanc devient jaune (Sabre Laser). **Annuler** = carton donné sans ann
 
 ### 3.6 Fin de temps, temps supplémentaire, mort subite
 
-| Situation                            | Sabre Laser                                         | Escrime olympique                                                                               |
-| ------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **Terminer** | idem                                                                                            |
-| Temps écoulé, **égalité**            | Bouton **Lancer 30s**                               | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **Lancer 1 min** |
-| Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                               | Le tireur prioritaire gagne (« Minute prioritaire : le tireur tiré gagne si aucune touche »)    |
-| Les deux tireurs ≥ 10 pts            | **Mort subite Challenger** : zone C (+5) uniquement | —                                                                                               |
+| Situation                            | Sabre Laser                                             | Escrime olympique                                                                               |
+| ------------------------------------ | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Temps écoulé, scores différents      | « ⏰ Temps écoulé ! » → arbitre appuie **Terminer**     | idem                                                                                            |
+| Temps écoulé, **égalité**            | Bouton **Lancer 30s**                                   | **Tirage au sort** de la priorité (cadre doré sur le tireur prioritaire), puis **Lancer 1 min** |
+| Fin du temps supplémentaire, égalité | **Tirage au sort** 🪙                                   | Le tireur prioritaire gagne (« Minute prioritaire : le tireur tiré gagne si aucune touche »)    |
+| Les deux tireurs ≥ 10 pts            | **Mort subite Challenger** : zone C (+5) ou « CA » (+1) | —                                                                                               |
 
-- Mort subite Challenger et temps supplémentaire peuvent se cumuler : 30 s, zone C
-  uniquement.
+- Mort subite Challenger et temps supplémentaire peuvent se cumuler : 30 s, zone C ou
+  « CA ».
 - Retirer des points sous 10 annule la mort subite Challenger.
 - Mode entraînement : on peut supprimer ces mécanismes et restreindre les zones autorisées.
 

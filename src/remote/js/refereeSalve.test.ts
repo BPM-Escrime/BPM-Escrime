@@ -115,6 +115,15 @@ describe('refereeSalve.js', () => {
     expect(o.dataset.side).toBe('right');
   });
 
+  it('CA seule dans la salve : marquée comme contre-attaque (passe en mort subite)', () => {
+    const app = makeApp({ addScore: vi.fn() });
+    R.apply(app);
+    document.getElementById('btn-salve-a')!.click();
+    R.record(app, 'A', 'A');
+    document.getElementById('btn-salve-a')!.click();
+    expect(app.addScore).toHaveBeenCalledWith('A', 1, { counterAttack: true });
+  });
+
   it('salve vide : annulée, rien n’est compté', () => {
     const app = makeApp();
     R.apply(app);

@@ -66,7 +66,7 @@ describe('refereeScoring.js validateAddScore', () => {
     expect(S.validateAddScore({ ...okState, matchStatus: 'finished' })).toEqual({ ok: false });
   });
 
-  it('mort subite challenger : seulement +5', () => {
+  it('mort subite challenger : +5 ou contre-attaque « CA »', () => {
     const sd = { ...okState, isSuddenDeath: true, overtimeType: 'challenger' };
     expect(S.validateAddScore(sd).notify).toBe('referee.sd_zone_c_notif');
     expect(S.validateAddScore({ ...sd, points: 5, zone: 'C' }).ok).toBe(true);
