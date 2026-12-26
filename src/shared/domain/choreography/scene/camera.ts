@@ -142,7 +142,9 @@ export function projectScene(
   for (const pose of poses) {
     const s = pose.skeleton;
     const own = pose.fighterId === eyesOf;
-    const mark = { fighterId: pose.fighterId, ...(pose.origin === 'unknown' && { faded: true }) };
+    // Terme sans geste : translucide même avec une place écrite
+    const faded = !!pose.unknownLabel || pose.origin === 'unknown';
+    const mark = { fighterId: pose.fighterId, ...(faded && { faded }) };
     const bone = (a: Vec3, b: Vec3, width: number, part: 'body' | 'blade' = 'body') => {
       const line = segment(camera, a, b, width);
       if (line) shapes.push({ ...line, ...mark, part });

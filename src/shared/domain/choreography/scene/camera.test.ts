@@ -33,6 +33,24 @@ describe('projection', () => {
     expect(far[0].radius).toBeLessThan(near[0].radius);
   });
 
+  it('terme sans geste : translucide, avec ou sans place écrite', () => {
+    for (const extra of [{}, { position: { xCm: 0, yCm: 0, facingDeg: 0 } }]) {
+      const unknown = {
+        ...doc,
+        sequences: [
+          {
+            ...doc.sequences[0],
+            actions: [{ moves: [{ ...emptyMove(1), footwork: 'Pas inventé', ...extra }] }],
+          },
+        ],
+      };
+      const shapes = projectScene(sceneAt(unknown, 500), DEFAULT_STAGE, orbitCamera(0, 15, 700));
+      const of = (id: number) => shapes.filter(s => s.fighterId === id);
+      expect(of(1).every(s => s.faded)).toBe(true);
+      expect(of(2).some(s => s.faded)).toBe(false);
+    }
+  });
+
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {
     for (const [me, other] of [
       [0, 2],
