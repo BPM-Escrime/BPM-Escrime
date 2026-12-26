@@ -70,7 +70,7 @@ export type SettingsItemId =
   | 'day_alert'
   | 'laser_counter_attack'
   | 'laser_salve'
-  | 'laser_card_correction'
+  | 'card_correction'
   | 'station_server'
   | 'station_accounts';
 
@@ -147,6 +147,14 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
           'settings.tts_milestones',
         ],
       },
+      {
+        id: 'card_correction',
+        keys: [
+          'settings.card_correction_title',
+          'settings.card_correction_hint',
+          'settings.card_correction_enable',
+        ],
+      },
     ],
   },
   {
@@ -208,14 +216,6 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
           'settings.laser_salve_title',
           'settings.laser_salve_hint',
           'settings.laser_salve_enable',
-        ],
-      },
-      {
-        id: 'laser_card_correction',
-        keys: [
-          'settings.laser_card_correction_title',
-          'settings.laser_card_correction_hint',
-          'settings.laser_card_correction_enable',
         ],
       },
     ],

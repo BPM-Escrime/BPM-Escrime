@@ -307,6 +307,6 @@ Centre d'export (sections **Tireurs**, **Poules**, **Tableau d'élimination**,
 | Égalité refusée en saisie manuelle | Désigner le vainqueur avec **V** (§6.4)                                                                                  |
 | Onglet Tableau grisé               | Terminer toutes les poules et valider le classement (§8)                                                                 |
 | Mauvais point                      | Appui long sur le bouton concerné ou **Annuler**                                                                         |
-| Mauvais carton                     | Paramètres → Sabre Laser, correction cochée : appui long sur le carton ; sinon Directoire technique au poste ; noir : réintégrer le tireur|
+| Mauvais carton                     | Paramètres → Arbitrage, correction cochée : appui long sur le carton ; sinon Directoire technique au poste ; noir : réintégrer le tireur|
 
 Plus : [TROUBLESHOOTING.md](../TROUBLESHOOTING.md), [REMOTE_SCORE_GUIDE.md](REMOTE_SCORE_GUIDE.md).

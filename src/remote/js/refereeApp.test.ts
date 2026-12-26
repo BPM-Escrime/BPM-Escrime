@@ -491,6 +491,8 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
           scoreB: number;
           _effectiveFencer: (f: string) => string;
           isModernFencing: boolean;
+          cardsB: string[];
+          scoreA: number;
           socket: { connected: boolean };
           confirmCardCancel: () => void;
           onCardCancelled: (r: unknown) => void;
@@ -515,12 +517,22 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     app.handleArenaUpdate({ cardCorrection: true });
     app.removeCardFromButton(config);
     app.confirmCardCancel();
-    expect(cancels()).toEqual([expect.objectContaining({ side: 'A' })]);
+    expect(cancels()).toEqual([expect.objectContaining({ side: 'A', passivity: false })]);
     expect(app.cardsA).toEqual(['red']);
 
     app.onCardCancelled({ matchId: 'm1', side: 'A', card: { type: 'red', group: null } });
     expect(app.cardsA).toEqual([]);
     expect(app.scoreB).toBe(0);
+
+    // Carton P : la paire et le point de chacun
+    app.isModernFencing = true;
+    app.cardsA = ['p-red'];
+    app.cardsB = ['p-red'];
+    app.scoreA = 1;
+    app.scoreB = 1;
+    const p = { type: 'p-red', group: null };
+    app.onCardCancelled({ matchId: 'm1', side: 'A', passivity: true, card: p });
+    expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([[], [], 0, 0]);
 
     // Entraînement, inchangé (ADR-0104 § 7) : retrait direct, sans demande au serveur
     const sent = cancels().length;

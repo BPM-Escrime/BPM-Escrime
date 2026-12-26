@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Carton que l'arbitre peut corriger à la tablette (docs/adr/0104 § 8)
- * Le dernier de son porteur (tireur ou équipe), jamais un noir ; aucun carton P.
+ * Le dernier de son porteur (tireur, équipe, paire de cartons P), jamais un noir.
  * Licensed under GPL-3.0
  */
 

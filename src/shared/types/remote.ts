@@ -142,7 +142,7 @@ export interface ArenaSettings {
   autoAdvance: boolean; // automatically load next match
   showPhotos?: boolean; // afficher les photos avant le combat
   cardAnnounce?: boolean; // annoncer les cartons avec raison sur les affichages
-  cardCorrection?: boolean; // correction d’un carton, Sabre Laser (ADR-0104 § 8)
+  cardCorrection?: boolean; // l’arbitre peut corriger un carton (ADR-0104 § 8)
   theme?: DisplayTheme; // thème visuel de l'affichage distant
   customTheme?: CustomTheme; // thème personnalisé (si theme === 'custom')
   /** Thèmes par type d'écran (public, referee, pool) — indépendants du thème arena */
@@ -241,7 +241,7 @@ export interface ArenaUpdate {
   waitingOvertime?: boolean;
   showPhotos?: boolean; // afficher les photos avant le combat
   cardAnnounce?: boolean; // annoncer les cartons avec raison sur les affichages
-  cardCorrection?: boolean; // correction d’un carton, Sabre Laser (ADR-0104 § 8)
+  cardCorrection?: boolean; // l’arbitre peut corriger un carton (ADR-0104 § 8)
   theme?: DisplayTheme; // thème visuel de l'affichage distant
   customTheme?: CustomTheme; // thème personnalisé (si theme === 'custom')
   /** Thèmes par type d'écran (public, referee, pool) — indépendants du thème arena */

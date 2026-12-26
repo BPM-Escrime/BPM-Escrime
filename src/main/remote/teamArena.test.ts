@@ -479,8 +479,8 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(getPublicTeamArenaState(remote.teamArenaCtx, '1')).toMatchObject({ target: 10 });
   });
 
-  const allowCorrection = (weapon = 'L') => {
-    fx.db.settings.updateSettings({ laserCardCorrection: true });
+  const allowCorrection = (weapon = 'S') => {
+    fx.db.settings.updateSettings({ cardCorrection: true });
     (remote as unknown as { sessionWeapon: string }).sessionWeapon = weapon;
   };
 
@@ -496,29 +496,26 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     });
   const teamCards = () => fx.db.teams.getTeamMatchCards(fx.matchId).length;
 
-  it('team_card_cancel : réglage coupé ou autre arme, refusé ; Sabre Laser, carton E (§ 1)', async () => {
+  it('team_card_cancel : réglage coupé, refusé ; activé, toutes armes (§ 1)', async () => {
     const { handlers, errors } = await laser();
-    handlers.team_card({ arenaId: '1', teamId: fx.teamAId, type: 'yellow' });
-    expect(teamCards()).toBe(1);
+    const give = () => handlers.team_card({ arenaId: '1', teamId: fx.teamAId, type: 'yellow' });
     const cancel = () =>
       handlers.team_card_cancel({ arenaId: '1', target: { kind: 'team', teamId: fx.teamAId } });
-    (remote as unknown as { sessionWeapon: string }).sessionWeapon = 'L';
-    fx.db.settings.updateSettings({ laserCardCorrection: false });
+    give();
+    fx.db.settings.updateSettings({ cardCorrection: false });
     cancel();
     expect(teamCards()).toBe(1);
-    for (const weapon of ['E', 'F', 'S']) {
+    for (const weapon of ['L', 'E', 'F', 'S']) {
       allowCorrection(weapon);
+      if (teamCards() === 0) give();
       cancel();
-      expect(teamCards()).toBe(1);
+      expect(teamCards()).toBe(0);
     }
-    allowCorrection();
-    cancel();
     expect(errors()).toEqual([]);
-    expect(teamCards()).toBe(0);
-    expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(['tablet']);
+    expect(journal('TeamCardCancelled').map(e => e.source)).toEqual(Array(4).fill('tablet'));
   });
 
-  it('jamais réglé : activé par défaut en Sabre Laser (§ 8)', async () => {
+  it('jamais réglé : activé par défaut (§ 8)', async () => {
     const { handlers, errors } = await laser();
     handlers.team_card({ arenaId: '1', teamId: fx.teamAId, type: 'yellow' });
     (remote as unknown as { sessionWeapon: string }).sessionWeapon = 'L';
@@ -545,6 +542,15 @@ d('Arène équipe des tablettes par les commandes (docs/adr/0024, lot E4)', () =
     expect(last().cards).toHaveLength(1);
     handlers.team_card_cancel({ arenaId: '1', target: { kind: 'team', teamId: fx.teamAId } });
     expect(last().cards).toEqual([]);
+  });
+
+  it('team_card_cancel : carton P, le dernier de la rencontre (§ 1)', async () => {
+    const { handlers, errors } = await setup();
+    handlers.team_passivity_card({ arenaId: '1' });
+    allowCorrection();
+    handlers.team_card_cancel({ arenaId: '1', target: { kind: 'passivity' } });
+    expect(errors()).toEqual([]);
+    expect(fx.db.teams.getPassivityCards(fx.matchId)).toEqual([]);
   });
 
   it('team_card_cancel : tireur en piste du relais (ADR-0028 § 1)', async () => {
