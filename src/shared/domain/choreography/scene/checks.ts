@@ -101,7 +101,7 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
           if (blades.some(b => capsules(other).some(c => meets(b.base, b.tip, c))))
             add({ kind: 'crossing', fighter: pose.fighterId, other: other.fighterId, ...where });
         }
-        // La touche est jugée au moment du contact, à l'échantillon le plus proche
+        // La touche est jugée à l'instant exact du contact
         if (i !== 0 || pose.attacks === undefined) continue;
         const hitMs = step.startMs + step.durationMs * (pose.contactAt ?? 0.5);
         const hit = sceneAt(doc, Math.min(hitMs, step.startMs + Math.max(0, step.durationMs - 1)));

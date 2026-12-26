@@ -100,10 +100,11 @@ describe('temps placés à la main', () => {
   it('la touche masquée est jugée au moment du contact', () => {
     const at = (moment: number) => {
       const doc = played('Estoc', [{ at: moment, hand: mark, tip: 'target' }]);
-      doc.stage = { widthCm: 1000, depthCm: 800, audience: 'right' };
+      doc.stage = { widthCm: 1000, depthCm: 800, audience: 'left' };
       return sceneWarnings(doc).some(w => w.kind === 'hidden');
     };
-    expect(at(75)).toBe(at(50));
+    expect(at(50)).toBe(true);
+    expect(at(75)).toBe(true);
   });
 
   it('le réglage s’applique aux temps placés', () => {
@@ -114,6 +115,28 @@ describe('temps placés à la main', () => {
       return sceneAt(doc, 500)[0].skeleton.rightHand.z;
     };
     expect(hand(20)).toBeCloseTo(hand(0) + 20);
+  });
+
+  it('un temps voisin de la touche reste à son repère', () => {
+    const rest = { ...mark, reach: 'body' } as const;
+    const hand = (keys: GestureKey[]) => sceneAt(played('Estoc', keys), 600)[0].skeleton.rightHand;
+    const alone = hand([{ at: 60, hand: rest, tip: mark }]);
+    const after = hand([
+      { at: 50, hand: mark, tip: 'target' },
+      { at: 60, hand: rest, tip: mark },
+    ]);
+    expect(after.z).toBeCloseTo(alone.z);
+    expect(after.x).toBeCloseTo(alone.x, 0);
+  });
+
+  it('flexion d’une seule main : l’autre suit le corps', () => {
+    const doc = played('Parade', [{ at: 50, hand: mark, tip: mark, crouch: 'deep' }]);
+    doc.fighters[0].weapons = { right: 'sword', left: 'dagger' };
+    doc.sequences[0].actions[0].moves[0].leftHand = { technique: 'Parade', zone: '', target: 0 };
+    const low = sceneAt(doc, 500)[0].skeleton;
+    doc.gestures![0].gesture.keys![0].crouch = 'none';
+    const high = sceneAt(doc, 500)[0].skeleton;
+    expect(high.leftHand.z - low.leftHand.z).toBeCloseTo(30);
   });
 
   it('reprend les temps du geste de départ', () => {

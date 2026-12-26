@@ -80,6 +80,8 @@ export interface FighterPose {
   attacks?: number;
   /** Moment de l'action (0 à 1) où la frappe en cours touche */
   contactAt?: number;
+  /** Demi-durée de la fenêtre de ce contact (part de l'action) */
+  contactSpan?: number;
   attackHand?: 'right' | 'left';
   at: ChoreographyPosition;
   skeleton: Skeleton;
@@ -321,21 +323,25 @@ function posed(state: State, offset: number) {
   const { at, lift, stride } = state.placement;
   const moved = fromBody(at.xCm, at.yCm, at.facingDeg, offset, 0, 0);
   const placement = { ...state.placement, at: { ...at, xCm: moved.x, yCm: moved.y } };
-  const base = legReach(lift, stride).height + Math.max(0, lift);
+  const height = legReach(lift, stride).height;
+  const base = height + Math.max(0, lift);
+  // La flexion est celle du corps : la plus profonde des deux mains, bassin tenu au-dessus du sol
+  const crouch = Math.min(0, ...state.acting.map(a => techniqueAt(a.gesture, state.t).crouch ?? 0));
+  const sunk = Math.max(PELVIS_MIN, height + crouch) - height;
   const hands: Hands = {};
+  if (crouch) hands.crouch = crouch;
   const aims: Partial<Record<Side, Vec3>> = {};
   for (const a of state.acting) {
     const key = techniqueAt(a.gesture, state.t);
     const mirrored = (m: Mark): Mark => (a.side === 'left' ? { ...m, left: -m.left } : m);
     const hand = mirrored(key.hand);
     const aim = mirrored(key.aim);
-    if (key.crouch) hands.crouch = key.crouch;
     if (key.twist) hands.twist = a.side === 'left' ? -key.twist : key.twist;
     if (key.lean) hands.lean = key.lean;
-    const up = base + (key.crouch ?? 0) + hand.up;
+    const up = base + sunk + hand.up;
     hands[a.side] = fromBody(moved.x, moved.y, at.facingDeg, hand.ahead, hand.left, up);
     aims[a.side] = fromBody(0, 0, at.facingDeg, aim.ahead, aim.left, aim.up);
-    const w = reachWeight(state.t, a.gesture.contactAt);
+    const w = reachWeight(state.t, a.gesture.contactAt, contactSpan(a.gesture));
     const { foot, lean } = a.gesture;
     if (foot && w > 0) {
       const rest = fromBody(moved.x, moved.y, at.facingDeg, stride / 2, -12, Math.max(0, lift));
@@ -373,9 +379,13 @@ function targetOf(doc: Choreography, index: number, target: number): number {
   return doc.fighters.length === 2 ? 1 - index : -1;
 }
 
+/** Écart du contact à son temps voisin le plus proche : les autres temps restent tels qu'écrits */
+const contactSpan = ({ keys, contactAt = 0.5 }: TechniqueGesture): number =>
+  Math.min(0.25, ...keys.map(k => Math.abs(k.at - contactAt)).filter(d => d > 0.001));
+
 /** Part du geste passée au contact : 0 en garde et en préparation, 1 autour du contact */
-const reachWeight = (t: number, contactAt = 0.5): number => {
-  const half = Math.min(0.25, contactAt, 1 - contactAt);
+const reachWeight = (t: number, contactAt = 0.5, span = 0.25): number => {
+  const half = Math.min(span, contactAt, 1 - contactAt);
   return Math.max(0, Math.min(1, (half - Math.abs(t - contactAt)) / (0.8 * half)));
 };
 
@@ -389,8 +399,9 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   const attacker = attackers.find(o => o.fighterId === written) ?? attackers[0];
   // Frappe et parade d'un même combattant ont chacune leur moment
   const contactAt = strike?.gesture.contactAt ?? 0.5;
-  const k = reachWeight(state.t, contactAt);
-  const parryK = reachWeight(state.t, attacker?.contactAt ?? 0.5);
+  const span = strike && contactSpan(strike.gesture);
+  const k = reachWeight(state.t, contactAt, span);
+  const parryK = reachWeight(state.t, attacker?.contactAt ?? 0.5, attacker?.contactSpan);
   const length = (side: Side): number => {
     const kind = weaponsOf(doc, state.index)[side];
     return kind === 'none' ? 0 : BLADE_CM[kind];
@@ -466,7 +477,13 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     ...(outOfMeasure && { outOfMeasure }),
     ...(zoneUnconfirmed && { zoneUnconfirmed }),
     ...(contact && { contact }),
-    ...(victim && strike && { attacks: victim.fighterId, attackHand: strike.side, contactAt }),
+    ...(victim &&
+      strike && {
+        attacks: victim.fighterId,
+        attackHand: strike.side,
+        contactAt,
+        contactSpan: span,
+      }),
     at: placement.at,
     skeleton,
     blades: held,
@@ -476,8 +493,8 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
 /** Instant d'une action à montrer : celui de la première touche, sinon la mi-action */
 export function keyInstant(doc: Choreography, step: TimelineStep): number {
   const middle = step.startMs + step.durationMs / 2;
-  const hit = sceneAt(doc, middle).find(p => p.contactAt !== undefined);
-  return hit ? step.startMs + step.durationMs * hit.contactAt! : middle;
+  const hits = sceneAt(doc, middle).flatMap(p => p.contactAt ?? []);
+  return hits.length ? step.startMs + step.durationMs * Math.min(...hits) : middle;
 }
 
 /** Scène à l'instant `ms` (borné à la durée) */
