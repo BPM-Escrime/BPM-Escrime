@@ -1,8 +1,8 @@
 /**
  * BPM - Escrime - Arbitre : correction d'un carton mis par erreur (docs/adr/0104 § 8)
  * Appui long sur un bouton de carton, confirmation, puis le serveur annule le dernier carton ; la
- * tablette ne le retire (avec ses points) qu’à la réponse. Réglage du poste (Sabre Laser), actif
- * par défaut ; coupé, le carton reste à la charge du Directoire technique.
+ * tablette ne le retire (avec ses points) qu’à la réponse. Réglage du poste (Paramètres →
+ * Arbitrage), actif par défaut ; coupé, le carton reste à la charge du Directoire technique.
  * Script classique : window.BPRefereeCardCancel.install(RefereeApp.prototype). Servi en /js.
  * Licensed under GPL-3.0
  */
@@ -51,7 +51,10 @@
     askCardCancel(config) {
       if (!this.cardCorrection) return this.showNotification(window.T('referee.card_cancel_dt'));
       if (!this.currentMatch || this.matchStatus === 'finished' || this.cyranoCardLocked()) return;
-      this._cardCancel = { side: this._effectiveFencer(config.fencer) };
+      this._cardCancel = {
+        side: this._effectiveFencer(config.fencer),
+        passivity: !!(this.isModernFencing && config.cardType === 'white'),
+      };
       modal(this).classList.add('active');
     },
 
@@ -71,10 +74,11 @@
       document.getElementById('card-cancel-modal')?.classList.remove('active');
     },
 
-    onCardCancelled({ matchId, side, card }) {
+    onCardCancelled({ matchId, side, passivity, card }) {
       if (matchId !== this.currentMatch?.id) return;
       if (!card) return this.showNotification(window.T('referee.no_card_to_remove'));
-      this.removeLastCard(this._effectiveFencer(side), card);
+      if (passivity) this.removeLastPassivityCard();
+      else this.removeLastCard(this._effectiveFencer(side), card);
       // « Annuler » rendrait le carton à la tablette seule
       this.actionHistory = [];
       document.getElementById('btn-undo').disabled = true;

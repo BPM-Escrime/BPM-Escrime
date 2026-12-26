@@ -121,8 +121,8 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     const match = { competitionId, matchId };
     giveArenaCard(db, match, 'A', { type: 'yellow' });
     giveArenaCard(db, match, 'A', { type: 'red' });
-    expect(cancelLastArenaCard(db, match, 'B')).toBeNull();
-    expect(cancelLastArenaCard(db, match, 'A')).toMatchObject({ type: 'red' });
+    expect(cancelLastArenaCard(db, match, 'B', false)).toBeNull();
+    expect(cancelLastArenaCard(db, match, 'A', false)).toMatchObject({ type: 'red' });
     expect(types()).toEqual(['yellow']);
   });
 
@@ -162,7 +162,7 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     ]);
   });
 
-  it('carton P : la tablette ne l’annule pas (§ 8)', () => {
+  it('carton P : la paire est annulée (§ 8)', () => {
     const [a, b] = db.getFencersByCompetition(competitionId);
     db.upsertTableauMatch({
       competitionId,
@@ -174,8 +174,25 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     });
     const match = { competitionId, matchId: '2-0' };
     recordDeviceMatchCards(db, match, { A: ['p-red'], B: ['p-red'] });
-    expect(cancelLastArenaCard(db, match, 'A')).toBeNull();
-    expect(db.getCards(`${competitionId}-2-0`)).toHaveLength(2);
+    const emit = vi.fn();
+    const ctx = {
+      db,
+      session: { competitionId },
+      getArena: () => ({ status: 'in_progress', currentMatch: { id: '2-0' } }),
+      isTrainingMode: false,
+      sessionCardCorrection: true,
+    };
+    handleArenaControl(ctx as unknown as ArenaControlContext, { id: 't1', emit } as never, {
+      arenaId: 'arena1',
+      action: 'card_cancel',
+      side: 'A',
+      passivity: true,
+    });
+    expect(emit).toHaveBeenCalledWith(
+      'arena:arena1:card_cancelled',
+      expect.objectContaining({ passivity: true })
+    );
+    expect(db.getCards(`${competitionId}-2-0`)).toEqual([]);
   });
 
   it('card_cancel : appareil de piste maître en ligne, rien d’annulé (§ 8)', () => {

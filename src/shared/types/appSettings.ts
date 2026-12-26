@@ -61,10 +61,10 @@ export interface AppSettings {
    */
   laserSalve: boolean;
   /**
-   * Correction d'un carton par l'arbitre (docs/adr/0104 § 8), épreuves de Sabre Laser seulement :
+   * Correction d'un carton par l'arbitre (docs/adr/0104 § 8), toutes armes et saisies distantes :
    * appui long sur la tablette. Activée par défaut ; vérifiée par le serveur distant.
    */
-  laserCardCorrection: boolean;
+  cardCorrection: boolean;
   /**
    * Nouvelle interface de formule (aperçu, #2013 D13, docs/adr/0032) : lu par l'écran seulement,
    * jamais par le moteur ni le MCP. Activé par défaut depuis le 2026-11-29 (#2397, ADR-0032
@@ -126,7 +126,7 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   clubBirthdayCake: true,
   laserCounterAttack: false,
   laserSalve: true,
-  laserCardCorrection: true,
+  cardCorrection: true,
   formulaPreview: true,
   formulaExpert: false,
   developerMode: false,
@@ -194,7 +194,7 @@ export function validateAppSetting<K extends AppSettingKey>(
     case 'clubBirthdayCake':
     case 'laserCounterAttack':
     case 'laserSalve':
-    case 'laserCardCorrection':
+    case 'cardCorrection':
     case 'formulaPreview':
     case 'formulaExpert':
     case 'developerMode':

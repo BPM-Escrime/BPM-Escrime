@@ -488,7 +488,8 @@ export function setupSocketHandlers(ctx: SocketHandlersContext): void {
       const t = data.target;
       const valid =
         (t?.kind === 'team' && typeof t.teamId === 'string') ||
-        (t?.kind === 'fencer' && (t.side === 'A' || t.side === 'B'));
+        (t?.kind === 'fencer' && (t.side === 'A' || t.side === 'B')) ||
+        t?.kind === 'passivity';
       if (!valid || teamDeviceLocked(data.arenaId, 'team_card_cancel')) return;
       const outcome = cancelTeamArenaCard(ctx, data.arenaId, t);
       if (outcome && !outcome.ok) socket.emit('team_arena_error', cardRefusal(outcome));
