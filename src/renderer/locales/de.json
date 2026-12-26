@@ -6225,6 +6225,12 @@
     "imposed": "Pflichtbewegung",
     "imposed_form": "Form",
     "imposed_brick": "Baustein",
-    "imposed_pass": "Passage"
+    "imposed_pass": "Passage",
+    "stage_width": "Bühnenbreite (cm)",
+    "stage_depth": "Bühnentiefe (cm)",
+    "audience_front": "Vorne",
+    "audience_back": "Hinten",
+    "audience_left": "Links",
+    "audience_right": "Rechts"
   }
 }

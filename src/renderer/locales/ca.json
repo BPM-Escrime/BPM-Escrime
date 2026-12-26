@@ -6225,6 +6225,12 @@
     "imposed": "Moviment obligat",
     "imposed_form": "Forma",
     "imposed_brick": "Bloc",
-    "imposed_pass": "Passada"
+    "imposed_pass": "Passada",
+    "stage_width": "Amplada de l’escenari (cm)",
+    "stage_depth": "Profunditat de l’escenari (cm)",
+    "audience_front": "Davant",
+    "audience_back": "Fons",
+    "audience_left": "Esquerra",
+    "audience_right": "Dreta"
   }
 }

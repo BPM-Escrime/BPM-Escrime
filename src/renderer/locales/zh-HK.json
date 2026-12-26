@@ -6225,6 +6225,12 @@
     "imposed": "指定動作",
     "imposed_form": "套式",
     "imposed_brick": "組件",
-    "imposed_pass": "回合"
+    "imposed_pass": "回合",
+    "stage_width": "舞台闊度（厘米）",
+    "stage_depth": "舞台深度（厘米）",
+    "audience_front": "前方",
+    "audience_back": "後方",
+    "audience_left": "左方",
+    "audience_right": "右方"
   }
 }

@@ -6225,6 +6225,12 @@
     "imposed": "Fiñv ret",
     "imposed_form": "Furm",
     "imposed_brick": "Brikenn",
-    "imposed_pass": "Tremen"
+    "imposed_pass": "Tremen",
+    "stage_width": "Ledander al leurenn (cm)",
+    "stage_depth": "Donder al leurenn (cm)",
+    "audience_front": "A-raok",
+    "audience_back": "A-dreñv",
+    "audience_left": "Kleiz",
+    "audience_right": "Dehou"
   }
 }

@@ -38,6 +38,7 @@ import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
 import { ChoreographyBeat } from './ChoreographyBeat';
+import { ChoreographyStageFields } from './ChoreographyStageFields';
 import { ChoreographyStageView } from './ChoreographyStageView';
 
 const icon = (Icon: typeof Plus) => <Icon size={15} aria-hidden="true" />;
@@ -343,6 +344,8 @@ export const ChoreographyEditor: React.FC<{
         <Button onClick={() => change(refreshed)}>{t('choreo.gesture_refresh')}</Button>
       )}
       <ChoreographyBeat doc={doc} onBeaten={change} />
+
+      <ChoreographyStageFields doc={doc} onChange={change} />
 
       <ChoreographyStageView doc={played} />
 

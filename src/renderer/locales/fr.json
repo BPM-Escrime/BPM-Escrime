@@ -6225,6 +6225,12 @@
     "imposed": "Mouvement imposé",
     "imposed_form": "Forme",
     "imposed_brick": "Brique",
-    "imposed_pass": "Passe"
+    "imposed_pass": "Passe",
+    "stage_width": "Largeur du plateau (cm)",
+    "stage_depth": "Profondeur du plateau (cm)",
+    "audience_front": "Devant",
+    "audience_back": "Fond",
+    "audience_left": "Gauche",
+    "audience_right": "Droite"
   }
 }

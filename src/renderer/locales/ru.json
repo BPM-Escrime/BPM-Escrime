@@ -6225,6 +6225,12 @@
     "imposed": "Обязательное движение",
     "imposed_form": "Форма",
     "imposed_brick": "Блок",
-    "imposed_pass": "Проход"
+    "imposed_pass": "Проход",
+    "stage_width": "Ширина сцены (см)",
+    "stage_depth": "Глубина сцены (см)",
+    "audience_front": "Спереди",
+    "audience_back": "Сзади",
+    "audience_left": "Слева",
+    "audience_right": "Справа"
   }
 }

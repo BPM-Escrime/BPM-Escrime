@@ -6225,6 +6225,12 @@
     "imposed": "Movimento obbligato",
     "imposed_form": "Forma",
     "imposed_brick": "Blocco",
-    "imposed_pass": "Passata"
+    "imposed_pass": "Passata",
+    "stage_width": "Larghezza del palco (cm)",
+    "stage_depth": "Profondità del palco (cm)",
+    "audience_front": "Davanti",
+    "audience_back": "Fondo",
+    "audience_left": "Sinistra",
+    "audience_right": "Destra"
   }
 }

@@ -6225,6 +6225,12 @@
     "imposed": "Set move",
     "imposed_form": "Form",
     "imposed_brick": "Brick",
-    "imposed_pass": "Pass"
+    "imposed_pass": "Pass",
+    "stage_width": "Stage width (cm)",
+    "stage_depth": "Stage depth (cm)",
+    "audience_front": "Front",
+    "audience_back": "Back",
+    "audience_left": "Left",
+    "audience_right": "Right"
   }
 }
