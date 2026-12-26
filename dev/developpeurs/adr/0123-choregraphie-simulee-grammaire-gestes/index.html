@@ -3060,14 +3060,29 @@
   facultatif <code>gestures</code>, balise <code>Bpm…</code> dans le <code>.chore</code>). La copie l'emporte : une chorégraphie
   échangée se joue ailleurs, et changer un geste du vocabulaire ne la modifie pas sans demande.</li>
 <li>Ce qui ne s'écrit pas avec ces repères (porté, contact au sol à plusieurs) reste sans geste.</li>
-<li><em>(Amendé le 2026-12-26 : ordre de livraison et format, validés par le mainteneur en session
+<li>
+<p><em>(Amendé le 2026-12-26 : ordre de livraison et format, validés par le mainteneur en session
   (« Régler un geste existant »).)</em> Le lot 6 livre le <strong>réglage d'un geste existant</strong> ; les temps
   placés à la main, repère par repère, viennent ensuite. Un terme de technique ou de déplacement
   du vocabulaire porte alors <code>gesture</code> = <code>base</code> (libellé par défaut qui a un geste), <code>height</code>
   (cm entiers, −60 à 60), <code>side</code> (1, ou −1 : côté opposé), <code>sense</code> (1, ou −1 : sens inverse),
   <code>amplitude</code> (0,2 à 1). La copie du document est <code>gestures</code>, liste de <code>kind</code>, <code>label</code>, <code>gesture</code>,
   écrite dans le <code>.chore</code> en balises <code>BpmGestures</code>. Les noms de champs et les centimètres entiers
-  ont été précisés à l'écriture du lot et signalés au mainteneur.</li>
+  ont été précisés à l'écriture du lot et signalés au mainteneur.</p>
+</li>
+<li>
+<p><em>(Amendé le 2026-12-26 : temps placés à la main. Saisie par listes nommées et livraison
+  « techniques puis pieds » validées par le mainteneur en session ; noms, valeurs et bornes
+  précisés à l'écriture et signalés.)</em> <code>gesture</code> d'une technique accepte <code>keys</code>, de 1 à 10 temps
+  entre les deux gardes, qui remplacent ceux de <code>base</code> : <code>at</code> (pour cent entier 1 à 99, croissant),
+  <code>hand</code> et <code>tip</code> = <code>height</code> (<code>knee</code>, <code>hip</code>, <code>chest</code>, <code>shoulder</code>, <code>head</code>, <code>above</code>), <code>side</code>
+  (<code>left</code>, <code>center</code>, <code>right</code>), <code>reach</code> (<code>body</code>, <code>front</code>, <code>extended</code>), <code>tip</code> pouvant valoir <code>target</code>
+  (zone visée, un seul temps par geste, qui en fait une frappe au moment de ce temps ; la parade, la
+  touche masquée et les vignettes suivent ce moment) ; buste facultatif <code>lean</code>
+  (<code>none</code>, <code>forward</code>, <code>back</code>), <code>crouch</code> (<code>none</code>, <code>slight</code>, <code>deep</code>), <code>twist</code> (<code>none</code>, <code>left</code>,
+  <code>right</code>). Le réglage (hauteur, côté, sens, amplitude) s'applique ensuite. Dans le <code>.chore</code> :
+  <code>BpmTemps</code> sous le geste. Les déplacements placés à la main viennent dans un second lot.</p>
+</li>
 </ul>
 <h3 id="le-moteur-résout-il-ne-joue-pas">Le moteur résout, il ne joue pas<a class="headerlink" href="#le-moteur-résout-il-ne-joue-pas" title="Permanent link">&para;</a></h3>
 <ul>
