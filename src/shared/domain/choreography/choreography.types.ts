@@ -23,6 +23,44 @@ export type MoveRole = (typeof MOVE_ROLES)[number];
 export const TECHNIQUE_LEVELS = ['simple', 'compound', 'advanced'] as const;
 export type TechniqueLevel = (typeof TECHNIQUE_LEVELS)[number];
 
+/** Unités et repère des champs de scène : docs/adr/0123 § « Document et vocabulaire » */
+export const AUDIENCE_SIDES = ['front', 'back', 'left', 'right'] as const;
+export type AudienceSide = (typeof AUDIENCE_SIDES)[number];
+
+export const WEAPON_KINDS = [
+  'none',
+  'saber',
+  'staffSaber',
+  'sword',
+  'dagger',
+  'staff',
+  'other',
+] as const;
+export type WeaponKind = (typeof WEAPON_KINDS)[number];
+
+export const STAGE_LIMITS = {
+  sizeCm: 10_000,
+  coordinateCm: 10_000,
+  durationMs: 3_600_000,
+} as const;
+
+export interface ChoreographyStage {
+  widthCm: number;
+  depthCm: number;
+  audience: AudienceSide;
+}
+
+export interface ChoreographyPosition {
+  xCm: number;
+  yCm: number;
+  facingDeg: number;
+}
+
+export interface FighterWeapons {
+  right: WeaponKind;
+  left: WeaponKind;
+}
+
 export interface ChoreographyFighter {
   /** Identifiant dans le document, ≥ 1 (0 = « aucun » dans les cibles) */
   id: number;
@@ -30,6 +68,8 @@ export interface ChoreographyFighter {
   firstName: string;
   license: string;
   captain: boolean;
+  start?: ChoreographyPosition;
+  weapons?: FighterWeapons;
 }
 
 export interface ChoreographyAssistant {
@@ -63,11 +103,14 @@ export interface ChoreographyMove {
   role?: MoveRole;
   level?: TechniqueLevel;
   imposed?: ImposedReference;
+  /** Place atteinte à la fin du mouvement */
+  position?: ChoreographyPosition;
 }
 
 /** Un instant : les mouvements simultanés des combattants */
 export interface ChoreographyAction {
   moves: ChoreographyMove[];
+  durationMs?: number;
 }
 
 export interface ChoreographySequence {
@@ -93,6 +136,7 @@ export interface Choreography {
   fighters: ChoreographyFighter[];
   assistants: ChoreographyAssistant[];
   sequences: ChoreographySequence[];
+  stage?: ChoreographyStage;
 }
 
 /** Arme du Mode Club d'une discipline : escrime artistique « A », sabre laser « L » */

@@ -12,11 +12,14 @@ import {
   type ChoreographyTerm,
 } from '../domain/choreography/terms';
 import {
+  AUDIENCE_SIDES,
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
   MOVE_ROLES,
   SEQUENCE_TYPES,
+  STAGE_LIMITS,
   TECHNIQUE_LEVELS,
+  WEAPON_KINDS,
   type Choreography,
 } from '../domain/choreography';
 
@@ -24,6 +27,14 @@ const Name = z.string().max(200);
 const LongText = z.string().max(5000);
 const FighterId = z.number().int().min(1);
 const Time = z.number().int().nonnegative();
+
+const Coordinate = z.number().int().min(-STAGE_LIMITS.coordinateCm).max(STAGE_LIMITS.coordinateCm);
+const Size = z.number().int().min(1).max(STAGE_LIMITS.sizeCm);
+const PositionSchema = z.object({
+  xCm: Coordinate,
+  yCm: Coordinate,
+  facingDeg: z.number().int().min(0).max(359),
+});
 
 const HandSchema = z.object({ technique: Name, zone: Name, target: z.number().int().min(0) });
 
@@ -37,6 +48,7 @@ const MoveSchema = z.object({
   role: z.enum(MOVE_ROLES).optional(),
   level: z.enum(TECHNIQUE_LEVELS).optional(),
   imposed: z.object({ form: Name, brick: Name, pass: Name }).optional(),
+  position: PositionSchema.optional(),
 });
 
 const SequenceSchema = z.object({
@@ -45,7 +57,14 @@ const SequenceSchema = z.object({
   startMs: Time.optional(),
   endMs: Time.optional(),
   pauseMs: Time.optional(),
-  actions: z.array(z.object({ moves: z.array(MoveSchema).max(100) })).max(500),
+  actions: z
+    .array(
+      z.object({
+        moves: z.array(MoveSchema).max(100),
+        durationMs: Time.max(STAGE_LIMITS.durationMs).optional(),
+      })
+    )
+    .max(500),
 });
 
 export const ChoreographySchema: z.ZodType<Choreography> = z.object({
@@ -65,6 +84,8 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
         firstName: Name,
         license: Name,
         captain: z.boolean(),
+        start: PositionSchema.optional(),
+        weapons: z.object({ right: z.enum(WEAPON_KINDS), left: z.enum(WEAPON_KINDS) }).optional(),
       })
     )
     .max(100)
@@ -76,6 +97,7 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
     .array(z.object({ lastName: Name, firstName: Name, license: Name, role: Name }))
     .max(100),
   sequences: z.array(SequenceSchema).max(200),
+  stage: z.object({ widthCm: Size, depthCm: Size, audience: z.enum(AUDIENCE_SIDES) }).optional(),
 });
 
 /** Document JSON d'une sauvegarde → document validé (même règle qu'à chaque écriture) */

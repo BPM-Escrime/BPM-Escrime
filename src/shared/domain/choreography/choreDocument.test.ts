@@ -52,6 +52,99 @@ const tags = (xml: string, parent: string): string[] => {
     .map(l => l.slice(1).split('>')[0].replace('/', ''));
 };
 
+describe('champs de scène (docs/adr/0123)', () => {
+  const position = { xCm: -250, yCm: 100, facingDeg: 180 };
+  const base = doc();
+  const staged = doc({
+    opposition: '01m:00s',
+    stage: { widthCm: 800, depthCm: 600, audience: 'front' },
+    fighters: [
+      { ...base.fighters[0], start: position, weapons: { right: 'staffSaber', left: 'none' } },
+      base.fighters[1],
+    ],
+    sequences: [
+      { ...base.sequences[0], actions: [{ moves: [move(1, { position })], durationMs: 0 }] },
+    ],
+  });
+
+  it('aller-retour .chore, balises Bpm', () => {
+    const xml = writeChoreFile(staged);
+    for (const tag of ['BpmScene', 'BpmDepart', 'BpmArmes', 'BpmDuree', 'BpmPosition'])
+      expect(xml).toContain(`<${tag}>`);
+    expect(readChoreography(xml)).toEqual(staged);
+    expect(ChoreographySchema.parse(staged)).toEqual(staged);
+  });
+
+  it('valeur hors bornes ou inconnue : champ absent à la lecture, refusé à l’écriture', () => {
+    const xml = writeChoreFile(staged)
+      .replace('<Angle>180</Angle>', '<Angle>999</Angle>')
+      .replace('<Public>front</Public>', '<Public>ciel</Public>')
+      .replace('<Droite>staffSaber</Droite>', '<Droite>canon</Droite>');
+    const read = readChoreography(xml);
+    expect(read.stage).toBeUndefined();
+    expect(read.fighters[0].start).toBeUndefined();
+    expect(read.fighters[0].weapons).toBeUndefined();
+    const bad = { ...staged, stage: { widthCm: 0, depthCm: 600, audience: 'front' } };
+    expect(ChoreographySchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+describe('bornes et listes des champs de scène (docs/adr/0123)', () => {
+  const stage = { widthCm: 1, depthCm: 10_000, audience: 'front' };
+  const start = { xCm: -10_000, yCm: 10_000, facingDeg: 0 };
+  const weapons = { right: 'none', left: 'none' };
+  const valid = (s: object, p: object, w: object, durationMs: number): boolean => {
+    const base = doc();
+    return ChoreographySchema.safeParse({
+      ...base,
+      stage: s,
+      fighters: [{ ...base.fighters[0], start: p, weapons: w }],
+      sequences: [{ ...base.sequences[0], actions: [{ moves: [], durationMs }] }],
+    }).success;
+  };
+
+  it('accepte les bornes, les quatre côtés et les sept armes', () => {
+    expect(valid(stage, start, weapons, 0)).toBe(true);
+    expect(valid(stage, { ...start, facingDeg: 359 }, weapons, 3_600_000)).toBe(true);
+    for (const audience of ['front', 'back', 'left', 'right'])
+      expect(valid({ ...stage, audience }, start, weapons, 0)).toBe(true);
+    for (const w of ['none', 'saber', 'staffSaber', 'sword', 'dagger', 'staff', 'other'])
+      expect(valid(stage, start, { right: w, left: w }, 0)).toBe(true);
+  });
+
+  it('refuse hors bornes et les nombres non entiers', () => {
+    for (const s of [{ widthCm: 0 }, { depthCm: 10_001 }, { widthCm: 1.5 }])
+      expect(valid({ ...stage, ...s }, start, weapons, 0)).toBe(false);
+    for (const p of [{ xCm: 10_001 }, { yCm: 1.5 }, { facingDeg: -1 }, { facingDeg: 360 }])
+      expect(valid(stage, { ...start, ...p }, weapons, 0)).toBe(false);
+    for (const d of [-1, 1.5, 3_600_001]) expect(valid(stage, start, weapons, d)).toBe(false);
+  });
+
+  it('l’éditeur viickel ignore les nouvelles balises', () => {
+    const base = doc();
+    const at = { xCm: 0, yCm: 0, facingDeg: 90 };
+    const xml = writeChoreFile(
+      doc({
+        stage: { widthCm: 800, depthCm: 600, audience: 'back' },
+        fighters: [
+          { ...base.fighters[0], start: at, weapons: { right: 'saber', left: 'none' } },
+          base.fighters[1],
+        ],
+        sequences: [
+          {
+            ...base.sequences[0],
+            actions: [{ moves: [move(1, { position: at })], durationMs: 5 }],
+          },
+        ],
+      })
+    );
+    const plain = doc({
+      sequences: [{ ...base.sequences[0], actions: [{ moves: [move(1)] }] }],
+    });
+    expect(parseChoreFile(xml)).toEqual(parseChoreFile(writeChoreFile(plain)));
+  });
+});
+
 describe('writeChoreFile', () => {
   const xml = writeChoreFile(doc());
 

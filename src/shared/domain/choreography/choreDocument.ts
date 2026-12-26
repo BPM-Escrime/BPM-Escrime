@@ -15,16 +15,22 @@ import {
   type XmlElement,
 } from './choreFile';
 import {
+  AUDIENCE_SIDES,
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
   MOVE_ROLES,
   SEQUENCE_TYPES,
+  STAGE_LIMITS,
   TECHNIQUE_LEVELS,
+  WEAPON_KINDS,
   type Choreography,
   type ChoreographyAction,
   type ChoreographyDiscipline,
   type ChoreographyMove,
+  type ChoreographyPosition,
   type ChoreographySequence,
+  type ChoreographyStage,
+  type FighterWeapons,
 } from './choreography.types';
 
 /** Valeur de `Categorie` écrite par l'éditeur (dérivée, jamais relue) */
@@ -52,6 +58,40 @@ function oneOf<T extends string>(values: readonly T[], raw: string): T | undefin
 /** Tri stable par le numéro porté par chaque élément */
 const sortedBy = (elements: XmlElement[], tag: string): XmlElement[] =>
   [...elements].sort((a, b) => readInt(textOf(a, tag)) - readInt(textOf(b, tag)));
+
+/** Entier écrit et dans les bornes, sinon champ absent (lecture tolérante) */
+function boundedInt(el: XmlElement, tag: string, min: number, max: number): number | undefined {
+  const raw = textOf(el, tag);
+  if (!/^[+-]?\d+$/.test(raw)) return undefined;
+  const n = Number(raw);
+  return n >= min && n <= max ? n : undefined;
+}
+
+function readPosition(el: XmlElement | undefined): ChoreographyPosition | undefined {
+  if (!el) return undefined;
+  const limit = STAGE_LIMITS.coordinateCm;
+  const xCm = boundedInt(el, 'X', -limit, limit);
+  const yCm = boundedInt(el, 'Y', -limit, limit);
+  const facingDeg = boundedInt(el, 'Angle', 0, 359);
+  return xCm === undefined || yCm === undefined || facingDeg === undefined
+    ? undefined
+    : { xCm, yCm, facingDeg };
+}
+
+function readWeapons(el: XmlElement | undefined): FighterWeapons | undefined {
+  if (!el) return undefined;
+  const right = oneOf(WEAPON_KINDS, textOf(el, 'Droite'));
+  const left = oneOf(WEAPON_KINDS, textOf(el, 'Gauche'));
+  return right && left ? { right, left } : undefined;
+}
+
+function readStage(el: XmlElement | undefined): ChoreographyStage | undefined {
+  if (!el) return undefined;
+  const widthCm = boundedInt(el, 'Largeur', 1, STAGE_LIMITS.sizeCm);
+  const depthCm = boundedInt(el, 'Profondeur', 1, STAGE_LIMITS.sizeCm);
+  const audience = oneOf(AUDIENCE_SIDES, textOf(el, 'Public'));
+  return widthCm && depthCm && audience ? { widthCm, depthCm, audience } : undefined;
+}
 
 function readMove(el: XmlElement): ChoreographyMove {
   const move: ChoreographyMove = {
@@ -82,6 +122,8 @@ function readMove(el: XmlElement): ChoreographyMove {
       pass: textOf(imposed, 'Passe'),
     };
   }
+  const position = readPosition(child(el, 'BpmPosition'));
+  if (position) move.position = position;
   return move;
 }
 
@@ -94,7 +136,8 @@ function readAction(el: XmlElement): ChoreographyAction {
     seen.add(m.fighterId);
     moves.push(m);
   }
-  return { moves };
+  const durationMs = boundedInt(el, 'BpmDuree', 0, STAGE_LIMITS.durationMs);
+  return durationMs === undefined ? { moves } : { moves, durationMs };
 }
 
 function readSequence(el: XmlElement): ChoreographySequence {
@@ -120,7 +163,7 @@ function readSequence(el: XmlElement): ChoreographySequence {
 export function readChoreography(source: string): Choreography {
   const root = parseXmlTree(source);
   if (root.name !== 'ProjetChoregraphique') throw new ChoreFormatError('not_chore');
-  return {
+  const doc: Choreography = {
     schemaVersion: CHOREOGRAPHY_SCHEMA_VERSION,
     discipline:
       oneOf(CHOREOGRAPHY_DISCIPLINES, textOf(root, 'BpmDiscipline')) ?? DEFAULT_DISCIPLINE,
@@ -130,13 +173,19 @@ export function readChoreography(source: string): Choreography {
     duration: textOf(root, 'Duree'),
     opposition: textOf(root, 'DureeOposition'),
     ensemble: readBool(textOf(root, 'IsMouvementEnsemble')),
-    fighters: listOf(root, 'ListeCombattants', 'Combattant').map(c => ({
-      id: readInt(textOf(c, 'ID')),
-      lastName: textOf(c, 'Nom'),
-      firstName: textOf(c, 'Prenom'),
-      license: textOf(c, 'NumeroLicence'),
-      captain: readBool(textOf(c, 'Capitaine')),
-    })),
+    fighters: listOf(root, 'ListeCombattants', 'Combattant').map(c => {
+      const start = readPosition(child(c, 'BpmDepart'));
+      const weapons = readWeapons(child(c, 'BpmArmes'));
+      return {
+        id: readInt(textOf(c, 'ID')),
+        lastName: textOf(c, 'Nom'),
+        firstName: textOf(c, 'Prenom'),
+        license: textOf(c, 'NumeroLicence'),
+        captain: readBool(textOf(c, 'Capitaine')),
+        ...(start && { start }),
+        ...(weapons && { weapons }),
+      };
+    }),
     assistants: listOf(root, 'ListeAssistants', 'Assistant').map(a => ({
       lastName: textOf(a, 'Nom'),
       firstName: textOf(a, 'Prenom'),
@@ -147,6 +196,9 @@ export function readChoreography(source: string): Choreography {
       readSequence
     ),
   };
+  const stage = readStage(child(root, 'BpmScene'));
+  if (stage) doc.stage = stage;
+  return doc;
 }
 
 /** Arbre à écrire : texte (échappé à la sortie) ou liste d'enfants */
@@ -185,6 +237,20 @@ function render([name, content]: Node, indent: string): string {
 const optional = (name: string, value: string | number | undefined): Node[] =>
   value === undefined ? [] : [[name, String(value)]];
 
+const positionNode = (name: string, p: ChoreographyPosition | undefined): Node[] =>
+  p
+    ? [
+        [
+          name,
+          [
+            ['X', String(p.xCm)],
+            ['Y', String(p.yCm)],
+            ['Angle', String(p.facingDeg)],
+          ],
+        ],
+      ]
+    : [];
+
 function moveNode(m: ChoreographyMove): Node {
   return [
     'Mouvement',
@@ -213,6 +279,7 @@ function moveNode(m: ChoreographyMove): Node {
             ] as Node,
           ]
         : []),
+      ...positionNode('BpmPosition', m.position),
     ],
   ];
 }
@@ -230,6 +297,7 @@ function sequenceNode(s: ChoreographySequence, index: number): Node {
           [
             ['NumeroAction', String(i + 1)],
             ['Mouvements', a.moves.map(moveNode)],
+            ...optional('BpmDuree', a.durationMs),
           ],
         ]),
       ],
@@ -263,6 +331,18 @@ export function writeChoreFile(doc: Choreography): string {
             ['Prenom', f.firstName],
             ['NumeroLicence', f.license],
             ['Capitaine', String(f.captain)],
+            ...positionNode('BpmDepart', f.start),
+            ...(f.weapons
+              ? [
+                  [
+                    'BpmArmes',
+                    [
+                      ['Droite', f.weapons.right],
+                      ['Gauche', f.weapons.left],
+                    ],
+                  ] as Node,
+                ]
+              : []),
           ],
         ]),
       ],
@@ -283,6 +363,18 @@ export function writeChoreFile(doc: Choreography): string {
         'BpmDiscipline',
         doc.discipline === DEFAULT_DISCIPLINE ? undefined : doc.discipline
       ),
+      ...(doc.stage
+        ? [
+            [
+              'BpmScene',
+              [
+                ['Largeur', String(doc.stage.widthCm)],
+                ['Profondeur', String(doc.stage.depthCm)],
+                ['Public', doc.stage.audience],
+              ],
+            ] as Node,
+          ]
+        : []),
     ],
   ];
   return `<?xml version="1.0" encoding="utf-8"?>\n${render(root, '')}`;
