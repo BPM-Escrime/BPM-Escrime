@@ -69,7 +69,7 @@
 - Hors club, on crée avec `clubId` nul et on liste toute la bibliothèque : opérations existantes,
   droits `club:read` / `club:write` inchangés. L'écran reste dans l'interface
   ([ADR-0004](0004-features-couche-interface.md)).
-- On échange par fichier : `.moulinet` (format de BPM, gestes copiés compris) et `.chore`
+- On échange par fichier : `.bpchoreo` (format de BPM, gestes copiés compris) et `.chore`
   (ADR-0027 § 5).
 
 ### Une seule projection, plusieurs vues
@@ -97,7 +97,6 @@
 
 - Une chorégraphie sans club n'est dans aucune archive `.bpclub` : on la sauvegarde par fichier ou
   avec la base du poste.
-- L'ouverture d'un `.moulinet` par double-clic est hors de cette ADR.
 - La vue 3D reste schématique : intention, distance et placement, pas la qualité du geste.
 - La résolution de mesure et de contact est géométrique : ni physique, ni équilibre du corps.
 - Une version antérieure à ces champs les efface si elle réenregistre le document (le schéma
@@ -106,7 +105,7 @@
   demande l'accord du mainteneur.
 - Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
   contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF ; 6. éditeur
-  de gestes du club ; 7. outil autonome et `.moulinet` (livrable avant les lots 1 à 6).
+  de gestes du club ; 7. outil autonome (livrable avant les lots 1 à 6).
 
 ## Alternatives écartées
 
