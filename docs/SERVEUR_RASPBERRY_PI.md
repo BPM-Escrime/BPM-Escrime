@@ -17,7 +17,7 @@ Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'insta
 | **Image prête à flasher** (« Construire l'image »)               | Aucune image publiée à ce jour.                                                                                                                      |
 
 Une pré-release sert à essayer, pas à tenir une compétition officielle.
-La suite de commandes reprend l'étage pi-gen (`packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh`) ;
+La suite de commandes reprend, sans `unattended-upgrades`, l'étage pi-gen (`packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh`) ;
 elle reste **à valider** sur un Raspberry Pi réel.
 
 ## Matériel
@@ -149,15 +149,23 @@ Depuis le navigateur d'un ordinateur du même réseau, ouvrir `https://<adresse-
 
 ## Mettre à jour à la main
 
+Pour l'**installation manuelle** seulement : une image se met à jour depuis la console. Il n'y a ici **aucun retour
+arrière automatique**.
+
 Sauvegarder d'abord (console → « Créer une sauvegarde maintenant »), télécharger le nouveau `.deb` comme à l'étape 2, puis :
 
 ```bash
 sudo apt install "./BPM-Escrime-$V-linux-arm64.deb"
-sudo install -o root -g root -m 600 "./BPM-Escrime-$V-linux-arm64.deb" /var/lib/bpm-escrime/rollback/current.deb
 ```
 
 ```bash
 sudo systemctl daemon-reload && sudo systemctl restart bpm-escrime-server
+```
+
+Une fois `[Headless] Prêt` lu au journal (étape 6), conserver ce paquet pour le retour arrière de la console :
+
+```bash
+sudo install -o root -g root -m 600 "./BPM-Escrime-$V-linux-arm64.deb" /var/lib/bpm-escrime/rollback/current.deb
 ```
 
 La mise à jour depuis la console (« Mise à jour et retour arrière ») ne propose que des versions stables.
