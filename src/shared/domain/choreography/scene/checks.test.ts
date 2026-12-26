@@ -1,8 +1,14 @@
 /** Traversée de lame et touche masquée au public (docs/adr/0123, lot 5) */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
 import type { Choreography } from '../choreography.types';
 import { audienceEye, sceneWarnings } from './checks';
+import { sceneAt, timeline } from './scene';
+
+vi.mock('./scene', async load => {
+  const actual = await load<typeof import('./scene')>();
+  return { ...actual, sceneAt: vi.fn(actual.sceneAt) };
+});
 
 const stage = { widthCm: 800, depthCm: 600, audience: 'front' as const };
 /** Duel d'estoc ; `extra` : places d'autres combattants */
@@ -65,17 +71,31 @@ describe('aides à la relecture', () => {
     });
   });
 
-  it('chaque avertissement porte le numéro de sa propre action', () => {
-    const doc = scene('front', [{ xCm: 0, yCm: -20 }]);
+  it('une action n’est relevée que sur ses propres instants', () => {
+    const doc = scene();
     const [first] = doc.sequences[0].actions;
-    for (const durationMs of [0, 1000]) {
-      const before = { moves: [{ ...emptyMove(1), comment: 'pause' }], durationMs };
-      doc.sequences = [{ ...doc.sequences[0], actions: [before, first] }];
-      const actions = sceneWarnings(doc).filter(w => w.kind === 'crossing' && w.other === 3);
-      // Estoc en seconde action : jamais attribué à la première, sauf lame en garde au travers
-      if (durationMs === 0) expect(actions.map(w => w.action)).toEqual([1]);
-      else expect(actions.map(w => w.action)).toContain(1);
-    }
+    doc.sequences = [{ ...doc.sequences[0], actions: [first, first] }];
+    const [, second] = timeline(doc);
+    vi.mocked(sceneAt).mockClear();
+    sceneWarnings(doc);
+    const asked = vi.mocked(sceneAt).mock.calls.map(c => c[1]);
+    const half = asked.length / 2;
+    expect(Math.max(...asked.slice(0, half))).toBeLessThan(second.startMs);
+    expect(Math.min(...asked.slice(half))).toBe(second.startMs);
+  });
+
+  it('action sans durée : ignorée si une autre suit, relevée si elle est la dernière', () => {
+    const doc = scene('front', [{ xCm: 0, yCm: -20 }]);
+    const [strike] = doc.sequences[0].actions;
+    const still = { moves: [{ ...emptyMove(1), comment: 'pause' }], durationMs: 0 };
+    const found = (actions: (typeof doc.sequences)[0]['actions']) => {
+      doc.sequences = [{ ...doc.sequences[0], actions }];
+      return sceneWarnings(doc)
+        .filter(w => w.kind === 'crossing' && w.other === 3)
+        .map(w => w.action);
+    };
+    expect(found([still, strike])).toEqual([1]);
+    expect(found([{ ...strike, durationMs: 0 }])).toEqual([0]);
   });
 
   it('public du côté de l’attaquant : la touche est masquée par un corps', () => {

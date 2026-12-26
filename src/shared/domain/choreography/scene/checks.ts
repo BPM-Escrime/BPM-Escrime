@@ -81,10 +81,11 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
   const eye = audienceEye(doc);
   const found = new Map<string, SceneWarning>();
   const add = (w: SceneWarning) => found.set(Object.values(w).join(':'), w);
-  for (const step of timeline(doc)) {
+  const steps = timeline(doc);
+  for (const [index, step] of steps.entries()) {
     const where = { sequence: step.sequence, action: step.action };
-    // Une action sans durée n'a pas d'instant à elle : rien à relever
-    if (step.durationMs <= 0) continue;
+    // Sans durée, une action n'a pas d'instant à elle, sauf la dernière : sa pose reste affichée
+    if (step.durationMs <= 0 && index < steps.length - 1) continue;
     let before: FighterPose[] | undefined;
     for (let i = 0; i <= SAMPLES; i++) {
       // La borne de fin appartient déjà à l’action suivante
