@@ -46,8 +46,8 @@
     if (s.matchStatus === 'not_started') return { ok: false, notify: 'referee.start_first' };
     if (s.matchStatus === 'finished') return { ok: false };
 
-    // En mort subite challenger (10-10), seule la zone C (+5) est autorisée
-    if (s.isSuddenDeath && isChallenger(s.overtimeType) && s.points !== 5) {
+    // En mort subite challenger (10-10), seules la zone C (+5) et la contre-attaque « CA » comptent
+    if (s.isSuddenDeath && isChallenger(s.overtimeType) && s.points !== 5 && !s.counterAttack) {
       return { ok: false, notify: 'referee.sd_zone_c_notif' };
     }
 
