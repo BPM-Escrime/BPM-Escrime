@@ -57,7 +57,8 @@
   entre les deux gardes, qui remplacent ceux de `base` : `at` (pour cent entier 1 à 99, croissant),
   `hand` et `tip` = `height` (`knee`, `hip`, `chest`, `shoulder`, `head`, `above`), `side`
   (`left`, `center`, `right`), `reach` (`body`, `front`, `extended`), `tip` pouvant valoir `target`
-  (zone visée, qui fait du geste une frappe au moment de ce temps) ; buste facultatif `lean`
+  (zone visée, un seul temps par geste, qui en fait une frappe au moment de ce temps ; la parade, la
+  touche masquée et les vignettes suivent ce moment) ; buste facultatif `lean`
   (`none`, `forward`, `back`), `crouch` (`none`, `slight`, `deep`), `twist` (`none`, `left`,
   `right`). Le réglage (hauteur, côté, sens, amplitude) s'applique ensuite. Dans le `.chore` :
   `BpmTemps` sous le geste. Les déplacements placés à la main viennent dans un second lot.

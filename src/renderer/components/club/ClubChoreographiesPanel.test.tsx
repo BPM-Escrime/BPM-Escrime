@@ -264,7 +264,8 @@ describe('chorégraphies', () => {
     }[];
     const keys = terms.find(x => x.label === 'Botte placée')!.gesture!.keys!;
     expect(keys.map(k => k.at)).toEqual([25, 50, 75]);
-    expect(keys[2].tip).toBe('target');
+    expect(keys[1].tip).toBe('target');
+    expect(keys[2].tip).not.toBe('target');
     expect(keys[2].crouch).toBe('deep');
   });
 

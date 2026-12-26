@@ -98,7 +98,8 @@ const GestureKeysSchema = z
   )
   .min(1)
   .max(MAX_GESTURE_KEYS)
-  .refine(keys => keys.every((k, i) => i === 0 || k.at > keys[i - 1].at));
+  .refine(keys => keys.every((k, i) => i === 0 || k.at > keys[i - 1].at))
+  .refine(keys => keys.filter(k => k.tip === 'target').length <= 1);
 
 const GestureTuningSchema = z.object({
   keys: GestureKeysSchema.optional(),

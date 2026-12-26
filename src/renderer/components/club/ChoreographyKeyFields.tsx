@@ -65,8 +65,14 @@ export const ChoreographyKeyFields: React.FC<{
       </Button>
     );
 
+  // Une seule pointe « zone visée » par geste : la cocher libère l'ancienne
   const set = (i: number, patch: Partial<GestureKey>) =>
-    onChange(keys.map((k, j) => (j === i ? { ...k, ...patch } : k)));
+    onChange(
+      keys.map((k, j) => {
+        if (j === i) return { ...k, ...patch };
+        return patch.tip === 'target' && k.tip === 'target' ? { ...k, tip: START } : k;
+      })
+    );
   const last = keys[keys.length - 1];
   const mark = (label: string, value: NamedMark, change: (mark: NamedMark) => void) => (
     <span className="club-row">
@@ -107,10 +113,13 @@ export const ChoreographyKeyFields: React.FC<{
                 aria-label={`${id} · ${t('choreo.gesture_key_at')}`}
                 min={min}
                 max={max}
-                value={k.at}
-                onChange={e => {
-                  const at = Math.round(Number(e.target.value));
-                  if (at >= min && at <= max) set(i, { at });
+                key={k.at}
+                defaultValue={k.at}
+                onBlur={e => {
+                  const typed = Math.round(Number(e.target.value)) || k.at;
+                  const at = Math.max(min, Math.min(max, typed));
+                  e.target.value = String(at);
+                  if (at !== k.at) set(i, { at });
                 }}
               />
             </label>
@@ -158,7 +167,16 @@ export const ChoreographyKeyFields: React.FC<{
       <Button
         variant="secondary"
         disabled={keys.length >= MAX_GESTURE_KEYS || last.at >= 99}
-        onClick={() => onChange([...keys, { ...last, at: Math.ceil((last.at + 100) / 2) }])}
+        onClick={() =>
+          onChange([
+            ...keys,
+            {
+              ...last,
+              tip: last.tip === 'target' ? START : last.tip,
+              at: Math.ceil((last.at + 100) / 2),
+            },
+          ])
+        }
       >
         {t('choreo.gesture_key_add')}
       </Button>

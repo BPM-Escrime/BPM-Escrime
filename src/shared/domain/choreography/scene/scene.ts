@@ -78,6 +78,8 @@ export interface FighterPose {
   contact?: Vec3;
   /** Combattant que la frappe en cours vise, et main qui frappe */
   attacks?: number;
+  /** Moment de l'action (0 à 1) où la frappe en cours touche */
+  contactAt?: number;
   attackHand?: 'right' | 'left';
   at: ChoreographyPosition;
   skeleton: Skeleton;
@@ -214,7 +216,9 @@ function body(
   const { height, stride, limited } = legReach(lift, wanted);
   const air = Math.max(0, lift);
   const crouch = hands.crouch ?? 0;
-  const waist = height + air + crouch;
+  const low = Math.max(PELVIS_MIN, height + crouch);
+  const sunk = low > height + crouch + 0.5;
+  const waist = low + air;
   const pelvis = point(0, 0, waist);
   const rightHip = point(0, -12, waist);
   const leftHip = point(0, 12, waist);
@@ -257,7 +261,7 @@ function body(
     leftKnee: solveJoint(leftHip, leftFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
     rightFoot,
     leftFoot,
-    limited: limited || stretched,
+    limited: limited || stretched || sunk,
   };
 }
 
@@ -377,7 +381,14 @@ const reachWeight = (t: number, contactAt = 0.5): number => {
 
 function pose(doc: Choreography, state: State, others: readonly FighterPose[]): FighterPose {
   const strike = state.acting.find(a => a.gesture.kind === 'strike');
-  const k = reachWeight(state.t, strike?.gesture.contactAt);
+  const me = doc.fighters[state.index].id;
+  // La parade suit la frappe qu'elle arrête : même moment de contact
+  const guard = state.acting.find(a => a.gesture.kind === 'parry');
+  const attackers = guard ? others.filter(o => o.attacks === me) : [];
+  const written = guard && doc.fighters.find(f => f.id === guard.target)?.id;
+  const attacker = attackers.find(o => o.fighterId === written) ?? attackers[0];
+  const contactAt = strike?.gesture.contactAt ?? attacker?.contactAt ?? 0.5;
+  const k = reachWeight(state.t, contactAt);
   const length = (side: Side): number => {
     const kind = weaponsOf(doc, state.index)[side];
     return kind === 'none' ? 0 : BLADE_CM[kind];
@@ -402,7 +413,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   }
 
   const { placement, hands, aims } = posed(state, offset);
-  if (lean && k > 0) hands.lean = lean * k;
+  if (lean && k > 0) hands.lean = (hands.lean ?? 0) + lean * k;
   /** Fait passer une main et sa pointe vers la solution, selon l'avancement vers le contact */
   const blend = (side: Side, hand: Vec3, point: Vec3): void => {
     const solved = between(hands[side]!, hand, k);
@@ -420,11 +431,6 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
   }
 
   // La parade répond à l'action : sa lame va sur la trajectoire de la lame qu'elle arrête
-  const guard = state.acting.find(a => a.gesture.kind === 'parry');
-  const me = doc.fighters[state.index].id;
-  const attackers = guard ? others.filter(o => o.attacks === me) : [];
-  const written = guard && doc.fighters.find(f => f.id === guard.target)?.id;
-  const attacker = attackers.find(o => o.fighterId === written) ?? attackers[0];
   const attack = attacker?.blades.find(b => b.hand === attacker.attackHand);
   let contact: Vec3 | undefined;
   if (guard && attack && k > 0) {
@@ -458,11 +464,18 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     ...(outOfMeasure && { outOfMeasure }),
     ...(zoneUnconfirmed && { zoneUnconfirmed }),
     ...(contact && { contact }),
-    ...(victim && strike && { attacks: victim.fighterId, attackHand: strike.side }),
+    ...(victim && strike && { attacks: victim.fighterId, attackHand: strike.side, contactAt }),
     at: placement.at,
     skeleton,
     blades: held,
   };
+}
+
+/** Instant d'une action à montrer : celui de la première touche, sinon la mi-action */
+export function keyInstant(doc: Choreography, step: TimelineStep): number {
+  const middle = step.startMs + step.durationMs / 2;
+  const hit = sceneAt(doc, middle).find(p => p.contactAt !== undefined);
+  return hit ? step.startMs + step.durationMs * hit.contactAt! : middle;
 }
 
 /** Scène à l'instant `ms` (borné à la durée) */

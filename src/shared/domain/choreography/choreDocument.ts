@@ -191,6 +191,7 @@ function readKeys(el: XmlElement): GestureKey[] {
     const hand = readMark(child(node, 'Main'));
     const point = child(node, 'Pointe');
     const tip = point && textOf(point, 'Zone') === 'visee' ? 'target' : readMark(point);
+    if (tip === 'target' && keys.some(k => k.tip === 'target')) continue;
     if (at === undefined || !hand || !tip || at <= (keys[keys.length - 1]?.at ?? 0)) continue;
     const lean = oneOf(TORSO_LEANS, textOf(node, 'Inclinaison'));
     const crouch = oneOf(TORSO_CROUCHES, textOf(node, 'Flexion'));
