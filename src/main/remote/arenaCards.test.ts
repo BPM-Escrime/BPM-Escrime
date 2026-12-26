@@ -174,7 +174,24 @@ const types = () => db.getCards(matchId).map(c => c.cardType);
     });
     const match = { competitionId, matchId: '2-0' };
     recordDeviceMatchCards(db, match, { A: ['p-red'], B: ['p-red'] });
-    expect(cancelLastArenaCard(db, match, 'A', true)).toMatchObject({ type: 'p-red' });
+    const emit = vi.fn();
+    const ctx = {
+      db,
+      session: { competitionId },
+      getArena: () => ({ status: 'in_progress', currentMatch: { id: '2-0' } }),
+      isTrainingMode: false,
+      sessionCardCorrection: true,
+    };
+    handleArenaControl(ctx as unknown as ArenaControlContext, { id: 't1', emit } as never, {
+      arenaId: 'arena1',
+      action: 'card_cancel',
+      side: 'A',
+      passivity: true,
+    });
+    expect(emit).toHaveBeenCalledWith(
+      'arena:arena1:card_cancelled',
+      expect.objectContaining({ passivity: true })
+    );
     expect(db.getCards(`${competitionId}-2-0`)).toEqual([]);
   });
 

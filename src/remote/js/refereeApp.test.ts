@@ -534,6 +534,12 @@ describe('appareil de piste maître (#1829) : chrono du serveur et cartons verro
     app.onCardCancelled({ matchId: 'm1', side: 'A', passivity: true, card: p });
     expect([app.cardsA, app.cardsB, app.scoreA, app.scoreB]).toEqual([[], [], 0, 0]);
 
+    // Bouton P : la demande porte `passivity`
+    app.isModernFencing = true;
+    app.removeCardFromButton({ fencer: 'A', cardType: 'white' });
+    app.confirmCardCancel();
+    expect(cancels()[cancels().length - 1]).toMatchObject({ side: 'A', passivity: true });
+
     // Entraînement, inchangé (ADR-0104 § 7) : retrait direct, sans demande au serveur
     const sent = cancels().length;
     app.isTrainingMode = true;
