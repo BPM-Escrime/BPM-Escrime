@@ -295,8 +295,7 @@ export function giveTeamArenaPassivityCard(
   return outcome;
 }
 
-export type TeamCardTarget =
-  { kind: 'team'; teamId: string } | { kind: 'fencer'; side: 'A' | 'B' } | { kind: 'passivity' };
+export type TeamCardTarget = { kind: 'team'; teamId: string } | { kind: 'fencer'; side: 'A' | 'B' };
 
 /**
  * Annule le dernier carton de la cible à la demande de l'arbitre (ADR-0028 § 1, amendé). Null :
@@ -319,12 +318,10 @@ export function cancelTeamArenaCard(
   const cards =
     target.kind === 'team'
       ? ctx.db.teams.getTeamMatchCards(state.matchId).filter(c => c.teamId === target.teamId)
-      : target.kind === 'passivity'
-        ? ctx.db.teams.getPassivityCards(state.matchId)
-        : ctx.db.teams
-            .getTeamBoutCards(state.matchId)
-            .map(c => c.card)
-            .filter(c => c.fencerId === fencerId);
+      : ctx.db.teams
+          .getTeamBoutCards(state.matchId)
+          .map(c => c.card)
+          .filter(c => c.fencerId === fencerId);
   const last = cards[cards.length - 1];
   if (!last) return null;
   const outcome = runTeamCommand(

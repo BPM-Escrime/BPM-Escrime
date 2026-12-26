@@ -207,15 +207,16 @@ export function cancelMatchCard(
       'Carton noir : le tireur est retiré ; annuler par la réintégration (reinstateFencer)'
     );
   }
-  // Tablette : le dernier carton du tireur seulement, cartons P à part (ADR-0104 § 8)
+  // Tablette : le dernier carton du tireur, jamais un carton P (ADR-0104 § 8)
   if (source === 'tablet') {
-    const held = cards.map(c => ({
-      id: c.id,
-      holder: `${c.fencerId}:${c.cardType.startsWith('p-')}`,
-      black: c.cardType === 'black' || c.cardType === 'p-black',
-    }));
+    const held = cards
+      .filter(c => !c.cardType.startsWith('p-'))
+      .map(c => ({ id: c.id, holder: c.fencerId, black: c.cardType === 'black' }));
     if (!refereeMayCancel(held, input.cardId)) {
-      throw new CommandError('permission_denied', 'Carton plus ancien : au Directoire technique');
+      throw new CommandError(
+        'permission_denied',
+        'Carton plus ancien ou carton P : au Directoire technique'
+      );
     }
   }
   const out = { matchId, cardId: input.cardId };

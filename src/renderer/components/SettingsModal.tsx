@@ -620,6 +620,7 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <DayAlertSettingsSection />;
       case 'laser_counter_attack':
       case 'laser_salve':
+      case 'laser_card_correction':
         return <LaserSettingsSection item={id} />;
       case 'station_server':
         return <StationServerSettings />;

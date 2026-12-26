@@ -648,7 +648,8 @@ export function registerMatchRoutes(ctx: MatchRouteContext): void {
       if (isTableauMatch && ctx.session) {
         try {
           const comp = ctx.db.getCompetition(ctx.session.competitionId);
-          requireSignature = comp?.settings?.signTableauMatches === true;
+          // Activée par défaut : seul un réglage décoché la coupe
+          requireSignature = !!comp && comp.settings?.signTableauMatches !== false;
         } catch {
           /* défaut: false */
         }
