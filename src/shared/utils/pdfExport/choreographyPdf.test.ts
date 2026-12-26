@@ -9,6 +9,7 @@ import {
   emptyMove,
   setMove,
 } from '../../domain/choreography';
+import { sceneAt } from '../../domain/choreography/scene';
 import { exportChoreographyToPDF, generateChoreographyHTML } from './choreographyPdf';
 
 import { setPdfTranslator } from './core';
@@ -49,5 +50,91 @@ describe('chorégraphie PDF', () => {
     const [, name] = output.savePDF.mock.calls[0] as unknown as [string, string];
     expect(name).toMatch(/^[^/\\:]+\.pdf$/);
     expect(name).toContain('Duel');
+  });
+});
+
+describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
+  const build = () => {
+    let doc = addFighter(addFighter(emptyChoreography('<b>Duel</b>', 'artistic')));
+    doc = addSequence(doc, 'phrase');
+    let phrase = addAction(addAction(doc.sequences[0]));
+    phrase = setMove(phrase, 0, {
+      ...emptyMove(1),
+      rightHand: { technique: 'Coup de pointe', zone: 'Poitrine', target: 0 },
+      footwork: 'Marche',
+    });
+    phrase = setMove(phrase, 0, {
+      ...emptyMove(2),
+      rightHand: { technique: 'Parade directe 3', zone: 'Flanc', target: 0 },
+      role: 'reaction',
+      footwork: 'Retraite',
+    });
+    phrase = setMove(phrase, 1, {
+      ...emptyMove(2),
+      rightHand: { technique: 'Tranché', zone: '<i>Tête</i>', target: 0 },
+    });
+    return parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+  };
+
+  it('colonnes Offensive, Cible, Défensive, Action de jambe, sens et vignette', () => {
+    const page = build();
+    const rows = [...page.querySelectorAll('.ffe-sheet tbody tr')].map(r =>
+      [...r.querySelectorAll('td')].map(c => c.textContent!.trim())
+    );
+    expect(rows[0].slice(2)).toEqual([
+      'Coup de pointe',
+      'Poitrine',
+      '',
+      'Marche',
+      '→',
+      '',
+      'Flanc',
+      'Parade directe 3',
+      'Retraite',
+    ]);
+    expect(rows[1].slice(6)).toEqual(['←', 'Tranché', '<i>Tête</i>', '', '']);
+    expect(page.querySelectorAll('.ffe-thumb svg')).toHaveLength(2);
+    expect(page.querySelector('.ffe-sheet i')).toBeNull();
+  });
+
+  it('vignette : têtes vues de dessus, aux points de la scène au milieu de l’action', () => {
+    let doc = addFighter(addFighter(emptyChoreography('t', 'artistic')));
+    doc = addSequence(doc, 'phrase');
+    const phrase = setMove(addAction(doc.sequences[0]), 0, {
+      ...emptyMove(1),
+      footwork: 'Passe avant',
+    });
+    doc = { ...doc, sequences: [phrase] };
+    const svg = parse(generateChoreographyHTML(doc)).querySelector('.ffe-thumb svg')!;
+    const heads = [...svg.querySelectorAll('circle')].map(c => [
+      Number(c.getAttribute('cx')),
+      Number(c.getAttribute('cy')),
+    ]);
+    const expected = sceneAt(doc, 500).map(p => [p.skeleton.head.x, -p.skeleton.head.y || 0]);
+    expect(heads).toEqual(expected);
+    expect(heads[0][0]).toBeCloseTo(-120);
+  });
+
+  it('à trois : la cible est nommée, le commentaire reste, pas de flèche', () => {
+    let doc = addFighter(addFighter(addFighter(emptyChoreography('t', 'artistic'))));
+    doc = addSequence(doc, 'phrase');
+    const phrase = setMove(addAction(doc.sequences[0]), 0, {
+      ...emptyMove(1),
+      rightHand: { technique: 'Tranché', zone: 'Tête', target: 3 },
+      comment: 'au ralenti',
+    });
+    const page = parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+    const row = page.querySelector('.ffe-sheet tbody tr')!.textContent!;
+    expect(row).toContain('Tête → Combattant 3');
+    expect(row).toContain('au ralenti');
+    expect(page.querySelector('.ffe-arrow')).toBeNull();
+  });
+
+  it('fiche technique en page de garde, champs absents vides', () => {
+    const boxes = [...build().querySelectorAll('.ffe-fiche td')].map(c => c.textContent);
+    expect(boxes).toHaveLength(12);
+    expect(boxes).toContain('Ligue');
+    expect(boxes.some(b => b === 'Format de performanceDuel')).toBe(true);
+    expect(boxes.some(b => b === 'Titre<b>Duel</b>')).toBe(true);
   });
 });
