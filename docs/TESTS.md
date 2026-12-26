@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 207 | 2519 |
+| `src/shared/domain/` | 208 | 2530 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1148** | **10101** |
+| **Total** | **1149** | **10112** |
 
-Unitaires : 1117 fichiers, 10028 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1118 fichiers, 10039 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -15583,6 +15583,24 @@ Unitaires : 1117 fichiers, 10028 tests. E2E : 31 fichiers, 73 tests (comptage st
   - action sans durée : ignorée si une autre suit, relevée si elle est la dernière
   - public du côté de l’attaquant : la touche est masquée par un corps
   - l’œil suit le bord déclaré
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/scene/feet.test.ts</code> — 11 tests</summary>
+
+- **appuis**
+  - %s : part et finit en garde _(each)_
+  - marche : le pied avant part, l’arrière attend ; retraite : l’inverse
+  - passe : un pied dépasse l’autre
+  - fente : le pied arrière ne bouge pas, l’avant va loin
+  - passe : le pied qui attend ne glisse pas
+  - passe composée : l’écart écrit est gardé
+  - passe vers une place lointaine : en plusieurs passes, pieds près du corps
+  - grande avancée : plusieurs pas, jamais les deux pieds en l’air
+  - place écrite en arrière : la marche part du pied arrière
+  - avancée après un quart de tour : les pieds marchent sur le côté, sans s’écarter
+  - bond : les deux pieds en l’air ; appel : le pied avant seul
 
 </details>
 
