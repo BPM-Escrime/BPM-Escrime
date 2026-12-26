@@ -68,7 +68,9 @@
   `base` : `at` (pour cent entier 1 à 100, croissant), `advance` (`farBack`, `back`, `none`,
   `forward`, `farForward`), `side` (`left`, `none`, `right`), `turn` (`none`, `left`, `right`,
   `half`, `fullLeft`, `fullRight`), `level` (`jump`, `none`, `slight`, `deep`), `stance`
-  (`narrow`, `guard`, `wide`). Sans temps à 100, la dernière place est tenue, pieds en garde. Le
+  (`narrow`, `guard`, `wide`). `half` tourne dans le sens
+  du temps tourné précédent, sinon suivant, sinon à gauche. Sans temps à 100, la dernière place est
+  tenue, pieds en garde. Le
   réglage s'applique ensuite. Dans le `.chore` : `BpmAppuis` sous le geste.
 
 ### Le moteur résout, il ne joue pas

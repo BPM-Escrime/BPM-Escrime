@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ChoreographySchema } from '../../../api/choreographySchema';
 import { readChoreography, writeChoreFile } from '../choreDocument';
 import { defaultTuning, previewChoreography, type FootworkStep } from '../gestures';
-import { stepsOf } from './custom';
-import { footworkGesture } from './footwork';
+import { composeFootwork, stepsOf } from './custom';
+import { footworkAt, footworkGesture } from './footwork';
 import { sceneAt } from './scene';
 
 const still = { advance: 'none', side: 'none', turn: 'none', level: 'none' } as const;
@@ -38,9 +38,13 @@ describe('déplacement placé à la main', () => {
     expect(steps[0]).toMatchObject({ advance: 'forward', stance: 'wide' });
   });
 
-  it('une demi-volte externe garde son orientation finale', () => {
-    const steps = stepsOf(footworkGesture('Demi-Volte avant externe')!);
-    expect(steps[steps.length - 1].turn).toBe('half');
+  it('voltes reprises : même sens et mêmes angles que le geste de départ', () => {
+    for (const label of ['Demi-Volte avant externe', 'Contre Volte avant', 'Volte', 'Butterfly']) {
+      const base = footworkGesture(label)!;
+      const again = composeFootwork(base, stepsOf(base));
+      for (const t of [0.25, 0.5, 0.75, 1])
+        expect([label, t, footworkAt(again, t).turn]).toEqual([label, t, footworkAt(base, t).turn]);
+    }
   });
 
   it('validés par le schéma et gardés par le .chore', () => {

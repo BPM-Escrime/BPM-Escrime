@@ -129,11 +129,18 @@ export function composeFootwork(
   steps: readonly FootworkStep[]
 ): FootworkGesture {
   const start = { at: 0, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
-  const keys = steps.map(s => ({
+  // Un demi-tour n'a pas de sens écrit : il suit le temps tourné d'avant, sinon celui d'après
+  const half = (i: number): number => {
+    const near = [...steps.slice(0, i).reverse(), ...steps.slice(i + 1)].find(
+      s => s.turn !== 'none' && s.turn !== 'half'
+    );
+    return near && TURN[near.turn] < 0 ? -180 : 180;
+  };
+  const keys = steps.map((s, i) => ({
     at: s.at / 100,
     ahead: ADVANCE[s.advance],
     left: SHIFT[s.side],
-    turn: TURN[s.turn],
+    turn: s.turn === 'half' ? half(i) : TURN[s.turn],
     lift: LEVEL[s.level],
     stride: STANCE[s.stance],
   }));
@@ -150,7 +157,7 @@ export function stepsOf(base: FootworkGesture): FootworkStep[] {
       at: Math.round(k.at * 100),
       advance: nearest(STEP_ADVANCES, ADVANCE, k.ahead),
       side: nearest(STEP_SIDES, SHIFT, k.left),
-      // Demi-tour dans l'autre sens : même orientation finale, pas un quart de tour
+      // -180 s'écrit aussi « demi-tour » : son sens revient des temps voisins
       turn: nearest(STEP_TURNS, TURN, k.turn === -180 ? 180 : k.turn),
       level: nearest(STEP_LEVELS, LEVEL, k.lift),
       stance: nearest(STEP_STANCES, STANCE, k.stride),
