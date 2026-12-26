@@ -6031,6 +6031,7 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "stage_limited": "jestr berraet",
     "stage_title": "Gwel diouzh a-us",
     "stage_audience": "Tu an arvesterien",
     "stage_play": "Lenn",

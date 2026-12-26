@@ -12,7 +12,7 @@ import type {
   WeaponKind,
 } from '../choreography.types';
 import { footworkAt, footworkGesture, GUARD_STRIDE, type FootworkKey } from './footwork';
-import { fromBody, lerp, lerpAngle, solveJoint, vec, type Vec3 } from './geometry';
+import { fromBody, lerp, lerpAngle, reachableStride, solveJoint, vec, type Vec3 } from './geometry';
 
 export const DEFAULT_ACTION_MS = 1000;
 export const DEFAULT_STAGE: ChoreographyStage = { widthCm: 800, depthCm: 600, audience: 'front' };
@@ -56,6 +56,8 @@ export interface FighterPose {
   origin: PoseOrigin;
   /** Déplacement sans geste connu, à afficher avec le mannequin translucide */
   unknownLabel?: string;
+  /** Un temps du geste dépassait la portée des jambes : ramené à la limite */
+  limited?: boolean;
   at: ChoreographyPosition;
   skeleton: Skeleton;
   blades: Blade[];
@@ -132,7 +134,8 @@ function place(
   };
 }
 
-const PELVIS_UP = 90;
+const PELVIS_UP = 85;
+export const SEGMENT_LEG_CM = 46;
 const BLADE_CM: Readonly<Record<WeaponKind, number>> = {
   none: 0,
   saber: 100,
@@ -144,7 +147,7 @@ const BLADE_CM: Readonly<Record<WeaponKind, number>> = {
 };
 
 /** Mannequin en garde, main droite devant */
-function body({ at, lift, stride }: Placement): Skeleton {
+function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: boolean } {
   const point = (ahead: number, left: number, up: number): Vec3 =>
     fromBody(at.xCm, at.yCm, at.facingDeg, ahead, left, up);
   const ahead = point(1, 0, 0);
@@ -153,6 +156,7 @@ function body({ at, lift, stride }: Placement): Skeleton {
   const down = vec(0, 0, -1);
   const height = Math.max(20, PELVIS_UP + Math.min(0, lift));
   const air = Math.max(0, lift);
+  const stride = reachableStride(wanted, height, 2 * SEGMENT_LEG_CM);
   const pelvis = point(0, 0, height + air);
   const rightHip = point(0, -12, height + air);
   const leftHip = point(0, 12, height + air);
@@ -174,10 +178,11 @@ function body({ at, lift, stride }: Placement): Skeleton {
     leftHand,
     rightHip,
     leftHip,
-    rightKnee: solveJoint(rightHip, rightFoot, 46, 46, forward),
-    leftKnee: solveJoint(leftHip, leftFoot, 46, 46, forward),
+    rightKnee: solveJoint(rightHip, rightFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
+    leftKnee: solveJoint(leftHip, leftFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
     rightFoot,
     leftFoot,
+    limited: stride < wanted - 0.5,
   };
 }
 
@@ -214,15 +219,18 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       placement = place(from, move, Math.min(1, t));
       const unknown = !!move?.footwork.trim() && !footworkGesture(move.footwork);
       unknownLabel = unknown ? move?.footwork.trim() : undefined;
+      // Sans mouvement ni place écrite, le combattant n'a pas bougé : l'origine reste
       if (move?.position) origin = 'written';
-      else origin = unknown ? 'unknown' : 'deduced';
+      else if (unknown) origin = 'unknown';
+      else if (move?.footwork.trim()) origin = 'deduced';
       from = place(from, move, 1).at;
     }
-    const skeleton = body(placement);
+    const { limited, ...skeleton } = body(placement);
     return {
       fighterId: fighter.id,
       origin,
       ...(unknownLabel && { unknownLabel }),
+      ...(limited && { limited }),
       at: placement.at,
       skeleton,
       blades: blades(doc, index, placement.at, skeleton),

@@ -6031,6 +6031,7 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "stage_limited": "Bewegung auf Reichweite begrenzt",
     "stage_title": "Draufsicht",
     "stage_audience": "Publikumsseite",
     "stage_play": "Abspielen",

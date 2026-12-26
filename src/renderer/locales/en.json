@@ -6031,6 +6031,7 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "stage_limited": "gesture limited to reach",
     "stage_title": "Top view",
     "stage_audience": "Audience side",
     "stage_play": "Play",

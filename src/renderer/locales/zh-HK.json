@@ -6031,6 +6031,7 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "stage_limited": "動作已限制於可及範圍",
     "stage_title": "俯視圖",
     "stage_audience": "觀眾方向",
     "stage_play": "播放",

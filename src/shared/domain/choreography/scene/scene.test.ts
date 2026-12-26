@@ -4,7 +4,7 @@ import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
 import type { Choreography, ChoreographyMove } from '../choreography.types';
 import { ASL_FOOTWORK } from '../vocabulary';
 import { footworkGesture } from './footwork';
-import { distance, fromBody, lerpAngle, solveJoint, vec } from './geometry';
+import { distance, fromBody, lerpAngle, reachableStride, solveJoint, vec } from './geometry';
 import { sceneAt, sceneDuration, startPosition, timeline } from './scene';
 
 const duel = (...actions: ChoreographyMove[][]): Choreography => {
@@ -54,6 +54,28 @@ describe('table des déplacements', () => {
       expect(gesture!.keys.length).toBeLessThanOrEqual(12);
       expect([gesture!.keys[0].at, gesture!.keys[gesture!.keys.length - 1].at]).toEqual([0, 1]);
     }
+  });
+});
+
+describe('portée et origine', () => {
+  it('aucun déplacement ASL ne dépasse la jambe ; au-delà, l’écart est ramené à la limite', () => {
+    for (const label of ASL_FOOTWORK) {
+      for (let ms = 0; ms <= 1000; ms += 100) {
+        const [pose] = sceneAt(duel([walk(label)]), ms);
+        const s = pose.skeleton;
+        expect(pose.limited, label).toBeUndefined();
+        expect(distance(s.rightHip, s.rightFoot), label).toBeLessThanOrEqual(92.01);
+      }
+    }
+    expect(reachableStride(200, 85, 92)).toBeCloseTo(2 * Math.sqrt(92 * 92 - 85 * 85));
+    expect(reachableStride(30, 85, 92)).toBe(30);
+  });
+
+  it('départ écrit : écrit, et le reste tant que le combattant ne bouge pas', () => {
+    const doc = duel([], [walk('Fente', { position: { xCm: 0, yCm: 0, facingDeg: 0 } })], []);
+    doc.fighters[0] = { ...doc.fighters[0], start: { xCm: -200, yCm: 50, facingDeg: 90 } };
+    for (const ms of [0, 1500, 2500]) expect(sceneAt(doc, ms)[0].origin).toBe('written');
+    expect(sceneAt(doc, 0)[0].at).toEqual({ xCm: -200, yCm: 50, facingDeg: 90 });
   });
 });
 

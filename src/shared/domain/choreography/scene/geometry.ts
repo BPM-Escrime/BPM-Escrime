@@ -42,6 +42,11 @@ export function fromBody(
   return vec(x + ahead * cos - left * sin, y + ahead * sin + left * cos, up);
 }
 
+/** Écart des pieds possible à cette hauteur de bassin : au-delà, ramené à la limite (ADR-0123) */
+export function reachableStride(stride: number, pelvisUp: number, leg: number): number {
+  return Math.min(stride, 2 * Math.sqrt(Math.max(0, leg * leg - pelvisUp * pelvisUp)));
+}
+
 /**
  * Articulation intermédiaire (coude, genou) d'un membre de deux segments, pliée vers `bend`.
  * Extrémité hors de portée : le membre est tendu vers elle.

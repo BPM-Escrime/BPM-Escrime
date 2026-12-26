@@ -6031,6 +6031,7 @@
     "failed": "Anulación rechazada: {{message}}"
   },
   "choreo": {
+    "stage_limited": "gesto limitado al alcance",
     "stage_title": "Vista superior",
     "stage_audience": "Lado del público",
     "stage_play": "Reproducir",

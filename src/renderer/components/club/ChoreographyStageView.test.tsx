@@ -35,6 +35,25 @@ describe('ChoreographyStageView', () => {
     expect(screen.getByRole('button', { name: 'choreo.stage_play' })).toBeTruthy();
   });
 
+  it('dimensions et côté du public écrits ; terme inconnu translucide même avec une place', () => {
+    const position = { xCm: 0, yCm: 0, facingDeg: 0 };
+    const staged = {
+      ...doc,
+      stage: { widthCm: 1000, depthCm: 400, audience: 'back' as const },
+      sequences: [
+        setMove(doc.sequences[0], 0, { ...emptyMove(1), footwork: 'Pas maison', position }),
+      ],
+    };
+    const { container } = render(<ChoreographyStageView doc={staged} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '500' } });
+    const rect = container.querySelector('rect')!;
+    expect([rect.getAttribute('width'), rect.getAttribute('height')]).toEqual(['1000', '400']);
+    // Fond = haut de l'écran
+    const side = container.querySelector('line')!;
+    expect([side.getAttribute('y1'), side.getAttribute('y2')]).toEqual(['-200', '-200']);
+    expect(container.querySelector('g[opacity="0.4"]')).toBeTruthy();
+  });
+
   it('rien sans combattant', () => {
     const { container } = render(<ChoreographyStageView doc={emptyChoreography('t')} />);
     expect(container.innerHTML).toBe('');

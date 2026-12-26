@@ -6031,6 +6031,7 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "stage_limited": "gest limitat a l’abast",
     "stage_title": "Vista superior",
     "stage_audience": "Costat del públic",
     "stage_play": "Reprodueix",
