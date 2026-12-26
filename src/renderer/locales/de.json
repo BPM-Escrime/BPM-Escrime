@@ -6055,6 +6055,8 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "example": "Zufallsbeispiel",
+    "example_title": "Beispielduell",
     "stage_review_note": "Lesehilfe, keine Sicherheitsprüfung.",
     "stage_warning_crossing": "Phrase {{sequence}}, Aktion {{action}}: Die Klinge von {{fighter}} geht durch {{other}}",
     "stage_warning_hidden": "Phrase {{sequence}}, Aktion {{action}}: Der Treffer von {{fighter}} ist für das Publikum verdeckt",

@@ -186,4 +186,20 @@ describe('chorégraphies', () => {
       expect(api.createChoreography).toHaveBeenCalledWith(null, expect.any(Object))
     );
   });
+
+  it('exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé', async () => {
+    api.createChoreography.mockClear();
+    api.updateChoreography?.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('choreo.example'));
+    await waitFor(() => expect(api.createChoreography).toHaveBeenCalledTimes(1));
+    const [club, doc] = api.createChoreography.mock.calls[0] as unknown as [
+      string,
+      { title: string; sequences: unknown[] },
+    ];
+    expect(club).toBe('c1');
+    expect(doc.title).toBe('choreo.example_title');
+    expect(doc.sequences).toHaveLength(4);
+    expect(api.updateChoreography).not.toHaveBeenCalled();
+  });
 });

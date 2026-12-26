@@ -5,8 +5,8 @@
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { Download, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react';
-import { emptyChoreography } from '../../../shared/domain/choreography';
+import { Download, FileText, Pencil, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
+import { emptyChoreography, exampleChoreography } from '../../../shared/domain/choreography';
 import { base64ToBytes, bytesToBase64 } from '../../../shared/platform/binary';
 import type {
   ChoreographyFileFormat,
@@ -62,6 +62,17 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
   const create = () =>
     run(async () =>
       setEditing(await api.createChoreography(clubId, emptyChoreography(t('choreo.untitled'))))
+    );
+
+  /** Exemple tiré au hasard, pour donner des idées : une nouvelle fiche, rien n'est écrasé */
+  const createExample = () =>
+    run(async () =>
+      setEditing(
+        await api.createChoreography(
+          clubId,
+          exampleChoreography(t('choreo.example_title'), Math.random)
+        )
+      )
     );
 
   const importFile = () =>
@@ -128,6 +139,12 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
             onClick={() => void importFile()}
           >
             {t('choreo.import')}
+          </Button>
+          <Button
+            icon={<Sparkles size={15} aria-hidden="true" />}
+            onClick={() => void createExample()}
+          >
+            {t('choreo.example')}
           </Button>
           <Button
             variant="primary"

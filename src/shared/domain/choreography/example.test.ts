@@ -1,0 +1,44 @@
+/** Chorégraphie d'exemple : jouable, sans terme inconnu ni combattants qui s'éloignent */
+import { describe, expect, it } from 'vitest';
+import { exampleChoreography } from './example';
+import { sceneAt, sceneDuration, sceneWarnings, timeline } from './scene';
+
+/** Hasard reproductible */
+const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+describe('chorégraphie d’exemple', () => {
+  it('même hasard, même exemple ; hasard différent, autre exemple', () => {
+    expect(exampleChoreography('x', seeded(3))).toEqual(exampleChoreography('x', seeded(3)));
+    expect(exampleChoreography('x', seeded(3))).not.toEqual(exampleChoreography('x', seeded(4)));
+  });
+
+  it('salut, deux phrases et un final, tous les termes joués et les distances tenues', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const doc = exampleChoreography('x', seeded(seed));
+      expect(doc.sequences.map(s => s.type)).toEqual(['salute', 'phrase', 'phrase', 'phrase']);
+      expect(doc.fighters).toHaveLength(2);
+      for (const step of timeline(doc)) {
+        const [one, two] = sceneAt(doc, step.startMs + step.durationMs / 2);
+        for (const pose of [one, two]) expect(pose.unknownLabel, `${seed}`).toBeUndefined();
+        const gap = Math.hypot(one.at.xCm - two.at.xCm, one.at.yCm - two.at.yCm);
+        expect(gap, `seed ${seed}`).toBeGreaterThan(40);
+        expect(gap, `seed ${seed}`).toBeLessThan(320);
+      }
+      expect(sceneDuration(doc)).toBeGreaterThan(8000);
+    }
+  });
+
+  it('frappes à portée et aucune lame à travers un corps non visé', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const doc = exampleChoreography('x', seeded(seed));
+      for (const step of timeline(doc)) {
+        const poses = sceneAt(doc, step.startMs + step.durationMs / 2);
+        expect(
+          poses.map(p => !!p.outOfMeasure),
+          `${seed}:${step.sequence}.${step.action}`
+        ).toEqual([false, false]);
+      }
+      expect(sceneWarnings(doc).filter(w => w.kind === 'crossing')).toEqual([]);
+    }
+  });
+});
