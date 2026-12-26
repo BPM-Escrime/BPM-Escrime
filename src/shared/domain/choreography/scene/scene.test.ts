@@ -78,7 +78,7 @@ describe('portée et origine', () => {
     const lunge = footworkGesture('Fente')!;
     const half = footworkGesture('Demi fente')!;
     expect([lunge.id, half.id]).toEqual(['lunge', 'lunge']);
-    expect(lunge.params).toMatchObject({ amplitude: 60, height: -20, side: 0, sense: 0 });
+    expect(lunge.params).toMatchObject({ amplitude: 35, height: -20, side: 0, sense: 0 });
     expect(half.params.amplitude).toBeLessThan(lunge.params.amplitude);
     expect(footworkGesture('Contre Volte avant')!.params.sense).toBe(-360);
     expect(footworkGesture('Esquive latérale')!.params.side).toBe(60);

@@ -146,7 +146,7 @@ export function composeFootwork(
   }));
   const last = keys[keys.length - 1];
   const end = last.at < 1 ? [{ ...last, at: 1, lift: 0, stride: GUARD_STRIDE }] : [];
-  return { ...base, keys: [start, ...keys, ...end] };
+  return { ...base, composed: true, keys: [start, ...keys, ...end] };
 }
 
 /** Temps d'un déplacement repris, aux repères les plus proches */

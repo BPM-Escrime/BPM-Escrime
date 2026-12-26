@@ -32,6 +32,8 @@ export interface FootworkGesture {
   id: string;
   params: FootworkParams;
   keys: readonly FootworkKey[];
+  /** Temps écrits par un club ou le poste (et non un geste repris) */
+  composed?: boolean;
 }
 
 export const GUARD_STRIDE = 60;
@@ -87,7 +89,7 @@ const LABELS: Readonly<Record<string, FootworkGesture>> = {
   Butterfly: travel('butterfly', { amplitude: 100, sense: 360, height: 60 }),
   'Contre Volte arrière': travel('volte', { amplitude: -60, sense: -360 }),
   'Contre Volte avant': travel('volte', { amplitude: 60, sense: -360 }),
-  'Demi fente': reach('lunge', { amplitude: 30, height: -10, stride: 90 }),
+  'Demi fente': reach('lunge', { amplitude: 15, height: -10, stride: 90 }),
   'Déplacement en croisant arrière': travel('cross', { amplitude: -60, side: 30, stride: 20 }),
   'Déplacement en croisant de face': travel('cross', { amplitude: 60, side: 30, stride: 20 }),
   'Double inquartata': reach('inquartata', { side: -80, sense: 180 }),
@@ -98,7 +100,7 @@ const LABELS: Readonly<Record<string, FootworkGesture>> = {
   "Esquive partielle vers l'arrière": reach('evade', { amplitude: -20 }),
   'Esquive partielle vers le bas': reach('evade', { height: -35 }),
   'Esquive sautée': reach('evade', { height: 35 }),
-  Fente: reach('lunge', { amplitude: 60, height: -20, stride: 130 }),
+  Fente: reach('lunge', { amplitude: 35, height: -20, stride: 130 }),
   'Feuille morte': reach('fallingLeaf', { sense: 180, height: -60 }),
   'Glissade avant': travel('slide', { amplitude: 80, height: -25, stride: 110 }),
   'Glissement arrière': travel('step', { amplitude: -35 }),
@@ -107,7 +109,7 @@ const LABELS: Readonly<Record<string, FootworkGesture>> = {
   'Grande avancée': travel('step', { amplitude: 150 }),
   'Grande avancée marquée': travel('step', { amplitude: 150, height: 12, stride: 70 }),
   Inquartata: reach('inquartata', { side: -60, sense: 90 }),
-  'Pas chassé': travel('cross', { amplitude: 60, height: 6, stride: 15 }),
+  'Pas chassé': travel('chasse', { amplitude: 60, height: 6, stride: 15 }),
   'Pas croisé arrière': travel('pass', { amplitude: -50, stride: 10 }),
   'Pas croisé avant': travel('pass', { amplitude: 50, stride: 10 }),
   'Retrait sur la jambe arrière': reach('rearLegWithdraw', {
@@ -152,7 +154,7 @@ const LABELS: Readonly<Record<string, FootworkGesture>> = {
   'Quart de Volte arrière externe': travel('volte', { amplitude: -15, sense: -90 }),
   'Appel de pied avant': reach('stamp', { height: 4 }),
   'Appel de pied arrière': reach('stamp', { height: 4, amplitude: -5 }),
-  'Fente inversée': reach('lunge', { amplitude: -60, height: -20, stride: 130 }),
+  'Fente inversée': reach('lunge', { amplitude: -35, height: -20, stride: 130 }),
 };
 
 const normalize = (label: string): string => label.replace(/\s+/g, ' ').trim().toLocaleLowerCase();

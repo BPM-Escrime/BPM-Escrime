@@ -13,6 +13,7 @@ import type {
 } from '../choreography.types';
 import { GUARD_HAND, techniqueAt, type Mark, type TechniqueGesture } from './techniques';
 import { footworkFor, techniqueFor } from './custom';
+import { feetAt, type Feet } from './feet';
 import { zonePoint } from './zones';
 import { footworkAt, GUARD_STRIDE, type FootworkKey } from './footwork';
 import {
@@ -130,6 +131,7 @@ interface Placement {
   at: ChoreographyPosition;
   lift: number;
   stride: number;
+  feet?: Feet;
 }
 
 /** Placement d'un combattant à la fraction `t` d'un mouvement parti de `from` */
@@ -146,17 +148,31 @@ function place(
   const p = fromBody(from.xCm, from.yCm, from.facingDeg, k.ahead, k.left, 0);
   const at = { xCm: p.x, yCm: p.y, facingDeg: (((from.facingDeg + k.turn) % 360) + 360) % 360 };
   const to = move?.position;
-  if (!to) return { at, lift: k.lift, stride: k.stride };
+  if (!to) {
+    const feet = gesture ? feetAt(gesture, t) : undefined;
+    return { at, lift: k.lift, stride: feet?.stride ?? k.stride, feet };
+  }
   // Place écrite : le geste garde sa forme et finit exactement là
   const end = place(doc, from, { ...move, position: undefined }, 1).at;
+  // Les appuis suivent le trajet réellement fait, dans le repère du départ
+  const dx = to.xCm - end.xCm;
+  const dy = to.yCm - end.yCm;
+  const facing = (from.facingDeg * Math.PI) / 180;
+  const feet =
+    gesture &&
+    feetAt(gesture, t, {
+      ahead: dx * Math.cos(facing) + dy * Math.sin(facing),
+      left: dy * Math.cos(facing) - dx * Math.sin(facing),
+    });
   return {
     at: {
-      xCm: at.xCm + (to.xCm - end.xCm) * t,
-      yCm: at.yCm + (to.yCm - end.yCm) * t,
+      xCm: at.xCm + dx * t,
+      yCm: at.yCm + dy * t,
       facingDeg: lerpAngle(at.facingDeg, at.facingDeg + (to.facingDeg - end.facingDeg), t),
     },
     lift: k.lift,
-    stride: k.stride,
+    stride: feet?.stride ?? k.stride,
+    feet,
   };
 }
 
@@ -206,7 +222,7 @@ interface Hands {
 
 /** Mannequin en garde, mains aux points donnés par les gestes */
 function body(
-  { at, lift, stride: wanted }: Placement,
+  { at, lift, stride: wanted, feet }: Placement,
   hands: Hands = {}
 ): Skeleton & { limited: boolean } {
   const point = (ahead: number, left: number, up: number): Vec3 =>
@@ -220,7 +236,12 @@ function body(
   const crouch = hands.crouch ?? 0;
   const low = Math.max(PELVIS_MIN, height + crouch);
   const sunk = low > height + crouch + 0.5;
-  const waist = low + air;
+  // En marchant, le bassin descend : le pied posé reste au sol au lieu d'être tiré en l'air
+  const spread = (side: 1 | -1, o?: Feet['right']): number =>
+    o ? Math.hypot((side * stride) / 2 + o.ahead, o.left) : 0;
+  const widest = Math.max(spread(1, feet?.right), spread(-1, feet?.left));
+  const room = Math.sqrt(Math.max(0, (2 * SEGMENT_LEG_CM) ** 2 - widest ** 2));
+  const waist = (feet ? Math.max(PELVIS_MIN, Math.min(low, room)) : low) + air;
   const pelvis = point(0, 0, waist);
   const rightHip = point(0, -12, waist);
   const leftHip = point(0, 12, waist);
@@ -245,8 +266,15 @@ function body(
     stretched = true;
     return toward(rightHip, foot, 2 * SEGMENT_LEG_CM);
   };
-  const rightFoot = hands.rightFoot ? kick(hands.rightFoot) : point(stride / 2, -12, air);
-  const leftFoot = point(-stride / 2, 12, air);
+  // Appuis du déplacement, ramenés à la longueur de la jambe
+  const planted = (hip: Vec3, ahead: number, left: number, o?: Feet['right']): Vec3 => {
+    const foot = point(ahead + (o?.ahead ?? 0), left + (o?.left ?? 0), air + (o?.up ?? 0));
+    return distance(hip, foot) <= 2 * SEGMENT_LEG_CM ? foot : toward(hip, foot, 2 * SEGMENT_LEG_CM);
+  };
+  const rightFoot = hands.rightFoot
+    ? kick(hands.rightFoot)
+    : planted(rightHip, stride / 2, -12, feet?.right);
+  const leftFoot = planted(leftHip, -stride / 2, 12, feet?.left);
   return {
     head: point(lean, 0, waist + 74),
     neck: point(lean, 0, waist + 55),

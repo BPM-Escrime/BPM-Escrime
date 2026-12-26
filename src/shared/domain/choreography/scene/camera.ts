@@ -30,8 +30,10 @@ export type Shape =
       width: number;
       depth: number;
       fighterId?: number;
-      part: 'body' | 'blade' | 'floor' | 'audience';
+      part: 'body' | 'shoe' | 'blade' | 'shadow' | 'floor' | 'grid' | 'audience';
       faded?: boolean;
+      /** Côté du corps le plus loin de la caméra : assombri */
+      far?: boolean;
     }
   | {
       kind: 'disc';
@@ -39,8 +41,9 @@ export type Shape =
       radius: number;
       depth: number;
       fighterId?: number;
-      part: 'head' | 'foot' | 'contact';
+      part: 'head' | 'mask' | 'hand' | 'guard' | 'foot' | 'contact';
       faded?: boolean;
+      far?: boolean;
     };
 
 /** Rien de plus proche que ce plan n'est dessiné (cm) */
@@ -121,6 +124,9 @@ function disc(c: Camera, p: Vec3, radiusCm: number) {
   };
 }
 
+/** Carreaux d'un mètre : on voit de combien un combattant se déplace */
+const TILE_CM = 100;
+
 /** Plateau, bord du public, combattants et contacts ; `eyesOf` : combattant qui regarde */
 export function projectScene(
   poses: readonly FighterPose[],
@@ -133,11 +139,23 @@ export function projectScene(
   const d = stage.depthCm / 2;
   const corner = [vec(-w, -d, 0), vec(w, -d, 0), vec(w, d, 0), vec(-w, d, 0)];
   const audience = { front: 0, right: 1, back: 2, left: 3 }[stage.audience];
+  // Le sol reste derrière les corps : profondeur infinie, dans l'ordre de dessin
+  const tile = (a: Vec3, b: Vec3) => {
+    const s = segment(camera, a, b, 0.6);
+    if (s) shapes.push({ ...s, depth: Infinity, part: 'grid' });
+  };
+  for (let x = -w + TILE_CM; x < w; x += TILE_CM) tile(vec(x, -d, 0), vec(x, d, 0));
+  for (let y = -d + TILE_CM; y < d; y += TILE_CM) tile(vec(-w, y, 0), vec(w, y, 0));
   corner.forEach((from, i) => {
     const s = segment(camera, from, corner[(i + 1) % 4], i === audience ? 6 : 1.5);
-    // Le sol reste derrière les corps
     if (s) shapes.push({ ...s, depth: Infinity, part: i === audience ? 'audience' : 'floor' });
   });
+  for (const { skeleton } of poses) {
+    // Ombre : un segment plat sous le bassin
+    const { x, y } = skeleton.pelvis;
+    const shadow = segment(camera, vec(x - 32, y, 0), vec(x + 32, y, 0), 9);
+    if (shadow) shapes.push({ ...shadow, depth: Infinity, part: 'shadow' });
+  }
 
   for (const pose of poses) {
     const s = pose.skeleton;
@@ -145,31 +163,76 @@ export function projectScene(
     // Terme sans geste : translucide même avec une place écrite
     const faded = !!pose.unknownLabel || pose.origin === 'unknown';
     const mark = { fighterId: pose.fighterId, ...(faded && { faded }) };
-    const bone = (a: Vec3, b: Vec3, width: number, part: 'body' | 'blade' = 'body') => {
-      const line = segment(camera, a, b, width);
-      if (line) shapes.push({ ...line, ...mark, part });
+    const depthOf = (p: Vec3) => view(camera, p).z;
+    // Le côté le plus loin est assombri : on distingue les deux jambes et les deux bras
+    const farRight = depthOf(s.rightHip) > depthOf(s.leftHip) + 4;
+    const farLeft = depthOf(s.leftHip) > depthOf(s.rightHip) + 4;
+    const shade = (far: boolean) => ({ ...mark, ...(far && { far }) });
+    // Membre effilé : des segments courts, de plus en plus fins
+    const member = (a: Vec3, b: Vec3, fromCm: number, toCm: number, far = false) => {
+      const along = (k: number) =>
+        vec(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
+      for (let i = 0; i < 6; i++) {
+        const width = fromCm + ((toCm - fromCm) * (i + 0.5)) / 6;
+        const line = segment(camera, along(i / 6), along((i + 1) / 6), width);
+        if (line) shapes.push({ ...line, ...shade(far), part: 'body' });
+      }
     };
-    const ball = (p: Vec3, radius: number, part: 'head' | 'foot') => {
+    const ball = (
+      p: Vec3,
+      radius: number,
+      part: 'head' | 'mask' | 'hand' | 'guard' | 'foot',
+      far = false,
+      nearer = 0
+    ) => {
       const found = disc(camera, p, radius);
-      if (found) shapes.push({ ...found, ...mark, part });
+      if (found) shapes.push({ ...found, depth: found.depth - nearer, ...shade(far), part });
     };
-    bone(s.rightShoulder, s.rightElbow, 7);
-    bone(s.rightElbow, s.rightHand, 6);
-    bone(s.leftShoulder, s.leftElbow, 7);
-    bone(s.leftElbow, s.leftHand, 6);
-    for (const blade of pose.blades) bone(blade.base, blade.tip, 3, 'blade');
-    bone(s.rightHip, s.rightKnee, 10);
-    bone(s.rightKnee, s.rightFoot, 8);
-    bone(s.leftHip, s.leftKnee, 10);
-    bone(s.leftKnee, s.leftFoot, 8);
-    ball(s.rightFoot, 7, 'foot');
-    ball(s.leftFoot, 7, 'foot');
+    const towards = (p: Vec3, ahead: number, up: number) =>
+      fromBody(p.x, p.y, pose.at.facingDeg, ahead, 0, p.z + up);
+    const arm = (shoulder: Vec3, elbow: Vec3, hand: Vec3, far: boolean) => {
+      member(shoulder, elbow, 11, 8, far);
+      member(elbow, hand, 8, 6, far);
+      ball(hand, 5, 'hand', far, 1);
+    };
+    // Pied arrière à angle droit, comme en garde ; il se remet dans l'axe en passant devant
+    const forward = fromBody(0, 0, pose.at.facingDeg, 1, 0, 0);
+    const lead =
+      (s.rightFoot.x - s.leftFoot.x) * forward.x + (s.rightFoot.y - s.leftFoot.y) * forward.y;
+    const turnOut = 65 * Math.max(0, Math.min(1, lead / 40));
+    const leg = (hip: Vec3, knee: Vec3, foot: Vec3, far: boolean, out: number) => {
+      const ankle = vec(foot.x, foot.y, foot.z + 8);
+      member(hip, knee, 16, 11, far);
+      member(knee, ankle, 11, 7, far);
+      ball(ankle, 4, 'foot', far);
+      // Chaussure : semelle du talon à la pointe, empeigne jusqu'à la cheville
+      const toe = (ahead: number, up: number) =>
+        fromBody(foot.x, foot.y, pose.at.facingDeg + out, ahead, 0, foot.z + up);
+      const piece = (a: Vec3, b: Vec3, width: number) => {
+        const line = segment(camera, a, b, width);
+        if (line) shapes.push({ ...line, depth: line.depth - 1, ...shade(far), part: 'shoe' });
+      };
+      piece(toe(-6, 3), toe(18, 3), 6);
+      piece(toe(-2, 7), toe(9, 5), 8);
+    };
+    arm(s.rightShoulder, s.rightElbow, s.rightHand, farRight);
+    arm(s.leftShoulder, s.leftElbow, s.leftHand, farLeft);
+    for (const blade of pose.blades) {
+      const line = segment(camera, blade.base, blade.tip, 2.2);
+      if (line) shapes.push({ ...line, ...mark, part: 'blade' });
+      ball(blade.base, 6, 'guard', false, 2);
+    }
+    leg(s.rightHip, s.rightKnee, s.rightFoot, farRight, 0);
+    leg(s.leftHip, s.leftKnee, s.leftFoot, farLeft, turnOut);
     // Ses propres tête et buste boucheraient la vue
     if (!own) {
-      bone(s.rightShoulder, s.leftShoulder, 12);
-      bone(s.pelvis, s.neck, 24);
-      bone(s.rightHip, s.leftHip, 12);
-      ball(s.head, 13, 'head');
+      member(s.rightShoulder, s.leftShoulder, 13, 13);
+      member(s.pelvis, s.neck, 20, 28);
+      member(s.rightHip, s.leftHip, 16, 16);
+      ball(s.head, 12, 'head');
+      // Grille du masque, tournée vers l'avant : elle dit de quel côté il regarde
+      const face = towards(s.head, 4, -1);
+      if (depthOf(face) < depthOf(s.head) + 3) ball(face, 8, 'mask', false, 14);
     }
     if (pose.contact) {
       const found = disc(camera, pose.contact, 8);
