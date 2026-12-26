@@ -122,6 +122,23 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
         {poses.map((pose, i) => (
           <Figure key={pose.fighterId} pose={pose} color={COLORS[i % COLORS.length]} />
         ))}
+        {poses.map(
+          pose =>
+            pose.contact && (
+              <circle
+                key={`contact-${pose.fighterId}`}
+                className="choreo-contact"
+                cx={pose.contact.x}
+                cy={-pose.contact.y}
+                r={14}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={5}
+              >
+                <title>{t('choreo.stage_contact')}</title>
+              </circle>
+            )
+        )}
       </svg>
       <div className="club-row">
         <Button
@@ -156,6 +173,8 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
             {pose.fighterId} : {t(`choreo.origin_${pose.origin}`)}
             {pose.unknownLabel ? ` (${pose.unknownLabel})` : ''}
             {pose.limited ? ` — ${t('choreo.stage_limited')}` : ''}
+            {pose.outOfMeasure ? ` — ${t('choreo.stage_out_of_measure')}` : ''}
+            {pose.zoneUnconfirmed ? ` — ${t('choreo.stage_zone_unconfirmed')}` : ''}
           </li>
         ))}
       </ul>

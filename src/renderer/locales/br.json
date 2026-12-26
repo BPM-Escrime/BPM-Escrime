@@ -6053,6 +6053,9 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "stage_contact": "Stekadenn",
+    "stage_out_of_measure": "er-maez eus ar muzul",
+    "stage_zone_unconfirmed": "lec’h an takad n’eo ket kadarnaet",
     "stage_limited": "jestr berraet",
     "stage_title": "Gwel diouzh a-us",
     "stage_audience": "Tu an arvesterien",

@@ -11,8 +11,25 @@ import type {
   ChoreographyStage,
   WeaponKind,
 } from '../choreography.types';
+import {
+  GUARD_HAND,
+  techniqueAt,
+  techniqueGesture,
+  type Mark,
+  type TechniqueGesture,
+} from './techniques';
+import { zonePoint } from './zones';
 import { footworkAt, footworkGesture, GUARD_STRIDE, type FootworkKey } from './footwork';
-import { fromBody, lerp, lerpAngle, reachableStride, solveJoint, vec, type Vec3 } from './geometry';
+import {
+  distance,
+  fromBody,
+  lerp,
+  lerpAngle,
+  reachableStride,
+  solveJoint,
+  vec,
+  type Vec3,
+} from './geometry';
 
 export const DEFAULT_ACTION_MS = 1000;
 export const DEFAULT_STAGE: ChoreographyStage = { widthCm: 800, depthCm: 600, audience: 'front' };
@@ -58,6 +75,14 @@ export interface FighterPose {
   unknownLabel?: string;
   /** Un temps du geste dépassait la portée des jambes : ramené à la limite */
   limited?: boolean;
+  /** La lame n'atteint pas la zone visée, pas compris */
+  outOfMeasure?: boolean;
+  /** La zone visée a un emplacement non confirmé */
+  zoneUnconfirmed?: boolean;
+  /** Point de rencontre de la parade avec la lame qu'elle arrête */
+  contact?: Vec3;
+  /** Combattant que la frappe en cours vise */
+  attacks?: number;
   at: ChoreographyPosition;
   skeleton: Skeleton;
   blades: Blade[];
@@ -159,8 +184,21 @@ export function legReach(
   return { height, stride, limited: height > asked || stride < wanted - 0.5 };
 }
 
-/** Mannequin en garde, main droite devant */
-function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: boolean } {
+const ARM = { upper: 30, lower: 28 };
+/** Ajustement de mesure borné : pas en arrière ou en avant au moment de la frappe (cm) */
+const MEASURE = { back: -40, forward: 70, tolerance: 8 };
+
+/** Mains posées par les gestes en cours ; à défaut, la garde */
+interface Hands {
+  right?: Vec3;
+  left?: Vec3;
+}
+
+/** Mannequin en garde, mains aux points donnés par les gestes */
+function body(
+  { at, lift, stride: wanted }: Placement,
+  hands: Hands = {}
+): Skeleton & { limited: boolean } {
   const point = (ahead: number, left: number, up: number): Vec3 =>
     fromBody(at.xCm, at.yCm, at.facingDeg, ahead, left, up);
   const ahead = point(1, 0, 0);
@@ -174,8 +212,8 @@ function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: bo
   const leftHip = point(0, 12, height + air);
   const rightShoulder = point(0, -20, height + air + 52);
   const leftShoulder = point(0, 20, height + air + 52);
-  const rightHand = point(38, -20, height + air + 25);
-  const leftHand = point(-5, 30, height + air + 10);
+  const rightHand = hands.right ?? point(38, -20, height + air + 25);
+  const leftHand = hands.left ?? point(-5, 30, height + air + 10);
   const rightFoot = point(stride / 2, -12, air);
   const leftFoot = point(-stride / 2, 12, air);
   return {
@@ -184,8 +222,8 @@ function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: bo
     pelvis,
     rightShoulder,
     leftShoulder,
-    rightElbow: solveJoint(rightShoulder, rightHand, 30, 28, down),
-    leftElbow: solveJoint(leftShoulder, leftHand, 30, 28, down),
+    rightElbow: solveJoint(rightShoulder, rightHand, ARM.upper, ARM.lower, down),
+    leftElbow: solveJoint(leftShoulder, leftHand, ARM.upper, ARM.lower, down),
     rightHand,
     leftHand,
     rightHip,
@@ -198,54 +236,206 @@ function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: bo
   };
 }
 
-/** Lames en garde, pointe devant et haute ; armes écrites, sinon une lame en main droite */
-function blades(doc: Choreography, index: number, at: ChoreographyPosition, s: Skeleton): Blade[] {
-  const weapons = doc.fighters[index].weapons ?? {
-    right: doc.discipline === 'artistic' ? ('sword' as const) : ('saber' as const),
-    left: 'none' as const,
-  };
-  return (['right', 'left'] as const).flatMap(hand => {
+const toward = (from: Vec3, to: Vec3, length: number): Vec3 => {
+  const d = Math.max(1e-6, distance(from, to));
+  return vec(
+    from.x + ((to.x - from.x) * length) / d,
+    from.y + ((to.y - from.y) * length) / d,
+    from.z + ((to.z - from.z) * length) / d
+  );
+};
+const between = (a: Vec3, b: Vec3, k: number): Vec3 =>
+  vec(lerp(a.x, b.x, k), lerp(a.y, b.y, k), lerp(a.z, b.z, k));
+const delta = (from: Vec3, to: Vec3): Vec3 => vec(to.x - from.x, to.y - from.y, to.z - from.z);
+
+const SIDES = ['right', 'left'] as const;
+type Side = (typeof SIDES)[number];
+
+function weaponsOf(doc: Choreography, index: number): Record<Side, WeaponKind> {
+  return (
+    doc.fighters[index].weapons ?? {
+      right: doc.discipline === 'artistic' ? 'sword' : 'saber',
+      left: 'none',
+    }
+  );
+}
+
+/** Geste en cours d'une main */
+interface Acting {
+  side: Side;
+  gesture: TechniqueGesture;
+  zone: string;
+  target: number;
+}
+
+interface State {
+  index: number;
+  placement: Placement;
+  origin: PoseOrigin;
+  unknownLabel?: string;
+  /** Avancement dans l'action en cours (0 à 1) */
+  t: number;
+  acting: Acting[];
+}
+
+/** Placement avancé de `offset`, et mains et pointes telles que les gestes les écrivent */
+function posed(state: State, offset: number) {
+  const { at, lift, stride } = state.placement;
+  const moved = fromBody(at.xCm, at.yCm, at.facingDeg, offset, 0, 0);
+  const placement = { ...state.placement, at: { ...at, xCm: moved.x, yCm: moved.y } };
+  const base = legReach(lift, stride).height + Math.max(0, lift);
+  const hands: Hands = {};
+  const aims: Partial<Record<Side, Vec3>> = {};
+  for (const a of state.acting) {
+    const key = techniqueAt(a.gesture, state.t);
+    const mirrored = (m: Mark): Mark => (a.side === 'left' ? { ...m, left: -m.left } : m);
+    const hand = mirrored(key.hand);
+    const aim = mirrored(key.aim);
+    hands[a.side] = fromBody(moved.x, moved.y, at.facingDeg, hand.ahead, hand.left, base + hand.up);
+    aims[a.side] = fromBody(0, 0, at.facingDeg, aim.ahead, aim.left, aim.up);
+  }
+  return { placement, hands, aims };
+}
+
+/** Lames : direction du geste, sinon pointe devant et haute */
+function blades(
+  doc: Choreography,
+  index: number,
+  facingDeg: number,
+  s: Skeleton,
+  aims: Partial<Record<Side, Vec3>>
+): Blade[] {
+  const weapons = weaponsOf(doc, index);
+  return SIDES.flatMap(hand => {
     const kind = weapons[hand];
     if (kind === 'none') return [];
     const base = hand === 'right' ? s.rightHand : s.leftHand;
-    const l = BLADE_CM[kind];
-    const d = fromBody(0, 0, at.facingDeg, l * 0.8, 0, 0);
-    return [{ hand, kind, base, tip: vec(base.x + d.x, base.y + d.y, base.z + l * 0.6) }];
+    const { ahead, left, up } = GUARD_HAND.aim;
+    const d = aims[hand] ?? fromBody(0, 0, facingDeg, ahead, left, up);
+    const tip = toward(base, vec(base.x + d.x, base.y + d.y, base.z + d.z), BLADE_CM[kind]);
+    return [{ hand, kind, base, tip }];
   });
+}
+
+/** Adversaire visé : la cible écrite, sinon l'autre combattant d'un duel */
+function targetOf(doc: Choreography, index: number, target: number): number {
+  if (target > 0) return doc.fighters.findIndex(f => f.id === target);
+  return doc.fighters.length === 2 ? 1 - index : -1;
+}
+
+/** Part du geste passée au contact : 0 en garde et en préparation, 1 à mi-action */
+const reachWeight = (t: number): number => Math.max(0, 1 - Math.abs(t - 0.5) * 4);
+
+function pose(doc: Choreography, state: State, others: readonly FighterPose[]): FighterPose {
+  const strike = state.acting.find(a => a.gesture.kind === 'strike');
+  const k = reachWeight(state.t);
+  const length = (side: Side): number => BLADE_CM[weaponsOf(doc, state.index)[side]];
+  let offset = 0;
+  let outOfMeasure = false;
+  let zoneUnconfirmed = false;
+  let aimed: Vec3 | undefined;
+  const victim = strike ? others[targetOf(doc, state.index, strike.target)] : undefined;
+  if (strike && victim) {
+    const zone = zonePoint(strike.zone, victim.skeleton);
+    aimed = zone.point;
+    zoneUnconfirmed = zone.unconfirmed;
+    // La mesure : le pas comble, dans ses bornes, ce que bras et lame n'atteignent pas
+    const probe = posed(state, 0);
+    const rest = body(probe.placement, probe.hands);
+    const shoulder = strike.side === 'right' ? rest.rightShoulder : rest.leftShoulder;
+    const missing = distance(shoulder, aimed) - (ARM.upper + ARM.lower + length(strike.side));
+    const step = Math.max(MEASURE.back, Math.min(MEASURE.forward, missing));
+    outOfMeasure = missing - step > MEASURE.tolerance;
+    offset = step * k;
+  }
+
+  const { placement, hands, aims } = posed(state, offset);
+  /** Fait passer une main et sa pointe vers la solution, selon l'avancement vers le contact */
+  const blend = (side: Side, hand: Vec3, point: Vec3): void => {
+    const solved = between(hands[side]!, hand, k);
+    hands[side] = solved;
+    aims[side] = between(aims[side]!, delta(solved, point), k);
+  };
+  if (strike && aimed && k > 0) {
+    const s = body(placement, hands);
+    const shoulder = strike.side === 'right' ? s.rightShoulder : s.leftShoulder;
+    const reach = distance(shoulder, aimed) - length(strike.side);
+    const arm = Math.max(15, Math.min(ARM.upper + ARM.lower, reach));
+    blend(strike.side, toward(shoulder, aimed, arm), aimed);
+  }
+
+  // La parade répond à l'action : sa lame va sur la trajectoire de la lame qu'elle arrête
+  const guard = state.acting.find(a => a.gesture.kind === 'parry');
+  const me = doc.fighters[state.index].id;
+  const attack = guard && others.find(o => o.attacks === me)?.blades[0];
+  let contact: Vec3 | undefined;
+  if (guard && attack && k > 0) {
+    const meet = between(attack.base, attack.tip, 0.7);
+    const written = hands[guard.side]!;
+    const reach = Math.min(distance(meet, written), length(guard.side) * 0.6);
+    blend(guard.side, toward(meet, written, reach), meet);
+    if (k === 1) contact = meet;
+  }
+
+  const { limited, ...skeleton } = body(placement, hands);
+  return {
+    fighterId: me,
+    origin: state.origin,
+    ...(state.unknownLabel && { unknownLabel: state.unknownLabel }),
+    ...(limited && { limited }),
+    ...(outOfMeasure && { outOfMeasure }),
+    ...(zoneUnconfirmed && { zoneUnconfirmed }),
+    ...(contact && { contact }),
+    ...(victim && { attacks: victim.fighterId }),
+    at: placement.at,
+    skeleton,
+    blades: blades(doc, state.index, placement.at.facingDeg, skeleton, aims),
+  };
 }
 
 /** Scène à l'instant `ms` (borné à la durée) */
 export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
   const steps = timeline(doc);
-  return doc.fighters.map((fighter, index) => {
+  const states: State[] = doc.fighters.map((fighter, index) => {
     let from = startPosition(doc, index);
     let placement: Placement = { at: from, lift: 0, stride: GUARD_STRIDE };
     let origin: PoseOrigin = fighter.start ? 'written' : 'deduced';
     let unknownLabel: string | undefined;
+    let t = 0;
+    let acting: Acting[] = [];
     for (const step of steps) {
       if (ms < step.startMs) break;
       const move = doc.sequences[step.sequence].actions[step.action].moves.find(
         m => m.fighterId === fighter.id
       );
-      const t = step.durationMs === 0 ? 1 : lerp(0, 1, (ms - step.startMs) / step.durationMs);
-      placement = place(from, move, Math.min(1, t));
-      const unknown = !!move?.footwork.trim() && !footworkGesture(move.footwork);
-      unknownLabel = unknown ? move?.footwork.trim() : undefined;
+      t = step.durationMs === 0 ? 1 : Math.min(1, (ms - step.startMs) / step.durationMs);
+      placement = place(from, move, t);
+      const hands = SIDES.flatMap(side => {
+        const hand = side === 'right' ? move?.rightHand : move?.leftHand;
+        return hand?.technique.trim() ? [{ side, hand }] : [];
+      });
+      acting = hands.flatMap(({ side, hand }) => {
+        const gesture = techniqueGesture(hand.technique);
+        return gesture ? [{ side, gesture, zone: hand.zone, target: hand.target }] : [];
+      });
+      const strange = [
+        ...(move?.footwork.trim() && !footworkGesture(move.footwork) ? [move.footwork] : []),
+        ...hands.filter(h => !techniqueGesture(h.hand.technique)).map(h => h.hand.technique),
+      ].map(label => label.trim());
+      const unknown = strange.length > 0;
+      unknownLabel = unknown ? strange.join(', ') : undefined;
       // Sans mouvement ni place écrite, le combattant n'a pas bougé : l'origine reste
       if (move?.position) origin = 'written';
       else if (unknown) origin = 'unknown';
       else if (move?.footwork.trim()) origin = 'deduced';
       from = place(from, move, 1).at;
     }
-    const { limited, ...skeleton } = body(placement);
-    return {
-      fighterId: fighter.id,
-      origin,
-      ...(unknownLabel && { unknownLabel }),
-      ...(limited && { limited }),
-      at: placement.at,
-      skeleton,
-      blades: blades(doc, index, placement.at, skeleton),
-    };
+    return { index, placement, origin, unknownLabel, t, acting };
   });
+
+  // Les corps d'abord (cibles), puis les frappes, puis les parades qui leur répondent
+  const bodies = states.map(state => pose(doc, { ...state, acting: [] }, []));
+  const parries = (state: State): boolean => state.acting.some(a => a.gesture.kind === 'parry');
+  const struck = states.map((state, i) => (parries(state) ? bodies[i] : pose(doc, state, bodies)));
+  return states.map((state, i) => (parries(state) ? pose(doc, state, struck) : struck[i]));
 }

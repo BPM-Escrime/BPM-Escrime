@@ -6053,6 +6053,9 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "stage_contact": "Contacte",
+    "stage_out_of_measure": "fora de mesura",
+    "stage_zone_unconfirmed": "ubicació de la zona no confirmada",
     "stage_limited": "gest limitat a l’abast",
     "stage_title": "Vista superior",
     "stage_audience": "Costat del públic",

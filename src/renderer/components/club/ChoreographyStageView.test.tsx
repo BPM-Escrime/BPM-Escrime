@@ -84,6 +84,20 @@ describe('ChoreographyStageView', () => {
     vi.mocked(sceneAt).mockReset();
   });
 
+  it('avertit « hors de mesure » et zone non confirmée, et marque le contact', () => {
+    const [pose] = vi.mocked(sceneAt)(doc, 0);
+    vi.mocked(sceneAt).mockReturnValue([
+      { ...pose, outOfMeasure: true, zoneUnconfirmed: true, contact: { x: 10, y: 20, z: 100 } },
+    ]);
+    const one = { ...doc, fighters: [doc.fighters[0]] };
+    const { container } = render(<ChoreographyStageView doc={one} />);
+    const text = screen.getByRole('listitem').textContent;
+    expect(text).toContain('choreo.stage_out_of_measure');
+    expect(text).toContain('choreo.stage_zone_unconfirmed');
+    expect(container.querySelector('.choreo-contact')!.getAttribute('cy')).toBe('-20');
+    vi.mocked(sceneAt).mockReset();
+  });
+
   it('rien sans combattant', () => {
     const { container } = render(<ChoreographyStageView doc={emptyChoreography('t')} />);
     expect(container.innerHTML).toBe('');

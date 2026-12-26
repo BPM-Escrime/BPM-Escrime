@@ -6053,6 +6053,9 @@
     "failed": "Anulação recusada: {{message}}"
   },
   "choreo": {
+    "stage_contact": "Contacto",
+    "stage_out_of_measure": "fora de distância",
+    "stage_zone_unconfirmed": "localização da zona não confirmada",
     "stage_limited": "gesto limitado ao alcance",
     "stage_title": "Vista de cima",
     "stage_audience": "Lado do público",

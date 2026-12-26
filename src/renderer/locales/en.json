@@ -6053,6 +6053,9 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "stage_contact": "Contact",
+    "stage_out_of_measure": "out of measure",
+    "stage_zone_unconfirmed": "zone location not confirmed",
     "stage_limited": "gesture limited to reach",
     "stage_title": "Top view",
     "stage_audience": "Audience side",
