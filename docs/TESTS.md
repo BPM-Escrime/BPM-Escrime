@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 289 | 2995 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 246 | 1665 |
+| `src/renderer/components/` | 247 | 1670 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 602 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 200 | 2453 |
+| `src/shared/domain/` | 202 | 2477 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1139** | **10015** |
+| **Total** | **1142** | **10044** |
 
-Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1111 fichiers, 9971 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4929,7 +4929,7 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/remote.test.ts</code> — 36 tests</summary>
+<summary><code>src/main/engine/commands/remote.test.ts</code> — 35 tests</summary>
 
 - **cycle de vie du serveur**
   - démarre, rend l’adresse, puis arrête (commandes asynchrones, sans journal)
@@ -4939,7 +4939,6 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - empreinte du certificat et diagnostic du pare-feu
   - sans port du poste (MCP, tests) : unavailable
 - **session et pistes**
-  - correction d’un carton : le réglage arrive au serveur (ADR-0104 § 8)
   - session : démarrage, lecture, nombre de pistes, arrêt
   - serveur sans session : getRemoteSession rend null
   - pistes et rencontres d’équipe
@@ -6448,7 +6447,7 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
 - tablette : même commandId rejoué (file hors ligne), un seul carton
 - correction par l’arbitre : dernier carton du tireur, puis le précédent (§ 8)
 - card\_cancel : réglage coupé ou match terminé, rien d’annulé (§ 8)
-- carton P : la paire est annulée (§ 8)
+- carton P : la tablette ne l’annule pas (§ 8)
 - card\_cancel : appareil de piste maître en ligne, rien d’annulé (§ 8)
 
 </details>
@@ -7322,7 +7321,7 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/main/remote/teamArena.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/remote/teamArena.test.ts</code> — 15 tests</summary>
 
 - relais FIE complet : 9 relais par la tablette, rencontre terminée, rejeu sans écart
 - relais au-delà du palier : refusé par le moteur, motif rendu à la tablette, rien d’écrit
@@ -7335,8 +7334,9 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
 - carton P : refusé quand l’appareil maître fait foi, absent en Sabre Laser (#2227)
 - matchs à suivre (ADR-0044 amendée le 2026-12-11, #2667) : 2 relais à 2 touches, cible 4 lue dans la rencontre
 - mode « points » du Sabre Laser : cible de la règle générale, palier × nombre de relais (ADR-0044 amendée)
-- team\_card\_cancel : refusé réglage coupé ; activé, le dernier carton (ADR-0028 § 1)
-- réglage activé par le serveur : état envoyé et rediffusé après annulation (§ 8)
+- team\_card\_cancel : réglage coupé ou autre arme, refusé ; Sabre Laser, carton E (§ 1)
+- jamais réglé : activé par défaut en Sabre Laser (§ 8)
+- réglage actif : état diffusé, puis rediffusé après annulation (§ 8)
 - team\_card\_cancel : tireur en piste du relais (ADR-0028 § 1)
 
 </details>
@@ -9682,7 +9682,7 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - formule inchangée : aucune commande de formule
   - passer de seniors à M13 ouvre le relevé : « Mettre à jour » applique 4 / 8 dans la formule
   - « Garder » conserve les touches et masque l’alerte
-  - signature des matchs de tableau dans Arbitrage
+  - signature des matchs de tableau dans Arbitrage : cochée par défaut, décochable
   - enregistre les valeurs saisies dans les autres onglets
   - arme « Autre » avec sa seule formule enregistrée : enregistrer ne renvoie pas d’ancien format (ADR-0036, 2026-11-30)
   - Sabre Laser créé avec sa formule, sans Tour Quest : enregistrer ne renvoie pas de questConfig (ADR-0036, 2026-11-30)
@@ -9999,6 +9999,15 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - applique directement le changement sans prop onLanguageChange
   - délègue à onLanguageChange si fourni (mode sélection)
   - affiche un état de chargement
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/LaserSettingsSection.test.tsx</code> — 2 tests</summary>
+
+- **LaserSettingsSection : correction d’un carton**
+  - rangée dans Paramètres → Sabre Laser
+  - cochée par défaut ; décochée, écrit le réglage du poste
 
 </details>
 
@@ -11037,13 +11046,16 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 8 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
   - dimensions et côté du public écrits ; terme inconnu translucide même avec une place
   - la trace suit le déplacement du combattant
   - signale un geste ramené à la portée
+  - avertit « hors de mesure » et zone non confirmée, et marque le contact
+  - vue 3D tournante, puis « ma partie » sans ma tête ni curseurs
+  - en 3D, le terme sans geste est translucide, lames et contact dessinés
   - rien sans combattant
 
 </details>
@@ -15497,6 +15509,18 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 5 tests</summary>
+
+- **projection**
+  - vue de face : le combattant 1 à gauche, la tête au-dessus des pieds, triés par profondeur
+  - tourner la caméra de 180° inverse la gauche et la droite ; loin = petit
+  - terme sans geste : translucide, avec ou sans place écrite
+  - lames, contact, plateau et bord du public : les points de la scène
+  - ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 14 tests</summary>
 
 - **repère**
@@ -15517,6 +15541,33 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - la place écrite l’emporte sur la place déduite
   - déplacement sans geste : pose immobile, origine inconnue, libellé gardé
   - lames : armes écrites, sinon une lame à droite
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/scene/techniques.test.ts</code> — 19 tests</summary>
+
+- **table des techniques**
+  - couvre les libellés par défaut, 2 à 12 temps, paramètres réglés
+- **mesure et contact**
+  - à mi-action la pointe atteint la zone visée, avec un pas si besoin
+  - trop loin : pas borné, « hors de mesure », pas de triche
+  - la parade place sa lame sur la lame qu’elle arrête : contact
+  - mesure : le buste complète le pas ; le bras ne s’étire jamais
+  - parade hors de mesure : pas de contact ; contact tenu autour de la mi-action
+  - la parade répond à la main qui frappe
+  - feinte : la pointe s’arrête avant la zone
+  - coups de pied, de genou, de tête : le corps bouge
+  - hors de mesure jugé sur la pointe, orientation comprise
+  - frappes simultanées : les deux pointes restent à portée
+  - les tailles et actions sur la lame atteignent aussi la zone
+  - frapper et parer des deux mains : la frappe compte, l’adversaire y répond
+  - trois combattants : la cible écrite est visée, la parade répond à l’attaquant désigné
+  - parade à main nue : la main va à la lame ; frappe d’une main sans arme : points finis
+  - bras et jambe hors de portée : ramenés et signalés ; côté du geste
+  - zones ASL : visées mais signalées non confirmées
+  - technique sans geste : libellé gardé, main en garde, pas de frappe
+  - une orbite fait tourner la lame et le même instant rend les mêmes points
 
 </details>
 
@@ -16169,7 +16220,7 @@ Unitaires : 1108 fichiers, 9942 tests. E2E : 31 fichiers, 73 tests (comptage sta
   - Sabre Laser par équipes : pas de 3e place, faute de source (livret 2, XII ; #2370)
   - arme personnalisée : formule et réglages dérivés
 - **signature au tableau (#2941)**
-  - pré-activée à la création, pas pour une épreuve existante sans réglages
+  - activée par défaut, à la création comme pour une épreuve sans réglages
 - **convergence des défauts (docs/adr/0012)**
   - « À la carte » : 3e place à la création comme au repli ; classement par défaut 9999
 - **defaultSettings**
