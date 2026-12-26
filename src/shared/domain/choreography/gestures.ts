@@ -20,6 +20,8 @@ export interface GestureTuning {
   amplitude: number;
   /** Temps placés à la main entre les deux gardes ; remplacent ceux du geste repris */
   keys?: GestureKey[];
+  /** Déplacement : temps placés à la main depuis le départ ; remplacent ceux du geste repris */
+  steps?: FootworkStep[];
 }
 
 /** Repères nommés, relatifs au corps (docs/adr/0123) */
@@ -48,6 +50,23 @@ export interface GestureKey {
 }
 
 export const MAX_GESTURE_KEYS = 10;
+
+/** Bassin, orientation et pieds en repères nommés, depuis le départ du déplacement */
+export const STEP_ADVANCES = ['farBack', 'back', 'none', 'forward', 'farForward'] as const;
+export const STEP_SIDES = ['left', 'none', 'right'] as const;
+export const STEP_TURNS = ['none', 'left', 'right', 'half', 'fullLeft', 'fullRight'] as const;
+export const STEP_LEVELS = ['jump', 'none', 'slight', 'deep'] as const;
+export const STEP_STANCES = ['narrow', 'guard', 'wide'] as const;
+
+export interface FootworkStep {
+  /** Moment du geste, en pour cent entier (1 à 100) */
+  at: number;
+  advance: (typeof STEP_ADVANCES)[number];
+  side: (typeof STEP_SIDES)[number];
+  turn: (typeof STEP_TURNS)[number];
+  level: (typeof STEP_LEVELS)[number];
+  stance: (typeof STEP_STANCES)[number];
+}
 
 export const GESTURE_KINDS = ['technique', 'footwork'] as const;
 export type GestureKind = (typeof GESTURE_KINDS)[number];

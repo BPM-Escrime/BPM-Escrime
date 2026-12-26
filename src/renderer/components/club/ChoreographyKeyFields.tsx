@@ -21,7 +21,7 @@ import { Button } from '../common/Button';
 
 const START: NamedMark = { height: 'chest', side: 'center', reach: 'front' };
 
-const Choice: React.FC<{
+export const Choice: React.FC<{
   label: string;
   group: string;
   values: readonly string[];

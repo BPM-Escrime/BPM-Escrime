@@ -9,6 +9,11 @@ import {
   MARK_HEIGHTS,
   MARK_REACHES,
   MARK_SIDES,
+  STEP_ADVANCES,
+  STEP_LEVELS,
+  STEP_SIDES,
+  STEP_STANCES,
+  STEP_TURNS,
   MAX_GESTURE_KEYS,
   TORSO_CROUCHES,
   TORSO_LEANS,
@@ -101,7 +106,23 @@ const GestureKeysSchema = z
   .refine(keys => keys.every((k, i) => i === 0 || k.at > keys[i - 1].at))
   .refine(keys => keys.filter(k => k.tip === 'target').length <= 1);
 
+const FootworkStepsSchema = z
+  .array(
+    z.object({
+      at: z.number().int().min(1).max(100),
+      advance: z.enum(STEP_ADVANCES),
+      side: z.enum(STEP_SIDES),
+      turn: z.enum(STEP_TURNS),
+      level: z.enum(STEP_LEVELS),
+      stance: z.enum(STEP_STANCES),
+    })
+  )
+  .min(1)
+  .max(MAX_GESTURE_KEYS)
+  .refine(steps => steps.every((s, i) => i === 0 || s.at > steps[i - 1].at));
+
 const GestureTuningSchema = z.object({
+  steps: FootworkStepsSchema.optional(),
   keys: GestureKeysSchema.optional(),
   base: z.string().max(MAX_TERM_LENGTH),
   height: z.number().int().min(-GESTURE_LIMITS.heightCm).max(GESTURE_LIMITS.heightCm),

@@ -11,6 +11,12 @@ import {
   MARK_HEIGHTS,
   MARK_REACHES,
   MARK_SIDES,
+  STEP_ADVANCES,
+  STEP_LEVELS,
+  STEP_SIDES,
+  STEP_STANCES,
+  STEP_TURNS,
+  type FootworkStep,
   MAX_GESTURE_KEYS,
   MAX_GESTURES,
   TORSO_CROUCHES,
@@ -208,6 +214,35 @@ function readKeys(el: XmlElement): GestureKey[] {
   return keys.slice(0, MAX_GESTURE_KEYS);
 }
 
+/** Temps de déplacement ; un temps incomplet ou hors d'ordre est ignoré */
+function readSteps(el: XmlElement): FootworkStep[] {
+  const steps: FootworkStep[] = [];
+  for (const node of listOf(el, 'BpmAppuis', 'Appui')) {
+    const at = boundedInt(node, 'Moment', 1, 100);
+    const advance = oneOf(STEP_ADVANCES, textOf(node, 'Avance'));
+    const side = oneOf(STEP_SIDES, textOf(node, 'Cote'));
+    const turn = oneOf(STEP_TURNS, textOf(node, 'Rotation'));
+    const level = oneOf(STEP_LEVELS, textOf(node, 'Niveau'));
+    const stance = oneOf(STEP_STANCES, textOf(node, 'Pieds'));
+    if (at === undefined || at <= (steps[steps.length - 1]?.at ?? 0)) continue;
+    if (advance && side && turn && level && stance)
+      steps.push({ at, advance, side, turn, level, stance });
+  }
+  return steps.slice(0, MAX_GESTURE_KEYS);
+}
+
+const stepNode = (s: FootworkStep): Node => [
+  'Appui',
+  [
+    ['Moment', String(s.at)],
+    ['Avance', s.advance],
+    ['Cote', s.side],
+    ['Rotation', s.turn],
+    ['Niveau', s.level],
+    ['Pieds', s.stance],
+  ],
+];
+
 const markNodes = (m: NamedMark): Node[] => [
   ['Hauteur', m.height],
   ['Cote', m.side],
@@ -238,6 +273,7 @@ function readGesture(el: XmlElement): DocumentGesture[] {
     return [];
   const sign = (tag: string): 1 | -1 => (textOf(el, tag) === '-1' ? -1 : 1);
   const keys = readKeys(el);
+  const steps = readSteps(el);
   return [
     {
       kind,
@@ -249,6 +285,7 @@ function readGesture(el: XmlElement): DocumentGesture[] {
         sense: sign('Sens'),
         amplitude,
         ...(keys.length && { keys }),
+        ...(steps.length && { steps }),
       },
     },
   ];
@@ -474,6 +511,9 @@ export function writeChoreFile(doc: Choreography): string {
                   ['Cote', String(g.gesture.side)],
                   ['Sens', String(g.gesture.sense)],
                   ['Amplitude', String(g.gesture.amplitude)],
+                  ...(g.gesture.steps
+                    ? [['BpmAppuis', g.gesture.steps.map(stepNode)] as Node]
+                    : []),
                   ...(g.gesture.keys ? [['BpmTemps', g.gesture.keys.map(keyNode)] as Node] : []),
                 ],
               ]),

@@ -62,6 +62,14 @@
   (`none`, `forward`, `back`), `crouch` (`none`, `slight`, `deep`), `twist` (`none`, `left`,
   `right`). Le réglage (hauteur, côté, sens, amplitude) s'applique ensuite. Dans le `.chore` :
   `BpmTemps` sous le geste. Les déplacements placés à la main viennent dans un second lot.
+- _(Amendé le 2026-12-26 : second lot, déplacements ; même saisie par listes nommées, validée par
+  le mainteneur en session ; noms, valeurs et bornes précisés à l'écriture et signalés.)_ `gesture`
+  d'un déplacement accepte `steps`, de 1 à 10 temps depuis le départ, qui remplacent ceux de
+  `base` : `at` (pour cent entier 1 à 100, croissant), `advance` (`farBack`, `back`, `none`,
+  `forward`, `farForward`), `side` (`left`, `none`, `right`), `turn` (`none`, `left`, `right`,
+  `half`, `fullLeft`, `fullRight`), `level` (`jump`, `none`, `slight`, `deep`), `stance`
+  (`narrow`, `guard`, `wide`). Sans temps à 100, la dernière place est tenue, pieds en garde. Le
+  réglage s'applique ensuite. Dans le `.chore` : `BpmAppuis` sous le geste.
 
 ### Le moteur résout, il ne joue pas
 

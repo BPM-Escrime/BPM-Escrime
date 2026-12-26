@@ -16,12 +16,18 @@ import { footworkGesture, techniqueGesture } from '../../../shared/domain/choreo
 import { useTranslation } from '../../hooks/useTranslation';
 import { ChoreographyKeyFields } from './ChoreographyKeyFields';
 import { ChoreographyStageView } from './ChoreographyStageView';
+import { ChoreographyStepFields } from './ChoreographyStepFields';
 
 /** Libellés par défaut qui ont un geste */
 const bases = (kind: GestureKind): string[] => {
   const gesture = kind === 'technique' ? techniqueGesture : footworkGesture;
   const all = (['laserChoreography', 'artistic'] as const).flatMap(d => defaultVocabulary(d)[kind]);
   return [...new Set(all)].filter(label => gesture(label));
+};
+
+const withBase = (value: GestureTuning | undefined, base: string): GestureTuning => {
+  const { keys: _keys, steps: _steps, ...tuning } = value ?? defaultTuning(base);
+  return { ...tuning, base };
 };
 
 export const ChoreographyGestureFields: React.FC<{
@@ -52,11 +58,7 @@ export const ChoreographyGestureFields: React.FC<{
         className="form-input"
         aria-label={`${name} · ${t('choreo.gesture')}`}
         value={value?.base ?? ''}
-        onChange={e =>
-          onChange(
-            e.target.value ? { ...(value ?? defaultTuning('')), base: e.target.value } : undefined
-          )
-        }
+        onChange={e => onChange(e.target.value ? withBase(value, e.target.value) : undefined)}
       >
         <option value="">{t('choreo.gesture_none')}</option>
         {bases(kind).map(b => (
@@ -108,6 +110,17 @@ export const ChoreographyGestureFields: React.FC<{
               onChange={keys => {
                 const { keys: _old, ...rest } = value;
                 onChange(keys ? { ...rest, keys } : rest);
+              }}
+            />
+          )}
+          {kind === 'footwork' && (
+            <ChoreographyStepFields
+              name={name}
+              base={value.base}
+              steps={value.steps}
+              onChange={steps => {
+                const { steps: _old, ...rest } = value;
+                onChange(steps ? { ...rest, steps } : rest);
               }}
             />
           )}
