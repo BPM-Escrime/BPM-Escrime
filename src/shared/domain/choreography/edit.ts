@@ -67,6 +67,7 @@ export function removeFighter(doc: Choreography, id: number): Choreography {
     sequences: doc.sequences.map(s => ({
       ...s,
       actions: s.actions.map(a => ({
+        ...a,
         moves: a.moves.filter(m => m.fighterId !== id).map(clean),
       })),
     })),
@@ -100,7 +101,9 @@ export function setMove(
   return {
     ...sequence,
     actions: sequence.actions.map((a, i) =>
-      i !== action ? a : { moves: [...a.moves.filter(m => m.fighterId !== move.fighterId), move] }
+      i !== action
+        ? a
+        : { ...a, moves: [...a.moves.filter(m => m.fighterId !== move.fighterId), move] }
     ),
   };
 }

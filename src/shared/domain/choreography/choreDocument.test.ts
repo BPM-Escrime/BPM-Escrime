@@ -52,6 +52,43 @@ const tags = (xml: string, parent: string): string[] => {
     .map(l => l.slice(1).split('>')[0].replace('/', ''));
 };
 
+describe('champs de scène (docs/adr/0123)', () => {
+  const position = { xCm: -250, yCm: 100, facingDeg: 180 };
+  const base = doc();
+  const staged = doc({
+    opposition: '01m:00s',
+    stage: { widthCm: 800, depthCm: 600, audience: 'front' },
+    fighters: [
+      { ...base.fighters[0], start: position, weapons: { right: 'staffSaber', left: 'none' } },
+      base.fighters[1],
+    ],
+    sequences: [
+      { ...base.sequences[0], actions: [{ moves: [move(1, { position })], durationMs: 0 }] },
+    ],
+  });
+
+  it('aller-retour .chore, balises Bpm', () => {
+    const xml = writeChoreFile(staged);
+    for (const tag of ['BpmScene', 'BpmDepart', 'BpmArmes', 'BpmDuree', 'BpmPosition'])
+      expect(xml).toContain(`<${tag}>`);
+    expect(readChoreography(xml)).toEqual(staged);
+    expect(ChoreographySchema.parse(staged)).toEqual(staged);
+  });
+
+  it('valeur hors bornes ou inconnue : champ absent à la lecture, refusé à l’écriture', () => {
+    const xml = writeChoreFile(staged)
+      .replace('<Angle>180</Angle>', '<Angle>999</Angle>')
+      .replace('<Public>front</Public>', '<Public>ciel</Public>')
+      .replace('<Droite>staffSaber</Droite>', '<Droite>canon</Droite>');
+    const read = readChoreography(xml);
+    expect(read.stage).toBeUndefined();
+    expect(read.fighters[0].start).toBeUndefined();
+    expect(read.fighters[0].weapons).toBeUndefined();
+    const bad = { ...staged, stage: { widthCm: 0, depthCm: 600, audience: 'front' } };
+    expect(ChoreographySchema.safeParse(bad).success).toBe(false);
+  });
+});
+
 describe('writeChoreFile', () => {
   const xml = writeChoreFile(doc());
 

@@ -88,6 +88,13 @@
 - On ajoute au document des champs facultatifs, `schemaVersion` inchangé : `stage` (largeur,
   profondeur, côté public), `start` et `weapons` par combattant, `durationMs` par action,
   `position` par mouvement, et la copie `gestures`. Une valeur écrite l'emporte sur la valeur déduite.
+- _(Amendé le 2026-12-26 : contenu des champs, validé par le mainteneur en session : « Je valide ».)_
+  Distances en centimètres entiers, origine au centre de la scène, x vers la droite et y vers le
+  fond vus du devant ; angle en degrés entiers de 0 à 359, 0 vers +x, sens direct vu de dessus.
+  `stage` = `widthCm`, `depthCm`, `audience` (`front` devant, `back` fond, `left`, `right`) ;
+  `start` et `position` = `xCm`, `yCm`, `facingDeg` ; `weapons` = `right` et `left`, chacune parmi
+  `none`, `saber`, `staffSaber` (sabre double), `sword`, `dagger`, `staff`, `other` ;
+  `durationMs` = entier positif ou nul. La copie `gestures` est définie avec le lot 6.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

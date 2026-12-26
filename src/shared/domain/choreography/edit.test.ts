@@ -48,3 +48,16 @@ describe('édition', () => {
     expect(shifted([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
   });
 });
+
+describe('durée d’une action (docs/adr/0123)', () => {
+  it('conservée quand on modifie un mouvement ou retire un combattant', () => {
+    const sequence = {
+      type: 'phrase' as const,
+      description: '',
+      actions: [{ moves: [emptyMove(1)], durationMs: 800 }],
+    };
+    expect(setMove(sequence, 0, emptyMove(2)).actions[0].durationMs).toBe(800);
+    const doc = { ...emptyChoreography('t'), sequences: [sequence] };
+    expect(removeFighter(doc, 1).sequences[0].actions[0].durationMs).toBe(800);
+  });
+});
