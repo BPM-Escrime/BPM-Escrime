@@ -99,6 +99,11 @@
   `none`, `saber`, `staffSaber` (sabre double), `sword`, `dagger`, `staff`, `other` ;
   `durationMs` = entier positif ou nul. Bornes : tailles de 1 à 10 000 cm, coordonnées de −10 000
   à 10 000 cm, durée d'une heure au plus. La copie `gestures` est définie avec le lot 6.
+- Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
+- Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
+  journal.
+- L'emplacement des zones 1 à 6 sur le corps est **non confirmé** : la table est marquée comme
+  telle et la simulation l'affiche jusqu'à validation par un référent.
 
 ## Conséquences
 
