@@ -85,7 +85,9 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
     const where = { sequence: step.sequence, action: step.action };
     let before: FighterPose[] | undefined;
     for (let i = 0; i <= SAMPLES; i++) {
-      const poses = sceneAt(doc, step.startMs + (step.durationMs * i) / SAMPLES);
+      // La borne de fin appartient déjà à l’action suivante
+      const at = Math.min((step.durationMs * i) / SAMPLES, step.durationMs - 1);
+      const poses = sceneAt(doc, step.startMs + Math.max(0, at));
       for (const [n, pose] of poses.entries()) {
         const blades = pose.blades.flatMap(b => {
           const last = before?.[n].blades.find(x => x.hand === b.hand);
