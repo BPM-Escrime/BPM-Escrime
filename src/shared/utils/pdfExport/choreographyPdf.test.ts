@@ -110,7 +110,7 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
       Number(c.getAttribute('cx')),
       Number(c.getAttribute('cy')),
     ]);
-    const expected = sceneAt(doc, 500).map(p => [p.skeleton.head.x, -p.skeleton.head.y]);
+    const expected = sceneAt(doc, 500).map(p => [p.skeleton.head.x, -p.skeleton.head.y || 0]);
     expect(heads).toEqual(expected);
     expect(heads[0][0]).toBeCloseTo(-120);
   });
