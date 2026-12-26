@@ -1,6 +1,7 @@
 /** Vocabulaire du club (docs/adr/0027 § 5 et § 6) */
 import { describe, expect, it } from 'vitest';
 import { defaultLevel, mergeTerms, normalizeTerms, parseOptionsCsv } from './terms';
+import { defaultVocabulary, isDefensive } from './vocabulary';
 
 describe('vocabulaire', () => {
   it('lit les trois colonnes du CSV, sans vides ni doublons', () => {
@@ -30,5 +31,18 @@ describe('vocabulaire', () => {
     expect(normalizeTerms([{ kind: 'zone', label: 'Tête', level: 'simple' }])).toEqual([
       { kind: 'zone', label: 'Tête' },
     ]);
+  });
+});
+
+describe('listes par discipline (docs/adr/0027 § 6)', () => {
+  it('escrime artistique : modèle FFE ; sabre laser : liste ASL', () => {
+    const artistic = defaultVocabulary('artistic');
+    expect(artistic.technique).toContain('Parade directe');
+    expect(artistic.technique).toContain('Coup de pointe');
+    expect(artistic.footwork).toContain('Passe avant');
+    expect(artistic.zone).toContain('Flanc');
+    expect(defaultVocabulary('laserChoreography').zone).toContain('Zone 1');
+    expect(isDefensive('Parade cape')).toBe(true);
+    expect(isDefensive('Coup de pointe')).toBe(false);
   });
 });

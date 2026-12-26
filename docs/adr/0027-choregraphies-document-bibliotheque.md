@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (modèle FFE d'escrime artistique : vocabulaire et feuille remise au jury, choisi par le mainteneur en session : « Tout »)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -75,13 +75,21 @@ besoin de chercher une action précise dans la base.
    - `OptionsMouvements.csv` : importé comme vocabulaire du club ou, hors club, du poste
      _(Amendé le 2026-12-26 : remplace « importé comme vocabulaire du club. » ; à effet avec le lot
      de #3033 qui le livre)_.
-6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire ASL par
-   défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
+6. **Vocabulaire** : le mouvement garde son texte libre. La bibliothèque (vocabulaire par
+   défaut selon la discipline : ASL, repris du CSV viickel avec attribution, en sabre laser ;
+   modèle FFE en escrime artistique _(Amendé le 2026-12-26 : remplace « vocabulaire ASL par défaut,
+   repris du CSV viickel avec attribution »)_, plus le vocabulaire du club ou, hors club, celui du poste) ne fait que
    proposer, porter le niveau par défaut de chaque technique et, pour le vocabulaire du club ou du poste, le geste d'un terme
    ([ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)). _(Amendé le 2026-12-26 : remplace
    « proposer et porter le niveau par défaut de chaque technique. », et ajoute le vocabulaire du
    poste ; le geste est à effet avec le
    lot de #3033 qui le livre)_
+   _(Amendé le 2026-12-26 : ajout)_ En escrime artistique, les listes proposées sont celles du
+   modèle FFE « Rédaction des combats en escrime artistique » (actions offensives et défensives,
+   cibles, actions de jambe), et le PDF suit ce modèle : par phrase, une ligne par action et, pour
+   chaque combattant, Offensive, Cible, Défensive, Action de jambe, avec le sens de l'action à
+   deux, et une vignette vue de dessus. La page de garde reprend la fiche technique de performance
+   (règlement M17, § 5.12) ; ce que le document ne porte pas reste à remplir à la main.
 7. **Contrôles réglementaires** : fonctions pures par discipline et par saison
    (`choreography/rules/`), qui rendent des **avertissements** (difficulté, passes, temps,
    répartition des armes, cellules). Ils n'empêchent jamais d'enregistrer.

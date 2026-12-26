@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
 import type { Choreography, ChoreographyMove } from '../choreography.types';
-import { ASL_FOOTWORK } from '../vocabulary';
+import { ASL_FOOTWORK, FFE_FOOTWORK } from '../vocabulary';
 import { footworkGesture } from './footwork';
 import { distance, fromBody, lerpAngle, reachableStride, solveJoint, vec } from './geometry';
 import { legReach, sceneAt, sceneDuration, startPosition, timeline } from './scene';
@@ -47,7 +47,7 @@ describe('repère', () => {
 
 describe('table des déplacements', () => {
   it('couvre tous les libellés ASL, en 2 à 12 temps de 0 à 1', () => {
-    for (const label of ASL_FOOTWORK) {
+    for (const label of [...ASL_FOOTWORK, ...FFE_FOOTWORK]) {
       const gesture = footworkGesture(label);
       expect(gesture, label).toBeDefined();
       expect(gesture!.keys.length).toBeGreaterThanOrEqual(2);
@@ -59,7 +59,7 @@ describe('table des déplacements', () => {
 
 describe('portée et origine', () => {
   it('aucun déplacement ASL ne dépasse la jambe ; au-delà, l’écart est ramené à la limite', () => {
-    for (const label of ASL_FOOTWORK) {
+    for (const label of [...ASL_FOOTWORK, ...FFE_FOOTWORK]) {
       for (let ms = 0; ms <= 1000; ms += 100) {
         const [pose] = sceneAt(duel([walk(label)]), ms);
         const s = pose.skeleton;

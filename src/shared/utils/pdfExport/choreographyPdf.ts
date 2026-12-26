@@ -14,6 +14,7 @@ import {
 import { exportFileName } from '../fileNames';
 import { escHtml as esc } from './bookToc';
 import { BASE_CSS, pdfLang, pdfT, uiT } from './core';
+import { FFE_CSS, ffeCover, ffeSequenceTable } from './ffeSheet';
 import { savePDF } from './output';
 
 const disciplineLabel = (d: Choreography['discipline']): string =>
@@ -80,12 +81,8 @@ export function generateChoreographyHTML(doc: Choreography): string {
           .join('')}</tbody></table>`
       : '';
 
-  const sequences = doc.sequences
-    .map(
-      (s, i) => `<section class="choreo-page">
-    <h2>${i + 1}. ${esc(typeLabel(s.type))}</h2>
-    ${s.description ? `<p class="choreo-plot">${esc(s.description)}</p>` : ''}
-    <table><thead><tr><th class="choreo-num">#</th>${doc.fighters
+  const grid = (s: (typeof doc.sequences)[number]): string =>
+    `<table><thead><tr><th class="choreo-num">#</th>${doc.fighters
       .map(f => `<th>${esc(name(f))}</th>`)
       .join('')}</tr></thead><tbody>${s.actions
       .map(
@@ -94,12 +91,21 @@ export function generateChoreographyHTML(doc: Choreography): string {
             .map(f => `<td>${cell(moveOf(s, a, f.id))}</td>`)
             .join('')}</tr>`
       )
-      .join('')}</tbody></table></section>`
+      .join('')}</tbody></table>`;
+
+  // Escrime artistique : modèle FFE (docs/adr/0027 § 6)
+  const artistic = doc.discipline === 'artistic';
+  const sequences = doc.sequences
+    .map(
+      (s, i) => `<section class="choreo-page">
+    <h2>${i + 1}. ${esc(typeLabel(s.type))}</h2>
+    ${s.description ? `<p class="choreo-plot">${esc(s.description)}</p>` : ''}
+    ${artistic ? ffeSequenceTable(doc, s, i, name) : grid(s)}</section>`
     )
     .join('');
 
   return `<!DOCTYPE html><html lang="${esc(pdfLang())}"><head><meta charset="utf-8">
-  <title>${esc(doc.title)}</title><style>${BASE_CSS}${CSS}</style></head><body>
+  <title>${esc(doc.title)}</title><style>${BASE_CSS}${CSS}${artistic ? `${FFE_CSS}@page { size: A4 landscape; }` : ''}</style></head><body>
   <section>
     <h1>${esc(doc.title)}</h1>
     ${meta(uiT('choreo.discipline', 'Discipline'), disciplineLabel(doc.discipline))}
@@ -107,6 +113,7 @@ export function generateChoreographyHTML(doc: Choreography): string {
     ${meta(uiT('choreo.duration', 'Durée'), doc.duration)}
     ${meta(uiT('choreo.opposition', 'Durée d’opposition'), doc.opposition)}
     ${doc.plot ? `<p class="choreo-plot">${esc(doc.plot)}</p>` : ''}
+    ${artistic ? ffeCover(doc, name) : ''}
     ${people(
       uiT('choreo.fighters', 'Combattants'),
       doc.fighters.map(f => [

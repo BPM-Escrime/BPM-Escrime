@@ -12,6 +12,7 @@ Ces pages sont publiées sur le site de documentation : [bpm-escrime.github.io](
 | **[SCREENSHOTS.md](SCREENSHOTS.md)** | **Captures d'écran des écrans et menus** |
 | [../INSTALLATION.md](../INSTALLATION.md) | Installation Windows / macOS / Linux, depuis les sources |
 | [MAC_VERSION.md](MAC_VERSION.md) | macOS : choisir la version Apple Silicon (arm64) ou Intel (x64) |
+| [SERVEUR_RASPBERRY_PI.md](SERVEUR_RASPBERRY_PI.md) | Serveur de salle sans écran sur Raspberry Pi : installation pas à pas, dépannage, mises à jour |
 | [PREMIERE_COMPETITION.md](PREMIERE_COMPETITION.md) | Ma première compétition : création, appel, poules, tableau, résultats, pas à pas |
 | [../MIGRATION_GUIDE.md](../MIGRATION_GUIDE.md) | Passer de BPM - Escrime historique à BPM - Escrime |
 | [../FILE_FORMATS.md](../FILE_FORMATS.md) | Formats d'import/export (FFF, XML, CSV, ...) |

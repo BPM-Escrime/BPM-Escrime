@@ -9,6 +9,167 @@ Le `.deb` arm64 de la release est la seule source : l'image Raspberry Pi l'insta
 > clic : le serveur ne contrôle jamais les versions en tâche de fond. Le workflow qui construit l'image est écrit mais
 > **jamais exécuté** : il demande qu'un mainteneur fixe la version de pi-gen (ci-dessous).
 
+## Quelle méthode ?
+
+| Méthode                                                          | État                                                                                                                                                 |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Installation du `.deb` sur Raspberry Pi OS Lite** (ci-dessous) | Possible avec une version qui contient le mode serveur : pré-release `v3.1.0-dev.N`, ou stable à partir de `v3.1.0`. La `v3.0.0` ne le contient pas. |
+| **Image prête à flasher** (« Construire l'image »)               | Aucune image publiée à ce jour.                                                                                                                      |
+
+Une pré-release sert à essayer, pas à tenir une compétition officielle.
+La suite de commandes reprend, sans `unattended-upgrades`, l'étage pi-gen (`packaging/pi/pi-gen/stage-bpm/00-install/00-run.sh`) ;
+elle reste **à valider** sur un Raspberry Pi réel.
+
+## Matériel
+
+- Raspberry Pi 4 ou 5 (système 64 bits obligatoire : le paquet est `arm64`).
+- Carte microSD ou SSD USB, alimentation officielle.
+- Câble Ethernet vers le routeur de la salle (recommandé plutôt que le Wi-Fi).
+- Un ordinateur avec navigateur sur le même réseau. Écran et clavier sur le Pi : facultatifs avec SSH.
+
+## Installer pas à pas
+
+### 1. Préparer la carte
+
+Avec [Raspberry Pi Imager](https://www.raspberrypi.com/software/), écrire **Raspberry Pi OS Lite (64-bit)**.
+Dans les réglages de personnalisation : nom de machine (`bpm`), un compte avec mot de passe fort, fuseau horaire,
+SSH activé (et Wi-Fi si pas de câble).
+
+Démarrer le Pi, puis depuis un autre ordinateur :
+
+```bash
+ssh <ton-compte>@bpm.local
+```
+
+Sans réponse à `bpm.local`, lire l'adresse IP du Pi dans l'interface du routeur.
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+```
+
+```bash
+uname -m   # attendu : aarch64
+```
+
+### 2. Télécharger et installer le paquet
+
+Sur la [page des releases](https://github.com/BPM-Escrime/BPM-Escrime/releases), prendre le fichier
+`BPM-Escrime-<version>-linux-arm64.deb` (pas `amd64`, pas l'AppImage). Remplacer `<version>` ci-dessous :
+
+```bash
+V=<version>
+wget "https://github.com/BPM-Escrime/BPM-Escrime/releases/download/v$V/BPM-Escrime-$V-linux-arm64.deb"
+```
+
+```bash
+sha256sum "BPM-Escrime-$V-linux-arm64.deb"   # comparer à l'empreinte affichée sur la page de la release
+```
+
+```bash
+sudo apt install "./BPM-Escrime-$V-linux-arm64.deb"
+```
+
+Le paquet pose les unités systemd et les commandes, mais **ne crée ni le compte ni les dossiers et n'active rien**.
+
+### 3. Créer le compte de service et les dossiers
+
+```bash
+sudo useradd --system --home-dir /var/lib/bpm-escrime --shell /usr/sbin/nologin bpm
+```
+
+```bash
+sudo install -d -o root -g root -m 755 /var/lib/bpm-escrime
+sudo install -d -o bpm -g bpm /var/lib/bpm-escrime/{.config,.cache,Documents,update}
+sudo install -d -o root -g root -m 700 /var/lib/bpm-escrime/{staging,rollback}
+```
+
+Copie du paquet installé, nécessaire à la mise à jour depuis la console (retour arrière) :
+
+```bash
+sudo install -o root -g root -m 600 "./BPM-Escrime-$V-linux-arm64.deb" /var/lib/bpm-escrime/rollback/current.deb
+```
+
+### 4. Activer les services
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now bpm-escrime-init.service bpm-escrime-server.service bpm-escrime-update.path
+```
+
+### 5. Obtenir le mot de passe `admin`
+
+Le mot de passe du premier démarrage s'affiche sur l'écran du Pi (`tty1`), pas dans la session SSH.
+En SSH, en générer un nouveau, affiché dans le terminal :
+
+```bash
+sudo bpm-escrime-server --reset-admin-password
+```
+
+Détails : « Mot de passe `admin` » ci-dessous.
+
+### 6. Vérifier et se connecter
+
+```bash
+systemctl status bpm-escrime-server
+```
+
+```bash
+journalctl -u bpm-escrime-server -n 50 --no-pager
+```
+
+Le journal doit contenir `[Headless] Prêt` et une ligne `{"url": "…"}` avec l'empreinte du certificat.
+Depuis le navigateur d'un ordinateur du même réseau, ouvrir `https://<adresse-IP-du-Pi>:8065` :
+
+1. le navigateur signale un certificat auto-signé : comparer son empreinte à celle du journal avant de l'accepter ;
+2. se connecter avec `admin` et le mot de passe lu à l'étape 5, puis en choisir un nouveau ;
+3. suivre l'assistant : réseau autorisé, rôle des nouveaux comptes, récapitulatif (`docs/MODE_SERVEUR.md`).
+
+## Réglages pour la salle
+
+- **Adresse fixe** : réserver l'adresse IP du Pi dans le routeur (bail DHCP fixe). Les tablettes et les signets
+  gardent ainsi la même adresse.
+- **Réseau** : le serveur n'écoute que les interfaces privées actives **à son démarrage**. Après un changement de
+  réseau : `sudo systemctl restart bpm-escrime-server`. Ne pas exposer le port sur Internet.
+- **Heure** : sans Internet (et sans pile d'horloge), le Pi peut être en retard. Vérifier avec `timedatectl`
+  avant la compétition.
+- **Chiffrement de la base** : la clé dépend d'un trousseau système, absent de Raspberry Pi OS Lite. La base peut
+  alors rester **en clair** sur la carte (le journal le signale) : protéger physiquement le Pi. **À valider**.
+- **Alimentation** : arrêter proprement avec `sudo poweroff` avant de débrancher.
+
+## Dépannage
+
+| Symptôme                                | Piste                                                                                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `apt` refuse le paquet (architecture)   | `uname -m` doit donner `aarch64` ; prendre le fichier `linux-arm64.deb`.                                                            |
+| Service en échec ou redémarre en boucle | `journalctl -u bpm-escrime-server -b --no-pager` ; vérifier le compte `bpm` et les dossiers (étape 3).                              |
+| `bpm-escrime-init` en échec             | `journalctl -u bpm-escrime-init -b` ; le serveur ne démarre pas tant qu'il échoue.                                                  |
+| Page inaccessible                       | Vérifier l'adresse (`hostname -I`), le `https://`, le port (suivant si 8065 est pris, voir le journal), puis redémarrer le service. |
+| Connexion coupée aussitôt               | L'ordinateur est hors du réseau autorisé (`docs/MODE_SERVEUR.md`, « Réseau et verrou »).                                            |
+| Réponse `429` à la connexion            | 5 échecs : attendre 15 minutes.                                                                                                     |
+
+## Mettre à jour à la main
+
+Pour l'**installation manuelle** seulement : une image se met à jour depuis la console. Il n'y a ici **aucun retour
+arrière automatique**.
+
+Sauvegarder d'abord (console → « Créer une sauvegarde maintenant »), télécharger le nouveau `.deb` comme à l'étape 2, puis :
+
+```bash
+sudo apt install "./BPM-Escrime-$V-linux-arm64.deb"
+```
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl restart bpm-escrime-server
+```
+
+Une fois `[Headless] Prêt` lu au journal (étape 6), conserver ce paquet pour le retour arrière de la console :
+
+```bash
+sudo install -o root -g root -m 600 "./BPM-Escrime-$V-linux-arm64.deb" /var/lib/bpm-escrime/rollback/current.deb
+```
+
+La mise à jour depuis la console (« Mise à jour et retour arrière ») ne propose que des versions stables.
+
 ## Contenu de l'image
 
 - Raspberry Pi OS Lite arm64, sans bureau, sans compte avec mot de passe figé, sans clé SSH. SSH est désactivé :
