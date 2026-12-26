@@ -1,6 +1,6 @@
 # ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » »)
 - **Date** : 2026-12-26
 - **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
 
