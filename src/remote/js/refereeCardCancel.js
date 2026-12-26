@@ -1,8 +1,8 @@
 /**
  * BPM - Escrime - Arbitre : correction d'un carton mis par erreur (docs/adr/0104 § 8)
  * Appui long sur un bouton de carton, confirmation, puis le serveur annule le dernier carton ; la
- * tablette ne le retire (avec ses points) qu’à la réponse. Réglage du poste (Sabre Laser), coupé
- * par défaut : carton à la charge du Directoire technique.
+ * tablette ne le retire (avec ses points) qu’à la réponse. Réglage du poste (Sabre Laser), actif
+ * par défaut ; coupé, le carton reste à la charge du Directoire technique.
  * Script classique : window.BPRefereeCardCancel.install(RefereeApp.prototype). Servi en /js.
  * Licensed under GPL-3.0
  */
