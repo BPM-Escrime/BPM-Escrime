@@ -3106,6 +3106,17 @@
 <li>On ajoute au document des champs facultatifs, <code>schemaVersion</code> inchangé : <code>stage</code> (largeur,
   profondeur, côté public), <code>start</code> et <code>weapons</code> par combattant, <code>durationMs</code> par action,
   <code>position</code> par mouvement, et la copie <code>gestures</code>. Une valeur écrite l'emporte sur la valeur déduite.</li>
+<li><em>(Amendé le 2026-12-26 : contenu des champs. Validés par le mainteneur en session (« Je
+  valide ») : centimètres, origine au centre, degrés, champs ci-dessous, listes, durée entière.
+  Précisés à l'écriture du lot et signalés au mainteneur : sens des axes, zéro et sens de l'angle,
+  bornes.)</em>
+  Distances en centimètres entiers, origine au centre de la scène, x vers la droite et y vers le
+  fond vus du devant ; angle en degrés entiers de 0 à 359, 0 vers +x, sens direct vu de dessus.
+  <code>stage</code> = <code>widthCm</code>, <code>depthCm</code>, <code>audience</code> (<code>front</code> devant, <code>back</code> fond, <code>left</code>, <code>right</code>) ;
+  <code>start</code> et <code>position</code> = <code>xCm</code>, <code>yCm</code>, <code>facingDeg</code> ; <code>weapons</code> = <code>right</code> et <code>left</code>, chacune parmi
+  <code>none</code>, <code>saber</code>, <code>staffSaber</code> (sabre double), <code>sword</code>, <code>dagger</code>, <code>staff</code>, <code>other</code> ;
+  <code>durationMs</code> = entier positif ou nul. Bornes : tailles de 1 à 10 000 cm, coordonnées de −10 000
+  à 10 000 cm, durée d'une heure au plus. La copie <code>gestures</code> est définie avec le lot 6.</li>
 <li>Dans le <code>.chore</code>, ces champs vont dans des balises <code>Bpm…</code> (ADR-0027 § 5).</li>
 <li>Aucune migration (documents JSON), aucune opération <strong>nouvelle</strong> du contrat, aucun événement du
   journal.</li>
