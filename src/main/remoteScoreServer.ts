@@ -91,7 +91,7 @@ import { JuryAccess } from './remote/juryAccess';
 import { registerPoolRoutes } from './remote/routes/poolRoutes';
 import { registerMatchRoutes } from './remote/routes/matchRoutes';
 import {
-  laserCardCorrectionEnabled,
+  cardCorrectionEnabled,
   registerApiRoutes,
   type ApiRouteContext,
   API_ROUTE_CONTEXT_KEYS,
@@ -299,9 +299,9 @@ export class RemoteScoreServer {
   private sessionMultiAccess = false; // ADR-0101
   private sessionShowPhotos: boolean = false; // Afficher les photos des combattants avant le combat
   private sessionCardAnnounce: boolean = false; // Annoncer les cartons avec raison sur les affichages
-  /** Correction d’un carton par l’arbitre : Sabre Laser et réglage du poste (ADR-0104 § 8) */
+  /** Correction d’un carton par l’arbitre : réglage du poste (ADR-0104 § 8) */
   private get sessionCardCorrection(): boolean {
-    return this.sessionWeapon === 'L' && laserCardCorrectionEnabled({ db: this.db });
+    return cardCorrectionEnabled({ db: this.db });
   }
   private sessionRefereeFeatureEnabled: boolean = false; // Fonctionnalité gestion arbitres activée
   // Système de score de la formule personnalisée (arme CUSTOM) : tablettes poules / tableau (#1125)

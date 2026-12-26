@@ -1,8 +1,8 @@
 /**
  * BPM - Escrime - Paramètres → Sabre Laser
- * Réglages du poste `laserCounterAttack` (bouton « CA » par tireur), `laserSalve` (bouton Salve),
- * lus par la tablette arbitre à son chargement (/api/session), et `laserCardCorrection`
- * (correction d'un carton, docs/adr/0104 § 8), vérifié par le serveur distant.
+ * Réglages du poste `laserCounterAttack` (bouton « CA » par tireur) et `laserSalve` (bouton Salve),
+ * lus par la tablette arbitre à son chargement (/api/session). `StationToggle` sert aussi à la
+ * correction d'un carton (Paramètres → Arbitrage).
  * Licensed under GPL-3.0
  */
 
@@ -12,7 +12,7 @@ import { useToast } from './Toast';
 import { stationAvailable, useStationApi } from '../api/stationApi';
 import { HINT, BOLD, TOGGLE_LABEL } from './settingsModal.styles';
 
-type LaserKey = 'laserCounterAttack' | 'laserSalve' | 'laserCardCorrection';
+type LaserKey = 'laserCounterAttack' | 'laserSalve' | 'cardCorrection';
 
 interface LaserToggleProps {
   settingKey: LaserKey;
@@ -23,7 +23,7 @@ interface LaserToggleProps {
   enableKey: string;
 }
 
-const LaserToggle: React.FC<LaserToggleProps> = ({
+export const StationToggle: React.FC<LaserToggleProps> = ({
   settingKey,
   defaultOn,
   titleKey,
@@ -88,12 +88,11 @@ const LaserToggle: React.FC<LaserToggleProps> = ({
 const ITEMS = {
   laser_counter_attack: { settingKey: 'laserCounterAttack', defaultOn: false },
   laser_salve: { settingKey: 'laserSalve', defaultOn: true },
-  laser_card_correction: { settingKey: 'laserCardCorrection', defaultOn: true },
 } as const;
 
-/** Section « Sabre Laser » : un réglage par item (contre-attaque, salve, correction d'un carton) */
+/** Section « Sabre Laser » : un réglage par item (contre-attaque, salve) */
 export const LaserSettingsSection: React.FC<{ item: keyof typeof ITEMS }> = ({ item }) => (
-  <LaserToggle
+  <StationToggle
     key={item}
     {...ITEMS[item]}
     titleKey={`settings.${item}_title`}

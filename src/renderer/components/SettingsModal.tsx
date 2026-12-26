@@ -20,6 +20,7 @@ import { SalveAnimationSettingsSection } from './SalveAnimationSettingsSection';
 import { ClubBirthdayCakeSettingsSection } from './ClubBirthdayCakeSettingsSection';
 import { DayAlertSettingsSection } from './DayAlertSettingsSection';
 import { LaserSettingsSection } from './LaserSettingsSection';
+import { CardCorrectionSettingsSection } from './CardCorrectionSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
@@ -616,11 +617,12 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <SalveAnimationSettingsSection />;
       case 'birthday_cake':
         return <ClubBirthdayCakeSettingsSection />;
+      case 'card_correction':
+        return <CardCorrectionSettingsSection />;
       case 'day_alert':
         return <DayAlertSettingsSection />;
       case 'laser_counter_attack':
       case 'laser_salve':
-      case 'laser_card_correction':
         return <LaserSettingsSection item={id} />;
       case 'station_server':
         return <StationServerSettings />;
