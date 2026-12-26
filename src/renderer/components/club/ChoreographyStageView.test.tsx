@@ -62,6 +62,20 @@ describe('ChoreographyStageView', () => {
     expect(container.querySelector('g[opacity="0.4"]')).toBeTruthy();
   });
 
+  it('la trace suit le déplacement du combattant', () => {
+    const walking = {
+      ...doc,
+      sequences: [setMove(doc.sequences[0], 0, { ...emptyMove(1), footwork: 'Grande avancée' })],
+    };
+    const { container } = render(<ChoreographyStageView doc={walking} />);
+    const trail = container.querySelector('polyline[stroke-dasharray]')!;
+    const xs = trail
+      .getAttribute('points')!
+      .split(' ')
+      .map(p => Number(p.split(',')[0]));
+    expect(xs).toEqual([-150, -112.5, -75, -37.5, 0]);
+  });
+
   it('signale un geste ramené à la portée', () => {
     const [pose] = vi.mocked(sceneAt)(doc, 0);
     vi.mocked(sceneAt).mockReturnValue([{ ...pose, limited: true }]);

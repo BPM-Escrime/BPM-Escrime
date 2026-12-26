@@ -117,6 +117,15 @@ describe('sceneAt', () => {
     expect(sceneAt(doc, 500)[0].origin).toBe('deduced');
   });
 
+  it('interpole entre les temps d’un geste', () => {
+    const doc = duel([walk('Grande avancée')]);
+    for (const [ms, x] of [
+      [250, -112.5],
+      [750, -37.5],
+    ])
+      expect(sceneAt(doc, ms)[0].at.xCm).toBeCloseTo(x);
+  });
+
   it('la place écrite l’emporte sur la place déduite', () => {
     const position = { xCm: 0, yCm: 100, facingDeg: 90 };
     const [pose] = sceneAt(duel([walk('Fente', { position })]), 1000);
