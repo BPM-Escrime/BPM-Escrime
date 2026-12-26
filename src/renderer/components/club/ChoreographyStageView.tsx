@@ -1,0 +1,164 @@
+/**
+ * BPM - Escrime - Vue de dessus animée d'une chorégraphie (docs/adr/0123, lot 2). Dessine les points
+ * calculés par `sceneAt` : aucune règle ici.
+ * Licensed under GPL-3.0
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { Pause, Play } from 'lucide-react';
+import type { Choreography } from '../../../shared/domain/choreography';
+import {
+  DEFAULT_STAGE,
+  sceneAt,
+  sceneDuration,
+  timeline,
+  type FighterPose,
+  type Vec3,
+} from '../../../shared/domain/choreography/scene';
+import { useTranslation } from '../../hooks/useTranslation';
+import { Button } from '../common/Button';
+
+const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#eab308', '#a855f7', '#14b8a6'];
+
+/** y de la scène (vers le fond) → y de l'écran (vers le bas) */
+const screen = (p: Vec3): string => `${p.x},${-p.y}`;
+
+const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color }) => {
+  const s = pose.skeleton;
+  const line = (points: Vec3[], width: number, stroke = color) => (
+    <polyline
+      points={points.map(screen).join(' ')}
+      fill="none"
+      stroke={stroke}
+      strokeWidth={width}
+      strokeLinecap="round"
+    />
+  );
+  return (
+    <g opacity={pose.unknownLabel || pose.origin === 'unknown' ? 0.4 : 1}>
+      <circle cx={s.rightFoot.x} cy={-s.rightFoot.y} r={7} fill={color} />
+      <circle cx={s.leftFoot.x} cy={-s.leftFoot.y} r={7} fill={color} />
+      {line([s.rightShoulder, s.leftShoulder], 12)}
+      {line([s.rightShoulder, s.rightElbow, s.rightHand], 7)}
+      {line([s.leftShoulder, s.leftElbow, s.leftHand], 7)}
+      {pose.blades.map(b => (
+        <React.Fragment key={b.hand}>{line([b.base, b.tip], 4, 'currentColor')}</React.Fragment>
+      ))}
+      <circle cx={s.head.x} cy={-s.head.y} r={13} fill={color} />
+      <text x={s.head.x} y={-s.head.y + 6} textAnchor="middle" fontSize={17} fill="#fff">
+        {pose.fighterId}
+      </text>
+    </g>
+  );
+};
+
+export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) => {
+  const { t } = useTranslation();
+  const [ms, setMs] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const duration = sceneDuration(doc);
+  const time = Math.min(ms, duration);
+  const stage = doc.stage ?? DEFAULT_STAGE;
+
+  useEffect(() => {
+    if (!playing) return;
+    let previous = Date.now();
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const elapsed = now - previous;
+      previous = now;
+      setMs(v => Math.min(v + elapsed, duration));
+    }, 40);
+    return () => clearInterval(timer);
+  }, [playing, duration]);
+
+  useEffect(() => {
+    if (playing && time >= duration) setPlaying(false);
+  }, [playing, time, duration]);
+
+  const trails = useMemo(() => {
+    const instants = timeline(doc).flatMap(s =>
+      [0, 0.25, 0.5, 0.75, 1].map(f => s.startMs + f * s.durationMs)
+    );
+    const samples = instants.map(i => sceneAt(doc, i));
+    return doc.fighters.map((_, i) => samples.map(p => screen(p[i].skeleton.pelvis)).join(' '));
+  }, [doc]);
+
+  if (doc.fighters.length === 0) return null;
+  const poses = sceneAt(doc, time);
+  const w = stage.widthCm;
+  const d = stage.depthCm;
+  const edges = {
+    front: [-w / 2, d / 2, w / 2, d / 2],
+    back: [-w / 2, -d / 2, w / 2, -d / 2],
+    left: [-w / 2, -d / 2, -w / 2, d / 2],
+    right: [w / 2, -d / 2, w / 2, d / 2],
+  };
+  const [x1, y1, x2, y2] = edges[stage.audience];
+
+  return (
+    <section className="club-card">
+      <h3 className="club-card-title">{t('choreo.stage_title')}</h3>
+      <svg
+        viewBox={`${-w / 2 - 20} ${-d / 2 - 20} ${w + 40} ${d + 40}`}
+        className="choreo-stage"
+        role="img"
+        aria-label={t('choreo.stage_title')}
+      >
+        <rect x={-w / 2} y={-d / 2} width={w} height={d} fill="none" stroke="currentColor" />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={10}>
+          <title>{t('choreo.stage_audience')}</title>
+        </line>
+        {trails.map((points, i) => (
+          <polyline
+            key={doc.fighters[i].id}
+            points={points}
+            fill="none"
+            stroke={COLORS[i % COLORS.length]}
+            strokeWidth={3}
+            strokeDasharray="10 8"
+            opacity={0.5}
+          />
+        ))}
+        {poses.map((pose, i) => (
+          <Figure key={pose.fighterId} pose={pose} color={COLORS[i % COLORS.length]} />
+        ))}
+      </svg>
+      <div className="club-row">
+        <Button
+          icon={playing ? <Pause size={15} /> : <Play size={15} />}
+          aria-label={t(playing ? 'choreo.stage_pause' : 'choreo.stage_play')}
+          disabled={duration === 0}
+          onClick={() => {
+            if (time >= duration) setMs(0);
+            setPlaying(!playing);
+          }}
+        />
+        <input
+          type="range"
+          className="choreo-stage-time"
+          aria-label={t('choreo.stage_time')}
+          min={0}
+          max={duration}
+          step={50}
+          value={time}
+          onChange={e => {
+            setPlaying(false);
+            setMs(Number(e.target.value));
+          }}
+        />
+        <span className="club-muted">
+          {(time / 1000).toFixed(1)} / {(duration / 1000).toFixed(1)} s
+        </span>
+      </div>
+      <ul className="club-muted">
+        {poses.map(pose => (
+          <li key={pose.fighterId}>
+            {pose.fighterId} : {t(`choreo.origin_${pose.origin}`)}
+            {pose.unknownLabel ? ` (${pose.unknownLabel})` : ''}
+            {pose.limited ? ` — ${t('choreo.stage_limited')}` : ''}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};

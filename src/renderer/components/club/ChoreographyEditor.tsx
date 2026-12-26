@@ -36,6 +36,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
+import { ChoreographyStageView } from './ChoreographyStageView';
 
 const icon = (Icon: typeof Plus) => <Icon size={15} aria-hidden="true" />;
 
@@ -327,6 +328,8 @@ export const ChoreographyEditor: React.FC<{
           );
         })}
       </section>
+
+      <ChoreographyStageView doc={doc} />
 
       {doc.sequences.map((sequence, index) => (
         <section key={index} className="club-card">

@@ -6031,6 +6031,15 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "stage_limited": "geste ramené à la portée",
+    "stage_title": "Vue de dessus",
+    "stage_audience": "Côté public",
+    "stage_play": "Lire",
+    "stage_pause": "Pause",
+    "stage_time": "Instant",
+    "origin_written": "place écrite",
+    "origin_deduced": "place déduite",
+    "origin_unknown": "déplacement inconnu",
     "warn_duration_short": "Durée déclarée sous le minimum ({{limitSeconds}} s).",
     "warn_duration_long": "Durée déclarée au-dessus du maximum ({{limitSeconds}} s).",
     "warn_opposition_low": "Temps d’opposition inférieur à {{percent}} % de la durée.",

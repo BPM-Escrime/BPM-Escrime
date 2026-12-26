@@ -6031,6 +6031,15 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "stage_limited": "gesture limited to reach",
+    "stage_title": "Top view",
+    "stage_audience": "Audience side",
+    "stage_play": "Play",
+    "stage_pause": "Pause",
+    "stage_time": "Time",
+    "origin_written": "written position",
+    "origin_deduced": "deduced position",
+    "origin_unknown": "unknown footwork",
     "warn_duration_short": "Declared duration below the minimum ({{limitSeconds}} s).",
     "warn_duration_long": "Declared duration above the maximum ({{limitSeconds}} s).",
     "warn_opposition_low": "Opposition time below {{percent}}% of the duration.",
