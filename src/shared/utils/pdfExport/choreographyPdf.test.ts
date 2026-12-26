@@ -9,6 +9,7 @@ import {
   emptyMove,
   setMove,
 } from '../../domain/choreography';
+import { sceneAt } from '../../domain/choreography/scene';
 import { exportChoreographyToPDF, generateChoreographyHTML } from './choreographyPdf';
 
 import { setPdfTranslator } from './core';
@@ -94,6 +95,39 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     expect(rows[1].slice(6)).toEqual(['←', 'Tranché', '<i>Tête</i>', '', '']);
     expect(page.querySelectorAll('.ffe-thumb svg')).toHaveLength(2);
     expect(page.querySelector('.ffe-sheet i')).toBeNull();
+  });
+
+  it('vignette : têtes vues de dessus, aux points de la scène au milieu de l’action', () => {
+    let doc = addFighter(addFighter(emptyChoreography('t', 'artistic')));
+    doc = addSequence(doc, 'phrase');
+    const phrase = setMove(addAction(doc.sequences[0]), 0, {
+      ...emptyMove(1),
+      footwork: 'Passe avant',
+    });
+    doc = { ...doc, sequences: [phrase] };
+    const svg = parse(generateChoreographyHTML(doc)).querySelector('.ffe-thumb svg')!;
+    const heads = [...svg.querySelectorAll('circle')].map(c => [
+      Number(c.getAttribute('cx')),
+      Number(c.getAttribute('cy')),
+    ]);
+    const expected = sceneAt(doc, 500).map(p => [p.skeleton.head.x, -p.skeleton.head.y]);
+    expect(heads).toEqual(expected);
+    expect(heads[0][0]).toBeCloseTo(-120);
+  });
+
+  it('à trois : la cible est nommée, le commentaire reste, pas de flèche', () => {
+    let doc = addFighter(addFighter(addFighter(emptyChoreography('t', 'artistic'))));
+    doc = addSequence(doc, 'phrase');
+    const phrase = setMove(addAction(doc.sequences[0]), 0, {
+      ...emptyMove(1),
+      rightHand: { technique: 'Tranché', zone: 'Tête', target: 3 },
+      comment: 'au ralenti',
+    });
+    const page = parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+    const row = page.querySelector('.ffe-sheet tbody tr')!.textContent!;
+    expect(row).toContain('Tête → Combattant 3');
+    expect(row).toContain('au ralenti');
+    expect(page.querySelector('.ffe-arrow')).toBeNull();
   });
 
   it('fiche technique en page de garde, champs absents vides', () => {

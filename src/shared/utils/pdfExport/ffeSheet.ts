@@ -145,11 +145,18 @@ export function ffeSequenceTable(
         offensive: offence.length > 0,
         html: [
           text(offence, h => h.technique),
-          text(hands, h => h.zone),
+          // À plus de deux, qui est visé n'est pas évident
+          text(hands, h => {
+            const target = duel ? undefined : doc.fighters.find(f => f.id === h.target);
+            return [h.zone, target && `→ ${name(target)}`].filter(Boolean).join(' ');
+          }),
           text(defence, h => h.technique),
           m.footwork,
         ]
-          .map(v => `<td>${esc(v)}</td>`)
+          .map((v, i) => {
+            const note = i === 3 && m.comment ? `<div><i>${esc(m.comment)}</i></div>` : '';
+            return `<td>${esc(v)}${note}</td>`;
+          })
           .join(''),
       };
     });
