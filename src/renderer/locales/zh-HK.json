@@ -6033,6 +6033,15 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "stage_limited": "動作已限制於可及範圍",
+    "stage_title": "俯視圖",
+    "stage_audience": "觀眾方向",
+    "stage_play": "播放",
+    "stage_pause": "暫停",
+    "stage_time": "時刻",
+    "origin_written": "已記錄位置",
+    "origin_deduced": "推算位置",
+    "origin_unknown": "未知步法",
     "warn_duration_short": "申報時長低於下限（{{limitSeconds}} 秒）。",
     "warn_duration_long": "申報時長超過上限（{{limitSeconds}} 秒）。",
     "warn_opposition_low": "對打時間少於總時長的 {{percent}}%。",

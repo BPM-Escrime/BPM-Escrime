@@ -6033,6 +6033,15 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "stage_limited": "gest limitat a l’abast",
+    "stage_title": "Vista superior",
+    "stage_audience": "Costat del públic",
+    "stage_play": "Reprodueix",
+    "stage_pause": "Pausa",
+    "stage_time": "Instant",
+    "origin_written": "posició escrita",
+    "origin_deduced": "posició deduïda",
+    "origin_unknown": "desplaçament desconegut",
     "warn_duration_short": "Durada declarada per sota del mínim ({{limitSeconds}} s).",
     "warn_duration_long": "Durada declarada per sobre del màxim ({{limitSeconds}} s).",
     "warn_opposition_low": "Temps d’oposició inferior al {{percent}} % de la durada.",

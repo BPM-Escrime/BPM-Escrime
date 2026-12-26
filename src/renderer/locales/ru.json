@@ -6033,6 +6033,15 @@
     "failed": "Отмена отклонена: {{message}}"
   },
   "choreo": {
+    "stage_limited": "движение ограничено досягаемостью",
+    "stage_title": "Вид сверху",
+    "stage_audience": "Сторона зрителей",
+    "stage_play": "Воспроизвести",
+    "stage_pause": "Пауза",
+    "stage_time": "Момент",
+    "origin_written": "записанная позиция",
+    "origin_deduced": "выведенная позиция",
+    "origin_unknown": "неизвестное перемещение",
     "warn_duration_short": "Заявленная длительность меньше минимума ({{limitSeconds}} с).",
     "warn_duration_long": "Заявленная длительность больше максимума ({{limitSeconds}} с).",
     "warn_opposition_low": "Время боя меньше {{percent}} % длительности.",

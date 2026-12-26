@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 199 | 2432 |
+| `src/shared/domain/` | 199 | 2438 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1137** | **9984** |
+| **Total** | **1137** | **9990** |
 
-Unitaires : 1106 fichiers, 9911 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1106 fichiers, 9917 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -15408,8 +15408,15 @@ Unitaires : 1106 fichiers, 9911 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 16 tests</summary>
 
+- **champs de scène (docs/adr/0123)**
+  - aller-retour .chore, balises Bpm
+  - valeur hors bornes ou inconnue : champ absent à la lecture, refusé à l’écriture
+- **bornes et listes des champs de scène (docs/adr/0123)**
+  - accepte les bornes, les quatre côtés et les sept armes
+  - refuse hors bornes et les nombres non entiers
+  - l’éditeur viickel ignore les nouvelles balises
 - **writeChoreFile**
   - sans champ BPM : éléments du profil d’écriture, dans l’ordre
   - catégorie dérivée, durée vide par défaut, balise vide, échappement
@@ -15449,13 +15456,15 @@ Unitaires : 1106 fichiers, 9911 tests. E2E : 31 fichiers, 73 tests (comptage sta
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/edit.test.ts</code> — 4 tests</summary>
+<summary><code>src/shared/domain/choreography/edit.test.ts</code> — 5 tests</summary>
 
 - **édition**
   - combattants numérotés, le premier capitaine
   - retirer un combattant retire ses mouvements et les cibles
   - mouvement non saisi : vide ; saisie remplacée, pas doublée
   - déplacement dans une liste, bornes comprises
+- **durée d’une action (docs/adr/0123)**
+  - conservée quand on modifie un mouvement ou retire un combattant
 
 </details>
 

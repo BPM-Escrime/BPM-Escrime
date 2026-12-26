@@ -1,0 +1,251 @@
+/**
+ * BPM - Escrime - Scène d'une chorégraphie à un instant (docs/adr/0123) : `(document, instant) →
+ * squelettes et lames` en points 3D. Pur : ni interface, ni horloge.
+ * Une valeur écrite dans le document l'emporte sur la valeur déduite ; chaque pose dit son origine.
+ * Licensed under GPL-3.0
+ */
+import type {
+  Choreography,
+  ChoreographyMove,
+  ChoreographyPosition,
+  ChoreographyStage,
+  WeaponKind,
+} from '../choreography.types';
+import { footworkAt, footworkGesture, GUARD_STRIDE, type FootworkKey } from './footwork';
+import { fromBody, lerp, lerpAngle, reachableStride, solveJoint, vec, type Vec3 } from './geometry';
+
+export const DEFAULT_ACTION_MS = 1000;
+export const DEFAULT_STAGE: ChoreographyStage = { widthCm: 800, depthCm: 600, audience: 'front' };
+
+export interface TimelineStep {
+  sequence: number;
+  action: number;
+  startMs: number;
+  durationMs: number;
+}
+
+export type PoseOrigin = 'written' | 'deduced' | 'unknown';
+
+export interface Skeleton {
+  head: Vec3;
+  neck: Vec3;
+  pelvis: Vec3;
+  rightShoulder: Vec3;
+  leftShoulder: Vec3;
+  rightElbow: Vec3;
+  leftElbow: Vec3;
+  rightHand: Vec3;
+  leftHand: Vec3;
+  rightHip: Vec3;
+  leftHip: Vec3;
+  rightKnee: Vec3;
+  leftKnee: Vec3;
+  rightFoot: Vec3;
+  leftFoot: Vec3;
+}
+
+export interface Blade {
+  hand: 'right' | 'left';
+  kind: WeaponKind;
+  base: Vec3;
+  tip: Vec3;
+}
+
+export interface FighterPose {
+  fighterId: number;
+  origin: PoseOrigin;
+  /** Déplacement sans geste connu, à afficher avec le mannequin translucide */
+  unknownLabel?: string;
+  /** Un temps du geste dépassait la portée des jambes : ramené à la limite */
+  limited?: boolean;
+  at: ChoreographyPosition;
+  skeleton: Skeleton;
+  blades: Blade[];
+}
+
+/** Actions à la suite, avec les pauses ; un `startMs` de phrase ne peut que retarder */
+export function timeline(doc: Choreography): TimelineStep[] {
+  const steps: TimelineStep[] = [];
+  let cursor = 0;
+  doc.sequences.forEach((s, sequence) => {
+    cursor = Math.max(cursor, s.startMs ?? 0);
+    s.actions.forEach((a, action) => {
+      const durationMs = a.durationMs ?? DEFAULT_ACTION_MS;
+      steps.push({ sequence, action, startMs: cursor, durationMs });
+      cursor += durationMs;
+    });
+    cursor += s.pauseMs ?? 0;
+  });
+  return steps;
+}
+
+export function sceneDuration(doc: Choreography): number {
+  const steps = timeline(doc);
+  const last = steps[steps.length - 1];
+  return last ? last.startMs + last.durationMs : 0;
+}
+
+/** Départ écrit, sinon combattants répartis en cercle, tournés vers le centre */
+export function startPosition(doc: Choreography, index: number): ChoreographyPosition {
+  const written = doc.fighters[index]?.start;
+  if (written) return written;
+  const n = doc.fighters.length;
+  if (n < 2) return { xCm: 0, yCm: 0, facingDeg: 0 };
+  const angle = 180 + (360 * index) / n;
+  const radius = n === 2 ? 150 : 200;
+  const a = (angle * Math.PI) / 180;
+  return {
+    xCm: Math.round(radius * Math.cos(a)) || 0,
+    yCm: Math.round(radius * Math.sin(a)) || 0,
+    facingDeg: Math.round(angle + 180) % 360,
+  };
+}
+
+interface Placement {
+  at: ChoreographyPosition;
+  lift: number;
+  stride: number;
+}
+
+/** Placement d'un combattant à la fraction `t` d'un mouvement parti de `from` */
+function place(
+  from: ChoreographyPosition,
+  move: ChoreographyMove | undefined,
+  t: number
+): Placement {
+  const gesture = move && footworkGesture(move.footwork);
+  const k: FootworkKey = gesture
+    ? footworkAt(gesture, t)
+    : { at: t, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
+  const p = fromBody(from.xCm, from.yCm, from.facingDeg, k.ahead, k.left, 0);
+  const at = { xCm: p.x, yCm: p.y, facingDeg: (((from.facingDeg + k.turn) % 360) + 360) % 360 };
+  const to = move?.position;
+  if (!to) return { at, lift: k.lift, stride: k.stride };
+  // Place écrite : le geste garde sa forme et finit exactement là
+  const end = place(from, { ...move, position: undefined }, 1).at;
+  return {
+    at: {
+      xCm: at.xCm + (to.xCm - end.xCm) * t,
+      yCm: at.yCm + (to.yCm - end.yCm) * t,
+      facingDeg: lerpAngle(at.facingDeg, at.facingDeg + (to.facingDeg - end.facingDeg), t),
+    },
+    lift: k.lift,
+    stride: k.stride,
+  };
+}
+
+const PELVIS_UP = 85;
+export const SEGMENT_LEG_CM = 46;
+const BLADE_CM: Readonly<Record<WeaponKind, number>> = {
+  none: 0,
+  saber: 100,
+  staffSaber: 90,
+  sword: 100,
+  dagger: 35,
+  staff: 90,
+  other: 80,
+};
+
+const PELVIS_MIN = 20;
+
+/** Bassin et écart des pieds tenus dans la portée des jambes ; `limited` : un des deux a été ramené */
+export function legReach(
+  lift: number,
+  wanted: number
+): { height: number; stride: number; limited: boolean } {
+  const asked = PELVIS_UP + Math.min(0, lift);
+  const height = Math.max(PELVIS_MIN, asked);
+  const stride = reachableStride(wanted, height, 2 * SEGMENT_LEG_CM);
+  return { height, stride, limited: height > asked || stride < wanted - 0.5 };
+}
+
+/** Mannequin en garde, main droite devant */
+function body({ at, lift, stride: wanted }: Placement): Skeleton & { limited: boolean } {
+  const point = (ahead: number, left: number, up: number): Vec3 =>
+    fromBody(at.xCm, at.yCm, at.facingDeg, ahead, left, up);
+  const ahead = point(1, 0, 0);
+  const origin = point(0, 0, 0);
+  const forward = vec(ahead.x - origin.x, ahead.y - origin.y, 0);
+  const down = vec(0, 0, -1);
+  const { height, stride, limited } = legReach(lift, wanted);
+  const air = Math.max(0, lift);
+  const pelvis = point(0, 0, height + air);
+  const rightHip = point(0, -12, height + air);
+  const leftHip = point(0, 12, height + air);
+  const rightShoulder = point(0, -20, height + air + 52);
+  const leftShoulder = point(0, 20, height + air + 52);
+  const rightHand = point(38, -20, height + air + 25);
+  const leftHand = point(-5, 30, height + air + 10);
+  const rightFoot = point(stride / 2, -12, air);
+  const leftFoot = point(-stride / 2, 12, air);
+  return {
+    head: point(0, 0, height + air + 74),
+    neck: point(0, 0, height + air + 55),
+    pelvis,
+    rightShoulder,
+    leftShoulder,
+    rightElbow: solveJoint(rightShoulder, rightHand, 30, 28, down),
+    leftElbow: solveJoint(leftShoulder, leftHand, 30, 28, down),
+    rightHand,
+    leftHand,
+    rightHip,
+    leftHip,
+    rightKnee: solveJoint(rightHip, rightFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
+    leftKnee: solveJoint(leftHip, leftFoot, SEGMENT_LEG_CM, SEGMENT_LEG_CM, forward),
+    rightFoot,
+    leftFoot,
+    limited,
+  };
+}
+
+/** Lames en garde, pointe devant et haute ; armes écrites, sinon une lame en main droite */
+function blades(doc: Choreography, index: number, at: ChoreographyPosition, s: Skeleton): Blade[] {
+  const weapons = doc.fighters[index].weapons ?? {
+    right: doc.discipline === 'artistic' ? ('sword' as const) : ('saber' as const),
+    left: 'none' as const,
+  };
+  return (['right', 'left'] as const).flatMap(hand => {
+    const kind = weapons[hand];
+    if (kind === 'none') return [];
+    const base = hand === 'right' ? s.rightHand : s.leftHand;
+    const l = BLADE_CM[kind];
+    const d = fromBody(0, 0, at.facingDeg, l * 0.8, 0, 0);
+    return [{ hand, kind, base, tip: vec(base.x + d.x, base.y + d.y, base.z + l * 0.6) }];
+  });
+}
+
+/** Scène à l'instant `ms` (borné à la durée) */
+export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
+  const steps = timeline(doc);
+  return doc.fighters.map((fighter, index) => {
+    let from = startPosition(doc, index);
+    let placement: Placement = { at: from, lift: 0, stride: GUARD_STRIDE };
+    let origin: PoseOrigin = fighter.start ? 'written' : 'deduced';
+    let unknownLabel: string | undefined;
+    for (const step of steps) {
+      if (ms < step.startMs) break;
+      const move = doc.sequences[step.sequence].actions[step.action].moves.find(
+        m => m.fighterId === fighter.id
+      );
+      const t = step.durationMs === 0 ? 1 : lerp(0, 1, (ms - step.startMs) / step.durationMs);
+      placement = place(from, move, Math.min(1, t));
+      const unknown = !!move?.footwork.trim() && !footworkGesture(move.footwork);
+      unknownLabel = unknown ? move?.footwork.trim() : undefined;
+      // Sans mouvement ni place écrite, le combattant n'a pas bougé : l'origine reste
+      if (move?.position) origin = 'written';
+      else if (unknown) origin = 'unknown';
+      else if (move?.footwork.trim()) origin = 'deduced';
+      from = place(from, move, 1).at;
+    }
+    const { limited, ...skeleton } = body(placement);
+    return {
+      fighterId: fighter.id,
+      origin,
+      ...(unknownLabel && { unknownLabel }),
+      ...(limited && { limited }),
+      at: placement.at,
+      skeleton,
+      blades: blades(doc, index, placement.at, skeleton),
+    };
+  });
+}

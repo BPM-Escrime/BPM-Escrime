@@ -6033,6 +6033,15 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "stage_limited": "Bewegung auf Reichweite begrenzt",
+    "stage_title": "Draufsicht",
+    "stage_audience": "Publikumsseite",
+    "stage_play": "Abspielen",
+    "stage_pause": "Pause",
+    "stage_time": "Zeitpunkt",
+    "origin_written": "notierte Position",
+    "origin_deduced": "abgeleitete Position",
+    "origin_unknown": "unbekannte Beinarbeit",
     "warn_duration_short": "Angegebene Dauer unter dem Minimum ({{limitSeconds}} s).",
     "warn_duration_long": "Angegebene Dauer über dem Maximum ({{limitSeconds}} s).",
     "warn_opposition_low": "Kampfzeit unter {{percent}} % der Dauer.",
