@@ -424,6 +424,15 @@ export function developerModeEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean 
   }
 }
 
+/** Correction d'un carton (réglage du poste `laserCardCorrection`) ; activée si illisible */
+export function laserCardCorrectionEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
+  try {
+    return ctx.db.settings.getSetting('laserCardCorrection') !== false;
+  } catch {
+    return true;
+  }
+}
+
 /** Salve Sabre Laser (réglage du poste `laserSalve`) ; activée si illisible */
 export function laserSalveEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
   try {

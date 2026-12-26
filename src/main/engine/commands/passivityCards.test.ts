@@ -241,8 +241,11 @@ d('givePassivityCard : relais FIE (docs/adr/0028, lot C4)', () => {
         code: 'permission_denied',
       });
     }
-    // Tablette : dernier carton P (ADR-0028 § 1, amendé)
-    await call('cancelTeamCard', cancel, { ...ctx, actor: { source: 'tablet' } });
+    // La tablette non plus (ADR-0028 § 1) ; le Directoire technique, oui
+    await reject('cancelTeamCard', cancel, { ...ctx, actor: { source: 'tablet' } }).toMatchObject({
+      code: 'permission_denied',
+    });
+    await call('cancelTeamCard', cancel);
     expect(db.teams.getPassivityCards(id)).toEqual([]);
     expect(divergences(comp.id)).toEqual([]);
 

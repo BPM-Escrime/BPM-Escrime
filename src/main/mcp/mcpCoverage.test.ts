@@ -283,7 +283,6 @@ const PENDING: OperationName[] = [
   'setKioskViews',
   'setOrgNote',
   'setRemoteCardAnnounce',
-  'setRemoteCardCorrection',
   'setRemoteLogo',
   'setRemoteMultiAccess',
   'setRemoteShowPhotos',

@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§ 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -22,7 +22,8 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
      2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)_ (sans motif connu :
      appareil, tablette, noir de fin de match ; ou carton P) ;
    - `cancelMatchCard`, à l'écran et par MCP ; à la tablette pour le dernier carton, si le
-     réglage l'autorise (§ 8) _(Amendé le 2026-12-25, remplace « écran et MCP seulement »)_ ; un noir s'annule par `reinstateFencer`
+     réglage l'autorise (Sabre Laser, § 8) _(Amendé le 2026-12-25, remplace « écran et MCP seulement » ;
+     le 2026-12-26, ajout « Sabre Laser »)_ ; un noir s'annule par `reinstateFencer`
      (ADR-0028 § 4).
      _(Amendé le 2026-12-22, ajout)_ `score { scoreA, scoreB }` : carton noir de fin de match (§ 4).
 2. **Journal** : `MatchCardGiven { matchId, fencerId, cardId, type, reason | null }` et
@@ -61,12 +62,16 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    `replaceSimulatedMatchEvents` et l'entraînement ne changent pas.
 
 8. **Correction par l'arbitre** _(amendé le 2026-12-25, ajout ; remplace « `cancelMatchCard`,
-   écran et MCP seulement » du § 1)_ : réglage de la saisie distante « L'arbitre peut corriger un
-   carton » (`cardCorrection`), **désactivé par défaut**. Activé, un appui long sur un bouton de
+   écran et MCP seulement » du § 1)_ : réglage du poste « L'arbitre peut corriger un carton »
+   (`laserCardCorrection`, Paramètres → Sabre Laser), **activé par défaut** _(amendé le 2026-12-26, remplace « désactivé par défaut »)_, pour les épreuves
+   de **Sabre Laser seulement** _(amendé le 2026-12-26, remplace « réglage de la saisie distante
+   […] (`cardCorrection`) », toutes armes)_. En épée, fleuret et sabre, la tablette n'annule
+   pas. Il n'y a pas de carton P en Sabre Laser (ADR-0028). Activé, un appui long sur un bouton de
    carton de la tablette, confirmé, annule le **dernier** carton du tireur par `cancelMatchCard`
-   (`source: 'tablet'`), match non terminé seulement. Carton P : les deux cartons P de la paire
-   sont annulés. La tablette retire les points que le carton avait donnés, après l'accord du
-   serveur. Restent au Directoire technique : match terminé, carton plus ancien. Le carton noir
+   (`source: 'tablet'`), match non terminé seulement. Un carton P ne s'annule pas à la tablette
+   _(amendé le 2026-12-26, remplace « Carton P : les deux cartons P de la paire sont annulés »)_. La tablette retire les points que le carton avait donnés, après l'accord du
+   serveur. Restent au Directoire technique : match terminé, carton plus ancien, carton P, autres armes
+   _(amendé le 2026-12-26, ajout « carton P, autres armes »)_. Le carton noir
    n'est pas concerné par ce geste : son annulation est inchangée (`reinstateFencer`,
    [ADR-0016](0016-retrait-reintegration-tireur.md), y compris depuis la liste des cartons noirs
    de la tablette en poule, sans le réglage). Appareil de piste maître : annulation refusée sur la tablette, comme le

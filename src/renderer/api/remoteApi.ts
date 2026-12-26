@@ -193,8 +193,6 @@ export function createRemoteApi(client: BpmClient) {
       settle(() => c('setRemoteShowPhotos', { competitionId, value })),
     updateCardAnnounce: (competitionId: string, value: boolean) =>
       settle(() => c('setRemoteCardAnnounce', { competitionId, value })),
-    updateCardCorrection: (competitionId: string, value: boolean) =>
-      settle(() => c('setRemoteCardCorrection', { competitionId, value })),
     updateMultiAccess: (competitionId: string, value: boolean) =>
       settle(() => c('setRemoteMultiAccess', { competitionId, value })),
     /**
