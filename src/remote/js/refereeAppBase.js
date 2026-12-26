@@ -285,8 +285,8 @@ class RefereeAppBase {
       { id: 'btn-plus-1-b', fencer: 'B', points: 1 },
       { id: 'btn-plus-3-b', fencer: 'B', points: 3 },
       { id: 'btn-plus-5-b', fencer: 'B', points: 5 },
-      { id: 'btn-ca-a', fencer: 'A', points: 1 },
-      { id: 'btn-ca-b', fencer: 'B', points: 1 },
+      { id: 'btn-ca-a', fencer: 'A', points: 1, counterAttack: true },
+      { id: 'btn-ca-b', fencer: 'B', points: 1, counterAttack: true },
     ];
 
     scoreButtonConfigs.forEach(config => {
@@ -310,7 +310,7 @@ class RefereeAppBase {
           // Appui court : ajouter le score
           clearTimeout(longPressTimer);
           longPressTimer = null;
-          this.addScore(config.fencer, this.slotPoints(config.points));
+          this.addScore(config.fencer, this.slotPoints(config.points), config);
         }
         btn.classList.remove('long-press-active');
       });
@@ -340,7 +340,7 @@ class RefereeAppBase {
           // Appui court : ajouter le score
           clearTimeout(longPressTimer);
           longPressTimer = null;
-          this.addScore(config.fencer, this.slotPoints(config.points));
+          this.addScore(config.fencer, this.slotPoints(config.points), config);
         }
         btn.classList.remove('long-press-active');
       });
@@ -838,19 +838,21 @@ class RefereeAppBase {
     });
   }
 
-  addScore(fencer, points) {
+  addScore(fencer, points, { counterAttack = false } = {}) {
     // Appareil de piste en maître et en ligne : la tablette ne fait que corriger (retrait), pas saisir (#1829)
     if (points > 0 && this.cyranoMasterLock) {
       this.showNotification(window.T('referee.cyrano_master_lock'));
       return false;
     }
+    const zone = this.zoneLetter(points);
     const check = BPRefereeScoring.validateAddScore({
       hasMatch: !!this.currentMatch,
       matchStatus: this.matchStatus,
       isSuddenDeath: this.isSuddenDeath,
       overtimeType: this.overtimeType,
       points,
-      zone: this.zoneLetter(points),
+      zone,
+      counterAttack,
       trainingCustomRules: this.trainingCustomRules,
     });
     if (!check.ok) {
@@ -858,7 +860,6 @@ class RefereeAppBase {
       return false;
     }
 
-    const zone = this.zoneLetter(points);
     // Salve ouverte : zone saisie, pas marquée (refereeSalve.js) ; vrai = touche prise
     if (points > 0 && window.BPRefereeSalve?.record(this, fencer, zone)) return true;
     this.pushHistory('score');
@@ -887,8 +888,7 @@ class RefereeAppBase {
     return true;
   }
 
-  // Appareil de piste en maître et en ligne : les cartons viennent de l'appareil ; la tablette ne
-  // fait que corriger par retrait (#1829). Vrai (et notification) si l'ajout est bloqué.
+  // Piste en maître et en ligne : cartons de l'appareil, tablette en retrait seul (#1829). Vrai : bloqué
   cyranoCardLocked() {
     if (!this.cyranoMasterLock) return false;
     this.showNotification(window.T('referee.cyrano_master_card_lock'));

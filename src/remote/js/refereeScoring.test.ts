@@ -70,6 +70,7 @@ describe('refereeScoring.js validateAddScore', () => {
     const sd = { ...okState, isSuddenDeath: true, overtimeType: 'challenger' };
     expect(S.validateAddScore(sd).notify).toBe('referee.sd_zone_c_notif');
     expect(S.validateAddScore({ ...sd, points: 5, zone: 'C' }).ok).toBe(true);
+    expect(S.validateAddScore({ ...sd, counterAttack: true }).ok).toBe(true);
     expect(S.validateAddScore({ ...sd, overtimeType: 'challenger_supplementary' }).notify).toBe(
       'referee.sd_zone_c_notif'
     );

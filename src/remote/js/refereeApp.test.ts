@@ -993,3 +993,34 @@ describe('inversion de cette tablette seule, demandée par le poste', () => {
     expect(emittedData.length).toBe(sent);
   });
 });
+
+describe('contre-attaque « CA » en mort subite (Sabre Laser)', () => {
+  it('appui court sur CA : +1 à 10-10, alors que le bouton +1 reste refusé', async () => {
+    const { dom } = await loadReferee();
+    const app = (
+      dom.window as unknown as {
+        refereeApp: Record<string, unknown> & { scoreA: number; scoreB: number };
+      }
+    ).refereeApp;
+    Object.assign(app, {
+      currentMatch: { id: 'm1' },
+      matchStatus: 'in_progress',
+      isLaserSabre: true,
+      isModernFencing: false,
+      isSuddenDeath: true,
+      overtimeType: 'challenger',
+      scoreA: 10,
+      scoreB: 10,
+    });
+    const tap = (id: string) => {
+      const button = dom.window.document.getElementById(id)!;
+      button.dispatchEvent(new dom.window.MouseEvent('mousedown'));
+      button.dispatchEvent(new dom.window.MouseEvent('mouseup'));
+    };
+    // Total : le côté A de l'écran peut être le tireur B (_effectiveFencer)
+    tap('btn-plus-1-a');
+    expect(app.scoreA + app.scoreB).toBe(20);
+    tap('btn-ca-a');
+    expect(app.scoreA + app.scoreB).toBe(21);
+  });
+});
