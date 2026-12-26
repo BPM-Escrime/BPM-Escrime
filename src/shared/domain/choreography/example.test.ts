@@ -4,8 +4,13 @@ import { exampleChoreography } from './example';
 import { defaultVocabulary } from './vocabulary';
 import { sceneAt, sceneDuration, sceneWarnings, timeline } from './scene';
 
-/** Hasard reproductible */
-const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+/** Hasard reproductible, réparti dès le premier tirage (mulberry32) */
+const seeded = (seed: number) => () => {
+  let t = (seed += 0x6d2b79f5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 
 describe('chorégraphie d’exemple', () => {
   it('même hasard, même exemple ; hasard différent, autre exemple', () => {
@@ -15,7 +20,7 @@ describe('chorégraphie d’exemple', () => {
 
   it('n’emploie que les termes FFE (ADR-0027 § 6)', () => {
     const ffe = defaultVocabulary('artistic');
-    for (let seed = 1; seed <= 40; seed++)
+    for (let seed = 1; seed <= 200; seed++)
       for (const sequence of exampleChoreography('x', seeded(seed)).sequences)
         for (const move of sequence.actions.flatMap(a => a.moves)) {
           if (move.footwork) expect(ffe.footwork).toContain(move.footwork);
@@ -25,7 +30,7 @@ describe('chorégraphie d’exemple', () => {
   });
 
   it('salut, deux phrases et un final, tous les termes joués et les distances tenues', () => {
-    for (let seed = 1; seed <= 40; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       const doc = exampleChoreography('x', seeded(seed));
       expect(doc.sequences.map(s => s.type)).toEqual(['salute', 'phrase', 'phrase', 'phrase']);
       expect(doc.fighters).toHaveLength(2);
@@ -41,7 +46,7 @@ describe('chorégraphie d’exemple', () => {
   });
 
   it('frappes à portée et aucune lame à travers un corps non visé', () => {
-    for (let seed = 1; seed <= 40; seed++) {
+    for (let seed = 1; seed <= 200; seed++) {
       const doc = exampleChoreography('x', seeded(seed));
       for (const step of timeline(doc)) {
         const poses = sceneAt(doc, step.startMs + step.durationMs / 2);

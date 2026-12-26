@@ -25,7 +25,8 @@ const STEPS: readonly [attacker: string, defender: string][] = [
   ['', ''],
 ];
 
-const FINALES = ['Volte avant', 'Demi-Volte avant interne', 'Demi-Volte avant externe'];
+/** Tours complets vers l'avant : le combattant finit face à son adversaire, à portée */
+const FINALES = ['Volte avant', 'Contre-Volte avant'];
 
 export function exampleChoreography(title: string, random: () => number): Choreography {
   const pick = <T>(list: readonly T[]): T =>
