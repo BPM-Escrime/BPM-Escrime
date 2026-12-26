@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 198 | 2425 |
+| `src/shared/domain/` | 199 | 2432 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1130** | **9960** |
+| **Total** | **1131** | **9967** |
 
-Unitaires : 1100 fichiers, 9889 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1101 fichiers, 9896 tests. E2E : 30 fichiers, 71 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -17166,6 +17166,20 @@ Unitaires : 1100 fichiers, 9889 tests. E2E : 30 fichiers, 71 tests (comptage sta
   - tour de tableau avant la fin des poules : décalé au repos, alerte rest
   - durée ⌈matchs ÷ N⌉ × durée unitaire sur ses N pistes ; N arbitres de l’arme (ADR-0074 §6)
   - bloc commencé : épingle ignorée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/planning/localSearch.test.ts</code> — 7 tests</summary>
+
+- **recherche locale du planning (#2704)**
+  - ne fait jamais pire que le plan par liste
+  - même graine, même plan
+  - ne sacrifie jamais la fermeture à l'écart avec le plan publié
+  - s'arrête au budget de temps donné par l'horloge injectée
+  - ne retarde pas une épreuve dont le DT a déplacé un bloc, ni ne l'aggrave
+  - n'aggrave pas un bloc déplacé déjà décalé au départ
+  - journée vide : plan vide
 
 </details>
 
