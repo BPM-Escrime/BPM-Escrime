@@ -22,8 +22,10 @@
   amplitude) et trois temps — préparation, contact, retour. Chaque temps place la main et la
   pointe sur des **repères** relatifs au corps (« épaule, devant, haut ») ou à l'adversaire
   (« zone visée »), jamais sur des coordonnées absolues.
-- Un terme du vocabulaire désigne un geste et ses paramètres. Un club compose ainsi un terme
-  nouveau sans développement.
+- La correspondance « libellé → geste et paramètres » est une table propre à la simulation, dans
+  `scene/`. Elle couvre les libellés par défaut. La bibliothèque de vocabulaire ne change pas : elle
+  propose et porte le niveau par défaut (ADR-0027 § 6). Un libellé absent de la table, dont tout
+  terme nouveau d'un club, n'a pas de geste.
 
 ### Le moteur résout, il ne joue pas
 
@@ -60,8 +62,8 @@
   profondeur, côté public), `start` et `weapons` par combattant, `durationMs` par action,
   `position` par mouvement. Une valeur écrite l'emporte sur la valeur déduite.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
-- L'association terme → geste du club est un champ facultatif des termes du vocabulaire. Elle
-  demande d'amender ADR-0027 § 3 et § 6, avec l'accord du mainteneur, avant le lot qui la code.
+- Les gestes composés par un club sont **hors de cette ADR** : les ranger dans son vocabulaire
+  demande d'abord d'amender ADR-0027 § 3 et § 6, avec l'accord du mainteneur.
 - Aucune migration (documents JSON), aucune opération du contrat, aucun événement du journal.
 - L'emplacement des zones 1 à 6 sur le corps est **non confirmé** : la table est marquée comme
   telle et la simulation l'affiche jusqu'à validation par un référent.
@@ -75,12 +77,12 @@
 - `three` pèse sur le budget total du bundle : on mesure avant le lot 4 ; relever un budget
   demande l'accord du mainteneur.
 - Lots (#3033) : 1. champs et `.chore` ; 2. squelette, pas et vue de dessus ; 3. gestes, mesure,
-  contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF, gestes du club.
+  contact ; 4. 3D et « ma partie » ; 5. sillage, angle du public, planche PDF.
 
 ## Alternatives écartées
 
 - Un clip d'animation par terme (fichiers glTF, capture de mouvement) — des dizaines de clips à
-  produire, aucun pour les termes du club, et la lame ne s'adapte pas à la cible.
+  produire, encore autant pour les termes ajoutés ensuite, et la lame ne s'adapte pas à la cible.
 - Animation codée dans le composant 3D — non testable sans carte graphique ; le repli 2D et la
   planche PDF la réécriraient.
 - Moteur physique — lourd, non déterministe d'une machine à l'autre, inutile pour un plan.
