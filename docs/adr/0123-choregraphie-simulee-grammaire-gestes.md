@@ -19,7 +19,7 @@
 
 - On décrit chaque geste en **données**, pas en code ni en fichier 3D : un identifiant stable
   (`cut`, `thrust`, `parry`, `orbit`, `volte`, `lunge`…), des paramètres (hauteur, côté, sens,
-  amplitude) et trois temps — préparation, contact, retour. Chaque temps place la main et la
+  amplitude) et une suite de 2 à 12 temps (par défaut trois : préparation, contact, retour). Chaque temps place la main et la
   pointe sur des **repères** relatifs au corps (« épaule, devant, haut ») ou à l'adversaire
   (« zone visée »), jamais sur des coordonnées absolues.
 - La correspondance « libellé → geste et paramètres » est une table propre à la simulation, dans
@@ -29,7 +29,7 @@
 ### Les gestes composés par un club
 
 - Un club compose un geste en partant d'un geste existant, qu'il règle (hauteur, côté, sens,
-  amplitude), ou en plaçant **la main et la pointe** sur des repères, temps par temps (de 2 à 12),
+  amplitude), ou en plaçant **la main et la pointe** sur des repères, temps par temps,
   avec l'inclinaison, la flexion et la rotation du buste. Un déplacement se compose de même avec
   les pieds, le bassin et la rotation du corps. L'aperçu 3D suit la saisie.
 - **Aucun code 3D par geste** : le moteur interpole entre les temps et calcule coude, genou et
@@ -75,7 +75,7 @@
 
 - On ajoute au document des champs facultatifs, `schemaVersion` inchangé : `stage` (largeur,
   profondeur, côté public), `start` et `weapons` par combattant, `durationMs` par action,
-  `position` par mouvement. Une valeur écrite l'emporte sur la valeur déduite.
+  `position` par mouvement, et la copie `gestures`. Une valeur écrite l'emporte sur la valeur déduite.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération du contrat, aucun événement du journal.
 - L'emplacement des zones 1 à 6 sur le corps est **non confirmé** : la table est marquée comme
