@@ -174,6 +174,21 @@ describe('chorégraphies', () => {
     expect(level.value).toBe('advanced');
   });
 
+  it('mouvement imposé : coché, référence saisie, puis retiré', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    fireEvent.click(await screen.findByText('choreo.add_fighter'));
+    fireEvent.click(screen.getByText('choreo.type_phrase'));
+    fireEvent.click(screen.getByText('choreo.add_action'));
+    const flag = screen.getByLabelText('1 · choreo.fighter 1 · choreo.imposed');
+    fireEvent.click(flag);
+    const form = screen.getByLabelText('1 · choreo.fighter 1 · choreo.imposed_form');
+    fireEvent.change(form, { target: { value: 'Forme 2' } });
+    expect((form as HTMLInputElement).value).toBe('Forme 2');
+    fireEvent.click(flag);
+    expect(screen.queryByLabelText('1 · choreo.fighter 1 · choreo.imposed_form')).toBeNull();
+  });
+
   it('outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club', async () => {
     api.listChoreographies.mockClear();
     api.createChoreography.mockClear();

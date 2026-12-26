@@ -1571,7 +1571,8 @@
     "artistic_rejected": "已駁回",
     "artistic_provisional": "暫定結果：規則待確認。",
     "artistic_scope_published": "已發布結果",
-    "artistic_scope_validated": "已驗證結果"
+    "artistic_scope_validated": "已驗證結果",
+    "choreo_imposed": "指定"
   },
   "rsm": {
     "strip_plan": "劍道圖",
@@ -6220,6 +6221,10 @@
     "beat": "打拍子",
     "beat_tap": "按下（空白鍵）· 動作 {{n}} / {{total}}",
     "beat_hint": "先按一下開始，之後每個動作結束時按一下。",
-    "beat_keep": "保留已打的時長"
+    "beat_keep": "保留已打的時長",
+    "imposed": "指定動作",
+    "imposed_form": "套式",
+    "imposed_brick": "組件",
+    "imposed_pass": "回合"
   }
 }

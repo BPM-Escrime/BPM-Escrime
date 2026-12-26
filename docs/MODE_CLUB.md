@@ -226,7 +226,7 @@ Onglet **Chorégraphies** : la bibliothèque du club. Une chorégraphie porte se
 (discipline, durées, intrigue), ses combattants et assistants, puis des séquences (phrase d'armes,
 cellule, connexion, jeu, salut) saisies en grille : une ligne par action, une colonne par
 combattant (main droite, main gauche, zone, cible à partir de 3 combattants, déplacement,
-commentaire, rôle, niveau). Import et export `.chore` (Éditeur Chorégraphique ASL-FFE) et
+commentaire, rôle, niveau). Case **Mouvement imposé** (forme, brique, passe facultatives), repérée dans la grille et marquée ★ dans le PDF. Import et export `.chore` (Éditeur Chorégraphique ASL-FFE) et
 `.bpchoreo`. Bouton **PDF** : page de garde (informations, combattants, assistants) puis une page
 par séquence. Enregistrer avant de fermer.
 

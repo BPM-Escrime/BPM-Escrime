@@ -1571,7 +1571,8 @@
     "artistic_rejected": "Rebutjat",
     "artistic_provisional": "Resultat provisional: regles per confirmar.",
     "artistic_scope_published": "Resultats publicats",
-    "artistic_scope_validated": "Resultats validats"
+    "artistic_scope_validated": "Resultats validats",
+    "choreo_imposed": "Obligat"
   },
   "rsm": {
     "strip_plan": "Pla de pistes",
@@ -6220,6 +6221,10 @@
     "beat": "Marcar el compàs",
     "beat_tap": "Picar (espai) · acció {{n}} / {{total}}",
     "beat_hint": "Un cop per començar, després un al final de cada acció.",
-    "beat_keep": "Conservar les durades marcades"
+    "beat_keep": "Conservar les durades marcades",
+    "imposed": "Moviment obligat",
+    "imposed_form": "Forma",
+    "imposed_brick": "Bloc",
+    "imposed_pass": "Passada"
   }
 }

@@ -1571,7 +1571,8 @@
     "artistic_rejected": "Rechazado",
     "artistic_provisional": "Resultado provisional: reglas por confirmar.",
     "artistic_scope_published": "Resultados publicados",
-    "artistic_scope_validated": "Resultados validados"
+    "artistic_scope_validated": "Resultados validados",
+    "choreo_imposed": "Obligatorio"
   },
   "rsm": {
     "strip_plan": "Plano de pistas",
@@ -6220,6 +6221,10 @@
     "beat": "Marcar el compás",
     "beat_tap": "Pulsar (espacio) · acción {{n}} / {{total}}",
     "beat_hint": "Una pulsación para empezar, luego al final de cada acción.",
-    "beat_keep": "Conservar las duraciones marcadas"
+    "beat_keep": "Conservar las duraciones marcadas",
+    "imposed": "Movimiento obligatorio",
+    "imposed_form": "Forma",
+    "imposed_brick": "Bloque",
+    "imposed_pass": "Pasada"
   }
 }

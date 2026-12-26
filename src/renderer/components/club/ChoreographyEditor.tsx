@@ -403,7 +403,40 @@ export const ChoreographyEditor: React.FC<{
                       const update = (next: ChoreographyMove) =>
                         setSequence(index, setMove(sequence, a, next));
                       return (
-                        <td key={f.id}>
+                        <td key={f.id} className={move.imposed ? 'choreo-imposed' : undefined}>
+                          <label className="choreo-imposed-flag">
+                            <input
+                              type="checkbox"
+                              aria-label={`${context} · ${t('choreo.imposed')}`}
+                              checked={!!move.imposed}
+                              onChange={e => {
+                                const { imposed: _, ...rest } = move;
+                                update(
+                                  e.target.checked
+                                    ? { ...rest, imposed: { form: '', brick: '', pass: '' } }
+                                    : rest
+                                );
+                              }}
+                            />
+                            {t('choreo.imposed')}
+                          </label>
+                          {move.imposed && (
+                            <div className="choreo-hand">
+                              {(['form', 'brick', 'pass'] as const).map(key => (
+                                <Cell
+                                  key={key}
+                                  label={`${context} · ${t(`choreo.imposed_${key}`)}`}
+                                  value={move.imposed![key]}
+                                  onChange={value =>
+                                    update({
+                                      ...move,
+                                      imposed: { ...move.imposed!, [key]: value },
+                                    })
+                                  }
+                                />
+                              ))}
+                            </div>
+                          )}
                           {hand(move, 'rightHand', context, update)}
                           {hand(move, 'leftHand', context, update)}
                           <Cell

@@ -1571,7 +1571,8 @@
     "artistic_rejected": "Rejected",
     "artistic_provisional": "Provisional result: unconfirmed rules.",
     "artistic_scope_published": "Published results",
-    "artistic_scope_validated": "Validated results"
+    "artistic_scope_validated": "Validated results",
+    "choreo_imposed": "Set move"
   },
   "rsm": {
     "strip_plan": "Strip map",
@@ -6220,6 +6221,10 @@
     "beat": "Tap the tempo",
     "beat_tap": "Tap (space) · action {{n}} / {{total}}",
     "beat_hint": "Tap once to start, then at the end of each action.",
-    "beat_keep": "Keep the tapped durations"
+    "beat_keep": "Keep the tapped durations",
+    "imposed": "Set move",
+    "imposed_form": "Form",
+    "imposed_brick": "Brick",
+    "imposed_pass": "Pass"
   }
 }
