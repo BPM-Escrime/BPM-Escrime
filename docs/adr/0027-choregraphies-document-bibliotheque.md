@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club »)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -49,7 +49,8 @@ besoin de chercher une action précise dans la base.
    déplacement ou zone), chacun avec un niveau par défaut facultatif (techniques seulement) et un
    geste facultatif (techniques et déplacements, [ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)).
    _(Amendé le 2026-12-24 : ajout)_ _(Amendé le 2026-12-26 : remplace « chacun avec un niveau par
-   défaut facultatif (techniques seulement). »)_
+   défaut facultatif (techniques seulement). » ; le geste est à effet avec le lot de #3033 qui le
+   livre)_
 4. **Opérations du contrat** ([ADR-0008](0008-nommage-contrat.md)), droits `club:read` /
    `club:write`, fonctions du poste sans journal ([ADR-0022](0022-fonctions-du-poste-contrat.md)) :
    `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
@@ -72,7 +73,8 @@ besoin de chercher une action précise dans la base.
    défaut, repris du CSV viickel avec attribution, plus le vocabulaire du club) ne fait que
    proposer, porter le niveau par défaut de chaque technique et, pour le club, le geste d'un terme
    ([ADR-0123](0123-choregraphie-simulee-grammaire-gestes.md)). _(Amendé le 2026-12-26 : remplace
-   « proposer et porter le niveau par défaut de chaque technique. »)_
+   « proposer et porter le niveau par défaut de chaque technique. » ; le geste est à effet avec le
+   lot de #3033 qui le livre)_
 7. **Contrôles réglementaires** : fonctions pures par discipline et par saison
    (`choreography/rules/`), qui rendent des **avertissements** (difficulté, passes, temps,
    répartition des armes, cellules). Ils n'empêchent jamais d'enregistrer.
