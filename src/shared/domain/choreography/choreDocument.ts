@@ -5,6 +5,7 @@
  * vont dans des balises `Bpm…`, écrites seulement s'ils diffèrent du défaut : l'éditeur les ignore.
  * Licensed under GPL-3.0
  */
+import { GESTURE_KINDS, GESTURE_LIMITS, MAX_GESTURES, type DocumentGesture } from './gestures';
 import {
   choreCategoryOf,
   ChoreFormatError,
@@ -44,6 +45,7 @@ const CATEGORY_LABELS: Readonly<Record<ChoreCategory, string>> = {
 
 /** Discipline d'un fichier sans `BpmDiscipline` : l'éditeur est celui de l'ASL-FFE */
 const DEFAULT_DISCIPLINE: ChoreographyDiscipline = 'laserChoreography';
+// Gestes réglés (docs/adr/0123) : balises BpmGestures
 
 const child = (el: XmlElement, name: string): XmlElement | undefined =>
   el.children.find(c => c.name === name);
@@ -159,6 +161,26 @@ function readSequence(el: XmlElement): ChoreographySequence {
   return sequence;
 }
 
+/** Geste réglé ; incomplet ou hors bornes : ignoré */
+function readGesture(el: XmlElement): DocumentGesture[] {
+  const kind = oneOf(GESTURE_KINDS, textOf(el, 'Type'));
+  const label = textOf(el, 'Libelle');
+  const base = textOf(el, 'Base');
+  const height = boundedInt(el, 'Hauteur', -GESTURE_LIMITS.heightCm, GESTURE_LIMITS.heightCm);
+  const amplitude = Number(textOf(el, 'Amplitude'));
+  if (!kind || !label || !base || height === undefined) return [];
+  if (!(amplitude >= GESTURE_LIMITS.minAmplitude && amplitude <= GESTURE_LIMITS.maxAmplitude))
+    return [];
+  const sign = (tag: string): 1 | -1 => (textOf(el, tag) === '-1' ? -1 : 1);
+  return [
+    {
+      kind,
+      label,
+      gesture: { base, height, side: sign('Cote'), sense: sign('Sens'), amplitude },
+    },
+  ];
+}
+
 /** Texte .chore → document. Mêmes tolérances et mêmes refus que `parseChoreFile`. */
 export function readChoreography(source: string): Choreography {
   const root = parseXmlTree(source);
@@ -198,6 +220,8 @@ export function readChoreography(source: string): Choreography {
   };
   const stage = readStage(child(root, 'BpmScene'));
   if (stage) doc.stage = stage;
+  const gestures = listOf(root, 'BpmGestures', 'Geste').slice(0, MAX_GESTURES).flatMap(readGesture);
+  if (gestures.length) doc.gestures = gestures;
   return doc;
 }
 
@@ -363,6 +387,25 @@ export function writeChoreFile(doc: Choreography): string {
         'BpmDiscipline',
         doc.discipline === DEFAULT_DISCIPLINE ? undefined : doc.discipline
       ),
+      ...(doc.gestures?.length
+        ? [
+            [
+              'BpmGestures',
+              doc.gestures.map((g): Node => [
+                'Geste',
+                [
+                  ['Type', g.kind],
+                  ['Libelle', g.label],
+                  ['Base', g.gesture.base],
+                  ['Hauteur', String(g.gesture.height)],
+                  ['Cote', String(g.gesture.side)],
+                  ['Sens', String(g.gesture.sense)],
+                  ['Amplitude', String(g.gesture.amplitude)],
+                ],
+              ]),
+            ] as Node,
+          ]
+        : []),
       ...(doc.stage
         ? [
             [

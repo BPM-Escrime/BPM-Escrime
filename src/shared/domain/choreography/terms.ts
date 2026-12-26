@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 import type { TechniqueLevel } from './choreography.types';
+import type { GestureTuning } from './gestures';
 
 /** Colonnes d'OptionsMouvements.csv : main, déplacement, zone */
 export const TERM_KINDS = ['technique', 'footwork', 'zone'] as const;
@@ -14,6 +15,8 @@ export interface ChoreographyTerm {
   label: string;
   /** Niveau par défaut, techniques seulement */
   level?: TechniqueLevel;
+  /** Geste réglé, techniques et déplacements (docs/adr/0123) */
+  gesture?: GestureTuning;
 }
 
 export const MAX_TERMS = 1000;
@@ -30,11 +33,12 @@ export function normalizeTerms(terms: readonly ChoreographyTerm[]): Choreography
     const label = clean(term.label);
     if (!label || seen.has(key(term))) continue;
     seen.add(key(term));
-    out.push(
-      term.kind === 'technique' && term.level
-        ? { kind: term.kind, label, level: term.level }
-        : { kind: term.kind, label }
-    );
+    out.push({
+      kind: term.kind,
+      label,
+      ...(term.kind === 'technique' && term.level && { level: term.level }),
+      ...(term.kind !== 'zone' && term.gesture && { gesture: term.gesture }),
+    });
   }
   return out;
 }

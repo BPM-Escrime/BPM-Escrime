@@ -6,3 +6,4 @@ export * from './rules';
 export * from './vocabulary';
 export * from './terms';
 export * from './example';
+export * from './gestures';

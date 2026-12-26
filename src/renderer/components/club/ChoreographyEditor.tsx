@@ -28,6 +28,8 @@ import {
   type ChoreographyTerm,
   type TermKind,
   type HandMove,
+  refreshGestures,
+  withGestures,
 } from '../../../shared/domain/choreography';
 import type { ChoreographyRecord } from '../../../shared/types/choreography';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -77,6 +79,9 @@ export const ChoreographyEditor: React.FC<{
   const [doc, setDoc] = useState<Choreography>(record.document);
   const [revision, setRevision] = useState(record.revision);
   const [dirty, setDirty] = useState(false);
+  // Copie des gestes employés (docs/adr/0123) : jouée à l'écran et enregistrée
+  const played = withGestures(doc, terms);
+  const refreshed = refreshGestures(doc, terms);
 
   const change = (next: Choreography) => {
     setDoc(next);
@@ -88,7 +93,8 @@ export const ChoreographyEditor: React.FC<{
 
   const save = async () => {
     try {
-      const saved = await api.updateChoreography(record.id, doc, revision);
+      const saved = await api.updateChoreography(record.id, played, revision);
+      setDoc(played);
       setRevision(saved.revision);
       setDirty(false);
       showToast(t('choreo.saved'), 'success');
@@ -328,7 +334,10 @@ export const ChoreographyEditor: React.FC<{
         })}
       </section>
 
-      <ChoreographyStageView doc={doc} />
+      {JSON.stringify(refreshed.gestures) !== JSON.stringify(played.gestures) && (
+        <Button onClick={() => change(refreshed)}>{t('choreo.gesture_refresh')}</Button>
+      )}
+      <ChoreographyStageView doc={played} />
 
       {doc.sequences.map((sequence, index) => (
         <section key={index} className="club-card">

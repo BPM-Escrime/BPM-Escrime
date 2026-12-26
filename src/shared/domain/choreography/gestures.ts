@@ -1,0 +1,112 @@
+/**
+ * BPM - Escrime - Gestes réglés par un club ou par le poste (docs/adr/0123) : un geste par défaut,
+ * ajusté, rangé avec son terme ; le document en garde une copie pour se jouer ailleurs. Pur.
+ * Licensed under GPL-3.0
+ */
+import type { Choreography } from './choreography.types';
+import { addFighter, addSequence, emptyChoreography, emptyMove } from './edit';
+import type { ChoreographyTerm } from './terms';
+
+export interface GestureTuning {
+  /** Libellé par défaut dont le geste est repris */
+  base: string;
+  /** Décalage vertical (cm) */
+  height: number;
+  /** -1 : côté opposé */
+  side: 1 | -1;
+  /** -1 : sens de rotation inverse */
+  sense: 1 | -1;
+  /** 1 : geste entier */
+  amplitude: number;
+}
+
+export const GESTURE_KINDS = ['technique', 'footwork'] as const;
+export type GestureKind = (typeof GESTURE_KINDS)[number];
+
+export const GESTURE_LIMITS = { heightCm: 60, minAmplitude: 0.2, maxAmplitude: 1 } as const;
+export const MAX_GESTURES = 200;
+
+export interface DocumentGesture {
+  kind: GestureKind;
+  label: string;
+  gesture: GestureTuning;
+}
+
+export const defaultTuning = (base: string): GestureTuning => ({
+  base,
+  height: 0,
+  side: 1,
+  sense: 1,
+  amplitude: 1,
+});
+
+export const gestureKey = (kind: GestureKind, label: string): string =>
+  `${kind}:${label.replace(/\s+/g, ' ').trim().toLocaleLowerCase()}`;
+
+/** Termes employés par les mouvements du document */
+function usedKeys(doc: Choreography): Map<string, { kind: GestureKind; label: string }> {
+  const used = new Map<string, { kind: GestureKind; label: string }>();
+  const add = (kind: GestureKind, label: string) => {
+    if (label.trim()) used.set(gestureKey(kind, label), { kind, label: label.trim() });
+  };
+  for (const move of doc.sequences.flatMap(s => s.actions.flatMap(a => a.moves))) {
+    add('technique', move.rightHand.technique);
+    add('technique', move.leftHand.technique);
+    add('footwork', move.footwork);
+  }
+  return used;
+}
+
+/**
+ * Document et sa copie des gestes employés : la copie déjà là l'emporte sur le vocabulaire
+ * (le changer ne modifie pas la chorégraphie), les termes nouveaux la complètent.
+ */
+export function withGestures(doc: Choreography, terms: readonly ChoreographyTerm[]): Choreography {
+  const known = new Map<string, GestureTuning>();
+  for (const t of terms)
+    if (t.gesture && t.kind !== 'zone') known.set(gestureKey(t.kind, t.label), t.gesture);
+  for (const g of doc.gestures ?? []) known.set(gestureKey(g.kind, g.label), g.gesture);
+  const gestures = [...usedKeys(doc)].flatMap(([key, { kind, label }]) => {
+    const gesture = known.get(key);
+    return gesture ? [{ kind, label, gesture }] : [];
+  });
+  const { gestures: _previous, ...rest } = doc;
+  return gestures.length ? { ...rest, gestures: gestures.slice(0, MAX_GESTURES) } : rest;
+}
+
+/** Copie reprise du vocabulaire, à la demande ; un geste que le vocabulaire n'a plus reste */
+export function refreshGestures(
+  doc: Choreography,
+  terms: readonly ChoreographyTerm[]
+): Choreography {
+  const replaced = new Set(
+    terms.flatMap(t => (t.gesture && t.kind !== 'zone' ? [gestureKey(t.kind, t.label)] : []))
+  );
+  const kept = doc.gestures?.filter(g => !replaced.has(gestureKey(g.kind, g.label)));
+  return withGestures({ ...doc, gestures: kept }, terms);
+}
+
+/** Duel d'une action qui joue le geste réglé, pour l'aperçu */
+export function previewChoreography(
+  kind: GestureKind,
+  label: string,
+  gesture: GestureTuning
+): Choreography {
+  const name = label.trim() || gesture.base;
+  const doc = addSequence(addFighter(addFighter(emptyChoreography(name))), 'phrase');
+  const move = {
+    ...emptyMove(1),
+    ...(kind === 'footwork'
+      ? { footwork: name }
+      : { rightHand: { technique: name, zone: '', target: 0 } }),
+  };
+  return {
+    ...doc,
+    fighters: doc.fighters.map((f, i) => ({
+      ...f,
+      start: { xCm: i === 0 ? -100 : 100, yCm: 0, facingDeg: i === 0 ? 0 : 180 },
+    })),
+    sequences: [{ ...doc.sequences[0], actions: [{ moves: [move] }] }],
+    gestures: [{ kind, label: name, gesture }],
+  };
+}

@@ -202,4 +202,68 @@ describe('chorégraphies', () => {
     expect(doc.sequences).toHaveLength(4);
     expect(api.updateChoreography).not.toHaveBeenCalled();
   });
+
+  it('vocabulaire : régler un geste existant, le voir, l’enregistrer avec le terme', async () => {
+    api.updateChoreographyVocabulary.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('choreo.vocabulary_add'));
+    const selects = screen.getAllByRole('combobox', { name: /choreo\.gesture$/ });
+    const select = selects[selects.length - 1];
+    const n = select.getAttribute('aria-label')!.split(' · ')[0];
+    fireEvent.change(screen.getByLabelText(`${n} · choreo.vocabulary_label`), {
+      target: { value: 'Botte maison' },
+    });
+    fireEvent.change(select, { target: { value: 'Estoc' } });
+    fireEvent.change(screen.getByLabelText(`${n} · choreo.gesture_height`), {
+      target: { value: '900' },
+    });
+    fireEvent.click(screen.getByLabelText(`${n} · choreo.gesture_side`));
+    fireEvent.click(screen.getByLabelText('choreo.gesture_preview'));
+    expect(screen.getByText('choreo.stage_title')).toBeTruthy();
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() => expect(api.updateChoreographyVocabulary).toHaveBeenCalled());
+    const terms = (api.updateChoreographyVocabulary.mock.calls[0] as unknown[])[1] as {
+      label: string;
+      gesture?: unknown;
+    }[];
+    expect(terms.find(x => x.label === 'Botte maison')!.gesture).toEqual({
+      base: 'Estoc',
+      height: 60,
+      side: -1,
+      sense: 1,
+      amplitude: 1,
+    });
+  });
+
+  it('enregistrer une chorégraphie garde la copie des gestes employés', async () => {
+    // Le panneau peut relire plusieurs fois : la valeur vaut pour tout le test
+    const previous = api.getChoreographyVocabulary.getMockImplementation()!;
+    api.getChoreographyVocabulary.mockResolvedValue({
+      clubId: 'c1',
+      revision: 1,
+      terms: [
+        {
+          kind: 'technique',
+          label: 'Botte maison',
+          gesture: { base: 'Estoc', height: 0, side: 1, sense: 1, amplitude: 1 },
+        },
+      ],
+    } as never);
+    api.updateChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    fireEvent.click(await screen.findByText('choreo.add_fighter'));
+    fireEvent.click(screen.getByText('choreo.type_phrase'));
+    fireEvent.click(screen.getByText('choreo.add_action'));
+    fireEvent.change(screen.getByLabelText('1 · choreo.fighter 1 · choreo.rightHand'), {
+      target: { value: 'Botte maison' },
+    });
+    fireEvent.click(screen.getByText('actions.save'));
+    await waitFor(() => expect(api.updateChoreography).toHaveBeenCalled());
+    const doc = (api.updateChoreography.mock.calls[0] as unknown[])[1] as {
+      gestures?: { label: string }[];
+    };
+    expect(doc.gestures!.map(g => g.label)).toEqual(['Botte maison']);
+    api.getChoreographyVocabulary.mockImplementation(previous);
+  });
 });

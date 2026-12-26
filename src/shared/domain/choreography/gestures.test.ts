@@ -1,0 +1,73 @@
+/** Gestes réglés par le club ou le poste (docs/adr/0123, lot 6) */
+import { describe, expect, it } from 'vitest';
+import { ChoreographySchema, ChoreographyTermSchema } from '../../api/choreographySchema';
+import { readChoreography, writeChoreFile } from './choreDocument';
+import {
+  defaultTuning,
+  previewChoreography,
+  refreshGestures,
+  withGestures,
+  type GestureTuning,
+} from './gestures';
+import { sceneAt, sceneDuration } from './scene';
+import { normalizeTerms, type ChoreographyTerm } from './terms';
+
+const tuning: GestureTuning = {
+  base: 'Estoc',
+  height: 30,
+  side: -1,
+  sense: 1,
+  amplitude: 0.5,
+};
+const term: ChoreographyTerm = { kind: 'technique', label: 'Botte maison', gesture: tuning };
+/** Document qui emploie le terme, sans copie */
+const written = () => {
+  const { gestures: _none, ...doc } = previewChoreography('technique', 'Botte maison', tuning);
+  return doc;
+};
+// En préparation : au contact, la mesure conduit la main vers la cible
+const tip = (doc: ReturnType<typeof written>) => sceneAt(doc, 250)[0].skeleton.rightHand;
+
+describe('gestes réglés', () => {
+  it('sans copie le terme est inconnu ; avec elle il est joué, réglé', () => {
+    expect(sceneAt(written(), 500)[0].unknownLabel).toBe('Botte maison');
+    const played = withGestures(written(), [term]);
+    expect(sceneAt(played, 500)[0].unknownLabel).toBeUndefined();
+    const higher = withGestures(written(), [{ ...term, gesture: { ...tuning, height: -30 } }]);
+    expect(tip(played).z).toBeGreaterThan(tip(higher).z);
+  });
+
+  it('la copie l’emporte sur le vocabulaire, qui n’agit que sur demande', () => {
+    const saved = withGestures(written(), [term]);
+    const changed = [{ ...term, gesture: { ...tuning, height: -20 } }];
+    expect(withGestures(saved, changed).gestures![0].gesture.height).toBe(30);
+    expect(refreshGestures(saved, changed).gestures![0].gesture.height).toBe(-20);
+    expect(refreshGestures(saved, []).gestures).toEqual(saved.gestures);
+  });
+
+  it('copie limitée aux termes employés', () => {
+    const other = { ...term, label: 'Autre' };
+    expect(withGestures(written(), [term, other]).gestures).toHaveLength(1);
+    expect(withGestures(written(), [other]).gestures).toBeUndefined();
+  });
+
+  it('déplacement réglé : amplitude et côté', () => {
+    const at = (gesture: GestureTuning) =>
+      sceneAt(previewChoreography('footwork', 'Pas maison', gesture), 1000)[0].at;
+    const full = at(defaultTuning('Marche'));
+    const half = at({ ...defaultTuning('Marche'), amplitude: 0.5 });
+    expect(half.xCm - -100).toBeCloseTo((full.xCm - -100) / 2);
+  });
+
+  it('gardé par le vocabulaire, le schéma et l’aller-retour .chore', () => {
+    expect(normalizeTerms([term])[0].gesture).toEqual(tuning);
+    expect(ChoreographyTermSchema.parse(term).gesture).toEqual(tuning);
+    expect(
+      ChoreographyTermSchema.safeParse({ ...term, gesture: { ...tuning, height: 90 } }).success
+    ).toBe(false);
+    const doc = withGestures(written(), [term]);
+    expect(ChoreographySchema.parse(doc).gestures).toEqual(doc.gestures);
+    expect(readChoreography(writeChoreFile(doc)).gestures).toEqual(doc.gestures);
+    expect(sceneDuration(doc)).toBeGreaterThan(0);
+  });
+});

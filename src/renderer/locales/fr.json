@@ -6055,6 +6055,14 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "gesture": "Geste",
+    "gesture_none": "Sans geste",
+    "gesture_height": "Hauteur (cm)",
+    "gesture_amplitude": "Amplitude",
+    "gesture_side": "Côté opposé",
+    "gesture_sense": "Sens inverse",
+    "gesture_preview": "Aperçu",
+    "gesture_refresh": "Reprendre les gestes du vocabulaire",
     "example": "Exemple au hasard",
     "example_title": "Exemple de duel",
     "stage_review_note": "Aide à la relecture, pas un contrôle de sécurité.",

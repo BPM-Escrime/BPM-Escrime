@@ -16,6 +16,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { defaultPlatform } from '../../platform/PlatformContext';
 import { Button } from '../common/Button';
+import { ChoreographyGestureFields } from './ChoreographyGestureFields';
 import { useToast } from '../Toast';
 
 const icon = (Icon: typeof Plus) => <Icon size={15} aria-hidden="true" />;
@@ -88,6 +89,7 @@ export const ChoreographyVocabularyCard: React.FC<{
               aria-label={`${index + 1} · ${t('choreo.vocabulary_kind')}`}
               value={term.kind}
               onChange={e =>
+                // Le geste d'un autre genre ne vaut plus
                 update(index, {
                   kind: TERM_KINDS.find(k => k === e.target.value) ?? 'technique',
                   label: term.label,
@@ -113,8 +115,7 @@ export const ChoreographyVocabularyCard: React.FC<{
                 value={term.level ?? ''}
                 onChange={e =>
                   update(index, {
-                    kind: term.kind,
-                    label: term.label,
+                    ...term,
                     level: TECHNIQUE_LEVELS.find(l => l === e.target.value),
                   })
                 }
@@ -132,6 +133,15 @@ export const ChoreographyVocabularyCard: React.FC<{
               aria-label={`${t('actions.delete')} ${term.label}`}
               onClick={() => setTerms(terms.filter((_, i) => i !== index))}
             />
+            {term.kind !== 'zone' && (
+              <ChoreographyGestureFields
+                kind={term.kind}
+                label={term.label}
+                name={`${index + 1}`}
+                value={term.gesture}
+                onChange={gesture => update(index, { ...term, gesture })}
+              />
+            )}
           </li>
         ))}
       </ul>

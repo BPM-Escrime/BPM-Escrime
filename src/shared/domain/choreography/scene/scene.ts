@@ -11,15 +11,10 @@ import type {
   ChoreographyStage,
   WeaponKind,
 } from '../choreography.types';
-import {
-  GUARD_HAND,
-  techniqueAt,
-  techniqueGesture,
-  type Mark,
-  type TechniqueGesture,
-} from './techniques';
+import { GUARD_HAND, techniqueAt, type Mark, type TechniqueGesture } from './techniques';
+import { footworkFor, techniqueFor } from './custom';
 import { zonePoint } from './zones';
-import { footworkAt, footworkGesture, GUARD_STRIDE, type FootworkKey } from './footwork';
+import { footworkAt, GUARD_STRIDE, type FootworkKey } from './footwork';
 import {
   distance,
   fromBody,
@@ -135,11 +130,12 @@ interface Placement {
 
 /** Placement d'un combattant à la fraction `t` d'un mouvement parti de `from` */
 function place(
+  doc: Choreography,
   from: ChoreographyPosition,
   move: ChoreographyMove | undefined,
   t: number
 ): Placement {
-  const gesture = move && footworkGesture(move.footwork);
+  const gesture = move && footworkFor(doc, move.footwork);
   const k: FootworkKey = gesture
     ? footworkAt(gesture, t)
     : { at: t, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
@@ -148,7 +144,7 @@ function place(
   const to = move?.position;
   if (!to) return { at, lift: k.lift, stride: k.stride };
   // Place écrite : le geste garde sa forme et finit exactement là
-  const end = place(from, { ...move, position: undefined }, 1).at;
+  const end = place(doc, from, { ...move, position: undefined }, 1).at;
   return {
     at: {
       xCm: at.xCm + (to.xCm - end.xCm) * t,
@@ -472,18 +468,18 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
         m => m.fighterId === fighter.id
       );
       t = step.durationMs === 0 ? 1 : Math.min(1, (ms - step.startMs) / step.durationMs);
-      placement = place(from, move, t);
+      placement = place(doc, from, move, t);
       const hands = SIDES.flatMap(side => {
         const hand = side === 'right' ? move?.rightHand : move?.leftHand;
         return hand?.technique.trim() ? [{ side, hand }] : [];
       });
       acting = hands.flatMap(({ side, hand }) => {
-        const gesture = techniqueGesture(hand.technique);
+        const gesture = techniqueFor(doc, hand.technique);
         return gesture ? [{ side, gesture, zone: hand.zone, target: hand.target }] : [];
       });
       const strange = [
-        ...(move?.footwork.trim() && !footworkGesture(move.footwork) ? [move.footwork] : []),
-        ...hands.filter(h => !techniqueGesture(h.hand.technique)).map(h => h.hand.technique),
+        ...(move?.footwork.trim() && !footworkFor(doc, move.footwork) ? [move.footwork] : []),
+        ...hands.filter(h => !techniqueFor(doc, h.hand.technique)).map(h => h.hand.technique),
       ].map(label => label.trim());
       const unknown = strange.length > 0;
       unknownLabel = unknown ? strange.join(', ') : undefined;
@@ -493,7 +489,7 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       if (move?.position) origin = 'written';
       else if (unknown) origin = 'unknown';
       else if (move?.footwork.trim() || played) origin = 'deduced';
-      from = place(from, move, 1).at;
+      from = place(doc, from, move, 1).at;
     }
     return { index, placement, origin, unknownLabel, t, acting };
   });
