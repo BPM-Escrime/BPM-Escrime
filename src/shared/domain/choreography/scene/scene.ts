@@ -13,6 +13,7 @@ import type {
 } from '../choreography.types';
 import { GUARD_HAND, techniqueAt, type Mark, type TechniqueGesture } from './techniques';
 import { footworkFor, techniqueFor } from './custom';
+import { feetAt, type Feet } from './feet';
 import { zonePoint } from './zones';
 import { footworkAt, GUARD_STRIDE, type FootworkKey } from './footwork';
 import {
@@ -130,6 +131,7 @@ interface Placement {
   at: ChoreographyPosition;
   lift: number;
   stride: number;
+  feet?: Feet;
 }
 
 /** Placement d'un combattant à la fraction `t` d'un mouvement parti de `from` */
@@ -143,10 +145,11 @@ function place(
   const k: FootworkKey = gesture
     ? footworkAt(gesture, t)
     : { at: t, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
+  const feet = gesture ? feetAt(gesture, t) : undefined;
   const p = fromBody(from.xCm, from.yCm, from.facingDeg, k.ahead, k.left, 0);
   const at = { xCm: p.x, yCm: p.y, facingDeg: (((from.facingDeg + k.turn) % 360) + 360) % 360 };
   const to = move?.position;
-  if (!to) return { at, lift: k.lift, stride: k.stride };
+  if (!to) return { at, lift: k.lift, stride: k.stride, feet };
   // Place écrite : le geste garde sa forme et finit exactement là
   const end = place(doc, from, { ...move, position: undefined }, 1).at;
   return {
@@ -157,6 +160,7 @@ function place(
     },
     lift: k.lift,
     stride: k.stride,
+    feet,
   };
 }
 
@@ -206,7 +210,7 @@ interface Hands {
 
 /** Mannequin en garde, mains aux points donnés par les gestes */
 function body(
-  { at, lift, stride: wanted }: Placement,
+  { at, lift, stride: wanted, feet }: Placement,
   hands: Hands = {}
 ): Skeleton & { limited: boolean } {
   const point = (ahead: number, left: number, up: number): Vec3 =>
@@ -245,8 +249,15 @@ function body(
     stretched = true;
     return toward(rightHip, foot, 2 * SEGMENT_LEG_CM);
   };
-  const rightFoot = hands.rightFoot ? kick(hands.rightFoot) : point(stride / 2, -12, air);
-  const leftFoot = point(-stride / 2, 12, air);
+  // Appuis du déplacement, ramenés à la longueur de la jambe
+  const planted = (hip: Vec3, ahead: number, left: number, o?: Feet['right']): Vec3 => {
+    const foot = point(ahead + (o?.ahead ?? 0), left + (o?.left ?? 0), air + (o?.up ?? 0));
+    return distance(hip, foot) <= 2 * SEGMENT_LEG_CM ? foot : toward(hip, foot, 2 * SEGMENT_LEG_CM);
+  };
+  const rightFoot = hands.rightFoot
+    ? kick(hands.rightFoot)
+    : planted(rightHip, stride / 2, -12, feet?.right);
+  const leftFoot = planted(leftHip, -stride / 2, 12, feet?.left);
   return {
     head: point(lean, 0, waist + 74),
     neck: point(lean, 0, waist + 55),
