@@ -184,3 +184,20 @@ d('recordMatchEvents (#2175)', () => {
     ).toEqual({ found: false });
   });
 });
+
+d('recordMatchEvents : salves (docs/adr/0056, amendement)', () => {
+  const salvesOf = (matchId: string) =>
+    db.competitionSource
+      .readCompetitions()
+      .flatMap(c => c.matches)
+      .find(m => m.id === matchId);
+
+  it('enregistre les salves du match, puis les efface quand elles sont absentes', async () => {
+    const { matchId } = poolWithMatch();
+    const base = { competitionId, matchId, touches: [], exits: [] };
+    await q('recordMatchEvents', { ...base, salves: { salvesA: 3, salvesB: 1 } });
+    expect(salvesOf(matchId)).toMatchObject({ salvesA: 3, salvesB: 1 });
+    await q('recordMatchEvents', base);
+    expect(salvesOf(matchId)?.salvesA).toBeUndefined();
+  });
+});

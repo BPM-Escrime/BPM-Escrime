@@ -12,6 +12,7 @@ import { registerClubRoutes } from './clubRoutes';
 import { buildObsJson } from '../obsJson';
 import { competitionStage } from './resultsRoutes';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
+import { laserCounterAttackEnabled, laserSalveEnabled } from '../laserSettings';
 
 /** État et opérations utilisés par l'API configuration / session / arènes / poules. */
 export interface ApiRouteContext extends MatchRouteContext {
@@ -141,9 +142,11 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
       kioskViews: ctx.sessionKioskViews,
       orgNote: ctx.orgNote,
       blackCardEnabled: ctx.sessionBlackCardEnabled,
-      // Réglages du poste « Sabre Laser » : contre-attaque (toutes épreuves) et salve
+      // Réglages du poste « Sabre Laser » du contexte en cours (entraînement ou compétition)
       laserCounterAttack: laserCounterAttackEnabled(ctx),
       laserSalve: laserSalveEnabled(ctx),
+      // Animation de la salve : réglage du poste, tablette et écran d'arène
+      salveAnimation: salveAnimationEnabled(ctx),
       // Mode développeur (#2378) : bouton « Match précédent » de la tablette d'arbitre
       developerMode: developerModeEnabled(ctx),
       ...(ctx.isTrainingMode
@@ -151,8 +154,6 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
             competitionName: 'Entraînement',
             isTrainingMode: true,
             trainingCustomRules: ctx.trainingCustomRules,
-            // Réglage du poste : animation de la salve sur la tablette et l'écran d'arène
-            salveAnimation: salveAnimationEnabled(ctx),
           }
         : {}),
     });
@@ -406,15 +407,6 @@ export function salveAnimationEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean
   }
 }
 
-/** Contre-attaque Sabre Laser (réglage du poste `laserCounterAttack`) ; éteinte si illisible */
-export function laserCounterAttackEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
-  try {
-    return ctx.db.settings.getSetting('laserCounterAttack') === true;
-  } catch {
-    return false;
-  }
-}
-
 /** Mode développeur (réglage du poste `developerMode`, #2378) ; éteint si illisible */
 export function developerModeEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
   try {
@@ -428,15 +420,6 @@ export function developerModeEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean 
 export function cardCorrectionEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
   try {
     return ctx.db.settings.getSetting('cardCorrection') !== false;
-  } catch {
-    return true;
-  }
-}
-
-/** Salve Sabre Laser (réglage du poste `laserSalve`) ; activée si illisible */
-export function laserSalveEnabled(ctx: Pick<ApiRouteContext, 'db'>): boolean {
-  try {
-    return ctx.db.settings.getSetting('laserSalve') !== false;
   } catch {
     return true;
   }

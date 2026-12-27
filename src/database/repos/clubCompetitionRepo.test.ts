@@ -232,6 +232,42 @@ describe.skipIf(!DatabaseSync)('import d’une compétition dans le club (docs/a
     }
   });
 
+  it('salves du match écrites sur le combat du membre, pas du côté hors club (ADR-0056)', () => {
+    const src = migrated();
+    seedSource(src);
+    src.exec(`UPDATE matches SET salves_a = 4, salves_b = 2 WHERE id = 'x1'`);
+    const comps = new CompetitionSourceRepo(makeSql(src)).readCompetitions();
+    const members = club.listMembers(cid, true).map(m => ({
+      id: m.id,
+      firstName: m.firstName,
+      lastName: m.lastName,
+      license: m.license,
+      birthYear: m.birthYear,
+    }));
+    const p = planCompetition(comps[0], members);
+    imports.writeImport({
+      clubId: cid,
+      fileName: 's.bpm',
+      fileHash: 'hs',
+      competitions: [
+        {
+          ref: p.ref,
+          title: p.title,
+          date: p.date,
+          weapon: Weapon.LASER,
+          category: p.category,
+          bouts: p.bouts,
+          results: p.results,
+        },
+      ],
+      skipped: 0,
+      mappings: {},
+    });
+    const x1 = club.listBouts({ clubId: cid }).find(b => b.sourceMatchId === 'x1')!;
+    expect(x1.salvesA).toBe(4);
+    expect(x1.salvesB).toBeUndefined();
+  });
+
   it('catégorie de l’épreuve gardée dans le palmarès (ADR-0100)', () => {
     write();
     expect(imports.listResults(cid, lea)[0].category).toBe('SENIOR');

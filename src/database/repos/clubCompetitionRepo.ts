@@ -235,9 +235,9 @@ export class ClubCompetitionRepo {
                member_b_id, score_a, score_b, max_score, winner_id, status, entry_mode, weapon,
                finished_at, duration, zones_a, zones_b, cards_a, cards_b, source, competition_ref,
                source_match_id, phase, opponent_name, opponent_club, opponent_license,
-               created_at, updated_at)
+               salves_a, salves_b, created_at, updated_at)
              VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 'finished', 'master', ?, ?, ?, ?, ?, ?, ?,
-               'competition', ?, ?, ?, ?, ?, ?, ?, ?)`,
+               'competition', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               uuidv4(),
               input.clubId,
@@ -262,6 +262,8 @@ export class ClubCompetitionRepo {
               b.opponent?.name ?? null,
               b.opponent?.club ?? null,
               b.opponent?.license ?? null,
+              b.salvesA ?? null,
+              b.salvesB ?? null,
               now,
               now,
             ]

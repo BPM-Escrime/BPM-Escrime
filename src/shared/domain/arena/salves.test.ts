@@ -27,6 +27,13 @@ describe('salves (docs/adr/0056)', () => {
     expect(salveAllowed({ ...base, matchStatus: 'finished' }).ok).toBe(false);
   });
 
+  it('compétition : seulement si le réglage est allumé (amendement docs/adr/0056)', () => {
+    const comp = { ...base, trainingMode: false };
+    expect(salveAllowed({ ...comp, competitionEnabled: true })).toEqual({ ok: true });
+    expect(salveAllowed({ ...comp, competitionEnabled: false }).ok).toBe(false);
+    expect(salveAllowed({ ...comp, competitionEnabled: true, laserSabre: false }).ok).toBe(false);
+  });
+
   it('compte normalisé et plafonné', () => {
     expect(salveCount(3)).toBe(3);
     expect(salveCount(-1)).toBeUndefined();

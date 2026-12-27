@@ -9,7 +9,7 @@ import type { CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 
 /**
- * Événements d'un combat relevés par l'arène (#2175) : touches et sorties remplacées d'un bloc,
+ * Événements d'un combat relevés par l'arène (#2175) : touches, sorties et salves remplacées d'un bloc,
  * chrono s'il est fourni, dans une transaction. Rien au journal. Les cartons passent par
  * giveMatchCard (docs/adr/0104) et ne sont pas touchés ici.
  */
@@ -23,6 +23,7 @@ export function recordMatchEvents(
   if (!match) return { found: false };
   ctx.db.transaction(() => {
     ctx.db.clearArenaEvents(matchId);
+    ctx.db.updateMatchSalves(matchId, input.salves ?? null);
     for (const t of input.touches) ctx.db.saveTouch({ ...t, matchId });
     for (const x of input.exits) ctx.db.saveArenaExit({ ...x, matchId });
     if (input.timing) {

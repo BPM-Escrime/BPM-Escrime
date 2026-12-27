@@ -51,8 +51,8 @@ export interface AppSettings {
    */
   clubBirthdayCake: boolean;
   /**
-   * Contre-attaque (Sabre Laser) : bouton « CA » sur chaque tireur de la tablette arbitre, +1 point
-   * et retrait par appui long. Éteinte par défaut ; lue par la tablette via /api/session.
+   * Contre-attaque (Sabre Laser d'entraînement et Mode Club) : bouton « CA » sur chaque tireur de la
+   * tablette arbitre, +1 point et retrait par appui long. Éteinte par défaut.
    */
   laserCounterAttack: boolean;
   /**
@@ -60,6 +60,10 @@ export interface AppSettings {
    * Activée par défaut ; éteinte, le bouton disparaît (le compte des salves déjà saisies reste).
    */
   laserSalve: boolean;
+  /** Contre-attaque en compétition (docs/adr/0056, amendement). Éteinte par défaut */
+  laserCounterAttackCompetition: boolean;
+  /** Salve en compétition, comptée sur le match (docs/adr/0056, amendement). Éteinte par défaut */
+  laserSalveCompetition: boolean;
   /**
    * Correction d'un carton par l'arbitre (docs/adr/0104 § 8), toutes armes et saisies distantes :
    * appui long sur la tablette. Activée par défaut ; vérifiée par le serveur distant.
@@ -126,6 +130,8 @@ export const APP_SETTINGS_DEFAULTS: Readonly<AppSettings> = Object.freeze({
   clubBirthdayCake: true,
   laserCounterAttack: false,
   laserSalve: true,
+  laserCounterAttackCompetition: false,
+  laserSalveCompetition: false,
   cardCorrection: true,
   formulaPreview: true,
   formulaExpert: false,
@@ -194,6 +200,8 @@ export function validateAppSetting<K extends AppSettingKey>(
     case 'clubBirthdayCake':
     case 'laserCounterAttack':
     case 'laserSalve':
+    case 'laserCounterAttackCompetition':
+    case 'laserSalveCompetition':
     case 'cardCorrection':
     case 'formulaPreview':
     case 'formulaExpert':

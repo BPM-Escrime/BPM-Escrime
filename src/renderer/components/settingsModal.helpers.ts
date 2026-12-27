@@ -70,6 +70,8 @@ export type SettingsItemId =
   | 'day_alert'
   | 'laser_counter_attack'
   | 'laser_salve'
+  | 'laser_counter_attack_competition'
+  | 'laser_salve_competition'
   | 'card_correction'
   | 'station_server'
   | 'station_accounts';
@@ -211,11 +213,27 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
         ],
       },
       {
+        id: 'laser_counter_attack_competition',
+        keys: [
+          'settings.laser_counter_attack_competition_title',
+          'settings.laser_counter_attack_competition_hint',
+          'settings.laser_counter_attack_competition_enable',
+        ],
+      },
+      {
         id: 'laser_salve',
         keys: [
           'settings.laser_salve_title',
           'settings.laser_salve_hint',
           'settings.laser_salve_enable',
+        ],
+      },
+      {
+        id: 'laser_salve_competition',
+        keys: [
+          'settings.laser_salve_competition_title',
+          'settings.laser_salve_competition_hint',
+          'settings.laser_salve_competition_enable',
         ],
       },
     ],

@@ -142,3 +142,23 @@ describe('convertMatches', () => {
     expect(r.skipped).toMatchObject({ bye: 1, not_finished: 1, forfeit: 0 });
   });
 });
+
+describe('salves reprises (docs/adr/0056, amendement)', () => {
+  it('garde les salves des seuls côtés membres', () => {
+    const r = convertMatch(match({ salvesA: 2, salvesB: 1 }));
+    expect(r.bout?.salvesA).toBe(r.bout?.memberAId ? 2 : undefined);
+    expect(r.bout?.salvesB).toBe(r.bout?.memberBId ? 1 : undefined);
+  });
+
+  it('côté hors club : pas de salves', () => {
+    const r = convertMatch(match({ salvesA: 2, salvesB: 1, sideB: side('fb') }));
+    expect(r.bout?.salvesA).toBe(2);
+    expect(r.bout?.salvesB).toBeUndefined();
+  });
+
+  it('valeur hors 0–999 écartée (ADR-0056)', () => {
+    const r = convertMatch(match({ salvesA: 1000, salvesB: -1 }));
+    expect(r.bout?.salvesA).toBeUndefined();
+    expect(r.bout?.salvesB).toBeUndefined();
+  });
+});

@@ -2,10 +2,11 @@
  * BPM - Escrime - Mode Club (docs/adr/0100) : conversion des matchs d'une épreuve du `.bpm` en
  * combats du club. Règle pure (docs/adr/0002). Un match est retenu s'il est terminé, a un score
  * numérique et au moins un côté membre ; forfait, abandon, exclusion, annulé et match sans
- * tireur (bye) sont écartés et comptés. Les zones de touche (cible du Sabre Laser) et les cartons
- * sont repris du match ; zones du corps et salves n'existent pas dans une épreuve (absents).
+ * tireur (bye) sont écartés et comptés. Les zones de touche (cible du Sabre Laser), les cartons
+ * et les salves sont repris du match ; les zones du corps n'existent pas dans une épreuve.
  * Licensed under GPL-3.0
  */
+import { salveCount } from '../arena/salves';
 import { boutCardsString } from './boutCards';
 import type { ClubBoutOpponent } from '../../types/club';
 
@@ -42,6 +43,8 @@ export interface ImportMatch {
   scoreB: ImportScore | null;
   /** Durée en secondes */
   duration?: number;
+  salvesA?: number;
+  salvesB?: number;
   sideA: ImportSide | null;
   sideB: ImportSide | null;
   /** Touches du match, dans l'ordre : tireur et zone A/B/C (Sabre Laser) */
@@ -67,6 +70,8 @@ export interface ConvertedBout {
   zonesB?: string;
   cardsA?: string;
   cardsB?: string;
+  salvesA?: number;
+  salvesB?: number;
 }
 
 export type SkipReason = 'not_finished' | 'no_score' | 'forfeit' | 'bye' | 'no_member';
@@ -142,6 +147,8 @@ export function convertMatch(m: ImportMatch): ConversionResult {
     zonesB: memberB ? zonesOf(m, m.sideB.fencerId) : undefined,
     cardsA: memberA ? cardsOf(m, m.sideA.fencerId) : undefined,
     cardsB: memberB ? cardsOf(m, m.sideB.fencerId) : undefined,
+    salvesA: memberA ? salveCount(m.salvesA) : undefined,
+    salvesB: memberB ? salveCount(m.salvesB) : undefined,
   };
   return { bout };
 }

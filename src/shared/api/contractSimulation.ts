@@ -43,7 +43,7 @@ const ArenaExitSchema = z.object({
 export const simulationOperations = {
   recordMatchEvents: command({
     description:
-      'Événements d’un combat relevés par l’arène (touches par zone, sorties de piste, chrono) : remplacent ceux du match d’un bloc ; listes vides : effacés (rappel du match précédent). ' +
+      'Événements d’un combat relevés par l’arène (touches par zone, sorties de piste, salves, chrono) : remplacent ceux du match d’un bloc ; listes vides : effacés (rappel du match précédent). ' +
       '« found » faux : match pas en base. Les cartons passent par giveMatchCard. ' +
       'Détails du combat, rien au journal ; le score passe par recordScore.',
     input: z.object({
@@ -51,6 +51,13 @@ export const simulationOperations = {
       matchId: Id.describe('Identifiant du match en base (composite pour le tableau)'),
       touches: z.array(SimulatedTouchSchema).max(500),
       exits: z.array(ArenaExitSchema).max(200),
+      salves: z
+        .object({
+          salvesA: z.number().int().min(0).max(999),
+          salvesB: z.number().int().min(0).max(999),
+        })
+        .optional()
+        .describe('Salves du Sabre Laser par tireur ; absent : non comptées'),
       timing: z
         .object({ startTime: Stamp, endTime: Stamp, duration: z.number().min(0) })
         .optional()

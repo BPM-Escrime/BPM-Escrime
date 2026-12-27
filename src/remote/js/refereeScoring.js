@@ -64,11 +64,12 @@
   }
 
   /**
-   * Bouton Salve visible : Sabre Laser en entraînement (Mode Club compris) et réglage `laserSalve`
-   * du poste allumé (absent : allumé, comme le défaut du poste)
+   * Bouton Salve visible : Sabre Laser et réglage `laserSalve` de la session (le serveur sert celui
+   * du contexte). Absent : allumé à l'entraînement, éteint en compétition
    */
   function salveButtonVisible(s) {
-    return !!s.isLaserSabre && !!s.isTrainingMode && s.laserSalve !== false;
+    const on = s.isTrainingMode ? s.laserSalve !== false : s.laserSalve === true;
+    return !!s.isLaserSabre && on;
   }
 
   /** Bouton « CA » (contre-attaque) visible : Sabre Laser et réglage `laserCounterAttack` allumé */

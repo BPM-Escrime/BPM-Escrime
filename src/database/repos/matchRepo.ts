@@ -729,6 +729,20 @@ export class MatchRepo {
     );
   }
 
+  /** Salves du match (Sabre Laser, docs/adr/0056) ; null : non comptées */
+  public updateMatchSalves(
+    matchId: string,
+    salves: { salvesA: number; salvesB: number } | null
+  ): void {
+    if (!this.sql.db) throw new Error('Database not open');
+    this.sql.run(`UPDATE matches SET salves_a = ?, salves_b = ?, updated_at = ? WHERE id = ?`, [
+      salves?.salvesA ?? null,
+      salves?.salvesB ?? null,
+      new Date().toISOString(),
+      matchId,
+    ]);
+  }
+
   public updateMatchTiming(
     matchId: string,
     startTime: string | null,

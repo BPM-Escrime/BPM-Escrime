@@ -1,6 +1,6 @@
 # ADR-0100 — Le Mode Club importe les statistiques d'un `.bpm` de compétition sur les combats du club
 
-- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de `runCommand` ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session)
+- **Statut** : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de `runCommand` ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session). Amendée le 2026-12-27 (salves reprises de `matches`, ADR-0056 ; validé par le mainteneur)
 - **Date** : 2026-12-19
 - **Tickets** : #2902 ; complète [ADR-0031](0031-zones-de-touche-combats-club.md), [ADR-0055](0055-zones-du-corps-par-touche.md), [ADR-0056](0056-salves-combats-club.md), [ADR-0094](0094-cartons-combats-club.md) ; soumise à [ADR-0011](0011-migrations-schema-3-0.md)
 
@@ -58,8 +58,10 @@ Faits dans le code :
 - **Conversion des matchs** : règle pure dans `src/shared/domain/club/competitionBouts.ts`. Un match
   est retenu s'il est terminé, a un score numérique et au moins un côté membre. Forfait, abandon,
   annulé, match sans tireur (bye) sont écartés et comptés. Arme, date et catégorie viennent de
-  l'épreuve. Zones, zones du corps, salves et cartons sont repris de `match_touches` et des cartons du
-  match avec les règles de `bodyZones.ts` et `boutCards.ts` ; absents, ils restent `NULL`.
+  l'épreuve. Zones et zones du corps sont reprises de `match_touches`, les salves de `matches.salves_a` /
+  `salves_b`, les cartons des cartons du match, avec les règles de `bodyZones.ts` et
+  `boutCards.ts` ; absents, ils restent `NULL`. _(Amendé le 2026-12-27, remplace « salves […]
+  repris de `match_touches` » : ADR-0056)_
 - **Adversaire hors club** : le combat compte dès qu'un côté est membre. Le côté hors club est gardé
   en nom libre (nom, club, licence), sans `member_id`.
 - **Migration 65** (ADR citée dans sa `description`, ADR-0011) :

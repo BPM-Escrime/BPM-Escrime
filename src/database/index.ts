@@ -638,6 +638,12 @@ export class DatabaseManager {
     return this.matches.updateMatchTiming(...args);
   }
 
+  public updateMatchSalves(
+    ...args: Parameters<MatchRepo['updateMatchSalves']>
+  ): ReturnType<MatchRepo['updateMatchSalves']> {
+    return this.matches.updateMatchSalves(...args);
+  }
+
   public replaceSimulatedMatchEvents(
     ...args: Parameters<MatchRepo['replaceSimulatedMatchEvents']>
   ): ReturnType<MatchRepo['replaceSimulatedMatchEvents']> {
