@@ -1,6 +1,6 @@
 # ADR-0104 — Les cartons des matchs individuels passent par le moteur
 
-- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage global dans Paramètres → Arbitrage, toutes armes, carton P de nouveau annulable à la tablette comme validé le 2026-12-25 ; validé par le mainteneur)
+- **Statut** : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec `score` ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers `matches` ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage global dans Paramètres → Arbitrage, toutes armes, carton P de nouveau annulable à la tablette comme validé le 2026-12-25 ; validé par le mainteneur) ; amendée le 2026-12-27 (§ 7 : `recordMatchEvents` porte aussi les salves ; validé par le mainteneur)
 - **Date** : 2026-12-22
 - **Tickets** : #2187 ; suite annoncée par l'[ADR-0028](0028-cartons-equipe-moteur.md) (question 7)
 
@@ -58,7 +58,9 @@ expectedRevision?, commandId? }` : exactement un de `reason` (type calculé par
    différence des compteurs) et MCP appellent les mêmes commandes, au moment du carton.
    _(Amendé le 2026-12-22, remplace « au moment du carton » pour le noir de fin de match de la
    tablette et de l'appareil)_ Celui-ci part avec le score (§ 4).
-   `recordMatchEvents` ne porte plus que touches, sorties et chrono.
+   `recordMatchEvents` ne porte plus que touches, sorties, salves et chrono.
+   _(Amendé le 2026-12-27, remplace « touches, sorties et chrono » : salves du Sabre Laser,
+   ADR-0056)_
    `replaceSimulatedMatchEvents` et l'entraînement ne changent pas.
 
 8. **Correction par l'arbitre** _(amendé le 2026-12-25, ajout ; remplace « `cancelMatchCard`,
