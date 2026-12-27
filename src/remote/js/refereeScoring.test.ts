@@ -146,9 +146,9 @@ describe('refereeScoring.js mort subite challenger', () => {
   });
 });
 
-describe('salve (Sabre Laser, entraînement)', () => {
+describe('salve (Sabre Laser)', () => {
   const S2 = S;
-  it('bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)', () => {
+  it('bouton visible en Sabre Laser : entraînement, ou compétition sur réglage', () => {
     expect(S2.salveButtonVisible({ isLaserSabre: true, isTrainingMode: true })).toBe(true);
     expect(S2.salveButtonVisible({ isLaserSabre: false, isTrainingMode: true })).toBe(false);
     // Compétition : éteint sauf réglage explicite (docs/adr/0056, amendement)
@@ -163,6 +163,29 @@ describe('salve (Sabre Laser, entraînement)', () => {
     expect(notStarted).toEqual({ ok: false, notify: 'referee.start_first' });
     expect(S2.validateSalve({ hasMatch: true, matchStatus: 'finished' }).ok).toBe(false);
     expect(S2.validateSalve({ hasMatch: true, matchStatus: 'in_progress' }).ok).toBe(true);
+  });
+  it('même règle que le domaine en compétition, réglage allumé ou éteint', () => {
+    for (const enabled of [true, false]) {
+      for (const laserSabre of [true, false]) {
+        const d = salveAllowed({
+          trainingMode: false,
+          competitionEnabled: enabled,
+          laserSabre,
+          hasMatch: true,
+          matchStatus: 'in_progress',
+        });
+        const visible = S2.salveButtonVisible({
+          isLaserSabre: laserSabre,
+          isTrainingMode: false,
+          laserSalve: enabled,
+        });
+        expect(visible).toBe(d.ok);
+      }
+    }
+  });
+  it('arène équipe : pas de salve (amendement docs/adr/0056)', () => {
+    const page = fs.readFileSync(path.join(__dirname, '..', 'teamReferee.html'), 'utf8');
+    expect(page).not.toMatch(/salve/i);
   });
   it('même règle que le domaine (docs/adr/0056, shared/domain/arena/salves)', () => {
     for (const trainingMode of [true, false]) {

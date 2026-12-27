@@ -634,6 +634,19 @@ describe('RemoteScoreServer', () => {
       expect(res.json.mock.calls[0][0].blackCardEnabled).toBe(false);
     });
 
+    it('/api/session sert les réglages Sabre Laser du contexte (ADR-0056)', () => {
+      const get = () => {
+        const res = makeRes();
+        findHandler('get', '/api/session')(makeReq(), res, vi.fn());
+        return res.json.mock.calls[0][0];
+      };
+      const on = ['laserCounterAttack', 'laserSalve'];
+      (server as any).db.settings = { getSetting: (k: string) => on.includes(k) };
+      expect(get()).toMatchObject({ laserCounterAttack: false, laserSalve: false });
+      (server as any).isTrainingMode = true;
+      expect(get()).toMatchObject({ laserCounterAttack: true, laserSalve: true });
+    });
+
     it('updateBlackCardEnabled active le flag et le diffuse aux arènes', () => {
       (server as any).arenas.set('arena1', {
         id: 'arena1',

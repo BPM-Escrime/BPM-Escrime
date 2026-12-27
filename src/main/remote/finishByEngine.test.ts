@@ -158,6 +158,22 @@ d('fin de match distante par le moteur, sans repli (#2151)', () => {
     expect(divergences()).toEqual([]);
   });
 
+  it('tablette, fin d’arène : les salves comptées sont écrites sur le match (ADR-0056)', async () => {
+    await remote.startSession(competitionId, 1, rendererMatches() as never);
+    const current = remote.getArena('arena1')!.currentMatch!;
+    Object.assign(current, { salvesA: 3, salvesB: 1 });
+    await handler('post', '/api/matches/:matchId/finish')(
+      makeReq({ method: 'POST', params: { matchId: current.id }, body: { scoreA: 5, scoreB: 3 } }),
+      makeRes(),
+      vi.fn()
+    );
+    const saved = db.competitionSource
+      .readCompetitions()
+      .flatMap(c => c.matches)
+      .find(m => m.id === current.id);
+    expect(saved).toMatchObject({ salvesA: 3, salvesB: 1 });
+  });
+
   it('feuille de poule, match absent de la session : 409 match_not_found, rien d’écrit', async () => {
     await remote.startSession(competitionId, 1, rendererMatches() as never);
     const before = revision();

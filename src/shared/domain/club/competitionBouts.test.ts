@@ -149,4 +149,10 @@ describe('salves reprises (docs/adr/0056, amendement)', () => {
     expect(r.bout?.salvesA).toBe(r.bout?.memberAId ? 2 : undefined);
     expect(r.bout?.salvesB).toBe(r.bout?.memberBId ? 1 : undefined);
   });
+
+  it('côté hors club : pas de salves', () => {
+    const r = convertMatch(match({ salvesA: 2, salvesB: 1, sideB: side('fb') }));
+    expect(r.bout?.salvesA).toBe(2);
+    expect(r.bout?.salvesB).toBeUndefined();
+  });
 });
