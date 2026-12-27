@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0100--le-mode-club-importe-les-statistiques-dun-bpm-de-compétition-sur-les-combats-du-club">ADR-0100 — Le Mode Club importe les statistiques d'un <code>.bpm</code> de compétition sur les combats du club<a class="headerlink" href="#adr-0100--le-mode-club-importe-les-statistiques-dun-bpm-de-compétition-sur-les-combats-du-club" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de <code>runCommand</code> ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session)</li>
+<li><strong>Statut</strong> : Acceptée (accord de l'utilisateur en session, 2026-12-19 ; ADR mergée par la PR #2904). Amendée le 2026-12-19 (modale en une page au lieu d'étapes ; tireur inconnu : hors club tant qu'il n'est pas associé ; transaction du moteur au lieu de <code>runCommand</code> ; correspondances ignorées non gardées (RGPD) ; validés par l'utilisateur en session). Amendée le 2026-12-27 (salves reprises de <code>matches</code>, ADR-0056 ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-19</li>
 <li><strong>Tickets</strong> : #2902 ; complète <a href="../0031-zones-de-touche-combats-club/">ADR-0031</a>, <a href="../0055-zones-du-corps-par-touche/">ADR-0055</a>, <a href="../0056-salves-combats-club/">ADR-0056</a>, <a href="../0094-cartons-combats-club/">ADR-0094</a> ; soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
@@ -3106,8 +3106,10 @@ cartons) viennent de <code>club_bouts</code>, les combats de salle. Les combats 
 <li><strong>Conversion des matchs</strong> : règle pure dans <code>src/shared/domain/club/competitionBouts.ts</code>. Un match
   est retenu s'il est terminé, a un score numérique et au moins un côté membre. Forfait, abandon,
   annulé, match sans tireur (bye) sont écartés et comptés. Arme, date et catégorie viennent de
-  l'épreuve. Zones, zones du corps, salves et cartons sont repris de <code>match_touches</code> et des cartons du
-  match avec les règles de <code>bodyZones.ts</code> et <code>boutCards.ts</code> ; absents, ils restent <code>NULL</code>.</li>
+  l'épreuve. Zones et zones du corps sont reprises de <code>match_touches</code>, les salves de <code>matches.salves_a</code> /
+  <code>salves_b</code>, les cartons des cartons du match, avec les règles de <code>bodyZones.ts</code> et
+  <code>boutCards.ts</code> ; absents, ils restent <code>NULL</code>. <em>(Amendé le 2026-12-27, remplace « salves […]
+  repris de <code>match_touches</code> » : ADR-0056)</em></li>
 <li><strong>Adversaire hors club</strong> : le combat compte dès qu'un côté est membre. Le côté hors club est gardé
   en nom libre (nom, club, licence), sans <code>member_id</code>.</li>
 <li><strong>Migration 65</strong> (ADR citée dans sa <code>description</code>, ADR-0011) :</li>

@@ -3072,7 +3072,7 @@
 
 <h1 id="adr-0104--les-cartons-des-matchs-individuels-passent-par-le-moteur">ADR-0104 — Les cartons des matchs individuels passent par le moteur<a class="headerlink" href="#adr-0104--les-cartons-des-matchs-individuels-passent-par-le-moteur" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec <code>score</code> ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers <code>matches</code> ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage global dans Paramètres → Arbitrage, toutes armes, carton P de nouveau annulable à la tablette comme validé le 2026-12-25 ; validé par le mainteneur)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-22) ; amendée le 2026-12-22 (noir de fin de match avec <code>score</code> ; type envoyé par la tablette sans motif ; validé par le mainteneur) ; amendée le 2026-12-23 (§ 6 : plus de clé étrangère vers <code>matches</code> ; § 4 : noir en barrage sans score ; validé par le mainteneur) ; amendée le 2026-12-25 (§§ 1, 8 : l'arbitre corrige un carton mis par erreur ; validé par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage du poste, Sabre Laser seulement ; validé par le mainteneur) ; amendée le 2026-12-26 (§ 8 : correction activée par défaut ; demandée par le mainteneur) ; amendée le 2026-12-26 (§§ 1, 8 : réglage global dans Paramètres → Arbitrage, toutes armes, carton P de nouveau annulable à la tablette comme validé le 2026-12-25 ; validé par le mainteneur) ; amendée le 2026-12-27 (§ 7 : <code>recordMatchEvents</code> porte aussi les salves ; validé par le mainteneur)</li>
 <li><strong>Date</strong> : 2026-12-22</li>
 <li><strong>Tickets</strong> : #2187 ; suite annoncée par l'<a href="../0028-cartons-equipe-moteur/">ADR-0028</a> (question 7)</li>
 </ul>
@@ -3129,7 +3129,9 @@ expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (t
    différence des compteurs) et MCP appellent les mêmes commandes, au moment du carton.
    <em>(Amendé le 2026-12-22, remplace « au moment du carton » pour le noir de fin de match de la
    tablette et de l'appareil)</em> Celui-ci part avec le score (§ 4).
-   <code>recordMatchEvents</code> ne porte plus que touches, sorties et chrono.
+   <code>recordMatchEvents</code> ne porte plus que touches, sorties, salves et chrono.
+   <em>(Amendé le 2026-12-27, remplace « touches, sorties et chrono » : salves du Sabre Laser,
+   ADR-0056)</em>
    <code>replaceSimulatedMatchEvents</code> et l'entraînement ne changent pas.</p>
 </li>
 <li>

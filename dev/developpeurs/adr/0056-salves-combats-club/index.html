@@ -3028,6 +3028,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#amendement-2026-12-27--salves-et-contre-attaque-en-compétition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendement 2026-12-27 — salves et contre-attaque en compétition
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3050,7 +3061,7 @@
 
 <h1 id="adr-0056--les-salves-des-combats-du-mode-club-sont-enregistrées-sur-le-combat">ADR-0056 — Les salves des combats du Mode Club sont enregistrées sur le combat<a class="headerlink" href="#adr-0056--les-salves-des-combats-du-mode-club-sont-enregistrées-sur-le-combat" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (accord de klinnex, mainteneur, sur #2522 le 2026-12-08)</li>
+<li><strong>Statut</strong> : Acceptée (accord de klinnex, mainteneur, sur #2522 le 2026-12-08 ; amendée le 2026-12-27 : salves et contre-attaque en compétition, accord du mainteneur en session)</li>
 <li><strong>Date</strong> : 2026-12-02</li>
 <li><strong>Tickets</strong> : #2522 (bouton Salve, Sabre Laser) ; complète <a href="../0031-zones-de-touche-combats-club/">ADR-0031</a> et <a href="../0055-zones-du-corps-par-touche/">ADR-0055</a>, soumise à <a href="../0011-migrations-schema-3-0/">ADR-0011</a></li>
 </ul>
@@ -3115,6 +3126,23 @@ de la séance d'entraînement.</p>
   n'y passent pas (ADR-0022).</li>
 <li><strong>Table <code>club_bout_salves</code></strong> (une ligne par salve, horodatée) : plus lourde (purges,
   sauvegardes, synchro) pour un besoin de comptage. Même raison que dans ADR-0031.</li>
+</ul>
+<h2 id="amendement-2026-12-27--salves-et-contre-attaque-en-compétition">Amendement 2026-12-27 — salves et contre-attaque en compétition<a class="headerlink" href="#amendement-2026-12-27--salves-et-contre-attaque-en-compétition" title="Permanent link">&para;</a></h2>
+<p>Accord du mainteneur en session le 2026-12-27 (« séparer en deux », « avec stockage »).</p>
+<ul>
+<li><strong>Réglages du poste</strong>, Sabre Laser. La contre-attaque et la salve ont chacune deux réglages :
+  entraînement (<code>laserCounterAttack</code>, <code>laserSalve</code>, Mode Club compris) et compétition
+  (<code>laserCounterAttackCompetition</code>, <code>laserSalveCompetition</code>). Les réglages de compétition sont
+  <strong>éteints par défaut</strong>. <code>laserCounterAttack</code> ne vaut plus en compétition.</li>
+<li><code>/api/session</code> sert à la tablette la valeur du contexte en cours (entraînement ou compétition).</li>
+<li><code>salveAllowed</code> permet la salve en entraînement, ou en compétition si
+  <code>laserSalveCompetition</code> est allumé et que l'arme n'est pas connue comme autre que le Sabre Laser.</li>
+<li><strong>Migration 71</strong> : <code>matches.salves_a INTEGER</code> et <code>matches.salves_b INTEGER</code>, nullables.
+  <code>NULL</code> : non comptées.</li>
+<li>Écriture par <code>recordMatchEvents</code>, champ optionnel <code>salves</code>, avec les autres détails du combat :
+  remplacés d'un bloc, absent = <code>NULL</code>. Rien au journal (ADR-0007). Le score n'en dépend pas.</li>
+<li>L'import d'un <code>.bpm</code> de compétition dans le Mode Club (ADR-0100) reprend les salves des membres.</li>
+<li>Format équipes (<code>teamReferee.html</code>) : pas de salve.</li>
 </ul>
 
 
