@@ -95,10 +95,10 @@ const MAX_PASS_CM = 150;
  * Passe : le pied arrière dépasse l'autre et se pose ; puis la garde se reprend, un pied après
  * l'autre. `stride` : écart de la garde de ce déplacement.
  */
-function pass(total: number, at: number, stride: number): Feet {
+function pass(total: number, across: number, at: number, stride: number): Feet {
   const feet = none();
-  if (Math.abs(total) < 1) return feet;
-  const count = Math.max(1, Math.ceil(Math.abs(total) / MAX_PASS_CM));
+  if (Math.hypot(total, across) < 1) return feet;
+  const count = Math.max(1, Math.ceil(Math.hypot(total, across) / MAX_PASS_CM));
   const u = at * count - Math.min(count - 1, Math.floor(at * count));
   const ahead = total / count;
   const GUARD = stride / 2;
@@ -120,6 +120,9 @@ function pass(total: number, at: number, stride: number): Feet {
   moving.up = u < 0.5 ? arc(half, 14) : arc(second, 9);
   staying.ahead = sense * (waits - GUARD);
   staying.up = arc(first, 12);
+  // De côté : chaque pied reste où il est tant qu'il est posé
+  moving.left = (across / count) * (smooth(half) - u);
+  staying.left = (across / count) * (smooth(first) - u);
   return feet;
 }
 
@@ -127,7 +130,13 @@ function pass(total: number, at: number, stride: number): Feet {
  * Fente écrite à la main : chaque pied ne fait que son propre trajet (bassin et écart), celui qui
  * va le plus loin d'abord. Un pied sans trajet reste posé.
  */
-function composedLunge(a: FootworkKey, b: FootworkKey, ahead: number, u: number): Feet {
+function composedLunge(
+  a: FootworkKey,
+  b: FootworkKey,
+  ahead: number,
+  across: number,
+  u: number
+): Feet {
   const feet = none();
   const widen = (b.stride - a.stride) / 2;
   const nets = { right: ahead + widen, left: ahead - widen };
@@ -136,7 +145,8 @@ function composedLunge(a: FootworkKey, b: FootworkKey, ahead: number, u: number)
     const leads = rightLeads === (side === 'right');
     const v = (leads ? u : u - 0.2) / 0.8;
     feet[side].ahead = nets[side] * (smooth(v) - u);
-    if (Math.abs(nets[side]) > 5) feet[side].up = arc(v, leads ? 10 : 7);
+    feet[side].left = across * (smooth(v) - u);
+    if (Math.hypot(nets[side], across) > 5) feet[side].up = arc(v, leads ? 10 : 7);
   }
   return feet;
 }
@@ -164,10 +174,11 @@ function pattern(
     a.turn + (b.turn - a.turn) * v + (drift.turn ?? 0) * (from + (to - from) * v);
   const middle = turnAt(0.5);
   if (kind === 'step') return steps(ahead, side, u, turnAt(u), middle);
-  if (kind === 'lunge') return composedLunge(a, b, turned(ahead, side, middle)[0], u);
+  const [forward, sideways] = turned(ahead, side, middle);
+  if (kind === 'lunge') return composedLunge(a, b, forward, sideways, u);
   if (kind === 'pass') {
     const stride = a.stride + (b.stride - a.stride) * u;
-    return pass(turned(ahead, side, middle)[0], u, stride);
+    return pass(forward, sideways, u, stride);
   }
   const feet = none();
   if (kind === 'jump') {

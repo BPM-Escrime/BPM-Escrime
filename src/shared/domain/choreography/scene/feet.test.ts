@@ -142,6 +142,56 @@ describe('appuis', () => {
     }
   });
 
+  it.each(['Passe avant', 'Fente'])('%s écrite de côté : un pied posé ne glisse pas', label => {
+    const base = footworkGesture(label)!;
+    const start = { at: 0, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
+    const end = { ...start, at: 1, ahead: 40, left: 40 };
+    const composed = { ...base, composed: true, keys: [start, end] };
+    let before = feetAt(composed, 0);
+    for (let t = 0.01; t <= 1; t += 0.01) {
+      const now = feetAt(composed, t);
+      for (const foot of ['right', 'left'] as const) {
+        const moved = 40 * 0.01 + now[foot].left - before[foot].left;
+        if (now[foot].up === 0 && before[foot].up === 0) expect(Math.abs(moved)).toBeLessThan(0.1);
+      }
+      before = now;
+    }
+  });
+
+  it('mouvement composé fini accroupi, écarté et en l’air : l’action suivante sans saut', () => {
+    let doc = addFighter(emptyChoreography('t', 'laserChoreography'));
+    const held = { at: 100, advance: 'none', side: 'none', turn: 'none' } as const;
+    doc = {
+      ...doc,
+      gestures: [
+        {
+          kind: 'footwork',
+          label: 'Tenue',
+          gesture: {
+            base: 'Marche',
+            height: 0,
+            side: 1,
+            sense: 1,
+            amplitude: 1,
+            steps: [{ ...held, level: 'jump', stance: 'wide' }],
+          },
+        },
+      ],
+    };
+    doc = addSequence(doc, 'phrase');
+    let phrase = addAction(addAction(doc.sequences[0]));
+    phrase = setMove(phrase, 0, { ...emptyMove(1), footwork: 'Tenue' });
+    doc = { ...doc, sequences: [phrase] };
+    let before = sceneAt(doc, 0)[0].skeleton;
+    for (let ms = 1; ms <= 2000; ms++) {
+      const now = sceneAt(doc, ms)[0].skeleton;
+      expect(Math.abs(now.pelvis.z - before.pelvis.z)).toBeLessThan(2);
+      expect(Math.abs(now.rightFoot.x - before.rightFoot.x)).toBeLessThan(2);
+      expect(Math.abs(now.rightFoot.z - before.rightFoot.z)).toBeLessThan(2);
+      before = now;
+    }
+  });
+
   it('grande avancée : plusieurs pas, jamais les deux pieds en l’air', () => {
     for (let t = 0; t <= 1; t += 0.05) {
       const { up } = ground('Grande avancée', t);
