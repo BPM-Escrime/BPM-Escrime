@@ -12,6 +12,8 @@ export const MAX_SALVES = 999;
 export interface SalveContext {
   /** Serveur d'entraînement (Mode Club compris) */
   trainingMode: boolean;
+  /** Réglage du poste `laserSalveCompetition` ; lu hors entraînement, absent = éteint */
+  competitionEnabled?: boolean;
   /** Sabre Laser ; absent = non vérifié (le serveur ne connaît pas toujours l'arme du combat) */
   laserSabre?: boolean;
   hasMatch: boolean;
@@ -20,9 +22,13 @@ export interface SalveContext {
 
 export type SalveVerdict = { ok: true } | { ok: false; reason: 'not_allowed' | 'not_started' };
 
-/** Une salve peut-elle être comptée ? Entraînement, Sabre Laser, combat commencé et non terminé */
+/**
+ * Une salve peut-elle être comptée ? Sabre Laser, combat commencé et non terminé ; en compétition,
+ * seulement si le réglage est allumé
+ */
 export function salveAllowed(c: SalveContext): SalveVerdict {
-  if (!c.trainingMode || c.laserSabre === false || !c.hasMatch) {
+  const enabled = c.trainingMode || c.competitionEnabled === true;
+  if (!enabled || c.laserSabre === false || !c.hasMatch) {
     return { ok: false, reason: 'not_allowed' };
   }
   if (c.matchStatus === 'not_started') return { ok: false, reason: 'not_started' };

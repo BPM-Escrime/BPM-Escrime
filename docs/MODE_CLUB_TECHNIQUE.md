@@ -77,6 +77,9 @@ Statuts d'une séance (`club_sessions`) :
   [ADR-0056](adr/0056-salves-combats-club.md)) ; règle dans `src/shared/domain/arena/salves.ts`.
   Fiche du membre : total et moyenne par combat compté sur la période. Saisie manuelle et combats
   antérieurs : pas de salves.
+- En compétition (réglages `laserSalveCompetition` et `laserCounterAttackCompetition`, éteints par
+  défaut) : salves écrites sur le match (`matches.salves_a` / `salves_b`, migration 71) par
+  `recordMatchEvents`, reprises à l'import `.bpm`.
 
 ## 6. Bibliothèque d'exercices
 

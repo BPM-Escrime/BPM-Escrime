@@ -222,6 +222,8 @@ quand un blanc devient jaune (Sabre Laser). **Annuler** = carton donné sans ann
 - Mort subite Challenger et temps supplémentaire peuvent se cumuler : 30 s, zone C ou
   « CA ».
 - Retirer des points sous 10 annule la mort subite Challenger.
+- « CA » et **Salve** se règlent dans Paramètres → Sabre Laser, séparément pour l'entraînement et
+  la compétition ; en compétition, éteints par défaut.
 - Mode entraînement : on peut supprimer ces mécanismes et restreindre les zones autorisées.
 
 **Tirage au sort** : animation plein écran sur l'écran d'arène (≈ 4,5 s), puis

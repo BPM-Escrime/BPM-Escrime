@@ -1,13 +1,19 @@
 /**
  * Salve (Sabre Laser, entraînement et Mode Club) : compteur par tireur sur le combat, persisté
- * et renvoyé aux tablettes ; refusé hors entraînement, sans combat, avant le départ ou après la fin
+ * et renvoyé aux tablettes ; refusé en compétition sans réglage, sans combat, avant le départ ou après la fin
  * du match (règle : shared/domain/arena/salves, docs/adr/0056).
  */
 import { describe, it, expect, vi } from 'vitest';
 import type { Socket } from 'socket.io';
 import { handleArenaControl, type ArenaControlContext } from './arenaControl';
 
-function setup(opts: { isTrainingMode: boolean; status?: string }) {
+function setup(opts: {
+  isTrainingMode: boolean;
+  status?: string;
+  /** Réglage `laserSalveCompetition` */
+  competition?: boolean;
+  weapon?: string;
+}) {
   const match: Record<string, unknown> = {
     id: 'm1',
     scoreA: 2,
@@ -21,6 +27,8 @@ function setup(opts: { isTrainingMode: boolean; status?: string }) {
     getArena: () => arena,
     isTrainingMode: opts.isTrainingMode,
     arenaCards: new Map(),
+    sessionWeapon: opts.weapon,
+    db: { settings: { getSetting: () => opts.competition ?? false } },
     persistArenaState,
     broadcastArenaUpdate,
     logDiag: () => {},
@@ -67,11 +75,23 @@ describe('arena_control salve', () => {
     expect(match.scoreB).toBe(1);
   });
 
-  it('refusé hors entraînement', () => {
+  it('refusé en compétition, réglage éteint', () => {
     const { match, persistArenaState, send } = setup({ isTrainingMode: false });
     send('A');
     expect(match.salvesA).toBeUndefined();
     expect(persistArenaState).not.toHaveBeenCalled();
+  });
+
+  it('compté en compétition Sabre Laser quand le réglage est allumé', () => {
+    const { match, send } = setup({ isTrainingMode: false, competition: true, weapon: 'L' });
+    send('A');
+    expect(match.salvesA).toBe(1);
+  });
+
+  it('refusé en compétition d’une autre arme, même réglage allumé', () => {
+    const { match, send } = setup({ isTrainingMode: false, competition: true, weapon: 'E' });
+    send('A');
+    expect(match.salvesA).toBeUndefined();
   });
 
   it('refusé avant le départ du match (docs/adr/0056)', () => {

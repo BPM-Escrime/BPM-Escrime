@@ -27,6 +27,7 @@ import type { CardReason } from '../../shared/types';
 import { MATCH_CARD_TYPES, type MatchCardType } from '../../shared/domain/penalties/matchCards';
 import { isInterruptionMotive } from '../../shared/domain/arena/interruption';
 import { nextSalveCount, salveAllowed } from '../../shared/domain/arena/salves';
+import { laserSalveEnabled } from './laserSettings';
 
 type S = RemoteScoreServer;
 
@@ -59,6 +60,7 @@ export interface ArenaControlContext {
   readonly scoreUpdateDebounce: S['scoreUpdateDebounce'];
   readonly logDiag: S['logDiag'];
   readonly session: S['session'];
+  readonly sessionWeapon: S['sessionWeapon'];
   readonly sessionCardAnnounce: S['sessionCardAnnounce'];
   readonly sessionCardCorrection: S['sessionCardCorrection'];
   readonly sessionMatches: S['sessionMatches'];
@@ -571,11 +573,14 @@ export function handleArenaControl(
       }
       break;
     case 'salve': {
-      // Salve (Sabre Laser, entraînement et Mode Club) : compteur du combat, persisté avec le match
+      // Salve (Sabre Laser) : compteur du combat, persisté avec le match
       // Règle : shared/domain/arena/salves (docs/adr/0056) ; l'arme est vérifiée par la tablette
       const match = arena.currentMatch;
       const allowed = salveAllowed({
         trainingMode: ctx.isTrainingMode,
+        competitionEnabled: !ctx.isTrainingMode && laserSalveEnabled(ctx),
+        laserSabre:
+          ctx.isTrainingMode || !ctx.sessionWeapon ? undefined : ctx.sessionWeapon === 'L',
         hasMatch: !!match,
         matchStatus: match?.status,
       });
@@ -784,6 +789,7 @@ export const ARENA_CONTROL_CONTEXT_KEYS = {
     'isTrainingMode',
     'scoreUpdateDebounce',
     'session',
+    'sessionWeapon',
     'sessionCardAnnounce',
     'sessionCardCorrection',
     'sessionMatches',

@@ -362,12 +362,15 @@ export function finishArenaMatch(ctx: MatchFinishContext, arenaId: string): Fini
               ]
             : [];
         });
+        // Salves comptées en compétition (docs/adr/0056) : seulement si au moins une
+        const salves = finishedSalves(finishedMatch.salvesA, finishedMatch.salvesB);
         // Commande recordMatchEvents (#2175) : un bloc, dans sa transaction, hors journal
         const run = runRemoteCommand(ctx.db, 'recordMatchEvents', {
           competitionId,
           matchId,
           touches,
           exits,
+          ...(salves ? { salves } : {}),
           ...(arena.startTime && arena.currentMatch.endTime
             ? {
                 timing: {

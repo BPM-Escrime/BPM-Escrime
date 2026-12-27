@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Arbitre : bouton Salve (Sabre Laser, entraînement et Mode Club).
- * Un bouton par tireur dans la carte du tireur, affiché seulement en Sabre Laser d'entraînement.
+ * Un bouton par tireur dans la carte du tireur, affiché en Sabre Laser selon le réglage du poste.
  * 1er clic : la salve s'ouvre, le bouton passe à « Fin de salve » et clignote ; les boutons de
  * touche du tireur (+1 / +3 / +5) saisissent alors les zones (ex. B, A, C, A) sans marquer.
  * 2e clic : la salve se ferme, seule la zone la plus haute est marquée (ici C), la salve est
@@ -64,7 +64,7 @@
     // Réglage du poste lu dans /api/session : animation de la salve (Paramètres → Club / Entraînement)
     if (session) app.salveAnimation = session.salveAnimation !== false;
     // Réglage du poste « Sabre Laser » : bouton Salve allumé ou non
-    if (session) app.laserSalve = session.laserSalve !== false;
+    if (session) app.laserSalve = session.laserSalve;
     ensureButtons();
     const visible = window.BPRefereeScoring.salveButtonVisible({
       isLaserSabre: app.isLaserSabre,

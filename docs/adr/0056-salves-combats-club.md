@@ -67,3 +67,21 @@ Faits dans le code :
   n'y passent pas (ADR-0022).
 - **Table `club_bout_salves`** (une ligne par salve, horodatée) : plus lourde (purges,
   sauvegardes, synchro) pour un besoin de comptage. Même raison que dans ADR-0031.
+
+## Amendement 2026-12-27 — salves et contre-attaque en compétition
+
+Accord du mainteneur en session le 2026-12-27 (« séparer en deux », « avec stockage »).
+
+- **Réglages du poste**, Sabre Laser. La contre-attaque et la salve ont chacune deux réglages :
+  entraînement (`laserCounterAttack`, `laserSalve`, Mode Club compris) et compétition
+  (`laserCounterAttackCompetition`, `laserSalveCompetition`). Les réglages de compétition sont
+  **éteints par défaut**. `laserCounterAttack` ne vaut plus en compétition.
+- `/api/session` sert à la tablette la valeur du contexte en cours (entraînement ou compétition).
+- `salveAllowed` permet la salve en entraînement, ou en compétition si
+  `laserSalveCompetition` est allumé et que l'arme n'est pas connue comme autre que le Sabre Laser.
+- **Migration 71** : `matches.salves_a INTEGER` et `matches.salves_b INTEGER`, nullables.
+  `NULL` : non comptées.
+- Écriture par `recordMatchEvents`, champ optionnel `salves`, avec les autres détails du combat :
+  remplacés d'un bloc, absent = `NULL`. Rien au journal (ADR-0007). Le score n'en dépend pas.
+- L'import d'un `.bpm` de compétition dans le Mode Club (ADR-0100) reprend les salves des membres.
+- Format équipes (`teamReferee.html`) : pas de salve.

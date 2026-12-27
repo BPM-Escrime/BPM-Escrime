@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Paramètres → Sabre Laser
- * Réglages du poste `laserCounterAttack` (bouton « CA » par tireur) et `laserSalve` (bouton Salve),
- * lus par la tablette arbitre à son chargement (/api/session). `StationToggle` sert aussi à la
+ * Réglages du poste de la contre-attaque (bouton « CA » par tireur) et de la salve, chacun pour
+ * l'entraînement et pour la compétition, lus par la tablette arbitre à son chargement (/api/session). `StationToggle` sert aussi à la
  * correction d'un carton (Paramètres → Arbitrage).
  * Licensed under GPL-3.0
  */
@@ -12,7 +12,12 @@ import { useToast } from './Toast';
 import { stationAvailable, useStationApi } from '../api/stationApi';
 import { HINT, BOLD, TOGGLE_LABEL } from './settingsModal.styles';
 
-type LaserKey = 'laserCounterAttack' | 'laserSalve' | 'cardCorrection';
+type LaserKey =
+  | 'laserCounterAttack'
+  | 'laserCounterAttackCompetition'
+  | 'laserSalve'
+  | 'laserSalveCompetition'
+  | 'cardCorrection';
 
 interface LaserToggleProps {
   settingKey: LaserKey;
@@ -37,7 +42,7 @@ export const StationToggle: React.FC<LaserToggleProps> = ({
   const [enabled, setEnabled] = useState<boolean | null>(null);
 
   const readEnabled = (s: Partial<Record<LaserKey, boolean>>): boolean =>
-    settingKey === 'laserCounterAttack' ? s[settingKey] === true : s[settingKey] !== false;
+    defaultOn ? s[settingKey] !== false : s[settingKey] === true;
 
   useEffect(() => {
     let alive = true;
@@ -87,10 +92,15 @@ export const StationToggle: React.FC<LaserToggleProps> = ({
 
 const ITEMS = {
   laser_counter_attack: { settingKey: 'laserCounterAttack', defaultOn: false },
+  laser_counter_attack_competition: {
+    settingKey: 'laserCounterAttackCompetition',
+    defaultOn: false,
+  },
   laser_salve: { settingKey: 'laserSalve', defaultOn: true },
+  laser_salve_competition: { settingKey: 'laserSalveCompetition', defaultOn: false },
 } as const;
 
-/** Section « Sabre Laser » : un réglage par item (contre-attaque, salve) */
+/** Section « Sabre Laser » : un réglage par item (contre-attaque, salve ; entraînement et compétition) */
 export const LaserSettingsSection: React.FC<{ item: keyof typeof ITEMS }> = ({ item }) => (
   <StationToggle
     key={item}

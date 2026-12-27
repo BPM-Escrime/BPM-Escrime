@@ -151,7 +151,11 @@ describe('salve (Sabre Laser, entraînement)', () => {
   it('bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)', () => {
     expect(S2.salveButtonVisible({ isLaserSabre: true, isTrainingMode: true })).toBe(true);
     expect(S2.salveButtonVisible({ isLaserSabre: false, isTrainingMode: true })).toBe(false);
+    // Compétition : éteint sauf réglage explicite (docs/adr/0056, amendement)
     expect(S2.salveButtonVisible({ isLaserSabre: true, isTrainingMode: false })).toBe(false);
+    expect(
+      S2.salveButtonVisible({ isLaserSabre: true, isTrainingMode: false, laserSalve: true })
+    ).toBe(true);
   });
   it('salve refusée sans combat, avant départ et après fin', () => {
     expect(S2.validateSalve({ hasMatch: false, matchStatus: 'in_progress' }).ok).toBe(false);

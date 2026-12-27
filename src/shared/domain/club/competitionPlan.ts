@@ -35,6 +35,9 @@ export interface SourceMatch {
   scoreA: ImportScore | null;
   scoreB: ImportScore | null;
   duration?: number;
+  /** Salves comptées sur le match (docs/adr/0056) ; absent : non comptées */
+  salvesA?: number;
+  salvesB?: number;
   fencerAId: string | null;
   fencerBId: string | null;
   touches?: readonly { fencerId: string; zone: string }[];
@@ -142,6 +145,8 @@ export function planCompetition(
         scoreA: m.scoreA,
         scoreB: m.scoreB,
         duration: m.duration,
+        salvesA: m.salvesA,
+        salvesB: m.salvesB,
         sideA: sideOf(m.fencerAId),
         sideB: sideOf(m.fencerBId),
         touches: m.touches,

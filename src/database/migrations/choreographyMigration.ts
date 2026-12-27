@@ -5,6 +5,7 @@
 import type { Migration } from './index';
 import { DAY_REFEREE_ATTENDANCE_MIGRATION } from './dayRefereeAttendanceMigration';
 import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
+import { SALVES_MIGRATION } from './salvesMigration';
 
 export const CHOREOGRAPHY_MIGRATION: Migration = {
   version: 68,
@@ -48,4 +49,5 @@ export const LATE_MIGRATIONS: Migration[] = [
   CHOREOGRAPHY_MIGRATION,
   CHOREOGRAPHY_VOCABULARY_MIGRATION,
   DAY_REFEREE_ATTENDANCE_MIGRATION,
+  SALVES_MIGRATION,
 ];

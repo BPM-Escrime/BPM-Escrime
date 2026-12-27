@@ -43,6 +43,9 @@ interface MatchRow {
   status: string | null;
   round: number | null;
   duration: number | null;
+  /** Absentes d'un fichier antérieur à la migration 71 */
+  salves_a?: number | null;
+  salves_b?: number | null;
 }
 
 function parseScore(raw: string | null): ImportScore | null {
@@ -164,6 +167,8 @@ export class CompetitionSourceRepo {
       scoreA: parseScore(m.score_a),
       scoreB: parseScore(m.score_b),
       duration: m.duration ?? undefined,
+      salvesA: m.salves_a ?? undefined,
+      salvesB: m.salves_b ?? undefined,
       fencerAId: m.fencer_a_id,
       fencerBId: m.fencer_b_id,
       // Aucune ligne dans toute l'épreuve : ancien fichier ou saisie sans touches ni cartons,
