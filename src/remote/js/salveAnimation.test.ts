@@ -154,7 +154,7 @@ describe('salveAnimation.js', () => {
     const o = S.play(document, { side: 'left', zones: ['B', 'C'], setTimeout: () => 0 });
     const glows = [...o.querySelectorAll('.salve-zone')] as SVGElement[];
     expect(glows.map(g => g.style.animationDelay)).toEqual(['0.35s', '0.87s']);
-    expect(glows.map(g => (g.firstElementChild as SVGElement).getAttribute('fill'))).toEqual([
+    expect(glows.map(g => (g.firstElementChild as SVGElement).style.fill)).toEqual([
       'var(--tw-violet-500)',
       'var(--tw-pink-500)',
     ]);
