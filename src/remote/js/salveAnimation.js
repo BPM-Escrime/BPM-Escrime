@@ -446,19 +446,37 @@
     return fencer(doc, OPPONENT_POSE, 'var(--tw-gray-600)', 'var(--tw-gray-400)', rim, weapon);
   }
 
-  /** Parties du corps d'une zone : A main et arme, B bras et jambes, C tête et tronc */
+  /**
+   * Parties allumées par zone, comme la table des zones du corps (docs/adr/0058) :
+   * A main et manche du sabre, B bras et jambes, C tronc et tête.
+   */
   function zoneParts(zone) {
     const p = OPPONENT_POSE;
     const [x, y] = p.frontArm[2];
-    if (zone === 'A') return [taper([x, y, 4], [x - 3.4, y, 3.4]), 'M129,56L101,39L100,41L128,58Z'];
-    if (zone === 'B') return [...limbPaths(p.frontArm), ...limbPaths(p.frontLeg)];
-    return [maskPath(p.head, p.dir), p.torso];
+    if (zone === 'A') {
+      return [
+        ['main', taper([x, y, 4], [x - 3.4, y, 3.4])],
+        ['manche', taper([x - 1, y, 2.2], [x - 7, y - 3.5, 2.2])],
+      ];
+    }
+    if (zone === 'B') {
+      return [
+        ['bras', limbPaths(p.frontArm).join('')],
+        ['jambe', limbPaths(p.frontLeg).join('')],
+      ];
+    }
+    return [
+      ['tronc', p.torso],
+      ['tete', maskPath(p.head, p.dir)],
+    ];
   }
 
   /** La partie touchée s'allume à la couleur de la zone, à l'instant de la touche n */
   function zoneGlow(doc, zone, n) {
     const g = svgEl(doc, 'g', { class: 'salve-zone', filter: 'url(#bp-salve-glow)' });
-    zoneParts(zone).forEach(d => g.appendChild(shape(doc, d, ZONE_COLORS[zone])));
+    zoneParts(zone).forEach(([part, d]) =>
+      g.appendChild(shape(doc, d, ZONE_COLORS[zone], { 'data-part': part }))
+    );
     return delayed(g, n);
   }
 

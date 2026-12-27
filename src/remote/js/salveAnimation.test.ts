@@ -161,4 +161,16 @@ describe('salveAnimation.js', () => {
     // Elle recule avec l'adversaire
     expect(glows.every(g => g.parentElement!.classList.contains('salve-foe'))).toBe(true);
   });
+
+  it('play : parties allumées par zone, comme la table des zones du corps (ADR-0058)', () => {
+    const o = S.play(document, { side: 'left', zones: ['A', 'B', 'C'], setTimeout: () => 0 });
+    const parts = [...o.querySelectorAll('.salve-zone')].map(g =>
+      [...(g as SVGElement).children].map(c => c.getAttribute('data-part'))
+    );
+    expect(parts).toEqual([
+      ['main', 'manche'],
+      ['bras', 'jambe'],
+      ['tronc', 'tete'],
+    ]);
+  });
 });
