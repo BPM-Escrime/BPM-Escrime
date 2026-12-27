@@ -171,7 +171,7 @@
     `${O} .salve-title{text-shadow:0 0 .35em var(--salve-side)}` +
     `${O} .salve-chip{display:inline-flex;align-items:center;justify-content:center;` +
     'min-width:1.4em;height:1.4em;border-radius:50%;color:var(--color-white);opacity:0;' +
-    'font-style:normal;letter-spacing:0;box-shadow:0 0 .6em -.1em currentColor,' +
+    'font-style:normal;letter-spacing:0;box-shadow:0 0 .6em -.1em currentColor, ' +
     'inset 0 -.18em .3em rgba(0,0,0,.35),inset 0 .12em .2em rgba(255,255,255,.45);' +
     'animation:bp-salve-chip .4s cubic-bezier(.3,1.6,.5,1) forwards}' +
     `${O} .salve-arrow{opacity:.55}` +
