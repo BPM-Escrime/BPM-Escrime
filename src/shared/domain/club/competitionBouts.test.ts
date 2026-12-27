@@ -155,4 +155,10 @@ describe('salves reprises (docs/adr/0056, amendement)', () => {
     expect(r.bout?.salvesA).toBe(2);
     expect(r.bout?.salvesB).toBeUndefined();
   });
+
+  it('valeur hors 0–999 écartée (ADR-0056)', () => {
+    const r = convertMatch(match({ salvesA: 1000, salvesB: -1 }));
+    expect(r.bout?.salvesA).toBeUndefined();
+    expect(r.bout?.salvesB).toBeUndefined();
+  });
 });

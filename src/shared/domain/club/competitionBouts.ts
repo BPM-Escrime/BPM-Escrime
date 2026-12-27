@@ -6,6 +6,7 @@
  * et les salves sont repris du match ; les zones du corps n'existent pas dans une épreuve.
  * Licensed under GPL-3.0
  */
+import { salveCount } from '../arena/salves';
 import { boutCardsString } from './boutCards';
 import type { ClubBoutOpponent } from '../../types/club';
 
@@ -146,8 +147,8 @@ export function convertMatch(m: ImportMatch): ConversionResult {
     zonesB: memberB ? zonesOf(m, m.sideB.fencerId) : undefined,
     cardsA: memberA ? cardsOf(m, m.sideA.fencerId) : undefined,
     cardsB: memberB ? cardsOf(m, m.sideB.fencerId) : undefined,
-    salvesA: memberA ? m.salvesA : undefined,
-    salvesB: memberB ? m.salvesB : undefined,
+    salvesA: memberA ? salveCount(m.salvesA) : undefined,
+    salvesB: memberB ? salveCount(m.salvesB) : undefined,
   };
   return { bout };
 }
