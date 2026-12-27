@@ -526,6 +526,20 @@ export function keyInstant(doc: Choreography, step: TimelineStep): number {
   return hits.length ? step.startMs + step.durationMs * Math.min(...hits) : middle;
 }
 
+/** Part de l'action pendant laquelle on quitte la pose tenue à la fin de la précédente */
+const SETTLE = 0.2;
+
+/** Hauteur et écart hérités de l'action précédente (accroupi, saut, écart large), fondus au départ */
+function settled(placement: Placement, held: Placement, t: number): Placement {
+  const k = Math.min(1, t / SETTLE);
+  const left = 1 - k * k * (3 - 2 * k);
+  return {
+    ...placement,
+    lift: placement.lift + held.lift * left,
+    stride: placement.stride + (held.stride - GUARD_STRIDE) * left,
+  };
+}
+
 /** Scène à l'instant `ms` (borné à la durée) */
 export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
   const steps = timeline(doc);
@@ -536,13 +550,14 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
     let unknownLabel: string | undefined;
     let t = 0;
     let acting: Acting[] = [];
+    let held: Placement = placement;
     for (const step of steps) {
       if (ms < step.startMs) break;
       const move = doc.sequences[step.sequence].actions[step.action].moves.find(
         m => m.fighterId === fighter.id
       );
       t = step.durationMs === 0 ? 1 : Math.min(1, (ms - step.startMs) / step.durationMs);
-      placement = place(doc, from, move, t);
+      placement = settled(place(doc, from, move, t), held, t);
       const hands = SIDES.flatMap(side => {
         const hand = side === 'right' ? move?.rightHand : move?.leftHand;
         return hand?.technique.trim() ? [{ side, hand }] : [];
@@ -563,7 +578,9 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       if (move?.position) origin = 'written';
       else if (unknown) origin = 'unknown';
       else if (move?.footwork.trim() || played) origin = 'deduced';
-      from = place(doc, from, move, 1).at;
+      const end = settled(place(doc, from, move, 1), held, 1);
+      held = end;
+      from = end.at;
     }
     return { index, placement, origin, unknownLabel, t, acting };
   });
