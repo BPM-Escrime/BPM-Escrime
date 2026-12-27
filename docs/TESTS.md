@@ -121,13 +121,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 46 | 409 |
-| `src/main/` | 289 | 2996 |
+| `src/database/` | 47 | 412 |
+| `src/main/` | 290 | 3004 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 248 | 1680 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
-| `src/remote/` | 78 | 606 |
+| `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 208 | 2537 |
+| `src/shared/domain/` | 208 | 2541 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1149** | **10121** |
+| **Total** | **1151** | **10138** |
 
-Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1120 fichiers, 10065 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2638,6 +2638,15 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/database/migrations/salvesMigration.test.ts</code> — 2 tests</summary>
+
+- **migration 71 : salves des matchs d’épreuve**
+  - base 70 : match existant gardé, salves nulles, puis écrites
+  - rejouée sans erreur (colonnes déjà présentes)
+
+</details>
+
+<details>
 <summary><code>src/database/migrations/stripDevices.test.ts</code> — 3 tests</summary>
 
 - **migration 47 : appareils de piste sur la salle**
@@ -2710,12 +2719,13 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/database/repos/clubCompetitionRepo.test.ts</code> — 17 tests</summary>
+<summary><code>src/database/repos/clubCompetitionRepo.test.ts</code> — 18 tests</summary>
 
 - **import d’une compétition dans le club (docs/adr/0100)**
   - aller-retour .bpclub : combats, palmarès, imports et correspondances conservés
   - .bpm sans touches ni cartons : combats sans zones ni cartons (NULL, ADR-0094)
   - cartons : chaîne vide si aucun carton dans une épreuve qui en a ; zones du corps et salves NULL (ADR-0094)
+  - salves du match écrites sur le combat du membre, pas du côté hors club (ADR-0056)
   - catégorie de l’épreuve gardée dans le palmarès (ADR-0100)
   - purge RGPD d’un membre : combats, palmarès et correspondances retirés (ADR-0100)
   - séance fictive obligatoire : un combat sans séance est refusé (session\_id NOT NULL)
@@ -5062,12 +5072,13 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/simulation.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/engine/commands/simulation.test.ts</code> — 5 tests</summary>
 
 - remplace touches, cartons et durée ; null efface ; rien au journal
 - match absent : found faux ; épreuve inconnue ou entrée invalide refusées
 - remplace touches, sorties et chrono d’un bloc ; les cartons du match restent (ADR-0104)
 - match pas en base : found faux, rien d’écrit
+- enregistre les salves du match, puis les efface quand elles sont absentes
 
 </details>
 
@@ -6508,13 +6519,15 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/arenaControl.salve.test.ts</code> — 8 tests</summary>
 
 - **arena\_control salve**
   - compte une salve pour le tireur A et la renvoie aux tablettes
   - garde les zones saisies (A/B/C seulement) pour l’écran d’arène
   - ne change pas le score
-  - refusé hors entraînement
+  - refusé en compétition, réglage éteint
+  - compté en compétition Sabre Laser quand le réglage est allumé
+  - refusé en compétition d’une autre arme, même réglage allumé
   - refusé avant le départ du match (docs/adr/0056)
   - refusé après la fin du match et pour un tireur inconnu
 
@@ -6772,9 +6785,10 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remote/finishByEngine.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/finishByEngine.test.ts</code> — 7 tests</summary>
 
 - tablette, fin d’arène : score écrit par recordScore, journal sans écart
+- tablette, fin d’arène : les salves comptées sont écrites sur le match (ADR-0056)
 - feuille de poule, match absent de la session : 409 match\_not\_found, rien d’écrit
 - tablette, fin d’arène refusée par une règle : 409, match non terminé, rien d’écrit
 - fin d’arène refusée par le moteur après le contrôle : 409 à la tablette, arène en cours, rien d’écrit
@@ -6855,6 +6869,16 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **codes (docs/adr/0098 § 2)**
   - 10 signes d’un alphabet sans ambiguïté ; saisie tolérante
   - le serveur ne garde pas le code en clair
+
+</details>
+
+<details>
+<summary><code>src/main/remote/laserSettings.test.ts</code> — 3 tests</summary>
+
+- **réglages Sabre Laser par contexte**
+  - compétition : contre-attaque et salve éteintes par défaut
+  - les réglages d’entraînement ne valent pas en compétition
+  - réglage de compétition allumé : servi en compétition, pas à l’entraînement
 
 </details>
 
@@ -7496,7 +7520,7 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.test.ts</code> — 89 tests</summary>
+<summary><code>src/main/remoteScoreServer.test.ts</code> — 90 tests</summary>
 
 - **RemoteScoreServer**
   - **démarrage du serveur**
@@ -7545,6 +7569,7 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
     - la liste tablette porte l'arbitre de la poule quand le match n'en a pas
   - **carton noir (paramètre compétition)**
     - désactivé par défaut et exposé via /api/session
+    - /api/session sert les réglages Sabre Laser du contexte (ADR-0056)
     - updateBlackCardEnabled active le flag et le diffuse aux arènes
   - **score max et repos issus des paramètres (#1125 #1134)**
     - épée : score max poules / tableau des propriétés, pas 15
@@ -14172,7 +14197,7 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/remote/js/refereeScoring.test.ts</code> — 12 tests</summary>
+<summary><code>src/remote/js/refereeScoring.test.ts</code> — 14 tests</summary>
 
 - **refereeScoring.js zones**
   - activeCustomZones : standard, pool/tableau, zones tronquées à 3
@@ -14186,9 +14211,11 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
   - shouldTriggerChallenger
   - challengerExit : sous 10 -\> retour supplémentaire ou fin de mort subite
   - referee.html charge le module et délègue
-- **salve (Sabre Laser, entraînement)**
-  - bouton visible seulement en Sabre Laser d’entraînement (Mode Club compris)
+- **salve (Sabre Laser)**
+  - bouton visible en Sabre Laser : entraînement, ou compétition sur réglage
   - salve refusée sans combat, avant départ et après fin
+  - même règle que le domaine en compétition, réglage allumé ou éteint
+  - arène équipe : pas de salve (amendement docs/adr/0056)
   - même règle que le domaine (docs/adr/0056, shared/domain/arena/salves)
 
 </details>
@@ -15214,11 +15241,12 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/arena/salves.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/arena/salves.test.ts</code> — 6 tests</summary>
 
 - **salves (docs/adr/0056)**
   - permise en entraînement, Sabre Laser, combat en cours
   - refusée hors entraînement, hors Sabre Laser, sans combat, avant départ, après fin
+  - compétition : seulement si le réglage est allumé (amendement docs/adr/0056)
   - compte normalisé et plafonné
   - combat terminé : salves gardées seulement si comptées
   - total de la séance : les deux côtés de chaque combat, valeurs invalides ignorées
@@ -15760,7 +15788,7 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/club/competitionBouts.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/club/competitionBouts.test.ts</code> — 13 tests</summary>
 
 - **boutPhase**
   - poule, tableau avec tour, autre phase telle quelle
@@ -15775,6 +15803,10 @@ Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage st
   - écarté : %s _(each)_
 - **convertMatches**
   - garde les combats retenus et compte les écartés par motif
+- **salves reprises (docs/adr/0056, amendement)**
+  - garde les salves des seuls côtés membres
+  - côté hors club : pas de salves
+  - valeur hors 0–999 écartée (ADR-0056)
 
 </details>
 
