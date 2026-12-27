@@ -163,6 +163,7 @@ function place(
     feetAt(gesture, t, {
       ahead: dx * Math.cos(facing) + dy * Math.sin(facing),
       left: dy * Math.cos(facing) - dx * Math.sin(facing),
+      turn: ((((to.facingDeg - end.facingDeg) % 360) + 540) % 360) - 180,
     });
   return {
     at: {
