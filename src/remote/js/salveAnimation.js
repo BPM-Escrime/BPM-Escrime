@@ -22,7 +22,6 @@
     C: 'var(--tw-pink-500)',
   };
   const SIDE_COLORS = { red: 'var(--red-500)', green: 'var(--green-500)' };
-  const OPPONENT = 'var(--tw-gray-500)';
   const WHITE = 'var(--tw-gray-100)';
   const MESH = 'var(--tw-gray-700)';
   /** Main du tireur qui salve : origine de la lame */
@@ -129,47 +128,80 @@
     };
   }
 
-  // Temps : 1re touche à 0,35 s, 2e à 0,87 s, fondu sur la fin (2 s)
+  // Temps : 1re touche à 0,35 s, 2e à 0,87 s, fondu sur la fin (2 s).
+  // Fond assombri au centre seulement : les scores, sur les côtés, restent lisibles.
   const CSS =
     `${O}{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;` +
-    'flex-direction:column;align-items:center;justify-content:center;' +
-    'background:radial-gradient(ellipse at center,rgba(15,23,42,.55) 0%,rgba(0,0,0,.78) 75%);' +
+    'flex-direction:column;align-items:center;justify-content:center;overflow:hidden;' +
+    'background:radial-gradient(ellipse 62% 90% at center,rgba(2,6,23,.94) 0%,' +
+    'rgba(2,6,23,.84) 55%,rgba(2,6,23,.3) 100%);' +
     'animation:bp-salve-fade var(--salve-dur,2s) ease-out forwards}' +
-    `${O} .salve-stage{position:relative;width:min(92vw,680px)}` +
+    `${O} .salve-stage{position:relative;width:min(78vw,118vh)}` +
     `${O} .salve-stage svg{display:block;width:100%;height:auto;overflow:visible}` +
     `${O} .salve-marks{position:absolute;inset:0}` +
     `${O}.salve-right .salve-scene{transform:scaleX(-1)}` +
     `${O} .salve-blade{transform-box:view-box;transform-origin:${HAND.x}px ${HAND.y}px;` +
     'animation:bp-salve-strike var(--salve-strike,1.4s) linear forwards}' +
-    `${O} .salve-trail{opacity:.3;animation-delay:.07s}` +
-    `${O} .salve-burst,${O} .salve-sparks,${O} .salve-badge{opacity:0;transform-box:fill-box;` +
-    'transform-origin:center}' +
-    `${O} .salve-burst{animation:bp-salve-burst .6s ease-out forwards}` +
-    `${O} .salve-sparks{animation:bp-salve-sparks .5s ease-out forwards}` +
+    `${O} .salve-trail{opacity:.34;animation-delay:.035s}` +
+    `${O} .salve-trail-2{opacity:.2;animation-delay:.07s}` +
+    `${O} .salve-trail-3{opacity:.1;animation-delay:.11s}` +
+    `${O} .salve-lunger{animation:bp-salve-lunge .34s cubic-bezier(.2,.9,.3,1) both}` +
+    `${O} .salve-foe{transform-box:view-box;transform-origin:151px 112px;` +
+    'animation:bp-salve-recoil var(--salve-strike,1.4s) linear both}' +
+    `${O} .salve-aura{transform-box:fill-box;transform-origin:center;` +
+    'animation:bp-salve-aura .7s ease-out both}' +
+    `${O} .salve-streak{opacity:0;animation:bp-salve-streak .8s ease-out forwards}` +
+    `${O} .salve-zone{opacity:0;animation:bp-salve-zone .6s ease-out forwards}` +
+    `${O} .salve-arc{stroke-dasharray:1;animation:bp-salve-arc .42s ease-out both}` +
+    `${O} .salve-burst,${O} .salve-flash,${O} .salve-sparks,${O} .salve-badge{opacity:0;` +
+    'transform-box:fill-box;transform-origin:center}' +
+    `${O} .salve-flash{animation:bp-salve-flash .42s ease-out forwards}` +
+    `${O} .salve-burst{animation:bp-salve-burst .6s cubic-bezier(.1,.8,.3,1) forwards}` +
+    `${O} .salve-sparks{animation:bp-salve-sparks .55s cubic-bezier(.1,.8,.3,1) forwards}` +
     `${O} .salve-badge{animation:bp-salve-badge .45s cubic-bezier(.3,1.6,.5,1) forwards}` +
     `${O} .salve-hit{opacity:0;transform-box:fill-box;transform-origin:center;` +
     'animation:bp-salve-hit .4s ease-out forwards}' +
-    `${O} .salve-caption{margin-top:.8rem;display:flex;align-items:center;gap:.6rem;` +
-    'padding:.45rem 1.1rem;border-radius:999px;border:3px solid;background:rgba(0,0,0,.55);' +
-    'font-size:clamp(1.2rem,4.5vw,2.6rem);font-weight:800;color:var(--color-white);' +
-    'letter-spacing:.06em;text-transform:uppercase;animation:bp-salve-cap .4s ease-out}' +
+    `${O} .salve-caption{margin-top:2vh;display:flex;align-items:center;gap:.35em;` +
+    'padding:.22em .8em;border-radius:999px;border:.08em solid;' +
+    'background:linear-gradient(180deg,rgba(30,41,59,.92),rgba(2,6,23,.92));' +
+    'box-shadow:0 0 .9em -.1em var(--salve-side),inset 0 0 .6em -.25em var(--salve-side);' +
+    'font-size:clamp(1.5rem,min(6vw,8vh),5.5rem);font-weight:900;color:var(--color-white);' +
+    'letter-spacing:.08em;text-transform:uppercase;font-style:italic;' +
+    'animation:bp-salve-cap .4s cubic-bezier(.2,1.4,.4,1) both}' +
+    `${O} .salve-title{text-shadow:0 0 .35em var(--salve-side)}` +
     `${O} .salve-chip{display:inline-flex;align-items:center;justify-content:center;` +
-    'min-width:1.6em;height:1.6em;border-radius:50%;color:var(--color-white);opacity:0;' +
-    'animation:bp-salve-badge .4s ease-out forwards}' +
-    `${O} .salve-arrow{opacity:.7}` +
-    '@keyframes bp-salve-hit{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.5)}' +
+    'min-width:1.4em;height:1.4em;border-radius:50%;color:var(--color-white);opacity:0;' +
+    'font-style:normal;letter-spacing:0;box-shadow:0 0 .6em -.1em currentColor,' +
+    'inset 0 -.18em .3em rgba(0,0,0,.35),inset 0 .12em .2em rgba(255,255,255,.45);' +
+    'animation:bp-salve-chip .4s cubic-bezier(.3,1.6,.5,1) forwards}' +
+    `${O} .salve-arrow{opacity:.55}` +
+    '@keyframes bp-salve-lunge{from{transform:translateX(-22px);opacity:0}' +
+    'to{transform:none;opacity:1}}' +
+    '@keyframes bp-salve-aura{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}' +
+    '@keyframes bp-salve-streak{0%{opacity:0;transform:translateX(-60px)}25%{opacity:.8}' +
+    '100%{opacity:0;transform:translateX(70px)}}' +
+    '@keyframes bp-salve-zone{0%{opacity:0}15%{opacity:1}100%{opacity:.32}}' +
+    '@keyframes bp-salve-arc{0%{stroke-dashoffset:1;opacity:0}6%{opacity:1}55%{stroke-dashoffset:0;opacity:.9}' +
+    '100%{stroke-dashoffset:0;opacity:0}}' +
+    '@keyframes bp-salve-hit{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.7)}' +
     '100%{opacity:1;transform:scale(1)}}' +
-    '@keyframes bp-salve-burst{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(2.6)}}' +
-    '@keyframes bp-salve-sparks{0%{opacity:1;transform:scale(.3) rotate(0)}' +
-    '100%{opacity:0;transform:scale(1.5) rotate(20deg)}}' +
+    '@keyframes bp-salve-flash{0%{opacity:0;transform:scale(.2)}18%{opacity:1;transform:scale(1)}' +
+    '100%{opacity:0;transform:scale(1.35)}}' +
+    '@keyframes bp-salve-burst{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(3.6)}}' +
+    '@keyframes bp-salve-sparks{0%{opacity:1;transform:scale(.25)}70%{opacity:1}' +
+    '100%{opacity:0;transform:scale(1.9) translateY(4px)}}' +
     '@keyframes bp-salve-badge{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}' +
-    '@keyframes bp-salve-cap{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}' +
-    '@keyframes bp-salve-fade{0%,82%{opacity:1}100%{opacity:0}}' +
+    '@keyframes bp-salve-chip{0%{opacity:0;transform:scale(2.4)}100%{opacity:1;transform:scale(1)}}' +
+    '@keyframes bp-salve-cap{from{opacity:0;transform:translateY(16px) scale(.9)}' +
+    'to{opacity:1;transform:none}}' +
+    '@keyframes bp-salve-fade{0%{opacity:0}6%,84%{opacity:1}100%{opacity:0}}' +
     '@media (prefers-reduced-motion:reduce){' +
     `${O},${O} *{animation:none !important}` +
     `${O} .salve-blade{transform:rotate(var(--a2)) scaleX(var(--k2))}` +
+    `${O} .salve-trail,${O} .salve-streak{display:none}` +
     `${O} .salve-hit,${O} .salve-badge,${O} .salve-chip{animation-delay:0s !important}` +
-    `${O} .salve-hit,${O} .salve-badge,${O} .salve-chip{opacity:1}}`;
+    `${O} .salve-hit,${O} .salve-badge,${O} .salve-chip{opacity:1}` +
+    `${O} .salve-zone{opacity:.32}}`;
 
   function ensureStyle(doc) {
     if (doc.querySelector('style[data-bp="salve-anim"]')) return;
@@ -177,6 +209,23 @@
     st.setAttribute('data-bp', 'salve-anim');
     st.textContent = CSS;
     doc.head.appendChild(st);
+  }
+
+  /** Images clés du recul de l'adversaire : un à-coup à chaque touche */
+  function recoilKeyframes(name, zones, totalS) {
+    const pct = t => `${Math.min(100, Math.round((t / totalS) * 1000) / 10)}%`;
+    const still = 'transform:none';
+    const frames = [`0%{${still}}`];
+    zones.forEach((_, i) => {
+      const t = hitDelay(i + 1);
+      frames.push(
+        `${pct(t - 0.02)}{${still}}`,
+        `${pct(t + 0.07)}{transform:translateX(5px) rotate(4deg)}`,
+        `${pct(t + 0.3)}{${still}}`
+      );
+    });
+    frames.push(`100%{${still}}`);
+    return `@keyframes ${name}{${frames.join('')}}`;
   }
 
   /** Images clés de la lame de la salve en cours (remplacées à chaque salve) */
@@ -187,7 +236,9 @@
       st.setAttribute('data-bp', 'salve-strike');
       doc.head.appendChild(st);
     }
-    st.textContent = strikeKeyframes('bp-salve-strike', zones, totalS);
+    st.textContent =
+      strikeKeyframes('bp-salve-strike', zones, totalS) +
+      recoilKeyframes('bp-salve-recoil', zones, totalS);
   }
 
   /** Décale l'animation d'un élément de la touche n */
@@ -206,132 +257,218 @@
     return el;
   }
 
+  const n1 = v => Math.round(v * 10) / 10;
+
+  /** Membre effilé : de (x1, y1, rayon r1) à (x2, y2, rayon r2), bouts ronds */
+  function taper([x1, y1, r1], [x2, y2, r2]) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const axis = Math.atan2(y2 - y1, x2 - x1);
+    const off = Math.acos((r1 - r2) / len);
+    const at = (x, y, r, a) => `${n1(x + r * Math.cos(a))},${n1(y + r * Math.sin(a))}`;
+    const big = off > Math.PI / 2 ? 0 : 1;
+    return (
+      `M${at(x1, y1, r1, axis + off)}A${r1},${r1} 0 ${big} 1 ${at(x1, y1, r1, axis - off)}` +
+      `L${at(x2, y2, r2, axis - off)}A${r2},${r2} 0 ${1 - big} 1 ${at(x2, y2, r2, axis + off)}Z`
+    );
+  }
+
+  /** Membre entier : un segment effilé entre chaque articulation */
+  const limbPaths = joints => joints.slice(1).map((joint, i) => taper(joints[i], joint));
+
   /**
-   * Escrimeur de sabre : veste et manches lamées (couleur du côté), masque à bavette,
-   * culotte et chaussettes blanches, gant, chaussures. `p` : points clés (tourné vers la droite).
+   * Escrimeurs de sabre en tenue, points clés [x, y, rayon]. L'attaquant est fendu vers la droite ;
+   * l'adversaire est en garde face à lui.
    */
-  function fencer(doc, p, lame, extra) {
+  const ATTACKER = {
+    dir: 1,
+    backLeg: [
+      [43, 68, 6.6],
+      [29, 89, 4.2],
+      [14, 108, 2.4],
+    ],
+    frontLeg: [
+      [48, 68, 7],
+      [69, 82, 4.6],
+      [69, 108, 2.5],
+    ],
+    backArm: [
+      [45, 43, 4.4],
+      [33, 36, 3],
+      [27, 23, 2.1],
+    ],
+    frontArm: [
+      [54, 43, 4.8],
+      [59, 53, 3.4],
+      [HAND.x - 2, HAND.y, 2.3],
+    ],
+    torso:
+      'M49,36C59,36 63,42 61,50C59,57 53,61 54,69C50,75 41,75 37,69C40,61 40,55 39,48' +
+      'C37,40 42,36 49,36Z',
+    head: [54, 27],
+  };
+  const OPPONENT_POSE = {
+    dir: -1,
+    backLeg: [
+      [154, 68, 6.6],
+      [166, 88, 4.3],
+      [171, 108, 2.4],
+    ],
+    frontLeg: [
+      [147, 68, 7],
+      [137, 86, 4.5],
+      [133, 108, 2.5],
+    ],
+    backArm: [
+      [155, 43, 4.3],
+      [167, 37, 3],
+      [171, 24, 2.1],
+    ],
+    frontArm: [
+      [145, 43, 4.7],
+      [139, 53, 3.3],
+      [130, 57, 2.3],
+    ],
+    torso:
+      'M152,36C142,36 138,42 140,50C142,57 146,61 145,69C149,74 157,74 161,68' +
+      'C158,60 159,54 160,48C162,40 159,36 152,36Z',
+    head: [147, 28],
+  };
+
+  /** Coque du masque, de profil : grillage devant, bombé derrière (`dir` : 1 vers la droite) */
+  function maskPath([x, y], dir) {
+    const X = dx => n1(x + dx * dir);
+    return (
+      `M${X(-1)},${y - 9}C${X(6)},${y - 9} ${X(9)},${y - 3} ${X(8)},${y + 3}` +
+      `C${X(7)},${y + 7} ${X(3)},${y + 9} ${X(-2)},${y + 7}` +
+      `C${X(-7)},${y + 5} ${X(-8)},${y - 8} ${X(-1)},${y - 9}Z`
+    );
+  }
+
+  function shoePath([x, y], dir) {
+    const X = dx => n1(x + dx * dir);
+    return (
+      `M${X(-3)},${y - 1}Q${X(1)},${y - 3} ${X(4)},${y}L${X(10)},${y + 2}` +
+      `Q${X(11)},${y + 5} ${X(8)},${y + 5}L${X(-3)},${y + 5}Q${X(-5)},${y + 2} ${X(-3)},${y - 1}Z`
+    );
+  }
+
+  function shape(doc, d, fill, extra) {
+    return svgEl(doc, 'path', { d, fill, ...(extra || {}) });
+  }
+
+  /**
+   * Forme en volume : contour (ou liseré `rim`) tracé dessous, matière puis ombre en dégradé
+   * dessus. Plusieurs segments (`d` tableau) forment une seule silhouette, sans trait aux joints.
+   */
+  function solid(doc, g, d, color, rim) {
+    const whole = [].concat(d).join('');
+    g.appendChild(
+      shape(doc, whole, color, {
+        stroke: rim || 'var(--color-black)',
+        'stroke-width': rim ? 1 : 1.4,
+      })
+    );
+    [].concat(d).forEach(part => g.appendChild(shape(doc, part, color)));
+    g.appendChild(shape(doc, whole, 'url(#bp-salve-shade)'));
+  }
+
+  /** `lame` : couleur de la veste ; `cloth` : culotte et chaussettes ; `rim` : liseré */
+  function fencer(doc, p, lame, cloth, rim, extra) {
     const g = svgEl(doc, 'g', { class: 'salve-fencer' });
-    // Jambes : culotte jusqu'au genou, chaussette, chaussure
-    [p.backLeg, p.frontLeg].forEach(leg => {
-      g.appendChild(
-        svgEl(doc, 'polyline', {
-          points: leg.join(' '),
-          fill: 'none',
-          stroke: WHITE,
-          'stroke-width': 7,
-          'stroke-linecap': 'round',
-          'stroke-linejoin': 'round',
-        })
-      );
-      const foot = leg[leg.length - 1].split(',').map(Number);
-      g.appendChild(
-        svgEl(doc, 'line', {
-          x1: foot[0] - 1 * p.dir,
-          y1: foot[1] + 1,
-          x2: foot[0] + 7 * p.dir,
-          y2: foot[1] + 1,
-          stroke: MESH,
-          'stroke-width': 4,
-          'stroke-linecap': 'round',
-        })
-      );
-    });
-    // Bras arrière levé (lamé)
-    g.appendChild(limb(doc, p.backArm.join(' '), 5, lame));
-    // Buste (veste lamée)
+    const paint = (d, color) => solid(doc, g, d, color, rim);
+    const leg = joints => {
+      paint(limbPaths(joints), cloth);
+      paint(shoePath(joints[joints.length - 1], p.dir), MESH);
+    };
+    const glove = ([x, y]) => paint(taper([x, y, 3], [x + 3.4 * p.dir, y, 2.6]), WHITE);
+    leg(p.backLeg);
+    paint(limbPaths(p.backArm), lame);
+    glove(p.backArm[2]);
+    leg(p.frontLeg);
+    paint(p.torso, lame);
+    // Coutures de la veste lamée
+    const [hx, hy] = p.head;
     g.appendChild(
-      svgEl(doc, 'polygon', {
-        points: p.torso.join(' '),
-        fill: lame,
-        stroke: lame,
-        'stroke-width': 3,
-        'stroke-linejoin': 'round',
-      })
+      shape(
+        doc,
+        `M${hx - 3 * p.dir},${hy + 12}Q${hx + 2 * p.dir},${hy + 24} ${hx - 5 * p.dir},${hy + 40}`,
+        'none',
+        {
+          stroke: 'var(--color-white)',
+          'stroke-width': 0.7,
+          opacity: 0.4,
+        }
+      )
     );
-    // Bras armé (lamé) et gant blanc
-    g.appendChild(limb(doc, p.frontArm.join(' '), 5, lame));
-    const hand = p.frontArm[p.frontArm.length - 1].split(',').map(Number);
-    g.appendChild(svgEl(doc, 'circle', { cx: hand[0], cy: hand[1], r: 3.2, fill: WHITE }));
-    // Masque : bavette blanche, grillage sombre, bord lamé
-    g.appendChild(svgEl(doc, 'polygon', { points: p.bib.join(' '), fill: WHITE }));
+    // Masque : bavette, coque, grillage, liseré lamé
+    paint(taper([hx, hy + 7, 4.2], [hx - 2 * p.dir, hy + 12, 3]), WHITE);
+    paint(maskPath(p.head, p.dir), MESH);
     g.appendChild(
-      svgEl(doc, 'ellipse', {
-        cx: p.head[0],
-        cy: p.head[1],
-        rx: 6.5,
-        ry: 8,
-        fill: MESH,
-        stroke: lame,
-        'stroke-width': 2,
-      })
+      shape(
+        doc,
+        [-5, -2, 1, 4]
+          .map(dy => `M${hx + p.dir},${hy + dy}q${4 * p.dir},1.4 ${7 * p.dir},0`)
+          .concat([2, 4.5, 7].map(dx => `M${hx + dx * p.dir},${hy - 6}v11`))
+          .join(''),
+        'none',
+        { stroke: 'var(--tw-gray-300)', 'stroke-width': 0.35, opacity: 0.7 }
+      )
     );
+    g.appendChild(
+      shape(
+        doc,
+        `M${hx - p.dir},${hy - 9}C${hx - 8 * p.dir},${hy - 8} ${hx - 7 * p.dir},${hy + 5} ${hx - 2 * p.dir},${hy + 7}`,
+        'none',
+        { stroke: lame, 'stroke-width': 2.2, 'stroke-linecap': 'round' }
+      )
+    );
+    paint(limbPaths(p.frontArm), lame);
     if (extra) g.appendChild(extra);
+    glove(p.frontArm[2]);
     return g;
   }
 
-  function limb(doc, points, width, color) {
-    return svgEl(doc, 'polyline', {
-      points,
-      fill: 'none',
-      stroke: color,
-      'stroke-width': width,
-      'stroke-linecap': 'round',
-      'stroke-linejoin': 'round',
-    });
-  }
-
-  /** Tireur qui salve : fente vers la droite, bras armé tendu, bras arrière levé */
   function attacker(doc, color) {
-    return fencer(
-      doc,
-      {
-        dir: 1,
-        head: [52, 29],
-        bib: ['48,35', '57,35', '53,40'],
-        torso: ['41,66', '50,66', '56,41', '45,39'],
-        frontArm: ['54,43', `${HAND.x - 3},${HAND.y}`],
-        backArm: ['46,42', '34,36', '28,25'],
-        frontLeg: ['48,65', '66,82', '68,111'],
-        backLeg: ['43,65', '12,110'],
-      },
-      color
-    );
+    return fencer(doc, ATTACKER, color, WHITE, null);
   }
 
-  /** Adversaire en garde face au tireur, genoux fléchis, lame en ligne */
-  function opponent(doc) {
+  /** Adversaire en gris, liseré à la couleur de la lame qui l'éclaire */
+  function opponent(doc, rim) {
     const weapon = svgEl(doc, 'line', {
       x1: 129,
       y1: 57,
       x2: 101,
       y2: 40,
-      stroke: OPPONENT,
-      'stroke-width': 3,
+      stroke: 'var(--tw-gray-300)',
+      'stroke-width': 1.8,
       'stroke-linecap': 'round',
-      opacity: 0.7,
-      filter: 'url(#bp-salve-glow)',
     });
-    return fencer(
-      doc,
-      {
-        dir: -1,
-        head: [147, 29],
-        bib: ['143,35', '151,35', '146,40'],
-        torso: ['145,66', '156,66', '154,40', '143,41'],
-        frontArm: ['145,43', '137,51', '130,57'],
-        backArm: ['155,43', '165,37', '169,27'],
-        frontLeg: ['146,65', '135,85', '131,111'],
-        backLeg: ['155,65', '166,88', '172,111'],
-      },
-      OPPONENT,
-      weapon
-    );
+    return fencer(doc, OPPONENT_POSE, 'var(--tw-gray-600)', 'var(--tw-gray-400)', rim, weapon);
   }
 
-  /** Lame laser : halo coloré, cœur blanc, poignée ; tracée à l'horizontale depuis la main */
-  function blade(doc, color, trail) {
-    const g = svgEl(doc, 'g', { class: trail ? 'salve-blade salve-trail' : 'salve-blade' });
+  /** Parties du corps d'une zone : A main et arme, B bras et jambes, C tête et tronc */
+  function zoneParts(zone) {
+    const p = OPPONENT_POSE;
+    const [x, y] = p.frontArm[2];
+    if (zone === 'A') return [taper([x, y, 4], [x - 3.4, y, 3.4]), 'M129,56L101,39L100,41L128,58Z'];
+    if (zone === 'B') return [...limbPaths(p.frontArm), ...limbPaths(p.frontLeg)];
+    return [maskPath(p.head, p.dir), p.torso];
+  }
+
+  /** La partie touchée s'allume à la couleur de la zone, à l'instant de la touche n */
+  function zoneGlow(doc, zone, n) {
+    const g = svgEl(doc, 'g', { class: 'salve-zone', filter: 'url(#bp-salve-glow)' });
+    zoneParts(zone).forEach(d => g.appendChild(shape(doc, d, ZONE_COLORS[zone])));
+    return delayed(g, n);
+  }
+
+  /** Lame laser : halo coloré, cœur blanc, poignée ; `ghost` : rang de la traînée (0 : la lame) */
+  function blade(doc, color, ghost) {
+    const g = svgEl(doc, 'g', {
+      class: ['salve-blade', ghost ? 'salve-trail' : '', ghost > 1 ? `salve-trail-${ghost}` : '']
+        .filter(Boolean)
+        .join(' '),
+    });
     const line = (stroke, w, extra) =>
       svgEl(doc, 'line', {
         x1: HAND.x + 4,
@@ -343,20 +480,44 @@
         'stroke-linecap': 'round',
         ...(extra || {}),
       });
-    g.appendChild(line(color, 7, { filter: 'url(#bp-salve-glow)' }));
-    if (!trail) {
-      g.appendChild(line('var(--color-white)', 2.2));
-      g.appendChild(
-        svgEl(doc, 'rect', {
-          x: HAND.x - 4,
-          y: HAND.y - 2.5,
-          width: 9,
-          height: 5,
-          rx: 1.5,
-          fill: 'var(--tw-gray-300)',
-        })
-      );
+    // La couleur du côté reste le premier trait de la lame
+    g.appendChild(line(color, ghost ? 5 : 6, ghost ? {} : { filter: 'url(#bp-salve-glow)' }));
+    if (!ghost) {
+      g.appendChild(line(color, 13, { opacity: 0.2 }));
+      g.appendChild(line('var(--color-white)', 2.4));
+      const hilt = (x, w, h, fill) =>
+        svgEl(doc, 'rect', { x, y: HAND.y - h / 2, width: w, height: h, rx: 1.2, fill });
+      g.appendChild(hilt(HAND.x - 6, 11, 4.6, 'var(--tw-gray-300)'));
+      g.appendChild(hilt(HAND.x + 4, 2.4, 8, 'var(--tw-amber-400)'));
     }
+    return g;
+  }
+
+  /** Arc lumineux de la lame vers la touche n, depuis la précédente (ou depuis le haut) */
+  function arc(doc, zones, i, color) {
+    const to = TARGETS[zones[i]];
+    const from = i ? TARGETS[zones[i - 1]] : { x: 112, y: 4 };
+    const bend = i % 2 ? 1 : -1;
+    const d =
+      `M${from.x},${from.y}Q${Math.min(from.x, to.x) - 22},${(from.y + to.y) / 2 + bend * 20} ` +
+      `${to.x},${to.y}`;
+    const g = svgEl(doc, 'g', { fill: 'none' });
+    [
+      [color, 4.5],
+      ['var(--color-white)', 1.1],
+    ].forEach(([stroke, width]) => {
+      const path = svgEl(doc, 'path', {
+        class: 'salve-arc',
+        d,
+        fill: 'none',
+        stroke,
+        'stroke-width': width,
+        'stroke-linecap': 'round',
+        pathLength: 1,
+        opacity: 0.12,
+      });
+      g.appendChild(delayed(path, i + 1, -0.16));
+    });
     return g;
   }
 
@@ -365,6 +526,16 @@
     const t = TARGETS[zone];
     const c = ZONE_COLORS[zone];
     const g = svgEl(doc, 'g', { 'data-zone': zone, class: 'salve-impact' });
+    const flash = g.appendChild(
+      svgEl(doc, 'circle', {
+        class: 'salve-flash',
+        cx: t.x,
+        cy: t.y,
+        r: 20,
+        fill: `url(#bp-salve-flash-${zone})`,
+      })
+    );
+    delayed(flash, i);
     const burst = g.appendChild(
       svgEl(doc, 'circle', {
         class: `salve-burst salve-${i}`,
@@ -378,18 +549,26 @@
     );
     delayed(burst, i);
     const sparks = svgEl(doc, 'g', { class: `salve-sparks salve-${i}`, stroke: c });
-    for (let k = 0; k < 8; k++) {
-      const a = (k * Math.PI) / 4;
-      sparks.appendChild(
-        svgEl(doc, 'line', {
-          x1: Math.round((t.x + Math.cos(a) * 7) * 10) / 10,
-          y1: Math.round((t.y + Math.sin(a) * 7) * 10) / 10,
-          x2: Math.round((t.x + Math.cos(a) * 13) * 10) / 10,
-          y2: Math.round((t.y + Math.sin(a) * 13) * 10) / 10,
-          'stroke-width': 1.6,
-          'stroke-linecap': 'round',
-        })
-      );
+    // Étincelles de longueurs inégales, une sur trois blanche
+    for (let k = 0; k < 12; k++) {
+      const a = (k * Math.PI) / 6 + (k % 2) * 0.17 + i;
+      const from = 7 + (k % 3) * 2;
+      const to = from + 5 + ((k * 7) % 11);
+      const at = r => [
+        Math.round((t.x + Math.cos(a) * r) * 10) / 10,
+        Math.round((t.y + Math.sin(a) * r) * 10) / 10,
+      ];
+      const [[x1, y1], [x2, y2]] = [at(from), at(to)];
+      const spark = svgEl(doc, 'line', {
+        x1,
+        y1,
+        x2,
+        y2,
+        'stroke-width': k % 3 ? 0.8 : 1.2,
+        'stroke-linecap': 'round',
+      });
+      if (k % 3 === 0) spark.style.setProperty('stroke', 'var(--color-white)');
+      sparks.appendChild(spark);
     }
     g.appendChild(delayed(sparks, i));
     const hit = g.appendChild(
@@ -398,7 +577,7 @@
         'data-zone': zone,
         cx: t.x,
         cy: t.y,
-        r: 5,
+        r: 3,
         fill: c,
         stroke: 'var(--color-white)',
         'stroke-width': 1.5,
@@ -432,37 +611,110 @@
     merge.appendChild(svgEl(doc, 'feMergeNode', { in: 'SourceGraphic' }));
     filter.appendChild(merge);
     defs.appendChild(filter);
+    const fencerColor = SIDE_COLORS[color] || SIDE_COLORS.red;
+    // Dégradés : [décalage, couleur, opacité]
+    const gradient = (type, id, attrs, stops) => {
+      const g = svgEl(doc, type, { id, ...attrs });
+      stops.forEach(([offset, stop, opacity]) => {
+        const el = svgEl(doc, 'stop', { offset, 'stop-opacity': opacity });
+        el.style.setProperty('stop-color', stop);
+        g.appendChild(el);
+      });
+      defs.appendChild(g);
+    };
+    gradient('linearGradient', 'bp-salve-shade', { x1: 0, y1: 0, x2: 1, y2: 1 }, [
+      [0, 'var(--color-white)', 0.3],
+      [0.45, 'var(--color-white)', 0],
+      [1, 'var(--color-black)', 0.55],
+    ]);
+    gradient('radialGradient', 'bp-salve-halo', {}, [
+      [0, fencerColor, 0.55],
+      [1, fencerColor, 0],
+    ]);
+    ZONES.forEach(z =>
+      gradient('radialGradient', `bp-salve-flash-${z}`, {}, [
+        [0, 'var(--color-white)', 1],
+        [0.25, ZONE_COLORS[z], 0.85],
+        [1, ZONE_COLORS[z], 0],
+      ])
+    );
     svg.appendChild(defs);
-    // Piste et ombres
+    // Halo à la couleur du tireur, lignes de vitesse
     svg.appendChild(
-      svgEl(doc, 'line', {
-        x1: 4,
-        y1: 114,
-        x2: 196,
-        y2: 114,
-        stroke: 'var(--tw-gray-500)',
-        'stroke-width': 1,
-        opacity: 0.5,
+      svgEl(doc, 'ellipse', {
+        class: 'salve-aura',
+        cx: 52,
+        cy: 66,
+        rx: 90,
+        ry: 68,
+        fill: 'url(#bp-salve-halo)',
       })
     );
+    [
+      [18, 20, 0.02],
+      [2, 47, 0.14],
+      [30, 74, 0.08],
+      [96, 12, 0.22],
+      [70, 94, 0.18],
+      [120, 70, 0.3],
+    ].forEach(([x, y, delay], k) => {
+      const streak = svgEl(doc, 'line', {
+        class: 'salve-streak',
+        x1: x,
+        y1: y,
+        x2: x + 34 + (k % 3) * 12,
+        y2: y,
+        stroke: fencerColor,
+        'stroke-width': k % 2 ? 0.7 : 1.3,
+        'stroke-linecap': 'round',
+      });
+      streak.style.setProperty('animation-delay', `${delay}s`);
+      svg.appendChild(streak);
+    });
+    // Piste en perspective, bords lumineux, et ombres
+    svg.appendChild(
+      svgEl(doc, 'polygon', {
+        points: '14,107 186,107 208,122 -8,122',
+        fill: 'var(--tw-gray-800)',
+        opacity: 0.85,
+      })
+    );
+    [
+      ['14,107 186,107', 0.9],
+      ['-8,122 208,122', 1.6],
+      ['100,107 100,122', 0.6],
+    ].forEach(([points, width]) => {
+      svg.appendChild(
+        svgEl(doc, 'polyline', {
+          points,
+          stroke: fencerColor,
+          'stroke-width': width,
+          opacity: 0.85,
+        })
+      );
+    });
     [40, 151].forEach(cx =>
       svg.appendChild(
         svgEl(doc, 'ellipse', {
           cx,
-          cy: 115,
-          rx: 24,
-          ry: 3,
+          cy: 113,
+          rx: 30,
+          ry: 3.4,
           fill: 'var(--color-black)',
-          opacity: 0.5,
+          opacity: 0.65,
         })
       )
     );
-    const fencerColor = SIDE_COLORS[color] || SIDE_COLORS.red;
-    svg.appendChild(opponent(doc));
-    svg.appendChild(attacker(doc, fencerColor));
+    const foe = svg.appendChild(svgEl(doc, 'g', { class: 'salve-foe' }));
+    foe.appendChild(opponent(doc, fencerColor));
+    zones.forEach((z, i) => foe.appendChild(zoneGlow(doc, z, i + 1)));
+    // Tireur et lame entrent d'un même élan
+    const lunger = svg.appendChild(svgEl(doc, 'g', { class: 'salve-lunger' }));
+    lunger.appendChild(attacker(doc, fencerColor));
+    zones.forEach((_, i) => svg.appendChild(arc(doc, zones, i, fencerColor)));
+    const sword = svg.appendChild(svgEl(doc, 'g', { class: 'salve-lunger' }));
+    [3, 2, 1, 0].forEach(ghost => sword.appendChild(blade(doc, fencerColor, ghost)));
     zones.forEach((z, i) => svg.appendChild(impact(doc, z, i + 1)));
-    svg.appendChild(blade(doc, fencerColor, true));
-    svg.appendChild(blade(doc, fencerColor, false));
     return svg;
   }
 
@@ -485,7 +737,7 @@
         svgEl(doc, 'circle', {
           cx: x + dx,
           cy: t.y - 10,
-          r: 7,
+          r: 7.6,
           fill: ZONE_COLORS[z],
           stroke: 'var(--color-white)',
           'stroke-width': 1.2,
@@ -510,6 +762,7 @@
     const cap = doc.createElement('div');
     cap.className = 'salve-caption';
     cap.style.setProperty('border-color', SIDE_COLORS[color] || SIDE_COLORS.red);
+    cap.style.setProperty('--salve-side', SIDE_COLORS[color] || SIDE_COLORS.red);
     const title = doc.createElement('span');
     title.className = 'salve-title';
     title.textContent = label || 'Salve';

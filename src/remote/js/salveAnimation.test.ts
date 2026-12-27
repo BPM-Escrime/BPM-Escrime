@@ -149,4 +149,16 @@ describe('salveAnimation.js', () => {
     expect(o.dataset.color).toBe('red');
     expect(o.classList.contains('salve-left')).toBe(true);
   });
+
+  it('play : la partie touchée s’allume à la couleur de la zone, à l’instant de la touche', () => {
+    const o = S.play(document, { side: 'left', zones: ['B', 'C'], setTimeout: () => 0 });
+    const glows = [...o.querySelectorAll('.salve-zone')] as SVGElement[];
+    expect(glows.map(g => g.style.animationDelay)).toEqual(['0.35s', '0.87s']);
+    expect(glows.map(g => (g.firstElementChild as SVGElement).getAttribute('fill'))).toEqual([
+      'var(--tw-violet-500)',
+      'var(--tw-pink-500)',
+    ]);
+    // Elle recule avec l'adversaire
+    expect(glows.every(g => g.parentElement!.classList.contains('salve-foe'))).toBe(true);
+  });
 });
