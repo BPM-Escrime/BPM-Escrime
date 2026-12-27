@@ -532,11 +532,42 @@ const SETTLE = 0.2;
 /** Hauteur et écart hérités de l'action précédente (accroupi, saut, écart large), fondus au départ */
 function settled(placement: Placement, held: Placement, t: number): Placement {
   const k = Math.min(1, t / SETTLE);
-  const left = 1 - k * k * (3 - 2 * k);
+  const ease = (x: number): number => {
+    const v = Math.max(0, Math.min(1, x));
+    return v * v * (3 - 2 * v);
+  };
+  const left = 1 - ease(k);
+  const lift = placement.lift + held.lift * left;
+  const stride = placement.stride + (held.stride - GUARD_STRIDE) * left;
+  // Écarts réellement posés, ramenés à la portée des jambes
+  const before = legReach(held.lift, held.stride).stride;
+  const now = legReach(lift, stride).stride;
+  const after = legReach(placement.lift, placement.stride).stride;
+  const moved = (before - after) / 2;
   return {
     ...placement,
-    lift: placement.lift + held.lift * left,
-    stride: placement.stride + (held.stride - GUARD_STRIDE) * left,
+    lift,
+    stride,
+    feet:
+      // Condition constante pendant l'action : sinon la correction s'allume et s'éteint
+      k < 1 && Math.abs(before - GUARD_STRIDE) > 2
+        ? replaced(placement.feet, k, side => after / 2 + moved * (1 - ease(side)) - now / 2)
+        : placement.feet,
+  };
+}
+
+/** L'écart tenu se reprend un pied après l'autre : levé quand il bouge, immobile sinon */
+function replaced(feet: Feet | undefined, k: number, spread: (own: number) => number): Feet {
+  const hop = (x: number): number => 6 * Math.sin(Math.PI * Math.max(0, Math.min(1, x)));
+  const still = { ahead: 0, left: 0, up: 0 };
+  const right = feet?.right ?? still;
+  const left = feet?.left ?? still;
+  const first = k * 2;
+  const second = k * 2 - 1;
+  return {
+    ...feet,
+    right: { ...right, ahead: right.ahead + spread(first), up: Math.max(right.up, hop(first)) },
+    left: { ...left, ahead: left.ahead - spread(second), up: Math.max(left.up, hop(second)) },
   };
 }
 
