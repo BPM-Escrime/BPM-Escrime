@@ -1,6 +1,8 @@
 /** Appuis des déplacements : chaque famille se distingue (docs/adr/0123) */
 import { describe, expect, it } from 'vitest';
+import { addAction, addFighter, addSequence, emptyChoreography, emptyMove, setMove } from '../edit';
 import { feetAt } from './feet';
+import { sceneAt } from './scene';
 import { footworkAt, footworkGesture, GUARD_STRIDE } from './footwork';
 
 /** Places des pieds sur le sol, depuis le départ, à la fraction `t` */
@@ -76,6 +78,67 @@ describe('appuis', () => {
       const feet = feetAt(footworkGesture('Passe avant')!, t, { ahead: 300, left: 0 });
       expect(Math.abs(30 + feet.right.ahead)).toBeLessThan(80);
       expect(Math.abs(-30 + feet.left.ahead)).toBeLessThan(80);
+    }
+  });
+
+  it('passe : jamais les deux pieds en l’air en reprenant la garde', () => {
+    for (let t = 0; t <= 1; t += 0.02) {
+      const { up } = ground('Passe avant', t);
+      expect(Math.min(up.right, up.left)).toBeLessThan(5);
+    }
+  });
+
+  it('fente écrite à la main : le pied arrière reste posé', () => {
+    const base = footworkGesture('Fente')!;
+    const start = { at: 0, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
+    // Bassin en avant de la moitié de l'écart gagné : seul le pied avant a un trajet
+    const out = { ...start, at: 1, ahead: 35, stride: 130 };
+    const composed = { ...base, composed: true, keys: [start, out] };
+    for (const u of [0.25, 0.5, 0.75]) {
+      const feet = feetAt(composed, u);
+      const stride = GUARD_STRIDE + 70 * u;
+      expect(35 * u - stride / 2 + feet.left.ahead).toBeCloseTo(-guard);
+      expect(feet.left.up).toBe(0);
+    }
+    expect(feetAt(composed, 0.4).right.up).toBeGreaterThan(5);
+  });
+
+  it('place et demi-tour écrits : les pieds se replacent levés, l’un après l’autre', () => {
+    const drift = { ahead: 0, left: 0, turn: 180 };
+    const gesture = footworkGesture('Marche')!;
+    expect(feetAt(gesture, 0.25, drift).right.up).toBeGreaterThan(5);
+    expect(feetAt(gesture, 0.75, drift).left.up).toBeGreaterThan(5);
+  });
+
+  it.each([
+    ['Marche', 40, 180],
+    ['Marche', 140, 180],
+    ['Retraite', 100, 120],
+    ['Grande avancée', 100, 120],
+    ['Pas chassé', 40, 180],
+    ['Passe avant', 100, 180],
+    ['Fente', 100, 120],
+  ])('%s, place et cap écrits (%i cm, %i°) : aucun pied ne saute', (label, x, facingDeg) => {
+    let doc = addFighter(emptyChoreography('t', 'laserChoreography'));
+    doc = addSequence(doc, 'phrase');
+    const phrase = setMove(addAction(doc.sequences[0]), 0, {
+      ...emptyMove(1),
+      footwork: label,
+      position: { xCm: x, yCm: 0, facingDeg },
+    });
+    doc = {
+      ...doc,
+      fighters: [{ ...doc.fighters[0], start: { xCm: 0, yCm: 0, facingDeg: 0 } }],
+      sequences: [phrase],
+    };
+    let before = sceneAt(doc, 0)[0].skeleton;
+    for (let ms = 1; ms <= 1000; ms++) {
+      const now = sceneAt(doc, ms)[0].skeleton;
+      for (const foot of ['rightFoot', 'leftFoot'] as const) {
+        const jump = Math.hypot(now[foot].x - before[foot].x, now[foot].y - before[foot].y);
+        expect(jump).toBeLessThan(3);
+      }
+      before = now;
     }
   });
 
