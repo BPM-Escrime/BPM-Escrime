@@ -127,7 +127,7 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 248 | 1680 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
-| `src/remote/` | 78 | 604 |
+| `src/remote/` | 78 | 606 |
 | `src/renderer/api/` | 11 | 61 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1149** | **10119** |
+| **Total** | **1149** | **10121** |
 
-Unitaires : 1118 fichiers, 10046 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1118 fichiers, 10048 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -14273,7 +14273,7 @@ Unitaires : 1118 fichiers, 10046 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/remote/js/salveAnimation.test.ts</code> — 11 tests</summary>
+<summary><code>src/remote/js/salveAnimation.test.ts</code> — 13 tests</summary>
 
 - **salveAnimation.js**
   - pickSalveZones : zone inférieure vers zone supérieure, jamais l’inverse
@@ -14287,6 +14287,8 @@ Unitaires : 1118 fichiers, 10046 tests. E2E : 31 fichiers, 73 tests (comptage st
   - play : zones inconnues ignorées ; aucune → salve au hasard valable
   - bestZone et cleanZones
   - play : tireur de gauche, rouge par défaut
+  - play : la partie touchée s’allume à la couleur de la zone, à l’instant de la touche
+  - play : parties allumées par zone, comme la table des zones du corps (ADR-0058)
 
 </details>
 
