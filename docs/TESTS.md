@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 208 | 2534 |
+| `src/shared/domain/` | 208 | 2536 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1149** | **10116** |
+| **Total** | **1149** | **10118** |
 
-Unitaires : 1118 fichiers, 10043 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1118 fichiers, 10045 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -15587,7 +15587,7 @@ Unitaires : 1118 fichiers, 10043 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/feet.test.ts</code> — 15 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/feet.test.ts</code> — 17 tests</summary>
 
 - **appuis**
   - %s : part et finit en garde _(each)_
@@ -15601,6 +15601,8 @@ Unitaires : 1118 fichiers, 10043 tests. E2E : 31 fichiers, 73 tests (comptage st
   - fente écrite à la main : le pied arrière reste posé
   - place et demi-tour écrits : les pieds se replacent levés, l’un après l’autre
   - %s, place et cap écrits (%i cm, %i°) : aucun pied ne saute _(each)_
+  - %s écrite de côté : un pied posé ne glisse pas _(each)_
+  - mouvement composé fini accroupi, écarté et en l’air : l’action suivante sans saut
   - grande avancée : plusieurs pas, jamais les deux pieds en l’air
   - place écrite en arrière : la marche part du pied arrière
   - avancée après un quart de tour : les pieds marchent sur le côté, sans s’écarter
