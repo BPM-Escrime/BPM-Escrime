@@ -192,6 +192,51 @@ describe('appuis', () => {
     }
   });
 
+  it.each([
+    ['wide', ''],
+    ['wide', 'Fente'],
+    ['wide', 'Demi fente'],
+    ['wide', 'Glissade avant'],
+    ['narrow', ''],
+    ['narrow', 'Fente'],
+  ] as const)('écart tenu %s puis « %s » : ni saut ni, sur place, glissade', (stance, next) => {
+    let doc = addFighter(emptyChoreography('t', 'laserChoreography'));
+    const wide = { at: 100, advance: 'none', side: 'none', turn: 'none', level: 'none' } as const;
+    doc = {
+      ...doc,
+      gestures: [
+        {
+          kind: 'footwork',
+          label: 'Large',
+          gesture: {
+            base: 'Marche',
+            height: 0,
+            side: 1,
+            sense: 1,
+            amplitude: 1,
+            steps: [{ ...wide, stance }],
+          },
+        },
+      ],
+    };
+    doc = addSequence(doc, 'phrase');
+    let phrase = addAction(addAction(doc.sequences[0]));
+    phrase = setMove(phrase, 0, { ...emptyMove(1), footwork: 'Large' });
+    if (next) phrase = setMove(phrase, 1, { ...emptyMove(1), footwork: next });
+    doc = { ...doc, sequences: [phrase] };
+    let before = sceneAt(doc, 1000)[0].skeleton;
+    for (let ms = 1001; ms <= 1300; ms++) {
+      const now = sceneAt(doc, ms)[0].skeleton;
+      for (const foot of ['rightFoot', 'leftFoot'] as const) {
+        const moved = Math.hypot(now[foot].x - before[foot].x, now[foot].y - before[foot].y);
+        expect(moved).toBeLessThan(2.5);
+        expect(Math.abs(now[foot].z - before[foot].z)).toBeLessThan(1.5);
+        if (!next && now[foot].z < 0.01 && before[foot].z < 0.01) expect(moved).toBeLessThan(0.1);
+      }
+      before = now;
+    }
+  });
+
   it('grande avancée : plusieurs pas, jamais les deux pieds en l’air', () => {
     for (let t = 0; t <= 1; t += 0.05) {
       const { up } = ground('Grande avancée', t);
