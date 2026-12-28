@@ -4,7 +4,6 @@
  * Licensed under GPL-3.0
  */
 import { releaseExtraDevices } from './refereeSeat';
-import { broadcastTeamArena } from './teamArena';
 import {
   RemoteSession,
   DisplayTheme,
