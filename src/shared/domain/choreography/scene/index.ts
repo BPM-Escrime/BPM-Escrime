@@ -6,3 +6,4 @@ export * from './zones';
 export * from './camera';
 export * from './checks';
 export * from './custom';
+export * from './bubble';

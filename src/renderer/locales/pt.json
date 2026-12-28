@@ -6155,6 +6155,7 @@
     "target": "Alvo",
     "footwork": "Deslocamento",
     "comment": "Comentário",
+    "speech": "Fala",
     "pass_role": "Papel no passe",
     "role_action": "Ação",
     "role_reaction": "Reação",

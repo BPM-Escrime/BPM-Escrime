@@ -6155,6 +6155,7 @@
     "target": "Cible",
     "footwork": "Déplacement",
     "comment": "Commentaire",
+    "speech": "Réplique",
     "pass_role": "Rôle dans la passe",
     "role_action": "Action",
     "role_reaction": "Réaction",

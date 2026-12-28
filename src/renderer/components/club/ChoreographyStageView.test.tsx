@@ -156,3 +156,22 @@ describe('ChoreographyStageView', () => {
     expect(container.innerHTML).toBe('');
   });
 });
+
+describe('dialogues', () => {
+  afterEach(cleanup);
+
+  it('montre la réplique en bulle, vue de dessus et 3D, et dans la liste', () => {
+    const spoken = {
+      ...base,
+      sequences: [
+        setMove(addAction(base.sequences[0]), 0, { ...emptyMove(1), speech: 'En garde !' }),
+      ],
+    };
+    const { container } = render(<ChoreographyStageView doc={spoken} />);
+    const bubble = () => container.querySelector('.choreo-bubble')?.textContent;
+    expect(bubble()).toBe('En garde !');
+    expect(screen.getByText(/«/).textContent).toContain('En garde !');
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    expect(bubble()).toBe('En garde !');
+  });
+});

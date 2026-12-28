@@ -133,6 +133,12 @@
   `durationMs` = entier positif ou nul. Bornes : tailles de 1 à 10 000 cm, coordonnées de −10 000
   à 10 000 cm, durée d'une heure au plus. La copie `gestures` est définie avec le lot 6 (voir « Les
   gestes composés »).
+- _(Amendé le 2026-12-28 : dialogues, demandés par le mainteneur en session (« ajouter si il y a
+  du dialogue entre les combattant.. et donc avoir des bulle de texte ») ; nom, borne et durée
+  précisés à l'écriture et signalés.)_ `speech` par mouvement : réplique dite pendant l'action,
+  500 caractères au plus, balise `BpmReplique`. La simulation la montre en bulle au-dessus du
+  combattant et le PDF sous ses gestes. Sans `durationMs`, une action dure le temps de lire sa
+  réplique la plus longue (60 ms par caractère, entre 1 et 10 s).
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

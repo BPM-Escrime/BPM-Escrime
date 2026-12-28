@@ -28,6 +28,15 @@ import {
 } from './geometry';
 
 export const DEFAULT_ACTION_MS = 1000;
+/** Temps de lecture d'une réplique, pour une action sans durée écrite */
+const SPEECH_CHAR_MS = 60;
+const SPEECH_MAX_MS = 10_000;
+
+/** Durée déduite : celle d'une action, allongée pour lire sa réplique la plus longue */
+function deducedMs(moves: readonly ChoreographyMove[]): number {
+  const chars = Math.max(0, ...moves.map(m => m.speech?.trim().length ?? 0));
+  return Math.max(DEFAULT_ACTION_MS, Math.min(SPEECH_MAX_MS, chars * SPEECH_CHAR_MS));
+}
 export const DEFAULT_STAGE: ChoreographyStage = { widthCm: 800, depthCm: 600, audience: 'front' };
 
 export interface TimelineStep {
@@ -69,6 +78,8 @@ export interface FighterPose {
   origin: PoseOrigin;
   /** Déplacement sans geste connu, à afficher avec le mannequin translucide */
   unknownLabel?: string;
+  /** Réplique de l'action en cours */
+  speech?: string;
   /** Un temps du geste dépassait la portée des jambes : ramené à la limite */
   limited?: boolean;
   /** La lame n'atteint pas la zone visée, pas compris */
@@ -96,7 +107,7 @@ export function timeline(doc: Choreography): TimelineStep[] {
   doc.sequences.forEach((s, sequence) => {
     cursor = Math.max(cursor, s.startMs ?? 0);
     s.actions.forEach((a, action) => {
-      const durationMs = a.durationMs ?? DEFAULT_ACTION_MS;
+      const durationMs = a.durationMs ?? deducedMs(a.moves);
       steps.push({ sequence, action, startMs: cursor, durationMs });
       cursor += durationMs;
     });
@@ -342,6 +353,7 @@ interface State {
   placement: Placement;
   origin: PoseOrigin;
   unknownLabel?: string;
+  speech?: string;
   /** Avancement dans l'action en cours (0 à 1) */
   t: number;
   acting: Acting[];
@@ -502,6 +514,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     fighterId: me,
     origin: state.origin,
     ...(state.unknownLabel && { unknownLabel: state.unknownLabel }),
+    ...(state.speech && { speech: state.speech }),
     ...(limited && { limited }),
     ...(outOfMeasure && { outOfMeasure }),
     ...(zoneUnconfirmed && { zoneUnconfirmed }),
@@ -580,6 +593,7 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
     let origin: PoseOrigin = fighter.start ? 'written' : 'deduced';
     let unknownLabel: string | undefined;
     let t = 0;
+    let speech: string | undefined;
     let acting: Acting[] = [];
     let held: Placement = placement;
     for (const step of steps) {
@@ -589,6 +603,7 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       );
       t = step.durationMs === 0 ? 1 : Math.min(1, (ms - step.startMs) / step.durationMs);
       placement = settled(place(doc, from, move, t), held, t);
+      speech = move?.speech?.trim() || undefined;
       const hands = SIDES.flatMap(side => {
         const hand = side === 'right' ? move?.rightHand : move?.leftHand;
         return hand?.technique.trim() ? [{ side, hand }] : [];
@@ -613,7 +628,7 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       held = end;
       from = end.at;
     }
-    return { index, placement, origin, unknownLabel, t, acting };
+    return { index, placement, origin, unknownLabel, speech, t, acting };
   });
 
   // Les corps d'abord (cibles), puis les frappes, puis les parades qui leur répondent. Chaque

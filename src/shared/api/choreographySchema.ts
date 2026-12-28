@@ -62,6 +62,7 @@ const MoveSchema = z.object({
   footwork: Name,
   force: Name,
   comment: LongText,
+  speech: z.string().max(STAGE_LIMITS.speechChars).optional(),
   role: z.enum(MOVE_ROLES).optional(),
   level: z.enum(TECHNIQUE_LEVELS).optional(),
   imposed: z.object({ form: Name, brick: Name, pass: Name }).optional(),

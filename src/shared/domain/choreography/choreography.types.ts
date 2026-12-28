@@ -44,6 +44,7 @@ export const STAGE_LIMITS = {
   sizeCm: 10_000,
   coordinateCm: 10_000,
   durationMs: 3_600_000,
+  speechChars: 500,
 } as const;
 
 export interface ChoreographyStage {
@@ -102,6 +103,8 @@ export interface ChoreographyMove {
   footwork: string;
   force: string;
   comment: string;
+  /** Réplique dite pendant l'action, montrée en bulle */
+  speech?: string;
   role?: MoveRole;
   level?: TechniqueLevel;
   imposed?: ImposedReference;

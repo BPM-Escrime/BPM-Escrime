@@ -6155,6 +6155,7 @@
     "target": "Ziel",
     "footwork": "Beinarbeit",
     "comment": "Kommentar",
+    "speech": "Dialogzeile",
     "pass_role": "Rolle im Durchgang",
     "role_action": "Aktion",
     "role_reaction": "Reaktion",

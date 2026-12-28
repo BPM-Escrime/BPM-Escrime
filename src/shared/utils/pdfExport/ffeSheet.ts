@@ -124,6 +124,11 @@ export function thumb(doc: Choreography, ms: number): string {
   return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="none" stroke="#999" stroke-width="4"/>${figures}</svg>`;
 }
 
+/** Réplique en bulle sous les gestes du combattant */
+export function speechBox(m: ChoreographyMove): string {
+  return m.speech ? `<div class="choreo-speech">« ${esc(m.speech)} »</div>` : '';
+}
+
 export function ffeSequenceTable(
   doc: Choreography,
   sequence: ChoreographySequence,
@@ -165,7 +170,10 @@ export function ffeSequenceTable(
           m.footwork,
         ]
           .map((v, i) => {
-            const note = i === 3 && m.comment ? `<div><i>${esc(m.comment)}</i></div>` : '';
+            const note =
+              i !== 3
+                ? ''
+                : `${m.comment ? `<div><i>${esc(m.comment)}</i></div>` : ''}${speechBox(m)}`;
             return `<td>${i === 0 ? imposedMark(m) : ''}${esc(v)}${note}</td>`;
           })
           .join(''),

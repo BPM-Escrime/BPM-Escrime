@@ -15,6 +15,7 @@ import {
   type FighterPose,
   type Vec3,
 } from '../../../shared/domain/choreography/scene';
+import { ChoreographyBubble } from './ChoreographyBubble';
 import { ChoreographyStage3d } from './ChoreographyStage3d';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
@@ -167,6 +168,19 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
                 </circle>
               )
           )}
+          {poses.map(
+            (pose, i) =>
+              pose.speech && (
+                <ChoreographyBubble
+                  key={`speech-${pose.fighterId}`}
+                  x={pose.skeleton.head.x}
+                  y={-pose.skeleton.head.y - 15}
+                  text={pose.speech}
+                  color={COLORS[i % COLORS.length]}
+                  fontSize={22}
+                />
+              )
+          )}
         </svg>
       )}
       <div className="club-row">
@@ -196,6 +210,16 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
           {(time / 1000).toFixed(1)} / {(duration / 1000).toFixed(1)} s
         </span>
       </div>
+      <ul className="choreo-dialogue" aria-live="polite">
+        {poses.map(
+          pose =>
+            pose.speech && (
+              <li key={pose.fighterId}>
+                {pose.fighterId} : « {pose.speech} »
+              </li>
+            )
+        )}
+      </ul>
       <ul className="club-muted">
         {poses.map(pose => (
           <li key={pose.fighterId}>

@@ -7,11 +7,13 @@ import React, { useRef, useState } from 'react';
 import {
   eyeCamera,
   orbitCamera,
+  projectPoint,
   projectScene,
   type FighterPose,
   type Shape,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
+import { ChoreographyBubble } from './ChoreographyBubble';
 import { useTranslation } from '../../hooks/useTranslation';
 
 /** Teinte d'une forme : le combattant, assombri du côté éloigné ; cuir, acier, sol */
@@ -75,12 +77,8 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
   const [zoom, setZoom] = useState(750);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const me = poses.find(p => p.fighterId === eyesOf);
-  const shapes = projectScene(
-    poses,
-    stage,
-    me ? eyeCamera(me) : orbitCamera(yaw, pitch, zoom),
-    me?.fighterId
-  );
+  const camera = me ? eyeCamera(me) : orbitCamera(yaw, pitch, zoom);
+  const shapes = projectScene(poses, stage, camera, me?.fighterId);
   const color = (id?: number) => {
     const i = poses.findIndex(p => p.fighterId === id);
     return i < 0 ? 'currentColor' : colors[i % colors.length];
@@ -127,6 +125,23 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
         {shapes.map((s, i) => (
           <ShapeView key={i} shape={s} color={color(s.fighterId)} />
         ))}
+        {poses.map(pose => {
+          // Sa propre réplique n'a pas de tête où s'accrocher : elle reste dans la liste
+          const { x, y, z } = pose.skeleton.head;
+          const at = pose.speech && pose !== me && projectPoint(camera, { x, y, z: z + 18 });
+          return (
+            at && (
+              <ChoreographyBubble
+                key={`speech-${pose.fighterId}`}
+                x={at.x}
+                y={at.y}
+                text={pose.speech!}
+                color={color(pose.fighterId)}
+                fontSize={16}
+              />
+            )
+          );
+        })}
       </svg>
       {!me && (
         <div className="club-row">

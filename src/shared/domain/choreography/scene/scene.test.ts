@@ -5,6 +5,7 @@ import type { Choreography, ChoreographyMove } from '../choreography.types';
 import { ASL_FOOTWORK, FFE_FOOTWORK } from '../vocabulary';
 import { footworkGesture } from './footwork';
 import { distance, fromBody, lerpAngle, reachableStride, solveJoint, vec } from './geometry';
+import { bubbleLines } from './bubble';
 import { legReach, sceneAt, sceneDuration, startPosition, timeline } from './scene';
 
 const duel = (...actions: ChoreographyMove[][]): Choreography => {
@@ -158,5 +159,38 @@ describe('sceneAt', () => {
     expect(one.blades).toMatchObject([{ hand: 'right', kind: 'saber' }]);
     expect(two.blades).toMatchObject([{ hand: 'left', kind: 'dagger' }]);
     expect(two.blades[0].tip.x).toBeLessThan(two.blades[0].base.x);
+  });
+});
+
+describe('dialogues', () => {
+  const doc = (speech: string): Choreography => {
+    const base = addFighter(addFighter(emptyChoreography('t')));
+    const move = { ...emptyMove(1), ...(speech && { speech }) };
+    return {
+      ...base,
+      sequences: [{ type: 'stage', description: '', actions: [{ moves: [move] }] }],
+    };
+  };
+
+  it('porte la réplique sur la pose du combattant qui parle', () => {
+    const [one, two] = sceneAt(doc('En garde !'), 0);
+    expect(one.speech).toBe('En garde !');
+    expect(two.speech).toBeUndefined();
+  });
+
+  it('allonge une action sans durée écrite, avec une borne', () => {
+    expect(sceneDuration(doc(''))).toBe(1000);
+    expect(sceneDuration(doc('a'.repeat(50)))).toBe(3000);
+    expect(sceneDuration(doc('a'.repeat(500)))).toBe(10_000);
+  });
+
+  it('découpe la bulle en lignes bornées', () => {
+    expect(bubbleLines('Rendez-moi mon épée, monsieur le comte')).toEqual([
+      'Rendez-moi mon épée,',
+      'monsieur le comte',
+    ]);
+    const long = bubbleLines('mot '.repeat(80));
+    expect(long).toHaveLength(4);
+    expect(long[3].endsWith('…')).toBe(true);
   });
 });

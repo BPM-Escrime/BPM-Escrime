@@ -132,6 +132,8 @@ function readMove(el: XmlElement): ChoreographyMove {
     force: textOf(el, 'PouvoirForce'),
     comment: textOf(el, 'Commentaire'),
   };
+  const speech = textOf(el, 'BpmReplique').slice(0, STAGE_LIMITS.speechChars);
+  if (speech) move.speech = speech;
   const role = oneOf(MOVE_ROLES, textOf(el, 'BpmRole'));
   if (role) move.role = role;
   const level = oneOf(TECHNIQUE_LEVELS, textOf(el, 'BpmNiveau'));
@@ -399,6 +401,7 @@ function moveNode(m: ChoreographyMove): Node {
       ['Deplacement', m.footwork],
       ['PouvoirForce', m.force],
       ['Commentaire', m.comment],
+      ...optional('BpmReplique', m.speech),
       ...optional('BpmRole', m.role),
       ...optional('BpmNiveau', m.level),
       ...(m.imposed

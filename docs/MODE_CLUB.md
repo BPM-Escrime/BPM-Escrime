@@ -232,6 +232,11 @@ par séquence. Enregistrer avant de fermer.
 
 En escrime artistique, la saisie propose les termes du modèle FFE « Rédaction des combats » et le PDF suit ce modèle (fiche technique de performance, puis Offensive, Cible, Défensive, Action de jambe par combattant, avec une vignette vue de dessus). L’éditeur montre aussi les déplacements animés, vus de dessus.
 
+**Dialogues** : champ **Réplique** de chaque combattant, à chaque action (500 caractères au plus).
+La simulation l'affiche en bulle au-dessus de celui qui parle (vue de dessus et 3D ; en « ma partie »,
+sa propre réplique reste sous la scène) et le PDF sous ses gestes. Sans durée écrite, l'action dure
+le temps de lire la réplique. Pour un échange, une action par réplique.
+
 Dans le vocabulaire, une technique ou un déplacement peut reprendre un geste existant, réglé
 (hauteur, amplitude, côté, sens) avec aperçu ; la chorégraphie en garde une copie, aussi dans le
 `.chore`.

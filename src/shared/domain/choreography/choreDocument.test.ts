@@ -370,3 +370,15 @@ describe('ChoreographySchema', () => {
     expect(ChoreographySchema.safeParse(d).success).toBe(false);
   });
 });
+
+describe('réplique', () => {
+  it('conservée à l’aller-retour .chore, échappée, acceptée par le schéma', () => {
+    const speech = 'À moi, <Comte> & "consorts" !';
+    const source = doc({
+      sequences: [{ type: 'stage', description: '', actions: [{ moves: [move(1, { speech })] }] }],
+    });
+    const back = readChoreography(writeChoreFile(source));
+    expect(back.sequences[0].actions[0].moves[0].speech).toBe(speech);
+    expect(ChoreographySchema.parse(source).sequences[0].actions[0].moves[0].speech).toBe(speech);
+  });
+});
