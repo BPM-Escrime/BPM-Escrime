@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 47 | 412 |
-| `src/main/` | 290 | 3004 |
+| `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
 | `src/renderer/components/` | 248 | 1680 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1151** | **10138** |
+| **Total** | **1151** | **10139** |
 
-Unitaires : 1120 fichiers, 10065 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3149,9 +3149,10 @@ Unitaires : 1120 fichiers, 10065 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/autoUpdater.test.ts</code> — 12 tests</summary>
+<summary><code>src/main/autoUpdater.test.ts</code> — 13 tests</summary>
 
 - **AutoUpdater : mise à jour automatique au démarrage (ADR-0077)**
+  - attente de la version installée : oubliée au démarrage, installeur supprimé
   - Windows, réglage actif : le contrôle de démarrage télécharge et installe, sans fenêtre
   - réglage désactivé : bannière seule, aucun téléchargement
   - réglage relu à chaque contrôle : activé après la construction, appliqué au démarrage
