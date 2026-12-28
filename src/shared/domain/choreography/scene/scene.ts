@@ -603,7 +603,9 @@ export function sceneAt(doc: Choreography, ms: number): FighterPose[] {
       );
       t = step.durationMs === 0 ? 1 : Math.min(1, (ms - step.startMs) / step.durationMs);
       placement = settled(place(doc, from, move, t), held, t);
-      speech = move?.speech?.trim() || undefined;
+      // Dite pendant l'action seulement : ni pendant la pause, ni après
+      const spoken = ms <= step.startMs + step.durationMs;
+      speech = (spoken && move?.speech?.trim()) || undefined;
       const hands = SIDES.flatMap(side => {
         const hand = side === 'right' ? move?.rightHand : move?.leftHand;
         return hand?.technique.trim() ? [{ side, hand }] : [];

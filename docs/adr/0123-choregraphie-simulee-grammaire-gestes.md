@@ -137,8 +137,10 @@
   du dialogue entre les combattant.. et donc avoir des bulle de texte ») ; nom, borne et durée
   précisés à l'écriture et signalés.)_ `speech` par mouvement : réplique dite pendant l'action,
   500 caractères au plus, balise `BpmReplique`. La simulation la montre en bulle au-dessus du
-  combattant et le PDF sous ses gestes. Sans `durationMs`, une action dure le temps de lire sa
-  réplique la plus longue (60 ms par caractère, entre 1 et 10 s).
+  combattant, le temps de l'action (quatre lignes au plus, texte entier sous la scène ; en « ma
+  partie », sa propre réplique n'est que sous la scène) et le PDF sous ses gestes. Sans
+  `durationMs`, une action dure le temps de lire sa réplique la plus longue (60 ms par caractère,
+  entre 1 et 10 s).
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

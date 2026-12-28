@@ -194,3 +194,34 @@ describe('dialogues', () => {
     expect(long[3].endsWith('…')).toBe(true);
   });
 });
+
+describe('dialogues : durée', () => {
+  const stage = (
+    moves: ChoreographyMove[],
+    durationMs?: number,
+    pauseMs?: number
+  ): Choreography => {
+    const base = addFighter(addFighter(emptyChoreography('t')));
+    return {
+      ...base,
+      sequences: [{ type: 'stage', description: '', pauseMs, actions: [{ moves, durationMs }] }],
+    };
+  };
+  const say = (fighter: number, speech: string): ChoreographyMove => ({
+    ...emptyMove(fighter),
+    speech,
+  });
+
+  it('suit la réplique la plus longue ; la durée écrite l’emporte', () => {
+    const moves = [say(1, 'a'.repeat(20)), say(2, 'b'.repeat(100))];
+    expect(sceneDuration(stage(moves))).toBe(6000);
+    expect(sceneDuration(stage(moves, 800))).toBe(800);
+  });
+
+  it('se tait après l’action', () => {
+    const doc = stage([say(1, 'Halte')], 1000, 2000);
+    const next = { ...doc, sequences: [...doc.sequences, ...stage([], 1000).sequences] };
+    expect(sceneAt(next, 1000)[0].speech).toBe('Halte');
+    expect(sceneAt(next, 1500)[0].speech).toBeUndefined();
+  });
+});

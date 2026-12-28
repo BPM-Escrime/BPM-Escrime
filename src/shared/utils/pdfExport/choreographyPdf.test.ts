@@ -164,3 +164,20 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     expect(boxes.some(b => b === 'Titre<b>Duel</b>')).toBe(true);
   });
 });
+
+describe('réplique dans le PDF (docs/adr/0123)', () => {
+  it.each(['artistic', 'laserChoreography'] as const)(
+    'sous les gestes, échappée : %s',
+    discipline => {
+      let doc = addSequence(addFighter(emptyChoreography('t', discipline)), 'stage');
+      const scene = setMove(addAction(doc.sequences[0]), 0, {
+        ...emptyMove(1),
+        speech: '<b>Halte</b>',
+      });
+      doc = { ...doc, sequences: [scene] };
+      const page = parse(generateChoreographyHTML(doc));
+      expect(page.querySelector('.choreo-speech')!.textContent).toBe('« <b>Halte</b> »');
+      expect(page.querySelector('.choreo-speech b')).toBeNull();
+    }
+  );
+});
