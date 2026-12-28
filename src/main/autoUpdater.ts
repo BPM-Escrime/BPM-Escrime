@@ -146,6 +146,7 @@ export class AutoUpdater {
       ...config,
     };
 
+    this.discardInstalledPending();
     cleanupReplacedExecutable(this.install.target);
     this.cleanupPreviousPortable();
     // Le lanceur de l'ancien exe peut mettre quelques secondes à se fermer
@@ -153,6 +154,25 @@ export class AutoUpdater {
     this.autoCheck = readUpdaterSettings(app.getPath('userData')).autoCheck;
     if (this.autoCheck) this.setupAutoCheck(true);
     else logger.info(LogCategory.SYSTEM, '[AutoUpdater] Vérification automatique désactivée');
+  }
+
+  /**
+   * Version en attente déjà installée (bouton « Installer » : l'installeur Windows ne
+   * retire pas l'attente) : oubliée, sinon réinstallation au démarrage suivant.
+   */
+  private discardInstalledPending(): void {
+    const userData = app.getPath('userData');
+    const pending = readPendingUpdate(userData, this.customDownloadDir());
+    if (!pending) return;
+    const { version, build } = this.getCurrentVersion();
+    const installed = pendingVersionLabel({ latestVersion: version, latestBuild: build });
+    if (pending.version !== installed) return;
+    clearPendingUpdate(userData);
+    try {
+      fs.rmSync(pending.path, { force: true });
+    } catch (e) {
+      logger.warn(LogCategory.SYSTEM, `[AutoUpdater] Installeur encore verrouillé`, e);
+    }
   }
 
   /** Supprime l'ancien exe portable remplacé lors de la mise à jour précédente. */

@@ -120,6 +120,19 @@ describe('AutoUpdater : mise à jour automatique au démarrage (ADR-0077)', () =
     fs.rmSync(h.userData, { recursive: true, force: true });
   });
 
+  it('attente de la version installée : oubliée au démarrage, installeur supprimé', () => {
+    const file = path.join(ensurePrivateDir(h.userData), 'setup.exe');
+    fs.writeFileSync(file, 'installeur', { mode: 0o600 });
+    const pending = { path: file, sha256: SHA, downloadedAt: '' };
+
+    writePendingUpdate(h.userData, { ...pending, version: '3.2.0 (Build #2500)' });
+    expect(make().hasPendingUpdate()).toBe(true);
+
+    writePendingUpdate(h.userData, { ...pending, version: '3.1.0 (Build #2407)' });
+    expect(make().hasPendingUpdate()).toBe(false);
+    expect(fs.existsSync(file)).toBe(false);
+  });
+
   it('Windows, réglage actif : le contrôle de démarrage télécharge et installe, sans fenêtre', async () => {
     make();
     await pastStartup();
