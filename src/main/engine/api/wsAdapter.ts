@@ -512,14 +512,6 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       return accountGate(opts, ctx, principal, name, input, socket.handshake.address);
     };
 
-    const auditRefusal = (
-      code: string,
-      account: string,
-      session: string,
-      name: unknown,
-      input: unknown
-    ) => auditWsRefusal(opts, code, account, session, name, input);
-
     const subs = new Map<string, () => void>();
     const maxSubscriptions =
       principal.kind === 'account' ? WS_MAX_ACCOUNT_SUBSCRIPTIONS : WS_MAX_SUBSCRIPTIONS;

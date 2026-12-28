@@ -12,18 +12,12 @@
  */
 import { choreographyBackupReader } from '../../../shared/api/choreographySchema';
 import * as fs from 'fs';
-import * as path from 'path';
 import type { z } from 'zod';
 import type { fileOperations } from '../../../shared/api/contractFiles';
 import { Gender, type Fencer, type FencerMember } from '../../../shared/types';
 import { logger, LogCategory, toError } from '../../../shared/services/logger';
 import { exportFileName, fileDate } from '../../../shared/utils/fileNames';
-import {
-  decryptBpmBuffer,
-  encryptBpmBuffer,
-  isEncryptedBpmBuffer,
-  MIN_BPM_PASSWORD,
-} from '../../bpmCrypto';
+import { encryptBpmBuffer, MIN_BPM_PASSWORD } from '../../bpmCrypto';
 import { decodeClubBackup, encodeClubBackup } from '../../clubBackupFile';
 import { unpackFederalFiles } from '../../federalFiles';
 import { diagnosticReportFile } from '../../diagnosticReport';

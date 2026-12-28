@@ -32,7 +32,6 @@ import { watchTeamArenas } from './remote/teamArenaSync';
 import { createClubStation } from './clubPort';
 import { createStationPort } from './stationPort';
 import { applyStoredPrivacySettings, createPrivacyHandlers } from './ipc/privacyHandlers';
-import { startRemoteServer } from './remoteLifecycle';
 import type { CommandContext } from './engine/commands/context';
 import { announcedScheduleChanged, createRemoteAdminPort } from './remotePort';
 import type { RemoteScoreServer } from './remoteScoreServer';
