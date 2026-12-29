@@ -136,6 +136,21 @@ describe('feuille /20', () => {
     });
   });
 
+  it('modifier un élément ne touche pas aux autres', async () => {
+    sheet([element, { ...element, elementId: 'e2' }]);
+    const click = async (name: RegExp, i: number) => {
+      const button = () => screen.getAllByRole('button', { name })[i];
+      await waitFor(() => expect(button()).toBeEnabled());
+      fireEvent.click(button());
+    };
+    await click(/artistic.level_70/, 0);
+    await click(/artistic.level_90/, 1);
+    await click(/artistic.level_40/, 0);
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(3));
+    const last = (run.mock.calls[2] as unknown as [string, any])[1];
+    expect(last.phrases.map((p: { mark: number }) => p.mark)).toEqual([40, 90]);
+  });
+
   it('sans déclaration : rien à noter', () => {
     sheet([]);
     expect(screen.getByText('artistic.elements_none')).toBeInTheDocument();

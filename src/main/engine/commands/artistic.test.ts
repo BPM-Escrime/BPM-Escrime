@@ -78,6 +78,23 @@ d('escrime artistique (docs/adr/0088)', () => {
     await expect(declare(3)).rejects.toMatchObject({ code: 'artistic_elements_invalid' });
     await declare(2);
     await declare(2); // remplace : toujours un seul élément
+    // Journal : identifiants et valeurs seulement, un texte libre envoyé n'y entre pas (ADR-0124)
+    await call('declareArtisticElements', {
+      competitionId: id,
+      performanceId,
+      elements: [{ type: 'full_cell', cells: [4], baseValue: 2, label: 'Jean Dupont' }],
+      note: 'texte libre',
+      format: 'solo_short',
+    });
+    const declared = db.eventLog
+      .getSince(id)
+      .filter(e => e.type === ARTISTIC_EVENT.elementsDeclared)
+      .at(-1) as unknown as { payload: unknown };
+    expect(declared.payload).toEqual({
+      performanceId,
+      elements: [{ elementId: 'e1', type: 'full_cell', cells: [4], baseValue: 2 }],
+      format: 'solo_short',
+    });
     await call('submitArtisticBallot', {
       competitionId: id,
       performanceId,
