@@ -6039,7 +6039,9 @@
     "reason_weapon_control": "武器失控",
     "reason_weapon_control_serious": "嚴重武器失控",
     "reason_serious_danger": "嚴重危及安全",
-    "reason_safety_disqualification": "取消資格（安全）"
+    "reason_safety_disqualification": "取消資格（安全）",
+    "reason_duration_off_light": "時長輕微偏差",
+    "reason_duration_off": "未遵守時長"
   },
   "juryPage": {
     "title": "評判團輸入",

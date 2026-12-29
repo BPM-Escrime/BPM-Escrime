@@ -1,6 +1,6 @@
 # ADR-0124 — Sabre laser artistique /20 : éléments annoncés, profil `laser-art-proposal-2026`
 
-- **Statut** : Acceptée (2026-12-29, choix et validation délégués par l'utilisateur : « Fais des choix pour moi, fais au mieux » ; ADR et amendements de 0088 et 0090 validés le même jour : « Oui continue » ; ensuite, motifs « durée » retirés du catalogue pour respecter ADR-0090 § 4)
+- **Statut** : Acceptée (2026-12-29, choix et validation délégués par l'utilisateur : « Fais des choix pour moi, fais au mieux » ; ADR et amendements de 0088 et 0090 validés le même jour : « Oui continue »)
 - **Date** : 2026-12-29
 - **Tickets** : épique #2302 ; complète [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md)
 
@@ -30,9 +30,8 @@ d'exécution à une valeur de base annoncée ; la fiche HTML moyenne des phrases
 - **Bulletin inchangé** : une phrase du bulletin = un élément (`phraseId` = identifiant de
   l'élément, `mark` = niveau en %). Absent ou `null` : incomplet, jamais zéro.
 - **Pénalités** (majorité, ADR-0090) : chute légère 0,5 / nette 1 / grave 2 ; perte de contrôle de
-  l'arme 0,5 / 1 / 2 ; sortie involontaire 0,5 / 1 ; mise en danger 1 / 2 ou
-  élimination ; autre. La durée n'est pas au catalogue (ADR-0090 § 4) : sans chronométrage
-  pour ce profil, elle se décide par « autre », points fixés par l'autorité.
+  l'arme 0,5 / 1 / 2 ; sortie involontaire 0,5 / 1 ; durée 0,5 / 1 ; mise en danger 1 / 2 ou
+  élimination ; autre. La durée est au catalogue : ce profil n'a pas de chronométrage (ADR-0090 § 4 amendé).
 - **Contrat** : commande `declareArtisticElements` (remplace la déclaration), droit
   compétition, refusée pour un autre profil (`artistic_elements_unavailable`), dès que la prestation a commencé ou après un premier
   bulletin (`artistic_elements_locked`) ou sur une prestation close. Événement

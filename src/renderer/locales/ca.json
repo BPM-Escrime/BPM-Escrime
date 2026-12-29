@@ -6039,7 +6039,9 @@
     "reason_weapon_control": "Pèrdua de control de l’arma",
     "reason_weapon_control_serious": "Pèrdua greu de control de l’arma",
     "reason_serious_danger": "Posada en perill greu",
-    "reason_safety_disqualification": "Desqualificació (seguretat)"
+    "reason_safety_disqualification": "Desqualificació (seguretat)",
+    "reason_duration_off_light": "Desviació lleu de durada",
+    "reason_duration_off": "Durada no respectada"
   },
   "juryPage": {
     "title": "Introducció del jurat",

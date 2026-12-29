@@ -31,7 +31,9 @@ la plus basse. Le barème des motifs classiques n'est pas confirmé.
    (`artistic_penalty_reason_invalid`). Les points et l'élimination viennent du catalogue : pour un motif du catalogue, des points ou
    une élimination fournis sont ignorés ; `other` exige des points
    (`artistic_incident_points_required`). Les pénalités de durée et d'opposition restent celles du
-   chronométrage (ADR-0088).
+   chronométrage (ADR-0088) pour les profils chronométrés ; le sabre laser artistique /20, sans
+   chronométrage, porte la durée à son catalogue (ADR-0124) _(Amendé le 2026-12-29 : remplace « Les
+   pénalités de durée et d'opposition restent celles du chronométrage (ADR-0088). »)_.
 5. **Événements** (identifiants, codes fermés et nombres seulement, `schemaVersion` 1, aucun texte
    libre, ADR-0007) : `ArtisticPenaltyReported`, `ArtisticPenaltyReportRevised` (champs optionnels :
    absent = inchangé), `ArtisticIncidentDecided`, `ArtisticPerformanceReopened` (motif parmi

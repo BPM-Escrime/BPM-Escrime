@@ -6039,7 +6039,9 @@
     "reason_weapon_control": "Perte de contrôle de l’arme",
     "reason_weapon_control_serious": "Perte de contrôle grave de l’arme",
     "reason_serious_danger": "Mise en danger grave",
-    "reason_safety_disqualification": "Disqualification (sécurité)"
+    "reason_safety_disqualification": "Disqualification (sécurité)",
+    "reason_duration_off_light": "Écart de durée léger",
+    "reason_duration_off": "Non-respect de la durée"
   },
   "juryPage": {
     "title": "Saisie du jury",

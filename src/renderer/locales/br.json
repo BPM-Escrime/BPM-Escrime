@@ -6039,7 +6039,9 @@
     "reason_weapon_control": "Koll ar vestroni war an arm",
     "reason_weapon_control_serious": "Koll grevus ar vestroni war an arm",
     "reason_serious_danger": "Lakaat en arvar grevus",
-    "reason_safety_disqualification": "Diskarget (surentez)"
+    "reason_safety_disqualification": "Diskarget (surentez)",
+    "reason_duration_off_light": "Diforc'h padelezh skañv",
+    "reason_duration_off": "Padelezh nann-doujet"
   },
   "juryPage": {
     "title": "Notennadur ar jury",

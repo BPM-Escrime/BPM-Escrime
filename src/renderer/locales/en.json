@@ -6039,7 +6039,9 @@
     "reason_weapon_control": "Loss of weapon control",
     "reason_weapon_control_serious": "Serious loss of weapon control",
     "reason_serious_danger": "Serious endangerment",
-    "reason_safety_disqualification": "Disqualification (safety)"
+    "reason_safety_disqualification": "Disqualification (safety)",
+    "reason_duration_off_light": "Slight duration deviation",
+    "reason_duration_off": "Duration not respected"
   },
   "juryPage": {
     "title": "Jury scoring",

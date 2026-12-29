@@ -6039,7 +6039,9 @@
     "reason_weapon_control": "Потеря контроля над оружием",
     "reason_weapon_control_serious": "Грубая потеря контроля над оружием",
     "reason_serious_danger": "Серьёзная угроза безопасности",
-    "reason_safety_disqualification": "Дисквалификация (безопасность)"
+    "reason_safety_disqualification": "Дисквалификация (безопасность)",
+    "reason_duration_off_light": "Небольшое отклонение по времени",
+    "reason_duration_off": "Нарушение длительности"
   },
   "juryPage": {
     "title": "Ввод оценок жюри",

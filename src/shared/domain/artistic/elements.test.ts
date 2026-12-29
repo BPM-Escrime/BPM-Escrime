@@ -135,6 +135,18 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
     }
   });
 
+  it('élimination : prestation sans note finale', () => {
+    const s = scoreElementsPerformance(
+      profile,
+      config,
+      [ballot()],
+      [{ id: 'p', points: 0, eliminated: true }],
+      elements
+    );
+    expect(s.status).toBe('eliminated');
+    expect(s.final).toBeNull();
+  });
+
   it('niveaux 0 et 40 ; critère nul incomplet', () => {
     expect(scoreElementsJudge(profile, ballot([0, 40, 100]), elements).n1).toBeCloseTo(2.3);
     const empty = { ...ballot(), criteria: { ...criteria, flow: null } };
@@ -184,6 +196,8 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
       weapon_control_serious: [2, false],
       involuntary_stage_exit: [0.5, false],
       uncontrolled_stage_exit: [1, false],
+      duration_off_light: [0.5, false],
+      duration_off: [1, false],
       dangerous_execution: [1, false],
       serious_danger: [2, false],
       safety_disqualification: [null, true],
