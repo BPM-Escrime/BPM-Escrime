@@ -41,8 +41,17 @@ describe('chorégraphie PDF', () => {
     expect(page.querySelector('script')).toBeNull();
     expect(page.querySelector('h1')!.textContent).toBe('<script>x</script>');
     expect(page.querySelectorAll('.choreo-page')).toHaveLength(2);
-    const cell = page.querySelectorAll('.choreo-page tbody td')[2];
-    expect(cell.textContent).toBe('MD <b>Estoc</b> (Tête) → Combattant 2');
+    const rows = [...page.querySelectorAll('.choreo-sheet tbody tr')].map(r => r.textContent);
+    expect(rows).toEqual([
+      'Combattant 1 (1)',
+      'Main droite<b>Estoc</b>',
+      'Zone MDTête',
+      'Cible MDCombattant 2',
+      'Combattant 2 (2)',
+    ]);
+    // La case de la cible porte la couleur du combattant visé
+    const aimed = page.querySelectorAll('.choreo-sheet tbody td')[2];
+    expect(aimed.getAttribute('style')).toContain('#D5F5E3');
   });
 
   it('nom proposé assaini, sans dossier (ADR-0021)', async () => {
@@ -151,7 +160,7 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     doc = addSequence(doc, 'phrase');
     doc = { ...doc, sequences: [addAction(addAction(doc.sequences[0]))] };
     const page = parse(generateChoreographyHTML(doc));
-    const rows = page.querySelectorAll('tbody tr .choreo-thumb svg');
+    const rows = page.querySelectorAll('.choreo-sheet .choreo-thumb svg');
     expect(rows.length).toBe(doc.sequences[0].actions.length);
     expect(rows[0].querySelectorAll('circle')).toHaveLength(2);
   });
@@ -179,10 +188,10 @@ describe('réplique dans le PDF (docs/adr/0123)', () => {
       const page = parse(generateChoreographyHTML(doc));
       expect(page.querySelector('.choreo-speech')!.textContent).toBe('« <b>Halte</b> »');
       expect(page.querySelector('.choreo-speech b')).toBeNull();
-      // Sous les gestes : dans la même cellule, après eux
-      const cell = page.querySelector('.choreo-speech')!.closest('td')!.textContent!;
-      expect(cell).toContain('Marche');
-      expect(cell.indexOf('Marche')).toBeLessThan(cell.indexOf('«'));
+      // Sous les gestes : même cellule (artistique) ou ligne suivante du bloc (sabre laser)
+      const table = page.querySelector('.choreo-speech')!.closest('table')!.textContent!;
+      expect(table.indexOf('Marche')).toBeGreaterThan(-1);
+      expect(table.indexOf('Marche')).toBeLessThan(table.indexOf('«'));
     }
   );
 });

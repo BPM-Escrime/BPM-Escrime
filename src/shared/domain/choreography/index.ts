@@ -7,3 +7,4 @@ export * from './vocabulary';
 export * from './terms';
 export * from './example';
 export * from './gestures';
+export * from './colors';

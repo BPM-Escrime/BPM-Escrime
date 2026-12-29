@@ -156,3 +156,62 @@
   list-style: none;
   font-style: italic;
 }
+
+/* Couleurs des combattants : mêmes valeurs que shared/domain/choreography/colors.ts */
+.choreo-color-0 {
+  --fighter: #2e86c1;
+  --fighter-soft: #d6eaf8;
+  --fighter-text: #1a5276;
+}
+
+.choreo-color-1 {
+  --fighter: #1e8449;
+  --fighter-soft: #d5f5e3;
+  --fighter-text: #145a32;
+}
+
+.choreo-color-2 {
+  --fighter: #cb4335;
+  --fighter-soft: #fdedec;
+  --fighter-text: #7b241c;
+}
+
+.choreo-color-3 {
+  --fighter: #b7950b;
+  --fighter-soft: #fef9e7;
+  --fighter-text: #7d6608;
+}
+
+.choreo-color-4 {
+  --fighter: #7d3c98;
+  --fighter-soft: #f4ecf7;
+  --fighter-text: #4a235a;
+}
+
+.choreo-color-5 {
+  --fighter: #ca6f1e;
+  --fighter-soft: #fdebd0;
+  --fighter-text: #784212;
+}
+
+.choreo-color-6 {
+  --fighter: #117a65;
+  --fighter-soft: #e8f8f5;
+  --fighter-text: #0e6655;
+}
+
+.choreo-color-7 {
+  --fighter: #616a6b;
+  --fighter-soft: #f2f3f4;
+  --fighter-text: #2c3e50;
+}
+
+.choreo-table th.choreo-head {
+  background: var(--fighter);
+  color: #fff;
+}
+
+.choreo-hand select.form-input[class*='choreo-color-'] {
+  background-color: var(--fighter-soft);
+  color: var(--fighter-text);
+}
