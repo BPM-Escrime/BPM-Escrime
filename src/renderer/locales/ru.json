@@ -6155,6 +6155,7 @@
     "target": "Цель",
     "footwork": "Передвижение",
     "comment": "Комментарий",
+    "speech": "Реплика",
     "pass_role": "Роль в связке",
     "role_action": "Действие",
     "role_reaction": "Ответ",

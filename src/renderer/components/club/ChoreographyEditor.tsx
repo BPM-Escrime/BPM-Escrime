@@ -20,6 +20,7 @@ import {
   removeFighter,
   SEQUENCE_TYPES,
   setMove,
+  STAGE_LIMITS,
   shifted,
   TECHNIQUE_LEVELS,
   type Choreography,
@@ -452,6 +453,15 @@ export const ChoreographyEditor: React.FC<{
                             label={`${context} · ${t('choreo.comment')}`}
                             value={move.comment}
                             onChange={comment => update({ ...move, comment })}
+                          />
+                          <Cell
+                            label={`${context} · ${t('choreo.speech')}`}
+                            value={move.speech ?? ''}
+                            onChange={speech => {
+                              const { speech: _, ...rest } = move;
+                              const text = speech.slice(0, STAGE_LIMITS.speechChars);
+                              update(text ? { ...rest, speech: text } : rest);
+                            }}
                           />
                           <div className="choreo-hand">
                             <select

@@ -370,3 +370,30 @@ describe('ChoreographySchema', () => {
     expect(ChoreographySchema.safeParse(d).success).toBe(false);
   });
 });
+
+describe('réplique', () => {
+  it('conservée à l’aller-retour .chore, échappée, acceptée par le schéma', () => {
+    const speech = 'À moi, <Comte> & "consorts" !';
+    const source = doc({
+      sequences: [{ type: 'stage', description: '', actions: [{ moves: [move(1, { speech })] }] }],
+    });
+    const back = readChoreography(writeChoreFile(source));
+    expect(back.sequences[0].actions[0].moves[0].speech).toBe(speech);
+    expect(ChoreographySchema.parse(source).sequences[0].actions[0].moves[0].speech).toBe(speech);
+  });
+});
+
+describe('réplique : balise et borne', () => {
+  const source = (speech: string): Choreography =>
+    doc({
+      sequences: [{ type: 'stage', description: '', actions: [{ moves: [move(1, { speech })] }] }],
+    });
+
+  it('écrite en BpmReplique ; 500 caractères au plus', () => {
+    expect(writeChoreFile(source('Halte'))).toContain('<BpmReplique>Halte</BpmReplique>');
+    expect(ChoreographySchema.safeParse(source('a'.repeat(500))).success).toBe(true);
+    expect(ChoreographySchema.safeParse(source('a'.repeat(501))).success).toBe(false);
+    const read = readChoreography(writeChoreFile(source('a'.repeat(501))));
+    expect(read.sequences[0].actions[0].moves[0].speech).toHaveLength(500);
+  });
+});

@@ -6155,6 +6155,7 @@
     "target": "Objetivo",
     "footwork": "Desplazamiento",
     "comment": "Comentario",
+    "speech": "Réplica",
     "pass_role": "Papel en el pase",
     "role_action": "Acción",
     "role_reaction": "Reacción",

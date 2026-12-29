@@ -92,6 +92,12 @@ const screenOf = (c: Camera, v: Vec3): Point2 => ({
   y: (-c.focal * v.y) / v.z,
 });
 
+/** Point d'écran d'un point de la scène ; `undefined` s'il est derrière la caméra */
+export function projectPoint(c: Camera, p: Vec3): Point2 | undefined {
+  const v = view(c, p);
+  return v.z < NEAR ? undefined : screenOf(c, v);
+}
+
 /** Segment projeté, coupé au plan proche ; `undefined` s'il est entièrement derrière */
 function segment(c: Camera, a: Vec3, b: Vec3, widthCm: number) {
   let from = view(c, a);

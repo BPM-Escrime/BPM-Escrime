@@ -6155,6 +6155,7 @@
     "target": "Target",
     "footwork": "Footwork",
     "comment": "Comment",
+    "speech": "Line (dialogue)",
     "pass_role": "Role in the pass",
     "role_action": "Action",
     "role_reaction": "Reaction",

@@ -1,6 +1,6 @@
 # ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
 
-- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » »)
+- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui »)
 - **Date** : 2026-12-26
 - **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
 
@@ -133,6 +133,15 @@
   `durationMs` = entier positif ou nul. Bornes : tailles de 1 à 10 000 cm, coordonnées de −10 000
   à 10 000 cm, durée d'une heure au plus. La copie `gestures` est définie avec le lot 6 (voir « Les
   gestes composés »).
+- _(Amendé le 2026-12-29 : dialogues, demandés par le mainteneur en session (« ajouter si il y a
+  du dialogue entre les combattant.. et donc avoir des bulle de texte ») ; nom, borne et durée
+  précisés à l'écriture, texte validé par le mainteneur en session
+  (« Oui ») le 2026-12-29.)_ `speech` par mouvement : réplique dite pendant l'action,
+  500 caractères au plus, balise `BpmReplique`. La simulation la montre en bulle au-dessus du
+  combattant, le temps de l'action (quatre lignes au plus, texte entier sous la scène ; en « ma
+  partie », sa propre réplique n'est que sous la scène) et le PDF sous ses gestes. Sans
+  `durationMs`, une action dure le temps de lire sa réplique la plus longue (60 ms par caractère,
+  entre 1 et 10 s).
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

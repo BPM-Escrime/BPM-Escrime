@@ -15,7 +15,7 @@ import { exportFileName } from '../fileNames';
 import { escHtml as esc } from './bookToc';
 import { BASE_CSS, pdfLang, pdfT, uiT } from './core';
 import { keyInstant, timeline } from '../../domain/choreography/scene';
-import { FFE_CSS, ffeCover, ffeSequenceTable, imposedMark, thumb } from './ffeSheet';
+import { FFE_CSS, ffeCover, ffeSequenceTable, imposedMark, speechBox, thumb } from './ffeSheet';
 import { savePDF } from './output';
 
 const disciplineLabel = (d: Choreography['discipline']): string =>
@@ -47,6 +47,7 @@ const CSS = `
   .choreo-num { width: 8mm; font-weight: 700; }
   .choreo-comment { color: var(--gray-dark); font-style: italic; }
   .choreo-imposed { font-weight: 700; border: 1.5px solid currentColor; padding: 0 4px; margin-bottom: 2px; display: inline-block; }
+  .choreo-speech { border: 0.3mm solid var(--border); border-radius: 3mm; padding: 1mm 2mm; margin-top: 1mm; }
   .choreo-thumb { width: 38mm; }
   .choreo-thumb svg { width: 36mm; }
 `;
@@ -73,7 +74,7 @@ export function generateChoreographyHTML(doc: Choreography): string {
       m.leftHand
     )}${m.footwork ? `<div>${esc(m.footwork)}</div>` : ''}${
       m.comment ? `<div class="choreo-comment">${esc(m.comment)}</div>` : ''
-    }`;
+    }${speechBox(m)}`;
 
   const meta = (label: string, value: string): string =>
     value ? `<div class="choreo-meta"><b>${esc(label)}</b> ${esc(value)}</div>` : '';

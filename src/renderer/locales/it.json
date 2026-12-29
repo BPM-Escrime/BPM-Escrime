@@ -6155,6 +6155,7 @@
     "target": "Bersaglio",
     "footwork": "Spostamento",
     "comment": "Commento",
+    "speech": "Battuta",
     "pass_role": "Ruolo nel passaggio",
     "role_action": "Azione",
     "role_reaction": "Reazione",

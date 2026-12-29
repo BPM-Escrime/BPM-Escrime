@@ -11,7 +11,14 @@ import {
   emptyMove,
   setMove,
 } from '../../../shared/domain/choreography';
-import { sceneAt, sceneWarnings } from '../../../shared/domain/choreography/scene';
+import {
+  DEFAULT_STAGE,
+  eyeCamera,
+  orbitCamera,
+  projectPoint,
+  sceneAt,
+  sceneWarnings,
+} from '../../../shared/domain/choreography/scene';
 import { ChoreographyStageView } from './ChoreographyStageView';
 
 vi.mock('../../../shared/domain/choreography/scene', async load => {
@@ -154,5 +161,77 @@ describe('ChoreographyStageView', () => {
   it('rien sans combattant', () => {
     const { container } = render(<ChoreographyStageView doc={emptyChoreography('t')} />);
     expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('dialogues', () => {
+  afterEach(cleanup);
+
+  it('montre la réplique en bulle, vue de dessus et 3D, et dans la liste', () => {
+    const spoken = {
+      ...base,
+      sequences: [
+        setMove(addAction(base.sequences[0]), 0, { ...emptyMove(1), speech: 'En garde !' }),
+      ],
+    };
+    const { container } = render(<ChoreographyStageView doc={spoken} />);
+    const bubble = () => container.querySelector('.choreo-bubble')?.textContent;
+    expect(bubble()).toBe('En garde !');
+    expect(screen.getByText(/«/).textContent).toContain('En garde !');
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    expect(bubble()).toBe('En garde !');
+  });
+
+  const long = 'mot '.repeat(60).trim();
+  const talking = {
+    ...base,
+    sequences: [setMove(addAction(base.sequences[0]), 0, { ...emptyMove(1), speech: long })],
+  };
+
+  it('pointe la bulle au-dessus de la tête ; texte entier sous la scène', () => {
+    const { container } = render(<ChoreographyStageView doc={talking} />);
+    const [pose] = sceneAt(talking, 0);
+    const tail = container.querySelector('.choreo-bubble path')!.getAttribute('d')!;
+    const [, x, y] = tail.match(/L([-\d.]+),([-\d.]+)/)!;
+    expect(Number(x)).toBeCloseTo(pose.skeleton.head.x);
+    expect(Number(y)).toBeLessThan(-pose.skeleton.head.y);
+    expect(container.querySelectorAll('.choreo-bubble tspan')).toHaveLength(4);
+    expect(screen.getByText(/«/).textContent).toContain(long);
+  });
+
+  it('« ma partie » : sa réplique sous la scène, sans bulle ; l’autre la voit en bulle', () => {
+    const { container } = render(<ChoreographyStageView doc={talking} />);
+    const view = screen.getByLabelText('choreo.stage_view');
+    fireEvent.change(view, { target: { value: '1' } });
+    expect(container.querySelector('.choreo-bubble')).toBeNull();
+    expect(screen.getByText(/«/).textContent).toContain(long);
+    fireEvent.change(view, { target: { value: '2' } });
+    expect(container.querySelector('.choreo-bubble')).toBeTruthy();
+  });
+
+  it('3D et « ma partie » : la bulle pointe au-dessus de la tête projetée', () => {
+    const { container } = render(<ChoreographyStageView doc={talking} />);
+    const [speaker, other] = sceneAt(talking, 0);
+    const view = screen.getByLabelText('choreo.stage_view');
+    const { x, y, z } = speaker.skeleton.head;
+    for (const [value, camera] of [
+      ['3d', orbitCamera(0, 12, 750)],
+      ['2', eyeCamera(other)],
+    ] as const) {
+      fireEvent.change(view, { target: { value } });
+      const tail = container.querySelector('.choreo-bubble path')!.getAttribute('d')!;
+      const [, tipX, tipY] = tail.match(/L([-\d.]+),([-\d.]+)/)!;
+      const head = projectPoint(camera, { x, y, z })!;
+      // Perspective : le point est pris un peu plus haut, x s’écarte à peine
+      expect(Math.abs(Number(tipX) - head.x)).toBeLessThan(5);
+      expect(Number(tipY)).toBeLessThan(head.y);
+    }
+  });
+
+  it('vue de dessus : marge élargie pour ne pas rogner la bulle', () => {
+    render(<ChoreographyStageView doc={talking} />);
+    const svg = screen.getByRole('img', { name: 'choreo.stage_title' });
+    const { widthCm } = DEFAULT_STAGE;
+    expect(svg.getAttribute('viewBox')!.split(' ')[0]).toBe(String(-widthCm / 2 - 190));
   });
 });
