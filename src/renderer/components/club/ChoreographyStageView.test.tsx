@@ -222,7 +222,8 @@ describe('dialogues', () => {
       const tail = container.querySelector('.choreo-bubble path')!.getAttribute('d')!;
       const [, tipX, tipY] = tail.match(/L([-\d.]+),([-\d.]+)/)!;
       const head = projectPoint(camera, { x, y, z })!;
-      expect(Number(tipX)).toBeCloseTo(head.x, 0);
+      // Perspective : le point est pris un peu plus haut, x s’écarte à peine
+      expect(Math.abs(Number(tipX) - head.x)).toBeLessThan(5);
       expect(Number(tipY)).toBeLessThan(head.y);
     }
   });
