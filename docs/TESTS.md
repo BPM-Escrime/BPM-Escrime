@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 967 |
+| `src/shared/utils/` | 95 | 968 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 248 | 1680 |
+| `src/renderer/components/` | 248 | 1685 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 208 | 2541 |
+| `src/shared/domain/` | 208 | 2548 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1151** | **10139** |
+| **Total** | **1151** | **10152** |
 
-Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,7 +1197,7 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 10 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
@@ -1210,6 +1210,8 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
   - à trois : la cible est nommée, le commentaire reste, pas de flèche
   - sabre laser : une vignette de dessus par action
   - fiche technique en page de garde, champs absents vides
+- **réplique dans le PDF (docs/adr/0123)**
+  - sous les gestes, échappée : %s _(each)_
 
 </details>
 
@@ -11084,7 +11086,7 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 14 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11096,6 +11098,12 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
   - en 3D, le terme sans geste est translucide, lames et contact dessinés
   - liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité
   - rien sans combattant
+- **dialogues**
+  - montre la réplique en bulle, vue de dessus et 3D, et dans la liste
+  - pointe la bulle au-dessus de la tête ; texte entier sous la scène
+  - « ma partie » : sa réplique sous la scène, sans bulle ; l’autre la voit en bulle
+  - 3D et « ma partie » : la bulle pointe au-dessus de la tête projetée
+  - vue de dessus : marge élargie pour ne pas rogner la bulle
 
 </details>
 
@@ -15492,7 +15500,7 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 17 tests</summary>
+<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 19 tests</summary>
 
 - **mouvement imposé**
   - marqué sans référence : conservé à l’aller-retour .chore
@@ -15517,6 +15525,10 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
   - refuse une autre racine
 - **ChoreographySchema**
   - refuse deux combattants de même identifiant
+- **réplique**
+  - conservée à l’aller-retour .chore, échappée, acceptée par le schéma
+- **réplique : balise et borne**
+  - écrite en BpmReplique ; 500 caractères au plus
 
 </details>
 
@@ -15664,7 +15676,7 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 19 tests</summary>
 
 - **repère**
   - x à droite, y au fond, angle 0 vers +x, sens direct
@@ -15684,6 +15696,13 @@ Unitaires : 1120 fichiers, 10066 tests. E2E : 31 fichiers, 73 tests (comptage st
   - la place écrite l’emporte sur la place déduite
   - déplacement sans geste : pose immobile, origine inconnue, libellé gardé
   - lames : armes écrites, sinon une lame à droite
+- **dialogues**
+  - porte la réplique sur la pose du combattant qui parle
+  - allonge une action sans durée écrite, avec une borne
+  - découpe la bulle en lignes bornées
+- **dialogues : durée**
+  - suit la réplique la plus longue ; la durée écrite l’emporte
+  - se tait après l’action
 
 </details>
 
