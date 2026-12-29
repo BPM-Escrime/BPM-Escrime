@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 968 |
+| `src/shared/utils/` | 95 | 969 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 208 | 2548 |
+| `src/shared/domain/` | 209 | 2555 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1151** | **10152** |
+| **Total** | **1152** | **10160** |
 
-Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1121 fichiers, 10087 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,7 +1197,7 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 11 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
@@ -1212,6 +1212,8 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
   - fiche technique en page de garde, champs absents vides
 - **réplique dans le PDF (docs/adr/0123)**
   - sous les gestes, échappée : %s _(each)_
+- **tableau sabre laser au format ASL-FFE**
+  - 8 actions par tableau, réplique dans le bloc de son combattant
 
 </details>
 
@@ -15554,6 +15556,17 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/colors.test.ts</code> — 3 tests</summary>
+
+- **couleur d’un combattant**
+  - au rang de l’identifiant, comme l’éditeur ASL-FFE
+  - aucune pour une cible vide ou inconnue
+- **feuille de style de l’éditeur**
+  - reprend la palette
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/choreography/edit.test.ts</code> — 5 tests</summary>
 
 - **édition**
@@ -15676,7 +15689,7 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 23 tests</summary>
 
 - **repère**
   - x à droite, y au fond, angle 0 vers +x, sens direct
@@ -15703,6 +15716,12 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **dialogues : durée**
   - suit la réplique la plus longue ; la durée écrite l’emporte
   - se tait après l’action
+- **bord du plateau (docs/adr/0123)**
+  - un déplacement déduit s’arrête au bord
+  - un départ écrit dehors est gardé, sans s’éloigner davantage
+  - une place écrite dehors est gardée telle quelle
+- **bord d’un plateau déclaré**
+  - suit sa largeur et sa profondeur
 
 </details>
 
