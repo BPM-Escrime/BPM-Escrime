@@ -6282,6 +6282,11 @@
     "audience_front": "Devant",
     "audience_back": "Fond",
     "audience_left": "Gauche",
-    "audience_right": "Droite"
+    "audience_right": "Droite",
+    "extra_placed": "Placé sur le plateau",
+    "stage_x": "X (cm)",
+    "stage_y": "Y (cm)",
+    "decor_label": "Élément de décor",
+    "add_decor": "Ajouter un décor"
   }
 }

@@ -6282,6 +6282,11 @@
     "audience_front": "前方",
     "audience_back": "後方",
     "audience_left": "左方",
-    "audience_right": "右方"
+    "audience_right": "右方",
+    "extra_placed": "放置於舞台上",
+    "stage_x": "X（厘米）",
+    "stage_y": "Y（厘米）",
+    "decor_label": "佈景道具",
+    "add_decor": "新增佈景"
   }
 }

@@ -6282,6 +6282,11 @@
     "audience_front": "Davanti",
     "audience_back": "Fondo",
     "audience_left": "Sinistra",
-    "audience_right": "Destra"
+    "audience_right": "Destra",
+    "extra_placed": "Posizionato sul palco",
+    "stage_x": "X (cm)",
+    "stage_y": "Y (cm)",
+    "decor_label": "Elemento scenico",
+    "add_decor": "Aggiungi scenografia"
   }
 }

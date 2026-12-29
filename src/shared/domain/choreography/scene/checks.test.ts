@@ -114,3 +114,17 @@ describe('aides à la relecture', () => {
     expect(audienceEye(scene('right')).x).toBeGreaterThan(400);
   });
 });
+
+describe('figurants et décor (docs/adr/0123)', () => {
+  it('ne comptent pas dans les avertissements, même sur le trajet de la lame', () => {
+    const at = { xCm: 0, yCm: -20, facingDeg: 0 };
+    const doc: Choreography = {
+      ...scene(),
+      assistants: [{ firstName: '', lastName: '', license: '', role: '', position: at }],
+      decor: [{ label: '', xCm: 0, yCm: -20, widthCm: 100, depthCm: 100 }],
+    };
+    // Un combattant à la même place serait traversé
+    expect(sceneWarnings(scene('front', [at]))).not.toEqual([]);
+    expect(sceneWarnings(doc)).toEqual([]);
+  });
+});

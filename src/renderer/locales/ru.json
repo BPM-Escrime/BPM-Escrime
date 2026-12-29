@@ -6282,6 +6282,11 @@
     "audience_front": "Спереди",
     "audience_back": "Сзади",
     "audience_left": "Слева",
-    "audience_right": "Справа"
+    "audience_right": "Справа",
+    "extra_placed": "Размещён на сцене",
+    "stage_x": "X (см)",
+    "stage_y": "Y (см)",
+    "decor_label": "Элемент декорации",
+    "add_decor": "Добавить декорацию"
   }
 }

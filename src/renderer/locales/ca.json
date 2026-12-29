@@ -6282,6 +6282,11 @@
     "audience_front": "Davant",
     "audience_back": "Fons",
     "audience_left": "Esquerra",
-    "audience_right": "Dreta"
+    "audience_right": "Dreta",
+    "extra_placed": "Col·locat a l’escenari",
+    "stage_x": "X (cm)",
+    "stage_y": "Y (cm)",
+    "decor_label": "Element de decorat",
+    "add_decor": "Afegeix un decorat"
   }
 }

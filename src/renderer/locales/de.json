@@ -6282,6 +6282,11 @@
     "audience_front": "Vorne",
     "audience_back": "Hinten",
     "audience_left": "Links",
-    "audience_right": "Rechts"
+    "audience_right": "Rechts",
+    "extra_placed": "Auf der Bühne platziert",
+    "stage_x": "X (cm)",
+    "stage_y": "Y (cm)",
+    "decor_label": "Bühnenelement",
+    "add_decor": "Bühnenelement hinzufügen"
   }
 }

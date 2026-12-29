@@ -46,6 +46,7 @@ import {
   WEAPON_KINDS,
   type Choreography,
   type ChoreographyAction,
+  type ChoreographyDecor,
   type ChoreographyDiscipline,
   type ChoreographyMove,
   type ChoreographyPosition,
@@ -113,6 +114,18 @@ function readStage(el: XmlElement | undefined): ChoreographyStage | undefined {
   const depthCm = boundedInt(el, 'Profondeur', 1, STAGE_LIMITS.sizeCm);
   const audience = oneOf(AUDIENCE_SIDES, textOf(el, 'Public'));
   return widthCm && depthCm && audience ? { widthCm, depthCm, audience } : undefined;
+}
+
+/** Élément de décor ; incomplet ou hors bornes : ignoré */
+function readDecor(el: XmlElement): ChoreographyDecor[] {
+  const limit = STAGE_LIMITS.coordinateCm;
+  const xCm = boundedInt(el, 'X', -limit, limit);
+  const yCm = boundedInt(el, 'Y', -limit, limit);
+  const widthCm = boundedInt(el, 'Largeur', 1, STAGE_LIMITS.sizeCm);
+  const depthCm = boundedInt(el, 'Profondeur', 1, STAGE_LIMITS.sizeCm);
+  if (xCm === undefined || yCm === undefined || !widthCm || !depthCm) return [];
+  const label = textOf(el, 'Libelle').slice(0, STAGE_LIMITS.decorChars);
+  return [{ label, xCm, yCm, widthCm, depthCm }];
 }
 
 function readMove(el: XmlElement): ChoreographyMove {
@@ -320,18 +333,26 @@ export function readChoreography(source: string): Choreography {
         ...(weapons && { weapons }),
       };
     }),
-    assistants: listOf(root, 'ListeAssistants', 'Assistant').map(a => ({
-      lastName: textOf(a, 'Nom'),
-      firstName: textOf(a, 'Prenom'),
-      license: textOf(a, 'NumeroLicence'),
-      role: textOf(a, 'Role'),
-    })),
+    assistants: listOf(root, 'ListeAssistants', 'Assistant').map(a => {
+      const position = readPosition(child(a, 'BpmDepart'));
+      return {
+        lastName: textOf(a, 'Nom'),
+        firstName: textOf(a, 'Prenom'),
+        license: textOf(a, 'NumeroLicence'),
+        role: textOf(a, 'Role'),
+        ...(position && { position }),
+      };
+    }),
     sequences: sortedBy(listOf(root, 'ChoregraphieSections', 'PhraseDArmes'), 'Numero').map(
       readSequence
     ),
   };
   const stage = readStage(child(root, 'BpmScene'));
   if (stage) doc.stage = stage;
+  const decor = listOf(root, 'BpmDecors', 'Decor')
+    .flatMap(readDecor)
+    .slice(0, STAGE_LIMITS.decorItems);
+  if (decor.length) doc.decor = decor;
   const gestures = listOf(root, 'BpmGestures', 'Geste').slice(0, MAX_GESTURES).flatMap(readGesture);
   if (gestures.length) doc.gestures = gestures;
   return doc;
@@ -492,6 +513,7 @@ export function writeChoreFile(doc: Choreography): string {
             ['Prenom', a.firstName],
             ['NumeroLicence', a.license],
             ['Role', a.role],
+            ...positionNode('BpmDepart', a.position),
           ],
         ]),
       ],
@@ -518,6 +540,23 @@ export function writeChoreFile(doc: Choreography): string {
                     ? [['BpmAppuis', g.gesture.steps.map(stepNode)] as Node]
                     : []),
                   ...(g.gesture.keys ? [['BpmTemps', g.gesture.keys.map(keyNode)] as Node] : []),
+                ],
+              ]),
+            ] as Node,
+          ]
+        : []),
+      ...(doc.decor?.length
+        ? [
+            [
+              'BpmDecors',
+              doc.decor.map((d): Node => [
+                'Decor',
+                [
+                  ['Libelle', d.label],
+                  ['X', String(d.xCm)],
+                  ['Y', String(d.yCm)],
+                  ['Largeur', String(d.widthCm)],
+                  ['Profondeur', String(d.depthCm)],
                 ],
               ]),
             ] as Node,

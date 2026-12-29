@@ -11,6 +11,7 @@ import {
   projectScene,
   type FighterPose,
   type Shape,
+  type StageSetting,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
 import { ChoreographyBubble } from './ChoreographyBubble';
@@ -68,9 +69,10 @@ interface Props {
   colors: readonly string[];
   /** Combattant par les yeux duquel on regarde ; absent : caméra libre */
   eyesOf?: number;
+  setting?: StageSetting;
 }
 
-export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eyesOf }) => {
+export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eyesOf, setting }) => {
   const { t } = useTranslation();
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(12);
@@ -78,7 +80,7 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const me = poses.find(p => p.fighterId === eyesOf);
   const camera = me ? eyeCamera(me) : orbitCamera(yaw, pitch, zoom);
-  const shapes = projectScene(poses, stage, camera, me?.fighterId);
+  const shapes = projectScene(poses, stage, camera, me?.fighterId, setting);
   const color = (id?: number) => {
     const i = poses.findIndex(p => p.fighterId === id);
     return i < 0 ? 'currentColor' : colors[i % colors.length];
