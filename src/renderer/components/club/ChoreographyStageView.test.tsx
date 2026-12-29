@@ -281,7 +281,10 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
     const { container } = render(
       <ChoreographyStageView doc={{ ...doc, assistants: [extra], decor }} />
     );
-    const place = () => container.querySelector('[data-part="extra"] circle')!.outerHTML;
+    const place = () =>
+      ['[data-part="extra"] circle', 'rect[data-part="decor"]']
+        .map(q => container.querySelector(q)!.outerHTML)
+        .join();
     const before = place();
     fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '1000' } });
     expect(place()).toBe(before);
