@@ -231,5 +231,10 @@ describe('figurants et décor sur les vignettes (docs/adr/0123)', () => {
     expect(page.querySelectorAll('svg rect.decor')).toHaveLength(1);
     expect(page.querySelectorAll('svg circle.extra')).toHaveLength(1);
     expect(page.querySelector('.ffe-fiche b b')).toBeNull();
+    // Fiche technique (artistique) : la case « Décors » reprend les libellés (ADR-0027 § 6)
+    const boxes = [...page.querySelectorAll('.ffe-fiche td')].map(c => c.textContent);
+    expect(boxes.includes('Décors, ambiance lumineuse<b>Trône</b>')).toBe(
+      discipline === 'artistic'
+    );
   });
 });
