@@ -86,10 +86,10 @@ d('escrime artistique (docs/adr/0088)', () => {
       note: 'texte libre',
       format: 'solo_short',
     });
-    const declared = db.eventLog
+    const [declared] = db.eventLog
       .getSince(id)
       .filter(e => e.type === ARTISTIC_EVENT.elementsDeclared)
-      .at(-1) as unknown as { payload: unknown };
+      .reverse() as unknown as Array<{ payload: unknown }>;
     expect(declared.payload).toEqual({
       performanceId,
       elements: [{ elementId: 'e1', type: 'full_cell', cells: [4], baseValue: 2 }],
