@@ -256,3 +256,21 @@ describe('bord du plateau (docs/adr/0123)', () => {
     expect(sceneAt(doc, sceneDuration(doc))[0].at).toEqual(position);
   });
 });
+
+describe('bord d’un plateau déclaré', () => {
+  it('suit sa largeur et sa profondeur', () => {
+    let doc = addSequence(addFighter(emptyChoreography('t')), 'phrase');
+    doc = {
+      ...doc,
+      stage: { widthCm: 200, depthCm: 100, audience: 'front' },
+      fighters: [{ ...doc.fighters[0], start: { xCm: 0, yCm: 0, facingDeg: 90 } }],
+    };
+    let phrase = doc.sequences[0];
+    for (let i = 0; i < 10; i++) {
+      phrase = addAction(phrase);
+      phrase = setMove(phrase, i, { ...emptyMove(1), footwork: 'Grand recul' });
+    }
+    doc = { ...doc, sequences: [phrase] };
+    expect(sceneAt(doc, sceneDuration(doc))[0].at.yCm).toBe(-50);
+  });
+});
