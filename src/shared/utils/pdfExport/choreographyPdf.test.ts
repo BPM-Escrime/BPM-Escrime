@@ -172,12 +172,17 @@ describe('réplique dans le PDF (docs/adr/0123)', () => {
       let doc = addSequence(addFighter(emptyChoreography('t', discipline)), 'stage');
       const scene = setMove(addAction(doc.sequences[0]), 0, {
         ...emptyMove(1),
+        footwork: 'Marche',
         speech: '<b>Halte</b>',
       });
       doc = { ...doc, sequences: [scene] };
       const page = parse(generateChoreographyHTML(doc));
       expect(page.querySelector('.choreo-speech')!.textContent).toBe('« <b>Halte</b> »');
       expect(page.querySelector('.choreo-speech b')).toBeNull();
+      // Sous les gestes : dans la même cellule, après eux
+      const cell = page.querySelector('.choreo-speech')!.closest('td')!.textContent!;
+      expect(cell).toContain('Marche');
+      expect(cell.indexOf('Marche')).toBeLessThan(cell.indexOf('«'));
     }
   );
 });
