@@ -11,7 +11,14 @@ import {
   emptyMove,
   setMove,
 } from '../../../shared/domain/choreography';
-import { sceneAt, sceneWarnings } from '../../../shared/domain/choreography/scene';
+import {
+  DEFAULT_STAGE,
+  eyeCamera,
+  orbitCamera,
+  projectPoint,
+  sceneAt,
+  sceneWarnings,
+} from '../../../shared/domain/choreography/scene';
 import { ChoreographyStageView } from './ChoreographyStageView';
 
 vi.mock('../../../shared/domain/choreography/scene', async load => {
@@ -200,5 +207,30 @@ describe('dialogues', () => {
     expect(screen.getByText(/«/).textContent).toContain(long);
     fireEvent.change(view, { target: { value: '2' } });
     expect(container.querySelector('.choreo-bubble')).toBeTruthy();
+  });
+
+  it('3D et « ma partie » : la bulle pointe au-dessus de la tête projetée', () => {
+    const { container } = render(<ChoreographyStageView doc={talking} />);
+    const [speaker, other] = sceneAt(talking, 0);
+    const view = screen.getByLabelText('choreo.stage_view');
+    const { x, y, z } = speaker.skeleton.head;
+    for (const [value, camera] of [
+      ['3d', orbitCamera(0, 12, 750)],
+      ['2', eyeCamera(other)],
+    ] as const) {
+      fireEvent.change(view, { target: { value } });
+      const tail = container.querySelector('.choreo-bubble path')!.getAttribute('d')!;
+      const [, tipX, tipY] = tail.match(/L([-\d.]+),([-\d.]+)/)!;
+      const head = projectPoint(camera, { x, y, z })!;
+      expect(Number(tipX)).toBeCloseTo(head.x, 0);
+      expect(Number(tipY)).toBeLessThan(head.y);
+    }
+  });
+
+  it('vue de dessus : marge élargie pour ne pas rogner la bulle', () => {
+    render(<ChoreographyStageView doc={talking} />);
+    const svg = screen.getByRole('img', { name: 'choreo.stage_title' });
+    const { widthCm } = DEFAULT_STAGE;
+    expect(svg.getAttribute('viewBox')!.split(' ')[0]).toBe(String(-widthCm / 2 - 190));
   });
 });

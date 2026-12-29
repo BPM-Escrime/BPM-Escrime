@@ -101,6 +101,9 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
     right: [w / 2, -d / 2, w / 2, d / 2],
   };
   const [x1, y1, x2, y2] = edges[stage.audience];
+  // Une bulle dépasse du plateau : la marge s'élargit s'il y a un dialogue
+  const talks = doc.sequences.some(q => q.actions.some(x => x.moves.some(m => m.speech)));
+  const margin = talks ? 190 : 20;
 
   return (
     <section className="club-card">
@@ -128,7 +131,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
       )}
       {view === 'top' && (
         <svg
-          viewBox={`${-w / 2 - 20} ${-d / 2 - 20} ${w + 40} ${d + 40}`}
+          viewBox={`${-w / 2 - margin} ${-d / 2 - margin} ${w + 2 * margin} ${d + 2 * margin}`}
           className="choreo-stage"
           role="img"
           aria-label={t('choreo.stage_title')}
