@@ -6035,8 +6035,6 @@
     "reason_weapon_control_light": "Pèrdua lleu de control de l’arma",
     "reason_weapon_control": "Pèrdua de control de l’arma",
     "reason_weapon_control_serious": "Pèrdua greu de control de l’arma",
-    "reason_duration_off_light": "Desviació lleu de durada",
-    "reason_duration_off": "Durada no respectada",
     "reason_serious_danger": "Posada en perill greu",
     "reason_safety_disqualification": "Desqualificació (seguretat)"
   },

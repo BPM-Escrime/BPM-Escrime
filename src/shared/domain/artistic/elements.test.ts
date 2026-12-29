@@ -146,8 +146,6 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
       weapon_control_serious: [2, false],
       involuntary_stage_exit: [0.5, false],
       uncontrolled_stage_exit: [1, false],
-      duration_off_light: [0.5, false],
-      duration_off: [1, false],
       dangerous_execution: [1, false],
       serious_danger: [2, false],
       safety_disqualification: [null, true],

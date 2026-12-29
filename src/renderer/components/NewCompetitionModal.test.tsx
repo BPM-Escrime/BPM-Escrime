@@ -169,6 +169,16 @@ describe('NewCompetitionModal', () => {
     expect(a.onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'classical-ffe-2024-v4.1' });
   });
 
+  it('format SL artistique /20 : arme laser, profil transmis (docs/adr/0124)', () => {
+    const { onCreate, container } = setup();
+    fireEvent.change(screen.getByLabelText('artistic.format'), {
+      target: { value: 'laser-art-proposal-2026' },
+    });
+    fireEvent.submit(container.querySelector('form')!);
+    expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.LASER);
+    expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'laser-art-proposal-2026' });
+  });
+
   it('format sportif (défaut) : aucun profil transmis', () => {
     const { onCreate, container } = setup();
     fireEvent.submit(container.querySelector('form')!);

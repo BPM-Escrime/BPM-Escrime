@@ -6035,8 +6035,6 @@
     "reason_weapon_control_light": "Slight loss of weapon control",
     "reason_weapon_control": "Loss of weapon control",
     "reason_weapon_control_serious": "Serious loss of weapon control",
-    "reason_duration_off_light": "Slight duration deviation",
-    "reason_duration_off": "Duration not respected",
     "reason_serious_danger": "Serious endangerment",
     "reason_safety_disqualification": "Disqualification (safety)"
   },

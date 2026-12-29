@@ -30,8 +30,9 @@ d'exécution à une valeur de base annoncée ; la fiche HTML moyenne des phrases
 - **Bulletin inchangé** : une phrase du bulletin = un élément (`phraseId` = identifiant de
   l'élément, `mark` = niveau en %). Absent ou `null` : incomplet, jamais zéro.
 - **Pénalités** (majorité, ADR-0090) : chute légère 0,5 / nette 1 / grave 2 ; perte de contrôle de
-  l'arme 0,5 / 1 / 2 ; sortie involontaire 0,5 / 1 ; durée 0,5 / 1 ; mise en danger 1 / 2 ou
-  élimination ; autre.
+  l'arme 0,5 / 1 / 2 ; sortie involontaire 0,5 / 1 ; mise en danger 1 / 2 ou
+  élimination ; autre. La durée n'est pas au catalogue (ADR-0090 § 4) : sans chronométrage
+  pour ce profil, elle se décide par « autre », points fixés par l'autorité.
 - **Contrat** : commande `declareArtisticElements` (remplace la déclaration), droit
   compétition, refusée pour un autre profil (`artistic_elements_unavailable`), dès que la prestation a commencé ou après un premier
   bulletin (`artistic_elements_locked`) ou sur une prestation close. Événement

@@ -65,8 +65,6 @@ export const LASER_ART_PENALTY_REASONS: readonly PenaltyReason[] = Object.freeze
   r('weapon_control_serious', 'red', 2),
   r('involuntary_stage_exit', 'yellow', 0.5),
   r('uncontrolled_stage_exit', 'red', 1),
-  r('duration_off_light', 'yellow', 0.5),
-  r('duration_off', 'red', 1),
   r('dangerous_execution', 'red', 1),
   r('serious_danger', 'red', 2),
   r('safety_disqualification', 'black', null, true),

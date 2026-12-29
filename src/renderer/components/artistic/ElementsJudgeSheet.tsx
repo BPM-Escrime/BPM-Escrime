@@ -12,7 +12,7 @@ import {
 } from '../../hooks/useArtisticState';
 import { ELEMENT_LEVELS } from '../../../shared/domain/artistic/elements';
 import type { Mark, PhraseMark } from '../../../shared/domain/artistic/artistic.types';
-import { sameSheet } from '../../../shared/domain/artistic/judgeSheet';
+import { nextPhraseToMark, sameSheet } from '../../../shared/domain/artistic/judgeSheet';
 import { Button } from '../common/Button';
 import { elementLabel } from './elementLabel';
 
@@ -67,6 +67,14 @@ const ElementsJudgeSheet: React.FC<Props> = ({
     (_, i) => i * (profile.criterionStep ?? 1)
   );
   const mine = performance.score?.judges.find(j => j.judgeId === judgeId);
+  // Élément suivant à noter : le premier non noté (ADR-0088)
+  const next = nextPhraseToMark(
+    performance.elements.map(el => ({
+      phraseId: el.elementId,
+      difficulty: 'simple',
+      mark: levels[el.elementId] ?? null,
+    }))
+  );
 
   const send = async (command: Parameters<Run>[0], input: Record<string, unknown>) => {
     if (pending.current) return false;
@@ -121,8 +129,12 @@ const ElementsJudgeSheet: React.FC<Props> = ({
         <span className="badge badge-info">{judgeId}</span>
       </div>
 
-      {performance.elements.map(el => (
-        <fieldset key={el.elementId} className="artistic-element">
+      {performance.elements.map((el, i) => (
+        <fieldset
+          key={el.elementId}
+          className="artistic-element"
+          aria-current={i === next ? 'true' : undefined}
+        >
           <legend>
             {el.elementId} · {elementLabel(t, el)} ({el.baseValue})
           </legend>
@@ -138,6 +150,15 @@ const ElementsJudgeSheet: React.FC<Props> = ({
                 {t(`artistic.level_${level}`)} {level} %
               </Button>
             ))}
+            {(levels[el.elementId] ?? null) !== null && (
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => void commit({ ...levels, [el.elementId]: null }, criteria)}
+              >
+                {t('artistic.clear_phrase')}
+              </Button>
+            )}
           </div>
         </fieldset>
       ))}

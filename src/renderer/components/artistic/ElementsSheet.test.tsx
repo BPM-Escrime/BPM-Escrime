@@ -74,6 +74,31 @@ describe('feuille /20', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it('élément suivant signalé, note retirable ; scores lus du moteur', async () => {
+    const second = { ...element, elementId: 'e2' };
+    const score = {
+      judges: [{ judgeId: 'J1', status: 'complete', n1: 4.25, n2: 13.5, total: 17.75 }],
+    };
+    render(
+      <JudgeSheet
+        competitionId="c1"
+        performance={{ ...(performance([element, second]) as object), score } as never}
+        judgeId="J1"
+        program="single"
+        profile={profile}
+        run={run as never}
+      />
+    );
+    const current = () => document.querySelector('[aria-current="true"] legend')?.textContent;
+    expect(current()).toContain('e1');
+    expect(screen.getByText(/4\.25/)).toHaveTextContent(/13\.50.*17\.75/);
+    fireEvent.click(screen.getAllByRole('button', { name: /artistic.level_70/ })[0]);
+    await waitFor(() => expect(current()).toContain('e2'));
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.clear_phrase' }));
+    await waitFor(() => expect(current()).toContain('e1'));
+    expect((run.mock.calls[1] as unknown as [string, any])[1].phrases[0].mark).toBeNull();
+  });
+
   it('sans déclaration : rien à noter', () => {
     sheet([]);
     expect(screen.getByText('artistic.elements_none')).toBeInTheDocument();

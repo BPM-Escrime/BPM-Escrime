@@ -6035,8 +6035,6 @@
     "reason_weapon_control_light": "Lieve perdita di controllo dell’arma",
     "reason_weapon_control": "Perdita di controllo dell’arma",
     "reason_weapon_control_serious": "Grave perdita di controllo dell’arma",
-    "reason_duration_off_light": "Lieve scostamento di durata",
-    "reason_duration_off": "Durata non rispettata",
     "reason_serious_danger": "Grave messa in pericolo",
     "reason_safety_disqualification": "Squalifica (sicurezza)"
   },
