@@ -45,6 +45,8 @@ export const STAGE_LIMITS = {
   coordinateCm: 10_000,
   durationMs: 3_600_000,
   speechChars: 500,
+  decorItems: 30,
+  decorChars: 100,
 } as const;
 
 export interface ChoreographyStage {
@@ -80,6 +82,8 @@ export interface ChoreographyAssistant {
   firstName: string;
   license: string;
   role: string;
+  /** Place d'un figurant sur le plateau, fixe (docs/adr/0123) */
+  position?: ChoreographyPosition;
 }
 
 export interface HandMove {
@@ -127,6 +131,15 @@ export interface ChoreographySequence {
   actions: ChoreographyAction[];
 }
 
+/** Élément de décor : rectangle aligné au plateau, centré sur sa place */
+export interface ChoreographyDecor {
+  label: string;
+  xCm: number;
+  yCm: number;
+  widthCm: number;
+  depthCm: number;
+}
+
 export interface Choreography {
   schemaVersion: typeof CHOREOGRAPHY_SCHEMA_VERSION;
   discipline: ChoreographyDiscipline;
@@ -142,6 +155,7 @@ export interface Choreography {
   assistants: ChoreographyAssistant[];
   sequences: ChoreographySequence[];
   stage?: ChoreographyStage;
+  decor?: ChoreographyDecor[];
   /** Copie des gestes réglés employés (docs/adr/0123) */
   gestures?: DocumentGesture[];
 }

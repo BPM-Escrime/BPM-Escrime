@@ -6238,6 +6238,11 @@
     "audience_front": "Delante",
     "audience_back": "Fondo",
     "audience_left": "Izquierda",
-    "audience_right": "Derecha"
+    "audience_right": "Derecha",
+    "extra_placed": "Colocado en el escenario",
+    "stage_x": "X (cm)",
+    "stage_y": "Y (cm)",
+    "decor_label": "Elemento de decorado",
+    "add_decor": "Añadir decorado"
   }
 }

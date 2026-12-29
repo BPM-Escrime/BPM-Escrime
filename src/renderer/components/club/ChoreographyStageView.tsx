@@ -12,6 +12,7 @@ import {
   sceneAt,
   sceneDuration,
   sceneWarnings,
+  stageSetting,
   timeline,
   type FighterPose,
   type Vec3,
@@ -91,6 +92,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
 
   if (doc.fighters.length === 0) return null;
   const poses = sceneAt(doc, time);
+  const setting = stageSetting(doc);
   const w = stage.widthCm;
   const d = stage.depthCm;
   const edges = {
@@ -126,6 +128,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
           stage={stage}
           colors={doc.fighters.map(f => fighterColor(doc.fighters, f.id)!.main)}
           eyesOf={view === '3d' ? undefined : Number(view)}
+          setting={setting}
         />
       )}
       {view === 'top' && (
@@ -139,6 +142,43 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
           <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={10}>
             <title>{t('choreo.stage_audience')}</title>
           </line>
+          {setting.decor.map((item, i) => (
+            <g key={`decor-${i}`} opacity={0.6}>
+              <rect
+                data-part="decor"
+                x={item.xCm - item.widthCm / 2}
+                y={-item.yCm - item.depthCm / 2}
+                width={item.widthCm}
+                height={item.depthCm}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={4}
+              />
+              <text
+                x={item.xCm}
+                y={-item.yCm}
+                textAnchor="middle"
+                fontSize={20}
+                fill="currentColor"
+              >
+                {item.label}
+              </text>
+            </g>
+          ))}
+          {setting.extras.map((extra, i) => (
+            <g key={`extra-${i}`} data-part="extra" opacity={0.6}>
+              <circle cx={extra.at.xCm} cy={-extra.at.yCm} r={16} fill="currentColor" />
+              <text
+                x={extra.at.xCm}
+                y={-extra.at.yCm + 40}
+                textAnchor="middle"
+                fontSize={20}
+                fill="currentColor"
+              >
+                {extra.name}
+              </text>
+            </g>
+          ))}
           {trails.map((points, i) => (
             <polyline
               key={doc.fighters[i].id}

@@ -17,7 +17,13 @@ import {
   type HandMove,
   type WeaponKind,
 } from '../../domain/choreography';
-import { DEFAULT_STAGE, keyInstant, sceneAt, timeline } from '../../domain/choreography/scene';
+import {
+  DEFAULT_STAGE,
+  keyInstant,
+  sceneAt,
+  stageSetting,
+  timeline,
+} from '../../domain/choreography/scene';
 import { escHtml as esc } from './bookToc';
 import { pdfT, uiT } from './core';
 
@@ -90,7 +96,13 @@ export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => st
       box(pdfT('choreo_contact', 'Téléphone, courriel')),
     ],
     [
-      box(pdfT('choreo_decor', 'Décors, ambiance lumineuse')),
+      box(
+        pdfT('choreo_decor', 'Décors, ambiance lumineuse'),
+        (doc.decor ?? [])
+          .map(d => d.label)
+          .filter(Boolean)
+          .join(', ')
+      ),
       box(pdfT('choreo_music', 'Musique')),
       box(
         uiT('choreo.assistants', 'Assistants plateau'),
@@ -120,7 +132,18 @@ export function thumb(doc: Choreography, ms: number): string {
         <text x="${head.x}" y="${-head.y + 13}" text-anchor="middle" font-size="38" fill="#fff">${p.fighterId}</text>`;
     })
     .join('');
-  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="none" stroke="#999" stroke-width="4"/>${figures}</svg>`;
+  const { decor, extras } = stageSetting(doc);
+  const setting =
+    decor
+      .map(
+        item =>
+          `<rect class="decor" x="${item.xCm - item.widthCm / 2}" y="${-item.yCm - item.depthCm / 2}" width="${item.widthCm}" height="${item.depthCm}" fill="#eee" stroke="#666" stroke-width="4"/>`
+      )
+      .join('') +
+    extras
+      .map(e => `<circle class="extra" cx="${e.at.xCm}" cy="${-e.at.yCm}" r="22" fill="#888"/>`)
+      .join('');
+  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="none" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
 }
 
 /** Réplique en bulle sous les gestes du combattant */
