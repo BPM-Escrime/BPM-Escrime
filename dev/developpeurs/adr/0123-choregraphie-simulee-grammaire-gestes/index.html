@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0123--la-simulation-dune-chorégraphie-est-calculée-par-une-grammaire-de-gestes-pure">ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure<a class="headerlink" href="#adr-0123--la-simulation-dune-chorégraphie-est-calculée-par-une-grammaire-de-gestes-pure" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui »)</li>
 <li><strong>Date</strong> : 2026-12-26</li>
 <li><strong>Tickets</strong> : #3033 (simulation 3D) ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a></li>
 </ul>
@@ -3109,6 +3109,10 @@
   la relecture, <strong>pas un contrôle de sécurité</strong>, et l'écran le dit.</li>
 <li><strong>L'angle du public</strong> : depuis le bord de scène déclaré « public », le moteur signale une touche
   masquée par un corps.</li>
+<li><em>(Amendé le 2026-12-29 : bord du plateau, après un retour de bêta-test ; règle proposée en session
+  et validée par le mainteneur (« Oui »).)</em> Une position <strong>déduite</strong> d'un déplacement s'arrête au
+  bord du plateau. Une position <strong>écrite</strong> (<code>start</code>, <code>position</code>) est gardée telle quelle, même dehors ;
+  le combattant qui part de dehors ne s'éloigne pas davantage.</li>
 <li><strong>Chaque pose dit son origine</strong> : écrite, déduite ou inconnue. Un terme sans geste donne un
   mannequin translucide avec le libellé ; il n'est jamais remplacé par un geste voisin.</li>
 <li>Tous les avertissements sont non bloquants (ADR-0027 § 7).</li>
