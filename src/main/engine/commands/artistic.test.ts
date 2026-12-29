@@ -144,6 +144,10 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(report.rows[0].final).toBeCloseTo(16);
     const file = await call('getArtisticResultsFile', { competitionId: id, format: 'csv' });
     expect(Buffer.from(file.content, 'base64').toString('utf8')).toContain('Duo');
+    // ADR-0088 : le rejeu sportif ignore la déclaration comme les autres faits artistiques
+    const events = db.eventLog.getSince(id);
+    expect(events.map(e => e.type)).toContain(ARTISTIC_EVENT.elementsDeclared);
+    expect(projectCompetition(events as never).rounds).toHaveLength(0);
   });
 
   it('éléments annoncés : refus selon le profil et l’état de la prestation (ADR-0124)', async () => {

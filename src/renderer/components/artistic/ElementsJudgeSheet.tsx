@@ -52,6 +52,8 @@ const ElementsJudgeSheet: React.FC<Props> = ({
   );
   const [levels, setLevels] = useState<Record<string, Mark>>({});
   const [criteria, setCriteria] = useState<Record<string, Mark>>({});
+  const [missing, setMissing] = useState<readonly string[]>([]);
+  const [confirmMissing, setConfirmMissing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const pending = useRef(false);
@@ -60,6 +62,8 @@ const ElementsJudgeSheet: React.FC<Props> = ({
     if (!ballot) return;
     setLevels(Object.fromEntries(ballot.phrases.map(p => [p.phraseId, p.mark])));
     setCriteria({ ...ballot.criteria });
+    setMissing(ballot.phrases.filter(p => p.missing).map(p => p.phraseId));
+    setConfirmMissing(null);
   }, [ballot]);
 
   const scale = Array.from(
@@ -92,20 +96,27 @@ const ElementsJudgeSheet: React.FC<Props> = ({
     return !!out;
   };
 
-  const commit = async (nextLevels: Record<string, Mark>, nextCriteria: Record<string, Mark>) => {
+  const commit = async (
+    nextLevels: Record<string, Mark>,
+    nextCriteria: Record<string, Mark>,
+    nextMissing: readonly string[] = missing
+  ) => {
     if (pending.current) return;
-    const before = { levels, criteria };
-    const sheetOf = (values: Record<string, Mark>): PhraseMark[] =>
+    const before = { levels, criteria, missing };
+    const sheetOf = (values: Record<string, Mark>, absent: readonly string[]): PhraseMark[] =>
       performance.elements.map(el => ({
         phraseId: el.elementId,
         difficulty: 'simple',
         mark: values[el.elementId] ?? null,
+        ...(absent.includes(el.elementId) ? { missing: true } : {}),
       }));
     // Envoi identique à l'état confirmé : rien à envoyer (ADR-0088), le bulletin clos le reste
-    if (sameSheet(sheetOf(levels), sheetOf(nextLevels), criteria, nextCriteria)) return;
+    const next = sheetOf(nextLevels, nextMissing);
+    if (sameSheet(sheetOf(levels, missing), next, criteria, nextCriteria)) return;
     setLevels(nextLevels);
     setCriteria(nextCriteria);
-    const phrases = sheetOf(nextLevels);
+    setMissing(nextMissing);
+    const phrases = next;
     const ok = await send('submitArtisticBallot', {
       phrases,
       criteria: Object.fromEntries(profile.artisticCriteria.map(c => [c, nextCriteria[c] ?? null])),
@@ -113,6 +124,7 @@ const ElementsJudgeSheet: React.FC<Props> = ({
     if (!ok) {
       setLevels(before.levels);
       setCriteria(before.criteria);
+      setMissing(before.missing);
     }
   };
 
@@ -145,7 +157,13 @@ const ElementsJudgeSheet: React.FC<Props> = ({
                 variant={levels[el.elementId] === level ? 'primary' : 'secondary'}
                 aria-pressed={levels[el.elementId] === level}
                 disabled={busy}
-                onClick={() => void commit({ ...levels, [el.elementId]: level }, criteria)}
+                onClick={() =>
+                  void commit(
+                    { ...levels, [el.elementId]: level },
+                    criteria,
+                    missing.filter(id => id !== el.elementId)
+                  )
+                }
               >
                 {t(`artistic.level_${level}`)} {level} %
               </Button>
@@ -154,9 +172,44 @@ const ElementsJudgeSheet: React.FC<Props> = ({
               <Button
                 variant="ghost"
                 disabled={busy}
-                onClick={() => void commit({ ...levels, [el.elementId]: null }, criteria)}
+                onClick={() =>
+                  void commit(
+                    { ...levels, [el.elementId]: null },
+                    criteria,
+                    missing.filter(id => id !== el.elementId)
+                  )
+                }
               >
                 {t('artistic.clear_phrase')}
+              </Button>
+            )}
+            {missing.includes(el.elementId) ? (
+              <em>({t('artistic.missing_tag')})</em>
+            ) : confirmMissing === el.elementId ? (
+              <span className="artistic-confirm">
+                {t('artistic.missing_confirm', { n: i + 1 })}
+                <Button
+                  variant="warning"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmMissing(null);
+                    void commit({ ...levels, [el.elementId]: 0 }, criteria, [
+                      ...missing,
+                      el.elementId,
+                    ]);
+                  }}
+                >
+                  {t('artistic.confirm')}
+                </Button>
+                <Button onClick={() => setConfirmMissing(null)}>{t('artistic.cancel')}</Button>
+              </span>
+            ) : (
+              <Button
+                variant="ghost"
+                disabled={busy}
+                onClick={() => setConfirmMissing(el.elementId)}
+              >
+                {t('artistic.missing_phrase')}
               </Button>
             )}
           </div>

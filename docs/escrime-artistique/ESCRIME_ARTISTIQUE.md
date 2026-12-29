@@ -187,5 +187,6 @@ Format « Sabre laser artistique /20 » à la création de l'épreuve. Après in
 choisir la prestation, déclarer les éléments annoncés (type, cellules, valeur de base), puis noter.
 La déclaration est figée dès que la prestation
 commence ou au premier bulletin. La durée n'est pas au catalogue des cartons : la décider par
-« autre ». Pas de « phrase manquante » : un élément non exécuté se note « Non validé » (0 %). Le juge choisit un niveau par élément et une note sur 3
+« autre ». Élément non exécuté : « Phrase
+manquante » (zéro annoté, après confirmation). Le juge choisit un niveau par élément et une note sur 3
 par composante. Le résultat reste provisoire : l'écran public n'affiche ni note ni rang.

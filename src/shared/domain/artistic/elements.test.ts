@@ -123,6 +123,18 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
     }
   });
 
+  it('bloc partiel 1 à 1,5 ; critère de 0 à 3', () => {
+    const block = (baseValue: number) => checkElements([{ ...elements[0], baseValue }]);
+    expect([block(1), block(1.5)]).toEqual([null, null]);
+    expect([block(0.5), block(2)]).toEqual(['base_value:e1', 'base_value:e1']);
+    for (const flow of [3.5, -0.5]) {
+      const bad = { ...ballot(), criteria: { ...criteria, flow } };
+      expect(scoreElementsJudge(profile, bad, elements).missing).toEqual([
+        'invalid:criterion:flow',
+      ]);
+    }
+  });
+
   it('niveaux 0 et 40 ; critère nul incomplet', () => {
     expect(scoreElementsJudge(profile, ballot([0, 40, 100]), elements).n1).toBeCloseTo(2.3);
     const empty = { ...ballot(), criteria: { ...criteria, flow: null } };

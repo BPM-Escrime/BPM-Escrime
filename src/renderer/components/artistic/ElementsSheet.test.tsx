@@ -117,6 +117,25 @@ describe('feuille /20', () => {
     expect((run.mock.calls[0] as unknown as [string])[0]).toBe('closeArtisticBallot');
   });
 
+  it('élément manquant : zéro annoté après confirmation, puis retirable', async () => {
+    sheet([element]);
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.missing_phrase' }));
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.confirm' }));
+    await waitFor(() => expect(screen.getByText('(artistic.missing_tag)')).toBeInTheDocument());
+    expect(sent().phrases[0]).toMatchObject({ mark: 0, missing: true });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'artistic.clear_phrase' })).toBeEnabled()
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.clear_phrase' }));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(2));
+    expect((run.mock.calls[1] as unknown as [string, any])[1].phrases[0]).toEqual({
+      phraseId: 'e1',
+      difficulty: 'simple',
+      mark: null,
+    });
+  });
+
   it('sans déclaration : rien à noter', () => {
     sheet([]);
     expect(screen.getByText('artistic.elements_none')).toBeInTheDocument();
