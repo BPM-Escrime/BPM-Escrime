@@ -3510,9 +3510,7 @@ n'annule pas. Le noir individuel ne s'annule pas ainsi (§ 4).</p>
   <code>createCard</code> y devient
   <code>buildCard({ id, at, … })</code> : identifiant et heure injectés. <code>cardSystem.ts</code> réexporte le temps
   de la migration des appelants.</li>
-<li><code>src/shared/domain/teams/teamCards.ts</code> : <code>relayCardFor(rencontre, côté, relais, motif |
-type, cartons de la rencontre, arme)</code> et <code>teamCardFor(rencontre, équipe, type?,
-cartons)</code>. Elles rendent le carton ou un code de refus. <code>teamCardEscalation.ts</code> y est
+<li><code>src/shared/domain/teams/teamCards.ts</code> : <code>relayCardFor(rencontre, côté, relais, motif | type, cartons de la rencontre, arme)</code> et <code>teamCardFor(rencontre, équipe, type?, cartons)</code>. Elles rendent le carton ou un code de refus. <code>teamCardEscalation.ts</code> y est
   absorbé.</li>
 <li><code>newDeviceCards(enregistrés, montrés)</code> : cartons montrés par l'appareil et pas encore
   enregistrés (compte par type, même fusion que <code>fencerMeetingCards</code>).</li>
@@ -3538,12 +3536,10 @@ et une rencontre gagnée par une touche de pénalisation.</p>
   <code>forfeitedMatchIds: []</code>, aucun relais touché. Les deux événements partagent le <code>commandId</code>. Le
   client n'enchaîne pas deux commandes (même raison que <code>specialStatus</code> dans l'ADR-0016).</li>
 <li><strong>L'équipe est exclue</strong> (o.99.7.b), dans la même transaction : la rencontre est décidée pour
-  l'adversaire (<code>TeamMatchDecided</code>, quel que soit le score), puis <code>TeamWithdrawn { teamId,
-matchId, reason: 'exclusion' }</code>. Pas de remplacement : l'équipe ne tire plus. Ses rencontres
+  l'adversaire (<code>TeamMatchDecided</code>, quel que soit le score), puis <code>TeamWithdrawn { teamId, matchId, reason: 'exclusion' }</code>. Pas de remplacement : l'équipe ne tire plus. Ses rencontres
   restantes suivent o.99.8 et les règles individuelles (o.74.3, o.79.2) : résultats de poule
   annulés, rayée du tableau, classée « Exclue » sans rang. L'équipe n'est pas suspendue (t.160).</li>
-<li><strong>Abandon sans remplaçant</strong> (o.99.7.a) : nouvelle commande <code>withdrawTeam { teamId, matchId,
-reason: 'abandon' }</code>, même événement <code>TeamWithdrawn</code>. La rencontre est perdue, l'équipe se
+<li><strong>Abandon sans remplaçant</strong> (o.99.7.a) : nouvelle commande <code>withdrawTeam { teamId, matchId, reason: 'abandon' }</code>, même événement <code>TeamWithdrawn</code>. La rencontre est perdue, l'équipe se
   retire et <strong>garde sa place</strong> (« N'a pas terminé »).</li>
 <li><strong>Noir P</strong> (t.124) : ce n'est pas une exclusion. La rencontre est décidée pour l'équipe au
   meilleur score, ou à égalité au meilleur classement initial (FFE à partir de M15 : du tableau

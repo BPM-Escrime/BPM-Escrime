@@ -3172,8 +3172,7 @@
   champ.</li>
 <li><strong>État</strong> (JSON de session, sans migration de schéma) : chaque tableau garde son tirage dans
   <code>tableauDraw</code> : <code>{ mode, seed?, manual?, at, order }</code> (graine pour un tirage par la machine,
-  <code>manual: true</code> pour un tirage manuel ; <em>amendé le 2026-11-29 : remplace « <code>{ mode, seed, at,
-order }</code> »</em>). Pour les tableaux séparés (ADR-0024), il est
+  <code>manual: true</code> pour un tirage manuel ; <em>amendé le 2026-11-29 : remplace « <code>{ mode, seed, at, order }</code> »</em>). Pour les tableaux séparés (ADR-0024), il est
   rangé avec le tableau de son groupe. Il est effacé avec le tableau (<code>clearTableau</code>). À la
   clôture d'un tableau arrêté (<code>closeTableauStage</code>, ADR-0037), son tirage passe dans l'étape
   close (<code>stageHistory[].draw</code>), sans migration ni événement, et <code>tableauDraw</code> repart vide pour

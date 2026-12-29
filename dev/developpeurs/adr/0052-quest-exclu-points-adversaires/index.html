@@ -3091,8 +3091,7 @@
   pas) garde l'annulation des matchs de l'exclu. Le réglage n'est pas modifiable à l'écran ; une
   épreuve fille d'une scission (<code>splitCompetition</code>, <code>splitOffGroup</code>) reprend la valeur de son
   épreuve d'origine avec ses réglages.</li>
-<li>Le marqueur est passé en option au calcul (<code>calculateQuestRoundRanking(pool, cards,
-  { excludedKeepsPoints })</code>) : le domaine ne lit ni la base ni les réglages (ADR-0002).</li>
+<li>Le marqueur est passé en option au calcul (<code>calculateQuestRoundRanking(pool, cards, { excludedKeepsPoints })</code>) : le domaine ne lit ni la base ni les réglages (ADR-0002).</li>
 <li>Aucune migration de schéma ni de données : le réglage vit dans <code>settings</code> (JSON), son absence
   vaut l'ancien calcul.</li>
 </ul>

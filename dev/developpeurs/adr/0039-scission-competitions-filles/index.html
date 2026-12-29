@@ -3056,8 +3056,7 @@
 </ul>
 <h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
 <ul>
-<li>La seule scission existante est la « compétition couplée » : <code>settings.postPoolSplitCriteria
-= 'gender'</code>, tableaux séparés par sexe dans la même épreuve, ou extraction d'un groupe en
+<li>La seule scission existante est la « compétition couplée » : <code>settings.postPoolSplitCriteria = 'gender'</code>, tableaux séparés par sexe dans la même épreuve, ou extraction d'un groupe en
   épreuve séparée par <code>splitOffGroup</code> (ADR-0024). Pas de scission par rang (Tableau A / B,
   N1 / N2), ni par catégorie (vétérans V1 à V4 mélangés en poules), ni manuelle.</li>
 <li>ADR-0036 déclare <code>SplitPhase { criterion, branches: { label, phases }[] }</code> sans l'ouvrir à la
@@ -3107,8 +3106,7 @@ tableau (voir plus bas) » (étape E3).)</em></p>
 </ul>
 <p><strong>Exécution : une commande, des compétitions filles</strong></p>
 <ul>
-<li>On ajoute la commande <strong><code>splitCompetition</code></strong> (<code>{ competitionId, assignments?, dryRun?,
-expectedRevision?, commandId? }</code>, droit <code>competition:write</code>, outil MCP <code>split_competition</code>).
+<li>On ajoute la commande <strong><code>splitCompetition</code></strong> (<code>{ competitionId, assignments?, dryRun?, expectedRevision?, commandId? }</code>, droit <code>competition:write</code>, outil MCP <code>split_competition</code>).
   Elle se lance quand la phase qui précède la scission est close (tour de poules terminé,
   tableau arrêté clos) ; sinon refus avec les codes existants <code>pools_not_complete</code> ou
   <code>tableau_stage_not_complete</code>.</li>

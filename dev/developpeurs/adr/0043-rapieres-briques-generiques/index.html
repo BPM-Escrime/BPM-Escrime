@@ -3114,15 +3114,13 @@
 </ul>
 <p><strong>F4c — Entrée en équipes (binômes)</strong></p>
 <ul>
-<li>Réglage général de la formule <code>entry: { kind: 'individual' } | { kind: 'team'; size: 2;
-levels: string[] }</code> (défaut individuel). <code>levels</code> est rangé du plus faible au plus fort ; par
+<li>Réglage général de la formule <code>entry: { kind: 'individual' } | { kind: 'team'; size: 2; levels: string[] }</code> (défaut individuel). <code>levels</code> est rangé du plus faible au plus fort ; par
   défaut, la liste du mode rapières : <code>beginner</code>, <code>intermediate</code>, <code>expert</code> (Débutant,
   Intermédiaire, Expert, libellés traduits) ; un libellé saisi par l'organisateur s'affiche tel
   quel. <em>(Amendé le 2026-11-27 : remplace « (défaut individuel ; libellés par défaut Débutant,
   Intermédiaire, Expert). »)</em></li>
 <li><strong>Migration 54</strong>, additive, sans valeur par défaut, avec son test depuis une base en version
-  53 (ADR-0011) : <code>fencers.members</code> (<code>TEXT NULL</code>, JSON <code>[{ lastName, firstName, gender?,
-birthDate? }]</code>), <code>fencers.level</code> (<code>INTEGER NULL</code>, indice dans <code>levels</code> à partir de 1 : le plus
+  53 (ADR-0011) : <code>fencers.members</code> (<code>TEXT NULL</code>, JSON <code>[{ lastName, firstName, gender?, birthDate? }]</code>), <code>fencers.level</code> (<code>INTEGER NULL</code>, indice dans <code>levels</code> à partir de 1 : le plus
   grand est le plus fort <em>(amendé le 2026-11-27 : remplace « 1 = le plus fort, indice dans
   <code>levels</code> »)</em>),
   <code>fencers.handicap</code> (<code>INTEGER NULL</code>, 0 ou 1 : marqueur « HANDI » distinct de la catégorie).

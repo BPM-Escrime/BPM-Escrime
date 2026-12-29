@@ -3100,8 +3100,7 @@ le poste seul et les écrans servis par le poste peuvent avancer dès maintenant
 <li><strong>Règles du moteur</strong> : profil figé dès la première prestation (toute nouvelle pose est refusée) ; jury composé obligatoire avant le premier bulletin ; une configuration que le
   profil refuse (N3) est rejetée (<code>artistic_config_refused</code>) ; programme valide pour la
   discipline (laser : <code>single</code> ; classique : <code>technique</code>, <code>free</code>) ; juge du jury composé ;
-  plus de bulletin ni de pénalité dès <code>validated</code> ; états <code>planned → called → ready → running →
-finished → deliberating → validated → published</code> <em>(Amendé le 2026-12-17 : ajout : retour <code>validated → deliberating</code> par la réouverture, ADR-0090)</em>, avec <code>interrupted</code> depuis <code>running</code>,
+  plus de bulletin ni de pénalité dès <code>validated</code> ; états <code>planned → called → ready → running → finished → deliberating → validated → published</code> <em>(Amendé le 2026-12-17 : ajout : retour <code>validated → deliberating</code> par la réouverture, ADR-0090)</em>, avec <code>interrupted</code> depuis <code>running</code>,
   retour à <code>running</code> ; <code>withdrawn</code>, <code>excluded</code>, <code>cancelled</code> depuis tout état ni publié ni déjà sorti.
   <em>(Amendé le 2026-12-17 : remplace « La réouverture d'une prestation validée n'est pas dans ce lot. » par : <code>validated</code> revient à <code>deliberating</code> par <code>reopenArtisticPerformance</code> (ADR-0090) ; une prestation publiée ne se rouvre pas.)</em></li>
 <li><em>(Ajouté le 2026-12-17, lot écran du poste, validé par le mainteneur : « Format à la création »)</em>

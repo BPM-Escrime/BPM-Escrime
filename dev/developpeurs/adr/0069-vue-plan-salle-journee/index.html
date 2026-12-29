@@ -3082,13 +3082,9 @@
 <li><code>restMinutes</code> : repos appliqué ;</li>
 <li><code>stripCount</code> et <code>stripWindows[]</code> : <code>{ id, strip, start, end, reason }</code>, pistes de la journée
     et leurs fenêtres d'indisponibilité (ADR-0068), lues par la même requête (ADR-0067 §1) ;</li>
-<li><code>blocks[]</code> : <code>{ id, competitionId, kind: 'pool' | 'tableau', index, matches, strips[], start,
-end, fixed }</code>, instants ISO ; les blocs réglés (durée nulle, dans le passé) ne sont pas servis ;</li>
+<li><code>blocks[]</code> : <code>{ id, competitionId, kind: 'pool' | 'tableau', index, matches, strips[], start, end, fixed }</code>, instants ISO ; les blocs réglés (durée nulle, dans le passé) ne sont pas servis ;</li>
 <li><code>events[]</code> : <code>{ competitionId, start, poolsEnd, tableauStart, finalAt, end }</code>, ISO ou null ;</li>
-<li><code>alerts[]</code> : <code>{ type: 'referees_short', competitionId, blockId, weapon, needed, available,
-from, to }</code> ou <code>{ type: 'no_strip', competitionId, blockId }</code>, ou <code>{ type: 'fencer_overlap', competitionId,
-otherCompetitionId, blockId, otherBlockId, name, certain, at }</code> et <code>{ type: 'referee_fencing',
-competitionId, blockId, name, certain, at }</code> ; <em>(Amendé le 2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §3-4 :
+<li><code>alerts[]</code> : <code>{ type: 'referees_short', competitionId, blockId, weapon, needed, available, from, to }</code> ou <code>{ type: 'no_strip', competitionId, blockId }</code>, ou <code>{ type: 'fencer_overlap', competitionId, otherCompetitionId, blockId, otherBlockId, name, certain, at }</code> et <code>{ type: 'referee_fencing', competitionId, blockId, name, certain, at }</code> ; <em>(Amendé le 2026-12-12, <a href="../0071-tireur-deux-epreuves-arbitre-qui-tire/">ADR-0071</a> §3-4 :
     remplace « … ou <code>{ type: 'no_strip', competitionId, blockId }</code> ; ».)</em></li>
 <li><em>(Amendé le 2026-12-14, <a href="../0079-plan-publie-journee/">ADR-0079</a> §8 :)</em> <code>blocks[]</code> gagne
     <code>pinned</code> (bloc déplacé), <code>announcedStart</code>, <code>announcedEnd</code> (ISO ou null, plan publié) et

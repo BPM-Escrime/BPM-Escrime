@@ -4565,8 +4565,7 @@ Socket.IO <code>createPublicParser</code>).</p>
 <h3 id="performance-des-pages-distantes-1151">Performance des pages distantes (#1151)<a class="headerlink" href="#performance-des-pages-distantes-1151" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Au démarrage, <code>remote/pageStore.ts</code> extrait chaque <code>&lt;script&gt;</code> inline (client socket.io
-  compris) vers un asset <code>/_a/&lt;hash&gt;.js</code> (<code>Cache-Control: public, max-age=31536000,
-immutable</code>, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe
+  compris) vers un asset <code>/_a/&lt;hash&gt;.js</code> (<code>Cache-Control: public, max-age=31536000, immutable</code>, dédupliqué entre pages) ; plus aucun script inline ⇒ CSP fixe
   <code>script-src 'self'</code> (sans nonce). Une page qui garde un bloc inline non extractible (ex.
   JSON) retombe sur le nonce par réponse (#1149).</li>
 <li>Pages et <code>common.js</code>/<code>i18n.js</code>/<code>app.js</code>/<code>styles.css</code> sont pré-compressés (brotli q9 + gzip),

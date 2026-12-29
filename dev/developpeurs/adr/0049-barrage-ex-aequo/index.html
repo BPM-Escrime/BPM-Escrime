@@ -3136,8 +3136,7 @@
 </ul>
 <p><strong>Journal et état</strong> (ADR-0007, ADR-0017)</p>
 <ul>
-<li><code>BarrageGenerated</code> : <code>{ barrageId, phase, bar, places, fencerIds, matches: [{ matchId,
-  fencerAId, fencerBId }], maxScore }</code> (<code>phase</code> : clé de la phase dont le classement est coupé ;
+<li><code>BarrageGenerated</code> : <code>{ barrageId, phase, bar, places, fencerIds, matches: [{ matchId, fencerAId, fencerBId }], maxScore }</code> (<code>phase</code> : clé de la phase dont le classement est coupé ;
   <code>bar</code> : rang de la barre ; <code>places</code> : places à attribuer).</li>
 <li><code>ScoreRecorded</code> et <code>ScoreCleared</code> gagnent le champ facultatif <code>barrageId</code> (comme <code>poolId</code>).</li>
 <li><code>BarrageCompleted</code> : <code>{ barrageId, order, drawn }</code> (<code>order</code> : identifiants dans l'ordre du

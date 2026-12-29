@@ -3167,8 +3167,7 @@
 <ul>
 <li><code>listDtCalls</code> (requête, <code>competitionId</code>) : appels en cours de l'épreuve. Un poste qui arrive
   après l'appel relit l'état, pas seulement l'événement.</li>
-<li><code>onDtCalls</code> (abonnement, <code>competitionId</code> facultatif) : <code>{ change: 'raised' | 'cancelled' |
-'acknowledged', call }</code>. <code>call</code> porte des identifiants seulement : <code>arenaId</code>, <code>arenaNumber</code>,
+<li><code>onDtCalls</code> (abonnement, <code>competitionId</code> facultatif) : <code>{ change: 'raised' | 'cancelled' | 'acknowledged', call }</code>. <code>call</code> porte des identifiants seulement : <code>arenaId</code>, <code>arenaNumber</code>,
   <code>matchNumber</code>, <code>competitionId</code>, <code>reason</code>, <code>fencerId</code>, horodatage, <code>id</code> de l'appel. <strong>Plus de
   <code>fencerName</code></strong> : l'écran le résout dans l'épreuve qu'il a déjà.</li>
 <li><code>acknowledgeDtCall</code> garde son nom et son entrée (<code>competitionId</code>, <code>arenaId</code>). Il retire l'appel

@@ -3086,8 +3086,7 @@ feuille ne porte pas le groupe, obligatoire d'après le t.163.</p>
 <li><strong>Commandes</strong> (<a href="../0008-nommage-contrat/">ADR-0008</a>), droit <code>score:write_pool</code> ou
    <code>score:write_tableau</code> ou <code>score:write_sabre_laser</code> selon le match (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>), outils MCP
    <code>give_match_card</code> et <code>cancel_match_card</code> :</li>
-<li><code>giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, score?, dryRun?,
-expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (type calculé par
+<li><code>giveMatchCard { competitionId, matchId, side: 'A' | 'B', reason?, type?, score?, dryRun?, expectedRevision?, commandId? }</code> : exactement un de <code>reason</code> (type calculé par
      <code>determineCardType</code> sur les cartons du tireur dans le match) ou <code>type</code> <em>(amendé le
      2026-12-22, remplace « appareil de piste, sans motif, ou carton P »)</em> (sans motif connu :
      appareil, tablette, noir de fin de match ; ou carton P) ;</li>

@@ -3078,8 +3078,7 @@ sans compte, en lecture seule (ADR-0020).</p>
    (blocage progressif par IP) et même limite de débit ; un code juste pose le cookie
    <code>bp_jury_token</code> (HttpOnly, SameSite=Strict, 8 h), jeton lié à <code>{ competitionId, judgeId }</code>. Le
    code n'est jamais dans une URL.</li>
-<li><strong>Appelant <code>jury</code> sur <code>/api</code>.</strong> <code>WsPrincipal</code> gagne <code>{ kind: 'jury', competitionId, judgeId,
-sessionId }</code>, reconnu par son cookie. Il n'ouvre que les opérations de la liste blanche
+<li><strong>Appelant <code>jury</code> sur <code>/api</code>.</strong> <code>WsPrincipal</code> gagne <code>{ kind: 'jury', competitionId, judgeId, sessionId }</code>, reconnu par son cookie. Il n'ouvre que les opérations de la liste blanche
    <code>getArtisticSeat</code>, <code>getArtisticState</code>, <code>listArtisticProfiles</code>, <code>getArtisticBallot</code>,
    <code>submitArtisticBallot</code>, <code>closeArtisticBallot</code>, <code>reportArtisticPenalty</code>,
    <code>correctArtisticPenaltyReport</code> et l'abonnement <code>onCompetitionEvents</code>, <strong>sur l'épreuve servie
