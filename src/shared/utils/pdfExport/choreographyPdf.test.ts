@@ -195,3 +195,17 @@ describe('réplique dans le PDF (docs/adr/0123)', () => {
     }
   );
 });
+
+describe('tableau sabre laser au format ASL-FFE', () => {
+  it('8 actions par tableau, réplique dans le bloc de son combattant', () => {
+    let doc = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
+    let phrase = doc.sequences[0];
+    for (let i = 0; i < 10; i++) phrase = addAction(phrase);
+    phrase = setMove(phrase, 9, { ...emptyMove(2), speech: 'Halte' });
+    const page = parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+    const tables = [...page.querySelectorAll('.choreo-sheet')];
+    expect(tables.map(t => t.querySelectorAll('.choreo-thumb').length)).toEqual([8, 2]);
+    const blocks = [...tables[1].querySelectorAll('tbody')];
+    expect(blocks.map(b => !!b.querySelector('.choreo-speech'))).toEqual([false, true]);
+  });
+});
