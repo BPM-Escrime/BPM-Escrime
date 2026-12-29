@@ -82,6 +82,18 @@ export const ERRORS = {
     'rule',
     'Chronométrage indisponible : prestation sans catégorie ou profil sans chronométrage'
   ),
+  artistic_elements_unavailable: e(
+    'rule',
+    'Le profil de l’épreuve ne note pas des éléments annoncés'
+  ),
+  artistic_elements_locked: e(
+    'conflict',
+    'Éléments figés : un bulletin est déjà enregistré pour la prestation'
+  ),
+  artistic_elements_invalid: e(
+    'rule',
+    'Déclaration refusée : valeur de base, cellule ou identifiant non permis'
+  ),
   artistic_status_refused: e('rule', 'Changement d’état de prestation refusé'),
   fencer_not_found: e('not_found', 'Tireur introuvable dans l’épreuve'),
   referee_not_found: e('not_found', 'Arbitre introuvable'),

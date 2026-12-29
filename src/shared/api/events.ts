@@ -468,6 +468,27 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     })
   ),
   member(
+    JOURNAL_EVENT.elementsDeclared,
+    z.object({
+      performanceId: Id,
+      elements: z.array(
+        z.object({
+          elementId: Id,
+          type: z.enum([
+            'isolated_move',
+            'partial_block',
+            'full_cell',
+            'enriched_cell',
+            'chained_cells',
+          ]),
+          cells: z.array(z.number().int()),
+          baseValue: z.number(),
+        })
+      ),
+      format: z.enum(['solo_short', 'solo_long', 'duo', 'group']).optional(),
+    })
+  ),
+  member(
     JOURNAL_EVENT.juryComposed,
     z.object({ judgeIds: z.array(Id), presidentId: Id.nullable() })
   ),

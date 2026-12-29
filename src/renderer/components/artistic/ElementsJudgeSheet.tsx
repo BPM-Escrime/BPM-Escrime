@@ -1,0 +1,211 @@
+/**
+ * BPM - Escrime - Feuille de juge /20 : un niveau par élément annoncé, cinq composantes sur 3
+ * (docs/adr/0124). Aucune règle de calcul : technique, artistique et total viennent du moteur.
+ * Licensed under GPL-3.0
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from '../../hooks/useTranslation';
+import {
+  useArtisticBallot,
+  type ArtisticProfileDTO,
+  type ArtisticStateDTO,
+} from '../../hooks/useArtisticState';
+import { ELEMENT_LEVELS } from '../../../shared/domain/artistic/elements';
+import type { Mark, PhraseMark } from '../../../shared/domain/artistic/artistic.types';
+import { Button } from '../common/Button';
+import { elementLabel } from './elementLabel';
+
+type Performance = ArtisticStateDTO['performances'][number];
+type Run = (
+  command: 'submitArtisticBallot' | 'closeArtisticBallot',
+  input: Record<string, unknown>
+) => Promise<unknown>;
+
+interface Props {
+  competitionId: string;
+  performance: Performance;
+  judgeId: string;
+  profile: ArtisticProfileDTO;
+  run: Run;
+}
+
+const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
+
+const ElementsJudgeSheet: React.FC<Props> = ({
+  competitionId,
+  performance,
+  judgeId,
+  profile,
+  run,
+}) => {
+  const { t } = useTranslation();
+  const stored = performance.ballots.find(b => b.program === 'single' && b.judgeId === judgeId);
+  const version = stored?.ballotVersion ?? 0;
+  const closed = stored?.closed === true;
+  const ballot = useArtisticBallot(
+    competitionId,
+    performance.performanceId,
+    'single',
+    judgeId,
+    version
+  );
+  const [levels, setLevels] = useState<Record<string, Mark>>({});
+  const [criteria, setCriteria] = useState<Record<string, Mark>>({});
+  const [busy, setBusy] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const pending = useRef(false);
+
+  useEffect(() => {
+    if (!ballot) return;
+    setLevels(Object.fromEntries(ballot.phrases.map(p => [p.phraseId, p.mark])));
+    setCriteria({ ...ballot.criteria });
+  }, [ballot]);
+
+  const scale = Array.from(
+    { length: Math.round(profile.artisticCriterionMax / (profile.criterionStep ?? 1)) + 1 },
+    (_, i) => i * (profile.criterionStep ?? 1)
+  );
+  const mine = performance.score?.judges.find(j => j.judgeId === judgeId);
+
+  const send = async (command: Parameters<Run>[0], input: Record<string, unknown>) => {
+    if (pending.current) return false;
+    pending.current = true;
+    setBusy(true);
+    const out = await run(command, {
+      competitionId,
+      performanceId: performance.performanceId,
+      program: 'single',
+      judgeId,
+      ...input,
+    });
+    pending.current = false;
+    setBusy(false);
+    return !!out;
+  };
+
+  const commit = async (nextLevels: Record<string, Mark>, nextCriteria: Record<string, Mark>) => {
+    if (pending.current) return;
+    const before = { levels, criteria };
+    setLevels(nextLevels);
+    setCriteria(nextCriteria);
+    const phrases: PhraseMark[] = performance.elements.map(el => ({
+      phraseId: el.elementId,
+      difficulty: 'simple',
+      mark: nextLevels[el.elementId] ?? null,
+    }));
+    const ok = await send('submitArtisticBallot', {
+      phrases,
+      criteria: Object.fromEntries(profile.artisticCriteria.map(c => [c, nextCriteria[c] ?? null])),
+    });
+    if (!ok) {
+      setLevels(before.levels);
+      setCriteria(before.criteria);
+    }
+  };
+
+  if (performance.elements.length === 0) {
+    return <p className="artistic-empty">{t('artistic.elements_none')}</p>;
+  }
+
+  return (
+    <div className="artistic-sheet" aria-busy={busy}>
+      <div className="artistic-sheet-head">
+        <strong>
+          {performance.order}. {performance.title}
+        </strong>
+        <span className="badge badge-info">{judgeId}</span>
+      </div>
+
+      {performance.elements.map(el => (
+        <fieldset key={el.elementId} className="artistic-element">
+          <legend>
+            {el.elementId} · {elementLabel(t, el)} ({el.baseValue})
+          </legend>
+          <div className="artistic-segmented">
+            {ELEMENT_LEVELS.map(level => (
+              <Button
+                key={level}
+                variant={levels[el.elementId] === level ? 'primary' : 'secondary'}
+                aria-pressed={levels[el.elementId] === level}
+                disabled={busy}
+                onClick={() => void commit({ ...levels, [el.elementId]: level }, criteria)}
+              >
+                {t(`artistic.level_${level}`)} {level} %
+              </Button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+
+      <fieldset className="artistic-criteria">
+        <legend>{t('artistic.criteria')}</legend>
+        {profile.artisticCriteria.map(c => (
+          <label key={c} className="artistic-field">
+            <span className="artistic-field-label">
+              {t(`artistic.criterion_${c}`)} /{profile.artisticCriterionMax}
+            </span>
+            <select
+              value={criteria[c] ?? ''}
+              disabled={busy}
+              onChange={e =>
+                void commit(levels, {
+                  ...criteria,
+                  [c]: e.target.value === '' ? null : Number(e.target.value),
+                })
+              }
+            >
+              <option value="">{t('artistic.not_marked')}</option>
+              {scale.map(v => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </fieldset>
+
+      <p
+        className={`artistic-sheet-status ${mine?.status === 'complete' ? 'is-complete' : 'is-incomplete'}`}
+        aria-live="polite"
+      >
+        {t('artistic.technical_score')} {fmt(mine?.n1)} /{profile.technicalMax} ·{' '}
+        {t('artistic.artistic_score')} {fmt(mine?.n2)} /
+        {profile.artisticCriteria.length * profile.artisticCriterionMax} · {t('artistic.total')}{' '}
+        {fmt(mine?.total)} —{' '}
+        {mine?.status === 'complete'
+          ? t('artistic.ballot_complete')
+          : t('artistic.ballot_incomplete', { missing: (mine?.missing ?? []).join(', ') || '—' })}
+      </p>
+      {closed ? (
+        <p className="artistic-sheet-closed" role="status">
+          {t('artistic.ballot_closed', { v: version })}
+        </p>
+      ) : confirmClose ? (
+        <div className="artistic-confirm" role="group" aria-label={t('artistic.close_ballot')}>
+          <span>{t('artistic.close_confirm')}</span>
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setConfirmClose(false);
+              void send('closeArtisticBallot', {});
+            }}
+          >
+            {t('artistic.confirm')}
+          </Button>
+          <Button onClick={() => setConfirmClose(false)}>{t('artistic.cancel')}</Button>
+        </div>
+      ) : (
+        <Button
+          variant="success"
+          disabled={busy || mine?.status !== 'complete'}
+          onClick={() => setConfirmClose(true)}
+        >
+          {t('artistic.close_ballot')}
+        </Button>
+      )}
+    </div>
+  );
+};
+
+export default ElementsJudgeSheet;

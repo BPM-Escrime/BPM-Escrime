@@ -15,6 +15,9 @@ import {
 } from './incidents';
 import type {
   ArtisticConfig,
+  ArtisticFormat,
+  DeclaredElement,
+  ScoreFormulaId,
   PerformanceCategory,
   Mark,
   PenaltyDecision,
@@ -24,6 +27,7 @@ import type {
 import { getArtisticProfile } from './profiles';
 import {
   scoreClassicalPerformance,
+  scoreElementsPerformance,
   scoreLaserPerformance,
   type ClassicalPerformanceScore,
   type JudgeBallot,
@@ -44,6 +48,7 @@ export const ARTISTIC_EVENT = {
   incidentDecided: 'ArtisticIncidentDecided',
   performanceReopened: 'ArtisticPerformanceReopened',
   statusChanged: 'ArtisticPerformanceStatusChanged',
+  elementsDeclared: 'ArtisticElementsDeclared',
 } as const;
 
 export type ArtisticProgram = 'single' | 'technique' | 'free';
@@ -99,10 +104,8 @@ export function nextOrderOf(orders: readonly number[]): number {
 }
 
 /** Programmes valides selon la formule du profil. */
-export function programsOf(
-  formula: 'laser_nfj_2n1_n2' | 'classical_two_programs'
-): ArtisticProgram[] {
-  return formula === 'laser_nfj_2n1_n2' ? ['single'] : ['technique', 'free'];
+export function programsOf(formula: ScoreFormulaId): ArtisticProgram[] {
+  return formula === 'classical_two_programs' ? ['technique', 'free'] : ['single'];
 }
 
 export interface StoredBallot {
@@ -125,6 +128,9 @@ export interface PerformanceState {
   readonly category: PerformanceCategory | null;
   /** Valeurs déclarées par une chorégraphie importée (.chore) ; null : prestation saisie à la main. */
   readonly declared: DeclaredChoreography | null;
+  /** Éléments techniques annoncés (docs/adr/0124) ; vide pour les autres formules. */
+  readonly elements: readonly DeclaredElement[];
+  readonly format: ArtisticFormat | null;
   /** Relevés des chronométreurs, dans l'ordre du journal (faits, jamais écrasés). */
   readonly timeMarks: readonly TimeMark[];
   readonly ballots: readonly StoredBallot[];
@@ -177,6 +183,8 @@ interface EventPayload {
   status: PerformanceStatus;
   category?: PerformanceCategory;
   declared?: DeclaredChoreography;
+  elements: DeclaredElement[];
+  format?: ArtisticFormat;
   timekeeperId: string;
   kind: TimeMark['kind'];
   at: number;
@@ -225,12 +233,17 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           status: 'planned',
           category: p.category ?? null,
           declared: p.declared ?? null,
+          elements: [],
+          format: null,
           timeMarks: [],
           ballots: [],
           penalties: [],
           penaltyReports: [],
           incidentRulings: [],
         });
+        break;
+      case ARTISTIC_EVENT.elementsDeclared:
+        patch(p.performanceId, x => ({ ...x, elements: p.elements, format: p.format ?? null }));
         break;
       case ARTISTIC_EVENT.ballotSubmitted:
         patch(p.performanceId, x => ({
@@ -402,6 +415,17 @@ export function standingsOf(state: ArtisticState): ArtisticStandings {
       standing = {
         performanceId: perf.performanceId,
         score: scoreLaserPerformance(profile, config, of('single'), perf.penalties),
+      };
+    } else if (profile.scoreFormulaId === 'laser_elements_art20') {
+      standing = {
+        performanceId: perf.performanceId,
+        score: scoreElementsPerformance(
+          profile,
+          config,
+          of('single'),
+          perf.penalties,
+          perf.elements
+        ),
       };
     } else {
       const s = scoreClassicalPerformance(

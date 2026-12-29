@@ -48,7 +48,35 @@ export const CLASSICAL_FFE_2024_V4_1: ArtisticProfile = deepFreeze<ArtisticProfi
   tieBreakers: ['no_penalty', 'technical', 'jury'],
 });
 
-const PROFILES: readonly ArtisticProfile[] = [LASER_ASL_FFE_2026_2027, CLASSICAL_FFE_2024_V4_1];
+/** Proposition de jugement, non validée : tout résultat est provisoire (docs/adr/0124). */
+export const LASER_ART_PROPOSAL_2026: ArtisticProfile = deepFreeze<ArtisticProfile>({
+  id: 'laser-art-proposal-2026',
+  version: '1',
+  discipline: 'laser_artistic',
+  scoreFormulaId: 'laser_elements_art20',
+  label: 'Sabre laser artistique /20 (proposition 2026)',
+  source: 'Proposition de jugement SL artistique, 2026 (non validée)',
+  allowsN3: false,
+  // Sans coefficient de difficulté : la valeur de base de l'élément le remplace
+  difficultyCoefficients: { simple: 1, complex: 1, advanced: 1 },
+  // Note d'un élément : niveau d'exécution en pour cent
+  phraseMax: 100,
+  artisticCriteria: ['composition', 'musicality', 'interpretation', 'flow', 'visualSpace'],
+  artisticCriterionMax: 3,
+  criterionStep: 0.5,
+  technicalMax: 5,
+  bonusEnabled: false,
+  extremesRemovalAllowed: true,
+  minJudgesForExtremes: 5,
+  unconfirmed: ['draft_proposal', 'extremes_removal'],
+  tieBreakers: ['no_penalty', 'n2', 'n1', 'jury'],
+});
+
+const PROFILES: readonly ArtisticProfile[] = [
+  LASER_ASL_FFE_2026_2027,
+  CLASSICAL_FFE_2024_V4_1,
+  LASER_ART_PROPOSAL_2026,
+];
 
 export function listArtisticProfiles(): readonly ArtisticProfile[] {
   return PROFILES;

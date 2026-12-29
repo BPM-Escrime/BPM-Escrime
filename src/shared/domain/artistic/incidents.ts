@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import type { ArtisticProgram } from './artisticState';
+import type { ScoreFormulaId } from './artistic.types';
 
 /** Gravité croissante : la sanction la plus faible est la première. */
 export const CARD_COLORS = ['yellow', 'red', 'black'] as const;
@@ -54,10 +55,27 @@ export const CLASSICAL_PENALTY_REASONS: readonly PenaltyReason[] = Object.freeze
   r(OTHER_REASON, 'yellow', null),
 ]);
 
-export function penaltyReasonsOf(
-  formula: 'laser_nfj_2n1_n2' | 'classical_two_programs'
-): readonly PenaltyReason[] {
-  return formula === 'laser_nfj_2n1_n2' ? LASER_PENALTY_REASONS : CLASSICAL_PENALTY_REASONS;
+/** Sabre laser artistique /20 (docs/adr/0124) : gravité = motif distinct, montant du tableau. */
+export const LASER_ART_PENALTY_REASONS: readonly PenaltyReason[] = Object.freeze([
+  r('fall_light', 'yellow', 0.5),
+  r('fall', 'red', 1),
+  r('fall_serious', 'red', 2),
+  r('weapon_control_light', 'yellow', 0.5),
+  r('weapon_control', 'red', 1),
+  r('weapon_control_serious', 'red', 2),
+  r('involuntary_stage_exit', 'yellow', 0.5),
+  r('uncontrolled_stage_exit', 'red', 1),
+  r('duration_off_light', 'yellow', 0.5),
+  r('duration_off', 'red', 1),
+  r('dangerous_execution', 'red', 1),
+  r('serious_danger', 'red', 2),
+  r('safety_disqualification', 'black', null, true),
+  r(OTHER_REASON, 'yellow', null),
+]);
+
+export function penaltyReasonsOf(formula: ScoreFormulaId): readonly PenaltyReason[] {
+  if (formula === 'laser_nfj_2n1_n2') return LASER_PENALTY_REASONS;
+  return formula === 'laser_elements_art20' ? LASER_ART_PENALTY_REASONS : CLASSICAL_PENALTY_REASONS;
 }
 
 export interface PenaltyReport {
@@ -140,21 +158,18 @@ export function groupIncidents(
  * Nombre de juges distincts requis. Classique : au moins 50 % des juges ; laser : majorité
  * (Livret 4 : « une pénalité ne peut être mise que si la majorité des juges l'emporte »).
  */
-export function thresholdOf(
-  formula: 'laser_nfj_2n1_n2' | 'classical_two_programs',
-  judgeCount: number
-): number {
+export function thresholdOf(formula: ScoreFormulaId, judgeCount: number): number {
   if (judgeCount <= 0) return 1;
-  return formula === 'laser_nfj_2n1_n2'
-    ? Math.floor(judgeCount / 2) + 1
-    : Math.ceil(judgeCount / 2);
+  return formula === 'classical_two_programs'
+    ? Math.ceil(judgeCount / 2)
+    : Math.floor(judgeCount / 2) + 1;
 }
 
 /** Seuls les juges du jury comptent : un auteur hors jury ne fait pas nombre. */
 export function thresholdMet(
   incident: Pick<Incident, 'authors'>,
   juryIds: readonly string[],
-  formula: 'laser_nfj_2n1_n2' | 'classical_two_programs'
+  formula: ScoreFormulaId
 ): boolean {
   const n = incident.authors.filter(a => juryIds.includes(a)).length;
   return n >= thresholdOf(formula, juryIds.length);

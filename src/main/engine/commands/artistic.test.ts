@@ -53,9 +53,50 @@ d('escrime artistique (docs/adr/0088)', () => {
     const profiles = await call('listArtisticProfiles', {});
     expect(profiles.map((p: any) => p.id).sort()).toEqual([
       'classical-ffe-2024-v4.1',
+      'laser-art-proposal-2026',
       'laser-asl-ffe-2026-2027',
     ]);
     expect(profiles.every((p: any) => !p.allowsN3)).toBe(true);
+  });
+
+  it('éléments annoncés : déclarés, notés /20, figés au premier bulletin (ADR-0124)', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-art-proposal-2026' });
+    const { performanceId } = await call('registerArtisticPerformance', {
+      competitionId: id,
+      title: 'Solo',
+      fencerIds: [],
+    });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['J1'] });
+    const declare = (baseValue: number) =>
+      call('declareArtisticElements', {
+        competitionId: id,
+        performanceId,
+        elements: [{ type: 'full_cell', cells: [4], baseValue }],
+        format: 'solo_short',
+      });
+    await expect(declare(3)).rejects.toMatchObject({ code: 'artistic_elements_invalid' });
+    await declare(2);
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId,
+      program: 'single',
+      judgeId: 'J1',
+      phrases: [{ phraseId: 'e1', difficulty: 'simple', mark: 70 }],
+      criteria: {
+        composition: 2,
+        musicality: 2,
+        interpretation: 2,
+        flow: 2,
+        visualSpace: 2,
+      },
+    });
+    await expect(declare(2)).rejects.toMatchObject({ code: 'artistic_elements_locked' });
+    const state = await call('getArtisticState', { competitionId: id });
+    expect(state.performances[0].elements).toHaveLength(1);
+    expect(state.performances[0].format).toBe('solo_short');
+    expect(state.performances[0].score.final).toBeCloseTo(11.4);
+    expect(state.performances[0].score.provisional).toBe(true);
   });
 
   it('refuse N3, profil inconnu et prestation sans profil', async () => {
@@ -293,7 +334,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(12);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(13);
     expect(facts.rounds).toHaveLength(0);
   });
 

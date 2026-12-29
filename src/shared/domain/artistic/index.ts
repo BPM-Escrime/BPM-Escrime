@@ -6,6 +6,7 @@
 export * from './artistic.types';
 export * from './profiles';
 export * from './judgeMarks';
+export * from './elements';
 export * from './performanceScore';
 export * from './ranking';
 export { mean, extremeIndexes, sumPenalties } from './scoreMath';

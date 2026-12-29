@@ -438,13 +438,14 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   value={artisticProfileId}
                   onChange={e => {
                     setArtisticProfileId(e.target.value);
-                    if (e.target.value === 'laser-asl-ffe-2026-2027') setWeapon(Weapon.LASER);
+                    if (e.target.value.startsWith('laser-')) setWeapon(Weapon.LASER);
                     else if (e.target.value) setWeapon(Weapon.CUSTOM);
                   }}
                 >
                   <option value="">{t('artistic.format_sport')}</option>
                   <option value="classical-ffe-2024-v4.1">{t('artistic.format_classical')}</option>
                   <option value="laser-asl-ffe-2026-2027">{t('artistic.format_laser')}</option>
+                  <option value="laser-art-proposal-2026">{t('artistic.format_laser_art')}</option>
                 </select>
               </div>
 

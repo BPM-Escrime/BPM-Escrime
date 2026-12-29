@@ -36,6 +36,7 @@ import {
   nextStatusOf,
   nextOrderOf,
   getArtisticProfile,
+  checkElements,
   listArtisticProfiles as listProfiles,
   programsOf,
   projectArtistic,
@@ -140,6 +141,8 @@ export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
     difficultyCoefficients: { ...p.difficultyCoefficients },
     phraseMax: p.phraseMax,
     artisticCriterionMax: p.artisticCriterionMax,
+    ...(p.criterionStep === undefined ? {} : { criterionStep: p.criterionStep }),
+    ...(p.technicalMax === undefined ? {} : { technicalMax: p.technicalMax }),
     unconfirmed: [...p.unconfirmed],
   }));
 }
@@ -313,6 +316,8 @@ export function getArtisticState(
         fencerIds: [...p.fencerIds],
         status: p.status,
         category: p.category,
+        elements: p.elements.map(el => ({ ...el, cells: [...el.cells] })),
+        format: p.format,
         declared: p.declared ? { ...p.declared } : null,
         nextStatus: nextStatusOf(p.status),
         ballots: p.ballots.map(b => ({
@@ -432,6 +437,38 @@ export function setArtisticProfile(
   }
   if (input.dryRun) return { dryRun: true };
   recordEvents(ctx, id, [{ type: EVENT.profileSet, payload: config }]);
+  return { dryRun: false };
+}
+
+export function declareArtisticElements(
+  ctx: CommandContext,
+  input: WriteIn<'declareArtisticElements'>
+): Out<'declareArtisticElements'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const { profile } = requireProfile(state);
+  if (profile.scoreFormulaId !== 'laser_elements_art20') {
+    throw new CommandError('artistic_elements_unavailable', 'Profil sans éléments annoncés');
+  }
+  const perf = requirePerformance(state, input.performanceId);
+  requireOpen(perf.status);
+  if (perf.ballots.length > 0) {
+    throw new CommandError('artistic_elements_locked', 'Un bulletin est déjà enregistré');
+  }
+  const elements = input.elements.map((el, i) => ({ elementId: `e${i + 1}`, ...el }));
+  const issue = checkElements(elements);
+  if (issue) throw new CommandError('artistic_elements_invalid', `Déclaration refusée : ${issue}`);
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.elementsDeclared,
+      payload: {
+        performanceId: input.performanceId,
+        elements,
+        ...(input.format ? { format: input.format } : {}),
+      },
+    },
+  ]);
   return { dryRun: false };
 }
 
@@ -1107,6 +1144,9 @@ export const artisticHandlers = {
   getArtisticDeliberation,
   getArtisticResultsFile,
   getArtisticReport,
+  declareArtisticElements: strip<In<'declareArtisticElements'>, Out<'declareArtisticElements'>>(
+    declareArtisticElements
+  ),
   composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
     composeArtisticJury
   ),

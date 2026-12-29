@@ -284,7 +284,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (199)
+## Référence des outils (200)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -898,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (124)
+### En écriture, sur autorisation (125)
 
 ### `create_competition` — Créer une épreuve
 
@@ -2000,6 +2000,20 @@ Aucun argument.
 | `order` | integer |  | Absent : à la suite des prestations inscrites |
 | `fencerIds` | string[] | oui |  |
 | `category` | `duel`, `battle`, `ensemble` |  | Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `declare_artistic_elements` — Déclarer les éléments techniques
+
+*écriture.* Déclare, avant la prestation, les éléments techniques annoncés (profil sabre laser artistique /20 seulement) : type, cellules 1 à 6, valeur de base (mouvement isolé 0,5 ; bloc partiel 1 à 1,5 ; cellule complète 2 ; enrichie 2,5 ; enchaînement 2 à 3). Remplace la déclaration ; identifiants e1, e2… attribués dans l’ordre. Figée dès le premier bulletin. La note technique est plafonnée à 5.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `elements` | object[] | oui |  |
+| `format` | `solo_short`, `solo_long`, `duo`, `group` |  |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

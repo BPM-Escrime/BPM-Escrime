@@ -26,8 +26,8 @@ const WriteOut = z.object({ dryRun: z.boolean(), revision: Revision });
 const ProfileSchema = z.object({
   id: z.string(),
   version: z.string(),
-  discipline: z.enum(['classical', 'laser_choreography']),
-  scoreFormulaId: z.enum(['classical_two_programs', 'laser_nfj_2n1_n2']),
+  discipline: z.enum(['classical', 'laser_choreography', 'laser_artistic']),
+  scoreFormulaId: z.enum(['classical_two_programs', 'laser_nfj_2n1_n2', 'laser_elements_art20']),
   label: z.string(),
   source: z.string(),
   allowsN3: z.boolean(),
@@ -41,10 +41,19 @@ const ProfileSchema = z.object({
   }),
   phraseMax: z.number(),
   artisticCriterionMax: z.number(),
+  criterionStep: z.number().optional(),
+  technicalMax: z.number().optional(),
   unconfirmed: z.array(z.string()),
 });
 
 const Category = z.enum(['duel', 'battle', 'ensemble']);
+const Format = z.enum(['solo_short', 'solo_long', 'duo', 'group']);
+const ElementShape = {
+  type: z.enum(['isolated_move', 'partial_block', 'full_cell', 'enriched_cell', 'chained_cells']),
+  cells: z.array(z.number().int().min(1).max(6)).max(6),
+  baseValue: z.number().min(0).max(5),
+};
+export const ArtisticElement = z.object({ elementId: Id, ...ElementShape });
 const TimeKind = z.enum([
   'performance_start',
   'performance_end',
@@ -110,6 +119,9 @@ const PerformanceStateSchema = z.object({
   fencerIds: z.array(z.string()),
   status: Status,
   category: Category.nullable(),
+  /** Éléments techniques annoncés (ADR-0124) ; vide pour les autres formules */
+  elements: z.array(ArtisticElement),
+  format: Format.nullable(),
   /** Valeurs déclarées par la chorégraphie importée ; null : saisie à la main */
   declared: z
     .object({
@@ -322,6 +334,20 @@ export const artisticOperations = {
     }),
     permissions: [GROUPE_COMPETITION],
     mcp: { name: 'register_artistic_performance', title: 'Inscrire une prestation artistique' },
+  }),
+  declareArtisticElements: command({
+    description:
+      'Déclare, avant la prestation, les éléments techniques annoncés (profil sabre laser artistique /20 seulement) : type, cellules 1 à 6, valeur de base (mouvement isolé 0,5 ; bloc partiel 1 à 1,5 ; cellule complète 2 ; enrichie 2,5 ; enchaînement 2 à 3). Remplace la déclaration ; identifiants e1, e2… attribués dans l’ordre. Figée dès le premier bulletin. La note technique est plafonnée à 5.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      elements: z.array(z.object(ElementShape)).max(20),
+      format: Format.optional(),
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'declare_artistic_elements', title: 'Déclarer les éléments techniques' },
   }),
   composeArtisticJury: command({
     description:
@@ -617,7 +643,7 @@ export const artisticOperations = {
     output: z.object({
       performanceId: z.string(),
       status: Status,
-      formula: z.enum(['laser_nfj_2n1_n2', 'classical_two_programs']),
+      formula: z.enum(['laser_nfj_2n1_n2', 'classical_two_programs', 'laser_elements_art20']),
       juryCount: z.number().int(),
       threshold: z.number().int(),
       viewerRestricted: z.boolean(),

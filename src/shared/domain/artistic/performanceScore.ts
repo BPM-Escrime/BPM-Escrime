@@ -7,6 +7,7 @@
 import type {
   ArtisticConfig,
   ArtisticProfile,
+  DeclaredElement,
   JudgeScore,
   Mark,
   PenaltyDecision,
@@ -17,6 +18,7 @@ import { assertArtisticConfig, assertProfileFormula } from './profiles';
 import { criteriaMean, levelAggregatedMean, weightedPhrasesMean } from './judgeMarks';
 import { isTimingDecision, TIMING_PENALTY_ROUNDING_UNCONFIRMED } from './timing';
 import { extremeIndexes, mean, sumPenalties } from './scoreMath';
+import { scoreElementsJudge } from './elements';
 
 export interface JudgeBallot {
   readonly judgeId: string;
@@ -127,6 +129,7 @@ function isProvisional(
   // Pénalité issue d'une proposition de chronométrage (id « time:… ») : arrondi non confirmé
   if (TIMING_PENALTY_ROUNDING_UNCONFIRMED && penalties.some(d => isTimingDecision(d.id)))
     return true;
+  if (profile.unconfirmed.includes('draft_proposal')) return true;
   if (profile.unconfirmed.includes('level_aggregation')) return true;
   if (profile.unconfirmed.includes('free_criteria_scale')) return true;
   return config.dropExtremes === true && profile.unconfirmed.includes('extremes_removal');
@@ -155,6 +158,36 @@ export function scoreLaserPerformance(
     meanN2: agg.meanN2,
     penalty: pen.points,
     final: status === 'complete' && agg.meanTotal !== null ? agg.meanTotal - pen.points : null,
+  };
+}
+
+/** Sabre laser artistique /20 : moyenne du jury − pénalités, jamais sous 0 (docs/adr/0124). */
+export function scoreElementsPerformance(
+  profile: ArtisticProfile,
+  config: ArtisticConfig,
+  ballots: readonly JudgeBallot[],
+  penalties: readonly PenaltyDecision[],
+  elements: readonly DeclaredElement[]
+): PerformanceScore {
+  assertProfileFormula(profile, 'laser_elements_art20');
+  assertArtisticConfig(config, profile);
+  const judges = ballots.map(b => scoreElementsJudge(profile, b, elements));
+  const agg = aggregateJury(profile, config, judges);
+  const pen = sumPenalties(penalties);
+  const status = pen.eliminated ? 'eliminated' : agg.complete ? 'complete' : 'incomplete';
+  return {
+    status,
+    provisional: isProvisional(profile, config, penalties),
+    judges,
+    dropped: agg.dropped,
+    meanTotal: agg.meanTotal,
+    meanN1: agg.meanN1,
+    meanN2: agg.meanN2,
+    penalty: pen.points,
+    final:
+      status === 'complete' && agg.meanTotal !== null
+        ? Math.max(0, agg.meanTotal - pen.points)
+        : null,
   };
 }
 

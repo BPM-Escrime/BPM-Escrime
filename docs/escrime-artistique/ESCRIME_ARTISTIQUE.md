@@ -180,3 +180,10 @@ téléphone ne sont pas livrés.
   [0093](../adr/0093-escrime-artistique-affichage-public.md) (écran public),
   [0097](../adr/0097-escrime-artistique-comptes-juges.md) (comptes et confidentialité).
 - Opérations du contrat : [API_CONTRACT.md](../API_CONTRACT.md) et [MCP.md](../MCP.md) (`*_artistic_*`).
+
+## Sabre laser artistique /20 (proposition 2026)
+
+Format « Sabre laser artistique /20 » à la création de l'épreuve. Après inscription d'une prestation :
+choisir la prestation, déclarer les éléments annoncés (type, cellules, valeur de base), puis noter.
+La déclaration est figée au premier bulletin. Le juge choisit un niveau par élément et une note sur 3
+par composante. Le résultat reste provisoire : l'écran public n'affiche ni note ni rang.
