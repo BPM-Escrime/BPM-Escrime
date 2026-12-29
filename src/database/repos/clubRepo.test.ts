@@ -491,7 +491,9 @@ describe.skipIf(!DatabaseSync)('ClubRepo (#1872)', () => {
     it('listClubs : prénoms des membres actifs à ± 3 jours, pas les archivés ni sans date', () => {
       const today = localIsoDate();
       const near = `${today.slice(0, 4)}-${today.slice(5)}`;
-      const far = '1990-01-01';
+      // À six mois d'aujourd'hui : une date fixe finit par tomber dans la fenêtre (1er janvier fin décembre)
+      const farMonth = ((Number(today.slice(5, 7)) + 5) % 12) + 1;
+      const far = `1990-${String(farMonth).padStart(2, '0')}-15`;
       member('Proche', { firstName: 'Paul', birthDate: near });
       member('Lointain', { firstName: 'Léa', birthDate: far });
       member('SansDate', { firstName: 'Max', birthYear: 1990 });
