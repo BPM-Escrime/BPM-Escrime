@@ -209,3 +209,32 @@ describe('tableau sabre laser au format ASL-FFE', () => {
     expect(blocks.map(b => !!b.querySelector('.choreo-speech'))).toEqual([false, true]);
   });
 });
+
+describe('figurants et décor sur les vignettes (docs/adr/0123)', () => {
+  it.each(['artistic', 'laserChoreography'] as const)('%s', discipline => {
+    let doc = addSequence(addFighter(emptyChoreography('t', discipline)), 'phrase');
+    doc = {
+      ...doc,
+      sequences: [addAction(doc.sequences[0])],
+      assistants: [
+        {
+          firstName: 'Ana',
+          lastName: '',
+          license: '',
+          role: '',
+          position: { xCm: 100, yCm: 0, facingDeg: 0 },
+        },
+      ],
+      decor: [{ label: '<b>Trône</b>', xCm: 0, yCm: 200, widthCm: 100, depthCm: 50 }],
+    };
+    const page = parse(generateChoreographyHTML(doc));
+    expect(page.querySelectorAll('svg rect.decor')).toHaveLength(1);
+    expect(page.querySelectorAll('svg circle.extra')).toHaveLength(1);
+    expect(page.querySelector('.ffe-fiche b b')).toBeNull();
+    // Fiche technique (artistique) : la case « Décors » reprend les libellés (ADR-0027 § 6)
+    const boxes = [...page.querySelectorAll('.ffe-fiche td')].map(c => c.textContent);
+    expect(boxes.includes('Décors, ambiance lumineuse<b>Trône</b>')).toBe(
+      discipline === 'artistic'
+    );
+  });
+});

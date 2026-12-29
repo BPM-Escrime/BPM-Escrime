@@ -11,6 +11,7 @@ import {
   type ChoreographyStage,
 } from '../../../shared/domain/choreography';
 import { DEFAULT_STAGE } from '../../../shared/domain/choreography/scene';
+import { DecorFields } from './ChoreographyPlacement';
 import { useTranslation } from '../../hooks/useTranslation';
 
 /** En dessous d'un mètre, la saisie est en cours, pas un plateau */
@@ -48,25 +49,28 @@ export const ChoreographyStageFields: React.FC<Props> = ({ doc, onChange }) => {
   );
 
   return (
-    <div className="choreo-grid">
-      {size('widthCm', 'choreo.stage_width')}
-      {size('depthCm', 'choreo.stage_depth')}
-      <label className="choreo-field">
-        <span>{t('choreo.stage_audience')}</span>
-        <select
-          className="form-input"
-          value={stage.audience}
-          onChange={e =>
-            set({ audience: AUDIENCE_SIDES.find(s => s === e.target.value) ?? 'front' })
-          }
-        >
-          {AUDIENCE_SIDES.map(side => (
-            <option key={side} value={side}>
-              {t(`choreo.audience_${side}`)}
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
+    <>
+      <div className="choreo-grid">
+        {size('widthCm', 'choreo.stage_width')}
+        {size('depthCm', 'choreo.stage_depth')}
+        <label className="choreo-field">
+          <span>{t('choreo.stage_audience')}</span>
+          <select
+            className="form-input"
+            value={stage.audience}
+            onChange={e =>
+              set({ audience: AUDIENCE_SIDES.find(s => s === e.target.value) ?? 'front' })
+            }
+          >
+            {AUDIENCE_SIDES.map(side => (
+              <option key={side} value={side}>
+                {t(`choreo.audience_${side}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <DecorFields doc={doc} onChange={onChange} />
+    </>
   );
 };

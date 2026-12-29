@@ -159,10 +159,30 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
       'fighter ids must be unique'
     ),
   assistants: z
-    .array(z.object({ lastName: Name, firstName: Name, license: Name, role: Name }))
+    .array(
+      z.object({
+        lastName: Name,
+        firstName: Name,
+        license: Name,
+        role: Name,
+        position: PositionSchema.optional(),
+      })
+    )
     .max(100),
   sequences: z.array(SequenceSchema).max(200),
   stage: z.object({ widthCm: Size, depthCm: Size, audience: z.enum(AUDIENCE_SIDES) }).optional(),
+  decor: z
+    .array(
+      z.object({
+        label: z.string().max(STAGE_LIMITS.decorChars),
+        xCm: Coordinate,
+        yCm: Coordinate,
+        widthCm: Size,
+        depthCm: Size,
+      })
+    )
+    .max(STAGE_LIMITS.decorItems)
+    .optional(),
   gestures: z
     .array(
       z.object({

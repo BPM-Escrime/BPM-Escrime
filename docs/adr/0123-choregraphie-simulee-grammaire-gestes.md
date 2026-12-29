@@ -1,6 +1,6 @@
 # ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
 
-- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui »)
+- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui ») ; amendée le même jour (figurants et décor, texte validé par le mainteneur en session : « Oui »)
 - **Date** : 2026-12-26
 - **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
 
@@ -146,6 +146,14 @@
   partie », sa propre réplique n'est que sous la scène) et le PDF sous ses gestes. Sans
   `durationMs`, une action dure le temps de lire sa réplique la plus longue (60 ms par caractère,
   entre 1 et 10 s).
+- _(Amendé le 2026-12-29 : figurants et décor, retour de bêta-test ; texte validé par le mainteneur
+  en session (« Oui »).)_ Champs facultatifs, `schemaVersion` inchangé, mêmes repères et bornes que
+  la scène. `assistants[].position` = `xCm`, `yCm`, `facingDeg` ; balise `BpmDepart` sous
+  `Assistant`. `decor` : 30 éléments au plus, `label` (100 caractères au plus), `xCm`, `yCm`,
+  `widthCm`, `depthCm` (rectangle aligné au plateau) ; balises `BpmDecors` / `Decor`. Figurants et
+  décor sont fixes. Ils apparaissent en vue de dessus, en 3D et sur les vignettes du PDF. Ils ne
+  comptent ni dans les avertissements ni dans la catégorie. L'éditeur ASL-FFE ignore ces balises ;
+  un aller-retour par lui les perd.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

@@ -39,6 +39,7 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
+import { AssistantPlacement } from './ChoreographyPlacement';
 import { ChoreographyBeat } from './ChoreographyBeat';
 import { ChoreographyStageFields } from './ChoreographyStageFields';
 import { ChoreographyStageView } from './ChoreographyStageView';
@@ -338,6 +339,7 @@ export const ChoreographyEditor: React.FC<{
                 onChange={license => update({ license })}
               />
               <Field label={t('choreo.role')} value={a.role} onChange={role => update({ role })} />
+              <AssistantPlacement assistant={a} onChange={update} />
               <Button
                 icon={icon(Trash2)}
                 aria-label={t('actions.delete')}
