@@ -6003,7 +6003,7 @@
     "elements": "Elementos anunciados",
     "elements_hint": "Declarados antes de la actuación. Técnica limitada a {{max}} puntos.",
     "elements_none": "Ningún elemento declarado: introducirlos antes de puntuar.",
-    "elements_locked": "Elementos bloqueados: hay una ficha registrada.",
+    "elements_locked": "Elementos bloqueados: actuación empezada o ficha registrada.",
     "add_element": "Añadir un elemento",
     "remove_element": "Quitar",
     "declare_elements": "Guardar la declaración",

@@ -22,13 +22,14 @@ const profile = {
   criterionStep: 0.5,
   technicalMax: 5,
 } as never;
-const performance = (elements: object[], ballots: object[] = []) =>
+const performance = (elements: object[], ballots: object[] = [], format: string | null = null) =>
   ({
     performanceId: 'p1',
     title: 'Solo',
     order: 1,
     elements,
-    format: null,
+    format,
+    status: 'planned',
     ballots,
     score: null,
   }) as never;
@@ -58,6 +59,21 @@ describe('feuille /20', () => {
     expect(sent().criteria).toEqual({ composition: null });
   });
 
+  it('niveau inchangé : pas de renvoi ; envoi en cours : le suivant est bloqué', async () => {
+    let release: (v: { ballotVersion: number }) => void = () => {};
+    run.mockImplementationOnce(() => new Promise(r => (release = r)));
+    sheet([element]);
+    fireEvent.click(screen.getByRole('button', { name: /artistic.level_70/ }));
+    fireEvent.click(screen.getByRole('button', { name: /artistic.level_90/ }));
+    expect(run).toHaveBeenCalledTimes(1);
+    release({ ballotVersion: 1 });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /artistic.level_70/ })).toBeEnabled()
+    );
+    fireEvent.click(screen.getByRole('button', { name: /artistic.level_70/ }));
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   it('sans déclaration : rien à noter', () => {
     sheet([]);
     expect(screen.getByText('artistic.elements_none')).toBeInTheDocument();
@@ -74,6 +90,18 @@ describe('déclaration des éléments', () => {
         run={run as never}
       />
     );
+
+  it('affiche les repères du format choisi', () => {
+    render(
+      <ElementDeclaration
+        competitionId="c1"
+        performance={performance([element], [], 'duo')}
+        technicalMax={5}
+        run={run as never}
+      />
+    );
+    expect(screen.getByText('artistic.element_guide')).toBeInTheDocument();
+  });
 
   it('enregistre la déclaration', () => {
     setup();

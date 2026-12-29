@@ -6003,7 +6003,7 @@
     "elements": "已申報動作",
     "elements_hint": "演出前申報。技術分上限為 {{max}} 分。",
     "elements_none": "尚未申報任何動作：評分前請先輸入。",
-    "elements_locked": "動作已鎖定：已有評分表。",
+    "elements_locked": "動作已鎖定：演出已開始或已有評分表。",
     "add_element": "新增動作",
     "remove_element": "移除",
     "declare_elements": "儲存申報",

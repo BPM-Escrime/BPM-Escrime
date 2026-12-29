@@ -2006,7 +2006,7 @@ Aucun argument.
 
 ### `declare_artistic_elements` — Déclarer les éléments techniques
 
-*écriture.* Déclare, avant la prestation, les éléments techniques annoncés (profil sabre laser artistique /20 seulement) : type, cellules 1 à 6, valeur de base (mouvement isolé 0,5 ; bloc partiel 1 à 1,5 ; cellule complète 2 ; enrichie 2,5 ; enchaînement 2 à 3). Remplace la déclaration ; identifiants e1, e2… attribués dans l’ordre. Figée dès le premier bulletin. La note technique est plafonnée à 5.
+*écriture.* Déclare, avant la prestation, les éléments techniques annoncés (profil sabre laser artistique /20 seulement) : type, cellules 1 à 6, valeur de base (mouvement isolé 0,5 ; bloc partiel 1 à 1,5 ; cellule complète 2 ; enrichie 2,5 ; enchaînement 2 à 3). Remplace la déclaration ; identifiants e1, e2… attribués dans l’ordre. Figée dès que la prestation commence ou au premier bulletin. La note technique est plafonnée à 5.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

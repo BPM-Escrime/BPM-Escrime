@@ -440,6 +440,8 @@ export function setArtisticProfile(
   return { dryRun: false };
 }
 
+const BEFORE_PERFORMANCE = new Set(['planned', 'called', 'ready']);
+
 export function declareArtisticElements(
   ctx: CommandContext,
   input: WriteIn<'declareArtisticElements'>
@@ -452,8 +454,9 @@ export function declareArtisticElements(
   }
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
-  if (perf.ballots.length > 0) {
-    throw new CommandError('artistic_elements_locked', 'Un bulletin est déjà enregistré');
+  // « Avant la prestation » (ADR-0124) : plus de déclaration dès qu'elle a commencé
+  if (!BEFORE_PERFORMANCE.has(perf.status) || perf.ballots.length > 0) {
+    throw new CommandError('artistic_elements_locked', 'Prestation commencée ou bulletin reçu');
   }
   const elements = input.elements.map((el, i) => ({ elementId: `e${i + 1}`, ...el }));
   const issue = checkElements(elements);

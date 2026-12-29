@@ -94,7 +94,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `artistic_time_mark_invalid` | rule | Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…) |
 | `artistic_timing_unavailable` | rule | Chronométrage indisponible : prestation sans catégorie ou profil sans chronométrage |
 | `artistic_elements_unavailable` | rule | Le profil de l’épreuve ne note pas des éléments annoncés |
-| `artistic_elements_locked` | conflict | Éléments figés : un bulletin est déjà enregistré pour la prestation |
+| `artistic_elements_locked` | conflict | Éléments figés : prestation commencée ou bulletin déjà enregistré |
 | `artistic_elements_invalid` | rule | Déclaration refusée : valeur de base, cellule ou identifiant non permis |
 | `artistic_status_refused` | rule | Changement d’état de prestation refusé |
 | `fencer_not_found` | not_found | Tireur introuvable dans l’épreuve |

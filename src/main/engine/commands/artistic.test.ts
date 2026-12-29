@@ -77,6 +77,7 @@ d('escrime artistique (docs/adr/0088)', () => {
       });
     await expect(declare(3)).rejects.toMatchObject({ code: 'artistic_elements_invalid' });
     await declare(2);
+    await declare(2); // remplace : toujours un seul élément
     await call('submitArtisticBallot', {
       competitionId: id,
       performanceId,
@@ -97,6 +98,38 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(state.performances[0].format).toBe('solo_short');
     expect(state.performances[0].score.final).toBeCloseTo(11.4);
     expect(state.performances[0].score.provisional).toBe(true);
+  });
+
+  it('éléments annoncés : refus selon le profil et l’état de la prestation (ADR-0124)', async () => {
+    const setup = async (profileId: string) => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId });
+      const { performanceId } = await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'Solo',
+        fencerIds: [],
+      });
+      const declare = () =>
+        call('declareArtisticElements', { competitionId: id, performanceId, elements: [] });
+      const to = async (...steps: string[]) => {
+        for (const status of steps) {
+          await call('changeArtisticPerformanceStatus', {
+            competitionId: id,
+            performanceId,
+            status,
+          });
+        }
+      };
+      return { declare, to };
+    };
+    const other = await setup('laser-asl-ffe-2026-2027');
+    await expect(other.declare()).rejects.toMatchObject({ code: 'artistic_elements_unavailable' });
+    const started = await setup('laser-art-proposal-2026');
+    await started.to('called', 'ready', 'running');
+    await expect(started.declare()).rejects.toMatchObject({ code: 'artistic_elements_locked' });
+    const closed = await setup('laser-art-proposal-2026');
+    await closed.to('withdrawn');
+    await expect(closed.declare()).rejects.toMatchObject({ code: 'artistic_performance_closed' });
   });
 
   it('refuse N3, profil inconnu et prestation sans profil', async () => {

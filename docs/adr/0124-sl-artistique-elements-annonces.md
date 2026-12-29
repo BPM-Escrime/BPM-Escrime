@@ -33,7 +33,7 @@ d'exécution à une valeur de base annoncée ; la fiche HTML moyenne des phrases
   l'arme 0,5 / 1 / 2 ; sortie involontaire 0,5 / 1 ; durée 0,5 / 1 ; mise en danger 1 / 2 ou
   élimination ; autre.
 - **Contrat** : commande `declareArtisticElements` (remplace la déclaration), droit
-  compétition, refusée pour un autre profil (`artistic_elements_unavailable`), après un premier
+  compétition, refusée pour un autre profil (`artistic_elements_unavailable`), dès que la prestation a commencé ou après un premier
   bulletin (`artistic_elements_locked`) ou sur une prestation close. Événement
   `ArtisticElementsDeclared` (identifiants et valeurs ; le libellé est un code de cellule, pas de
   texte libre). `getArtisticState` rend `elements` et `format`.

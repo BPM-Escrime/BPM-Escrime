@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { checkElements, scoreElementsJudge } from './elements';
+import { checkElements, FORMAT_GUIDES, scoreElementsJudge } from './elements';
+import { rankPerformances } from './ranking';
 import { LASER_ART_PROPOSAL_2026 as profile } from './profiles';
 import { scoreElementsPerformance } from './performanceScore';
 import { penaltyReasonsOf, thresholdOf } from './incidents';
@@ -82,6 +83,76 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
       elements
     );
     expect(floor.final).toBe(0);
+  });
+
+  it('valeurs de base : bornes de chaque type', () => {
+    const ok = (type: DeclaredElement['type'], baseValue: number) =>
+      checkElements([{ elementId: 'e1', type, cells: [], baseValue }]) === null;
+    expect([ok('isolated_move', 0.5), ok('isolated_move', 1)]).toEqual([true, false]);
+    expect([ok('enriched_cell', 2.5), ok('enriched_cell', 2)]).toEqual([true, false]);
+    expect([ok('chained_cells', 2), ok('chained_cells', 3), ok('chained_cells', 3.5)]).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('niveaux 0 et 40 ; critère nul incomplet', () => {
+    expect(scoreElementsJudge(profile, ballot([0, 40, 100]), elements).n1).toBeCloseTo(2.3);
+    const empty = { ...ballot(), criteria: { ...criteria, flow: null } };
+    expect(scoreElementsJudge(profile, empty, elements).missing).toEqual(['criterion:flow']);
+  });
+
+  it('extrêmes retirés à 5 juges quand l’épreuve le demande', () => {
+    const marks = [0, 70, 90, 90, 100];
+    const s = scoreElementsPerformance(
+      profile,
+      { ...config, dropExtremes: true },
+      marks.map((m, i) => ({ ...ballot([m, m, m]), judgeId: `J${i + 1}` })),
+      [],
+      elements
+    );
+    expect(s.dropped).toEqual(['J1', 'J5']);
+  });
+
+  it('départage : sans pénalité, puis artistique, puis technique', () => {
+    const item = (id: string, n1: number, n2: number, penalty = 0) => ({
+      id,
+      final: 17,
+      n1,
+      n2,
+      penalty,
+    });
+    const order = rankPerformances(profile, [
+      item('tech', 5, 12),
+      item('penalised', 5, 15, 1),
+      item('art', 4, 13),
+      item('tech2', 4, 12),
+    ]).map(r => r.id);
+    expect(order).toEqual(['art', 'tech', 'tech2', 'penalised']);
+    expect(FORMAT_GUIDES.solo_long.phrases).toEqual([3, 4]);
+  });
+
+  it('pénalités : montants du tableau et élimination', () => {
+    const table = Object.fromEntries(
+      penaltyReasonsOf(profile.scoreFormulaId).map(r => [r.code, [r.points, r.eliminates]])
+    );
+    expect(table).toEqual({
+      fall_light: [0.5, false],
+      fall: [1, false],
+      fall_serious: [2, false],
+      weapon_control_light: [0.5, false],
+      weapon_control: [1, false],
+      weapon_control_serious: [2, false],
+      involuntary_stage_exit: [0.5, false],
+      uncontrolled_stage_exit: [1, false],
+      duration_off_light: [0.5, false],
+      duration_off: [1, false],
+      dangerous_execution: [1, false],
+      serious_danger: [2, false],
+      safety_disqualification: [null, true],
+      other: [null, false],
+    });
   });
 
   it('pénalités : tableau propre et majorité du jury', () => {

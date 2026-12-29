@@ -6003,7 +6003,7 @@
     "elements": "Elfennoù kemennet",
     "elements_hint": "Disklêriet a-raok an abadenn. Teknik bevennet da {{max}} poent.",
     "elements_none": "Elfenn disklêriet ebet : d'o enankañ a-raok notenniñ.",
-    "elements_locked": "Elfennoù skornet : un notennoù zo enrollet.",
+    "elements_locked": "Elfennoù skornet : kroget eo an abadenn pe enrollet ez eus un notenn.",
     "add_element": "Ouzhpennañ un elfenn",
     "remove_element": "Lemel",
     "declare_elements": "Enrollañ an disklêriadur",

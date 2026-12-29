@@ -12,6 +12,7 @@ import {
 } from '../../hooks/useArtisticState';
 import { ELEMENT_LEVELS } from '../../../shared/domain/artistic/elements';
 import type { Mark, PhraseMark } from '../../../shared/domain/artistic/artistic.types';
+import { sameSheet } from '../../../shared/domain/artistic/judgeSheet';
 import { Button } from '../common/Button';
 import { elementLabel } from './elementLabel';
 
@@ -86,13 +87,17 @@ const ElementsJudgeSheet: React.FC<Props> = ({
   const commit = async (nextLevels: Record<string, Mark>, nextCriteria: Record<string, Mark>) => {
     if (pending.current) return;
     const before = { levels, criteria };
+    const sheetOf = (values: Record<string, Mark>): PhraseMark[] =>
+      performance.elements.map(el => ({
+        phraseId: el.elementId,
+        difficulty: 'simple',
+        mark: values[el.elementId] ?? null,
+      }));
+    // Envoi identique à l'état confirmé : rien à envoyer (ADR-0088), le bulletin clos le reste
+    if (sameSheet(sheetOf(levels), sheetOf(nextLevels), criteria, nextCriteria)) return;
     setLevels(nextLevels);
     setCriteria(nextCriteria);
-    const phrases: PhraseMark[] = performance.elements.map(el => ({
-      phraseId: el.elementId,
-      difficulty: 'simple',
-      mark: nextLevels[el.elementId] ?? null,
-    }));
+    const phrases = sheetOf(nextLevels);
     const ok = await send('submitArtisticBallot', {
       phrases,
       criteria: Object.fromEntries(profile.artisticCriteria.map(c => [c, nextCriteria[c] ?? null])),

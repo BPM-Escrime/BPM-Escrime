@@ -6003,7 +6003,7 @@
     "elements": "Éléments annoncés",
     "elements_hint": "Déclarés avant la prestation. Technique plafonnée à {{max}} points.",
     "elements_none": "Aucun élément déclaré : à saisir avant de noter.",
-    "elements_locked": "Éléments figés : un bulletin est enregistré.",
+    "elements_locked": "Éléments figés : prestation commencée ou bulletin enregistré.",
     "add_element": "Ajouter un élément",
     "remove_element": "Retirer",
     "declare_elements": "Enregistrer la déclaration",

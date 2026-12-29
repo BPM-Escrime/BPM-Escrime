@@ -6003,7 +6003,7 @@
     "elements": "Elementi annunciati",
     "elements_hint": "Dichiarati prima dell’esibizione. Tecnica limitata a {{max}} punti.",
     "elements_none": "Nessun elemento dichiarato: inserirli prima di valutare.",
-    "elements_locked": "Elementi bloccati: una scheda è registrata.",
+    "elements_locked": "Elementi bloccati: esibizione iniziata o scheda registrata.",
     "add_element": "Aggiungi un elemento",
     "remove_element": "Rimuovi",
     "declare_elements": "Salva la dichiarazione",

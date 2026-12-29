@@ -6003,7 +6003,7 @@
     "elements": "Elements anunciats",
     "elements_hint": "Declarats abans de l’actuació. Tècnica limitada a {{max}} punts.",
     "elements_none": "Cap element declarat: cal introduir-los abans de puntuar.",
-    "elements_locked": "Elements bloquejats: hi ha un butlletí enregistrat.",
+    "elements_locked": "Elements bloquejats: actuació començada o butlletí enregistrat.",
     "add_element": "Afegeix un element",
     "remove_element": "Treu",
     "declare_elements": "Desa la declaració",

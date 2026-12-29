@@ -6003,7 +6003,7 @@
     "elements": "Angekündigte Elemente",
     "elements_hint": "Vor der Darbietung gemeldet. Technik auf {{max}} Punkte begrenzt.",
     "elements_none": "Kein Element gemeldet: vor der Wertung erfassen.",
-    "elements_locked": "Elemente gesperrt: ein Wertungsbogen ist erfasst.",
+    "elements_locked": "Elemente gesperrt: Darbietung begonnen oder Wertungsbogen erfasst.",
     "add_element": "Element hinzufügen",
     "remove_element": "Entfernen",
     "declare_elements": "Meldung speichern",

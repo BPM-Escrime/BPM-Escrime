@@ -6003,7 +6003,7 @@
     "elements": "Announced elements",
     "elements_hint": "Declared before the performance. Technical score capped at {{max}} points.",
     "elements_none": "No element declared: enter them before marking.",
-    "elements_locked": "Elements locked: a ballot is recorded.",
+    "elements_locked": "Elements locked: performance started or ballot recorded.",
     "add_element": "Add an element",
     "remove_element": "Remove",
     "declare_elements": "Save declaration",

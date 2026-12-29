@@ -88,7 +88,7 @@ export const ERRORS = {
   ),
   artistic_elements_locked: e(
     'conflict',
-    'Éléments figés : un bulletin est déjà enregistré pour la prestation'
+    'Éléments figés : prestation commencée ou bulletin déjà enregistré'
   ),
   artistic_elements_invalid: e(
     'rule',
