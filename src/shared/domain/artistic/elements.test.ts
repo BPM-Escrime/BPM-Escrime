@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { checkElements, FORMAT_GUIDES, scoreElementsJudge } from './elements';
 import { rankPerformances } from './ranking';
+import { timingRulesOf } from './timing';
 import { LASER_ART_PROPOSAL_2026 as profile } from './profiles';
 import { scoreElementsPerformance } from './performanceScore';
 import { penaltyReasonsOf, thresholdOf } from './incidents';
@@ -95,6 +96,18 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
       true,
       false,
     ]);
+  });
+
+  it('phrase ou critère omis : incomplet, jamais zéro ; pas de chronométrage', () => {
+    const { flow: _flow, ...partial } = criteria;
+    const s = scoreElementsJudge(
+      profile,
+      { judgeId: 'J1', phrases: phrases([90, 70]), criteria: partial },
+      elements
+    );
+    expect(s.status).toBe('incomplete');
+    expect(s.missing).toEqual(['phrase:e3', 'criterion:flow']);
+    expect(timingRulesOf(profile.id)).toBeNull();
   });
 
   it('cellules 1 à 6, entières', () => {

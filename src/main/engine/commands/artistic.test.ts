@@ -100,6 +100,52 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(state.performances[0].score.provisional).toBe(true);
   });
 
+  it('éléments annoncés : clôture, carton, feuilles et exports réutilisés (ADR-0124)', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-art-proposal-2026' });
+    const { performanceId } = await call('registerArtisticPerformance', {
+      competitionId: id,
+      title: 'Duo',
+      fencerIds: [],
+    });
+    const base = { competitionId: id, performanceId };
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['J1'] });
+    await call('declareArtisticElements', {
+      ...base,
+      elements: [{ type: 'full_cell', cells: [1], baseValue: 2 }],
+    });
+    await call('submitArtisticBallot', {
+      ...base,
+      program: 'single',
+      judgeId: 'J1',
+      phrases: [{ phraseId: 'e1', difficulty: 'simple', mark: 100 }],
+      criteria: { composition: 3, musicality: 3, interpretation: 3, flow: 3, visualSpace: 3 },
+    });
+    await call('closeArtisticBallot', { ...base, program: 'single', judgeId: 'J1' });
+    const { incidentId } = await call('reportArtisticPenalty', {
+      ...base,
+      program: 'single',
+      phraseId: 'e1',
+      color: 'red',
+      reason: 'fall',
+      authorId: 'J1',
+    });
+    await call('decideArtisticIncident', {
+      ...base,
+      incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated']) {
+      await call('changeArtisticPerformanceStatus', { ...base, status });
+    }
+    const report = await call('getArtisticReport', { competitionId: id });
+    expect(report.rows[0]).toMatchObject({ rank: 1, penaltyTotal: 1, provisional: true });
+    expect(report.rows[0].final).toBeCloseTo(16);
+    const file = await call('getArtisticResultsFile', { competitionId: id, format: 'csv' });
+    expect(Buffer.from(file.content, 'base64').toString('utf8')).toContain('Duo');
+  });
+
   it('éléments annoncés : refus selon le profil et l’état de la prestation (ADR-0124)', async () => {
     const setup = async (profileId: string) => {
       const id = competition();

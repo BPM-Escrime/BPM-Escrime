@@ -99,6 +99,24 @@ describe('feuille /20', () => {
     expect((run.mock.calls[1] as unknown as [string, any])[1].phrases[0].mark).toBeNull();
   });
 
+  it('clôture du bulletin complet, après confirmation', async () => {
+    const score = { judges: [{ judgeId: 'J1', status: 'complete', n1: 2, n2: 3, total: 5 }] };
+    render(
+      <JudgeSheet
+        competitionId="c1"
+        performance={{ ...(performance([element]) as object), score } as never}
+        judgeId="J1"
+        program="single"
+        profile={profile}
+        run={run as never}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.close_ballot' }));
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.confirm' }));
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect((run.mock.calls[0] as unknown as [string])[0]).toBe('closeArtisticBallot');
+  });
+
   it('sans déclaration : rien à noter', () => {
     sheet([]);
     expect(screen.getByText('artistic.elements_none')).toBeInTheDocument();
