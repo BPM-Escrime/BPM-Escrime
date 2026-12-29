@@ -7,6 +7,7 @@
  */
 import {
   choreCategoryOf,
+  fighterColor,
   isDefensive,
   moveOf,
   type Choreography,
@@ -28,8 +29,6 @@ export const FFE_CSS = `
   .ffe-thumb { width: 26mm; }
   .ffe-thumb svg { width: 100%; height: 18mm; }
 `;
-
-const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#eab308', '#a855f7', '#14b8a6'];
 
 const weaponLabel = (k: WeaponKind): string =>
   ({
@@ -108,8 +107,8 @@ export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => st
 export function thumb(doc: Choreography, ms: number): string {
   const { widthCm: w, depthCm: d } = doc.stage ?? DEFAULT_STAGE;
   const figures = sceneAt(doc, ms)
-    .map((p, i) => {
-      const color = COLORS[i % COLORS.length];
+    .map(p => {
+      const color = fighterColor(doc.fighters, p.fighterId)!.main;
       const head = p.skeleton.head;
       const blades = p.blades
         .map(
@@ -144,7 +143,12 @@ export function ffeSequenceTable(
     pdfT('choreo_footwork', 'Action de jambe'),
   ];
   const gap = '<th class="ffe-arrow"></th>';
-  const head = doc.fighters.map(f => `<th colspan="4">${esc(name(f))}</th>`).join(duel ? gap : '');
+  const head = doc.fighters
+    .map(
+      f =>
+        `<th colspan="4" style="background:${fighterColor(doc.fighters, f.id)!.main}">${esc(name(f))}</th>`
+    )
+    .join(duel ? gap : '');
   const sub = doc.fighters
     .map(() => columns.map(c => `<th>${esc(c)}</th>`).join(''))
     .join(duel ? gap : '');
@@ -154,7 +158,7 @@ export function ffeSequenceTable(
     const cells = moves.map(m => {
       const hands: HandMove[] = [m.rightHand, m.leftHand].filter(h => h.technique || h.zone);
       const text = (list: HandMove[], pick: (h: HandMove) => string): string =>
-        list.map(pick).filter(Boolean).join(' + ');
+        list.map(pick).filter(Boolean).map(esc).join(' + ');
       const defence = hands.filter(h => isDefensive(h.technique));
       const offence = hands.filter(h => !defence.includes(h));
       return {
@@ -167,14 +171,18 @@ export function ffeSequenceTable(
             return [h.zone, target && `→ ${name(target)}`].filter(Boolean).join(' ');
           }),
           text(defence, h => h.technique),
-          m.footwork,
+          esc(m.footwork),
         ]
           .map((v, i) => {
             const note =
               i !== 3
                 ? ''
                 : `${m.comment ? `<div><i>${esc(m.comment)}</i></div>` : ''}${speechBox(m)}`;
-            return `<td>${i === 0 ? imposedMark(m) : ''}${esc(v)}${note}</td>`;
+            // La case d'une cible porte la couleur du combattant visé
+            const aimed = i === 1 && !duel ? hands.find(h => h.target)?.target : undefined;
+            const c = aimed ? fighterColor(doc.fighters, aimed) : undefined;
+            const style = c ? ` style="background:${c.soft};color:${c.text}"` : '';
+            return `<td${style}>${i === 0 ? imposedMark(m) : ''}${v}${note}</td>`;
           })
           .join(''),
       };

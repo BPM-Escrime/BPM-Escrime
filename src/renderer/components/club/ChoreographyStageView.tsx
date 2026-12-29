@@ -3,6 +3,7 @@
  * calculés par `sceneAt` : aucune règle ici.
  * Licensed under GPL-3.0
  */
+import { fighterColor } from '../../../shared/domain/choreography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { Choreography } from '../../../shared/domain/choreography';
@@ -19,8 +20,6 @@ import { ChoreographyBubble } from './ChoreographyBubble';
 import { ChoreographyStage3d } from './ChoreographyStage3d';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
-
-const COLORS = ['#3b82f6', '#ef4444', '#22c55e', '#eab308', '#a855f7', '#14b8a6'];
 
 /** y de la scène (vers le fond) → y de l'écran (vers le bas) */
 const screen = (p: Vec3): string => `${p.x},${-p.y}`;
@@ -125,7 +124,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
         <ChoreographyStage3d
           poses={poses}
           stage={stage}
-          colors={COLORS}
+          colors={doc.fighters.map(f => fighterColor(doc.fighters, f.id)!.main)}
           eyesOf={view === '3d' ? undefined : Number(view)}
         />
       )}
@@ -145,14 +144,18 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
               key={doc.fighters[i].id}
               points={points}
               fill="none"
-              stroke={COLORS[i % COLORS.length]}
+              stroke={fighterColor(doc.fighters, doc.fighters[i].id)!.main}
               strokeWidth={3}
               strokeDasharray="10 8"
               opacity={0.5}
             />
           ))}
           {poses.map((pose, i) => (
-            <Figure key={pose.fighterId} pose={pose} color={COLORS[i % COLORS.length]} />
+            <Figure
+              key={pose.fighterId}
+              pose={pose}
+              color={fighterColor(doc.fighters, doc.fighters[i].id)!.main}
+            />
           ))}
           {poses.map(
             pose =>
@@ -179,7 +182,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
                   x={pose.skeleton.head.x}
                   y={-pose.skeleton.head.y - 15}
                   text={pose.speech}
-                  color={COLORS[i % COLORS.length]}
+                  color={fighterColor(doc.fighters, doc.fighters[i].id)!.main}
                   fontSize={22}
                 />
               )

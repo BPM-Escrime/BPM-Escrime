@@ -1,6 +1,6 @@
 /** Moteur de la scène (docs/adr/0123, lot 2) : repère, déplacements, origine des poses */
 import { describe, expect, it } from 'vitest';
-import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
+import { addAction, addFighter, addSequence, emptyChoreography, emptyMove, setMove } from '../edit';
 import type { Choreography, ChoreographyMove } from '../choreography.types';
 import { ASL_FOOTWORK, FFE_FOOTWORK } from '../vocabulary';
 import { footworkGesture } from './footwork';
@@ -223,5 +223,54 @@ describe('dialogues : durée', () => {
     const next = { ...doc, sequences: [...doc.sequences, ...stage([], 1000).sequences] };
     expect(sceneAt(next, 1000)[0].speech).toBe('Halte');
     expect(sceneAt(next, 1500)[0].speech).toBeUndefined();
+  });
+});
+
+describe('bord du plateau (docs/adr/0123)', () => {
+  const walk = (start?: { xCm: number; yCm: number; facingDeg: number }) => {
+    let doc = addFighter(emptyChoreography('t'));
+    if (start) doc = { ...doc, fighters: [{ ...doc.fighters[0], start }] };
+    doc = addSequence(doc, 'phrase');
+    let phrase = doc.sequences[0];
+    for (let i = 0; i < 20; i++) {
+      phrase = addAction(phrase);
+      phrase = setMove(phrase, i, { ...emptyMove(1), footwork: 'Grand recul' });
+    }
+    doc = { ...doc, sequences: [phrase] };
+    return sceneAt(doc, sceneDuration(doc))[0].at;
+  };
+
+  it('un déplacement déduit s’arrête au bord', () => {
+    expect(walk().xCm).toBe(-400);
+  });
+
+  it('un départ écrit dehors est gardé, sans s’éloigner davantage', () => {
+    expect(walk({ xCm: -500, yCm: 0, facingDeg: 0 }).xCm).toBe(-500);
+  });
+
+  it('une place écrite dehors est gardée telle quelle', () => {
+    let doc = addSequence(addFighter(emptyChoreography('t')), 'phrase');
+    const position = { xCm: 900, yCm: 0, facingDeg: 0 };
+    const phrase = setMove(addAction(doc.sequences[0]), 0, { ...emptyMove(1), position });
+    doc = { ...doc, sequences: [phrase] };
+    expect(sceneAt(doc, sceneDuration(doc))[0].at).toEqual(position);
+  });
+});
+
+describe('bord d’un plateau déclaré', () => {
+  it('suit sa largeur et sa profondeur', () => {
+    let doc = addSequence(addFighter(emptyChoreography('t')), 'phrase');
+    doc = {
+      ...doc,
+      stage: { widthCm: 200, depthCm: 100, audience: 'front' },
+      fighters: [{ ...doc.fighters[0], start: { xCm: 0, yCm: 0, facingDeg: 90 } }],
+    };
+    let phrase = doc.sequences[0];
+    for (let i = 0; i < 10; i++) {
+      phrase = addAction(phrase);
+      phrase = setMove(phrase, i, { ...emptyMove(1), footwork: 'Grand recul' });
+    }
+    doc = { ...doc, sequences: [phrase] };
+    expect(sceneAt(doc, sceneDuration(doc))[0].at.yCm).toBe(-50);
   });
 });

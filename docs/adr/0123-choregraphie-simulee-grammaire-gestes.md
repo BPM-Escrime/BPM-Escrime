@@ -1,6 +1,6 @@
 # ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
 
-- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui »)
+- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui »)
 - **Date** : 2026-12-26
 - **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
 
@@ -88,6 +88,10 @@
   la relecture, **pas un contrôle de sécurité**, et l'écran le dit.
 - **L'angle du public** : depuis le bord de scène déclaré « public », le moteur signale une touche
   masquée par un corps.
+- _(Amendé le 2026-12-29 : bord du plateau, après un retour de bêta-test ; règle proposée en session
+  et validée par le mainteneur (« Oui »).)_ Une position **déduite** d'un déplacement s'arrête au
+  bord du plateau. Une position **écrite** (`start`, `position`) est gardée telle quelle, même dehors ;
+  le combattant qui part de dehors ne s'éloigne pas davantage.
 - **Chaque pose dit son origine** : écrite, déduite ou inconnue. Un terme sans geste donne un
   mannequin translucide avec le libellé ; il n'est jamais remplacé par un geste voisin.
 - Tous les avertissements sont non bloquants (ADR-0027 § 7).
