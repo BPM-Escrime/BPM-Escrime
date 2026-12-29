@@ -145,6 +145,10 @@ interface Placement {
   feet?: Feet;
 }
 
+/** Coordonnée déduite arrêtée au bord du plateau ; qui est déjà dehors (écrit) ne s'éloigne plus */
+const onStage = (value: number, from: number, sizeCm: number): number =>
+  Math.max(Math.min(-sizeCm / 2, from), Math.min(Math.max(sizeCm / 2, from), value));
+
 /** Placement d'un combattant à la fraction `t` d'un mouvement parti de `from` */
 function place(
   doc: Choreography,
@@ -157,7 +161,12 @@ function place(
     ? footworkAt(gesture, t)
     : { at: t, ahead: 0, left: 0, turn: 0, lift: 0, stride: GUARD_STRIDE };
   const p = fromBody(from.xCm, from.yCm, from.facingDeg, k.ahead, k.left, 0);
-  const at = { xCm: p.x, yCm: p.y, facingDeg: (((from.facingDeg + k.turn) % 360) + 360) % 360 };
+  const { widthCm, depthCm } = doc.stage ?? DEFAULT_STAGE;
+  const at = {
+    xCm: onStage(p.x, from.xCm, widthCm),
+    yCm: onStage(p.y, from.yCm, depthCm),
+    facingDeg: (((from.facingDeg + k.turn) % 360) + 360) % 360,
+  };
   const to = move?.position;
   if (!to) {
     const feet = gesture ? feetAt(gesture, t) : undefined;
