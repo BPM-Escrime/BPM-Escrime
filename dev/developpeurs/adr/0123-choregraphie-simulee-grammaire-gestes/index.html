@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0123--la-simulation-dune-chorégraphie-est-calculée-par-une-grammaire-de-gestes-pure">ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure<a class="headerlink" href="#adr-0123--la-simulation-dune-chorégraphie-est-calculée-par-une-grammaire-de-gestes-pure" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui ») ; amendée le même jour (figurants et décor, texte validé par le mainteneur en session : « Oui »)</li>
 <li><strong>Date</strong> : 2026-12-26</li>
 <li><strong>Tickets</strong> : #3033 (simulation 3D) ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a></li>
 </ul>
@@ -3167,6 +3167,14 @@
   partie », sa propre réplique n'est que sous la scène) et le PDF sous ses gestes. Sans
   <code>durationMs</code>, une action dure le temps de lire sa réplique la plus longue (60 ms par caractère,
   entre 1 et 10 s).</li>
+<li><em>(Amendé le 2026-12-29 : figurants et décor, retour de bêta-test ; texte validé par le mainteneur
+  en session (« Oui »).)</em> Champs facultatifs, <code>schemaVersion</code> inchangé, mêmes repères et bornes que
+  la scène. <code>assistants[].position</code> = <code>xCm</code>, <code>yCm</code>, <code>facingDeg</code> ; balise <code>BpmDepart</code> sous
+  <code>Assistant</code>. <code>decor</code> : 30 éléments au plus, <code>label</code> (100 caractères au plus), <code>xCm</code>, <code>yCm</code>,
+  <code>widthCm</code>, <code>depthCm</code> (rectangle aligné au plateau) ; balises <code>BpmDecors</code> / <code>Decor</code>. Figurants et
+  décor sont fixes. Ils apparaissent en vue de dessus, en 3D et sur les vignettes du PDF. Ils ne
+  comptent ni dans les avertissements ni dans la catégorie. L'éditeur ASL-FFE ignore ces balises ;
+  un aller-retour par lui les perd.</li>
 <li>Dans le <code>.chore</code>, ces champs vont dans des balises <code>Bpm…</code> (ADR-0027 § 5).</li>
 <li>Aucune migration (documents JSON), aucune opération <strong>nouvelle</strong> du contrat, aucun événement du
   journal.</li>
