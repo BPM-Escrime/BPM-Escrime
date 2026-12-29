@@ -257,4 +257,33 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
     expect([rect.getAttribute('x'), rect.getAttribute('y')]).toEqual(['-50', '-225']);
     expect(screen.getByText('Trône')).toBeTruthy();
   });
+
+  it('en 3D aussi, et à la même place au fil du temps', () => {
+    const extra = {
+      firstName: 'Ana',
+      lastName: '',
+      license: '',
+      role: '',
+      position: { xCm: 100, yCm: 50, facingDeg: 0 },
+    };
+    const decor = [{ label: '', xCm: 0, yCm: 200, widthCm: 100, depthCm: 50 }];
+    const count = (assistants: (typeof extra)[], pieces: typeof decor) => {
+      const { container, unmount } = render(
+        <ChoreographyStageView doc={{ ...doc, assistants, decor: pieces }} />
+      );
+      fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+      const shapes = container.querySelectorAll('.choreo-stage-3d [data-part]').length;
+      unmount();
+      return shapes;
+    };
+    expect(count([extra], decor)).toBe(count([], []) + 6);
+
+    const { container } = render(
+      <ChoreographyStageView doc={{ ...doc, assistants: [extra], decor }} />
+    );
+    const place = () => container.querySelector('[data-part="extra"] circle')!.outerHTML;
+    const before = place();
+    fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '1000' } });
+    expect(place()).toBe(before);
+  });
 });

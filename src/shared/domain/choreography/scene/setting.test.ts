@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ChoreographySchema } from '../../../api/choreographySchema';
 import { readChoreography, writeChoreFile } from '../choreDocument';
+import { parseChoreFile } from '../choreFile';
 import { addFighter, emptyChoreography } from '../edit';
 import type { Choreography } from '../choreography.types';
 import { orbitCamera, projectScene } from './camera';
@@ -51,5 +52,32 @@ describe('figurants et décor', () => {
     expect(full.length).toBe(bare.length + 6);
     const { decor: _, ...rest } = doc;
     expect(sceneWarnings(doc)).toEqual(sceneWarnings({ ...rest, assistants: [] }));
+  });
+});
+
+describe('figurants et décor : format et bornes (docs/adr/0123)', () => {
+  it('balises BpmDepart sous Assistant et Decor sous BpmDecors', () => {
+    const text = writeChoreFile(doc);
+    const assistant = text.slice(text.indexOf('<Assistant>'), text.indexOf('</Assistant>'));
+    expect(assistant).toContain('<BpmDepart>');
+    expect(text.slice(text.indexOf('<BpmDecors>'))).toContain('<Decor>');
+  });
+
+  it('l’éditeur ASL-FFE les ignore sans casser le fichier', () => {
+    const { decor: _, ...rest } = doc;
+    const plain = { ...rest, assistants: [extra, extra] };
+    expect(parseChoreFile(writeChoreFile(doc))).toEqual(parseChoreFile(writeChoreFile(plain)));
+  });
+
+  it('mêmes bornes que la scène', () => {
+    const valid = (patch: Partial<Choreography>) =>
+      ChoreographySchema.safeParse({ ...doc, ...patch }).success;
+    for (const p of [{ xCm: 10_001 }, { yCm: 1.5 }, { facingDeg: 360 }])
+      expect(valid({ assistants: [{ ...extra, position: { ...position, ...p } }] })).toBe(false);
+    for (const p of [{ xCm: -10_001 }, { yCm: 1.5 }, { widthCm: 0 }, { depthCm: 10_001 }]) {
+      const out = { ...doc, decor: [{ ...piece, ...p }] };
+      expect(ChoreographySchema.safeParse(out).success).toBe(false);
+      expect(readChoreography(writeChoreFile(out)).decor).toBeUndefined();
+    }
   });
 });
