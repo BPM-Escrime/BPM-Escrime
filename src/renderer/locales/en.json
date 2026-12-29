@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Free reason: set the penalty points.",
     "artistic_reopen_refused": "Reopening refused: only a validated performance can be reopened.",
     "artistic_judge_forbidden": "This account is not linked to this judge.",
-    "artistic_jury_link_invalid": "An account can be linked to one judge only, and a judge to one account only."
+    "artistic_jury_link_invalid": "An account can be linked to one judge only, and a judge to one account only.",
+    "artistic_elements_unavailable": "This profile does not mark announced elements.",
+    "artistic_elements_locked": "Elements locked: performance started or ballot recorded.",
+    "artistic_elements_invalid": "Declaration refused: base value or cell not allowed."
   },
   "properties": {
     "backup_dir_label": "Dedicated backup folder (optional)",

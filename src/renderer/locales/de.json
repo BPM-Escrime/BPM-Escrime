@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Freier Grund: Die Strafpunkte müssen festgelegt werden.",
     "artistic_reopen_refused": "Wiedereröffnung abgelehnt: Nur eine bestätigte Prestation kann wieder eröffnet werden.",
     "artistic_judge_forbidden": "Dieses Konto ist nicht mit diesem Richter verknüpft.",
-    "artistic_jury_link_invalid": "Ein Konto kann nur mit einem Richter verknüpft werden und ein Richter nur mit einem Konto."
+    "artistic_jury_link_invalid": "Ein Konto kann nur mit einem Richter verknüpft werden und ein Richter nur mit einem Konto.",
+    "artistic_elements_unavailable": "Dieses Profil bewertet keine angekündigten Elemente.",
+    "artistic_elements_locked": "Elemente gesperrt: Darbietung begonnen oder Wertungsbogen erfasst.",
+    "artistic_elements_invalid": "Meldung abgelehnt: Grundwert oder Zelle nicht zulässig."
   },
   "properties": {
     "backup_dir_label": "Eigener Sicherungsordner (optional)",

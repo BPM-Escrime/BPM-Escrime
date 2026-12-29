@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Motiu lliure: cal fixar els punts de la penalització.",
     "artistic_reopen_refused": "Reobertura refusada: només es pot reobrir una prestació validada.",
     "artistic_judge_forbidden": "Aquest compte no està vinculat a aquest jutge.",
-    "artistic_jury_link_invalid": "Un compte només pot estar vinculat a un jutge, i un jutge a un sol compte."
+    "artistic_jury_link_invalid": "Un compte només pot estar vinculat a un jutge, i un jutge a un sol compte.",
+    "artistic_elements_unavailable": "Aquest perfil no puntua elements anunciats.",
+    "artistic_elements_locked": "Elements bloquejats: actuació començada o butlletí enregistrat.",
+    "artistic_elements_invalid": "Declaració rebutjada: valor base o cèl·lula no permesos."
   },
   "properties": {
     "backup_dir_label": "Carpeta de còpies dedicada (opcional)",

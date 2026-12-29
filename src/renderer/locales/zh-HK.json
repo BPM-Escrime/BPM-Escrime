@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "自由理由：須訂定罰分。",
     "artistic_reopen_refused": "拒絕重新開啟：只可重新開啟已確認的表演。",
     "artistic_judge_forbidden": "此帳戶未連結至這位評判。",
-    "artistic_jury_link_invalid": "一個帳戶只能連結一位評判，一位評判只能連結一個帳戶。"
+    "artistic_jury_link_invalid": "一個帳戶只能連結一位評判，一位評判只能連結一個帳戶。",
+    "artistic_elements_unavailable": "此評分方案不評已申報動作。",
+    "artistic_elements_locked": "動作已鎖定：演出已開始或已有評分表。",
+    "artistic_elements_invalid": "申報被拒：基礎分值或單元不允許。"
   },
   "properties": {
     "backup_dir_label": "專用備份資料夾（選填）",

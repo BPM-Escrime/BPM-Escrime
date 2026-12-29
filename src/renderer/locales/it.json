@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Motivo libero: fissare i punti della penalità.",
     "artistic_reopen_refused": "Riapertura rifiutata: si può riaprire solo una prestazione convalidata.",
     "artistic_judge_forbidden": "Questo account non è collegato a questo giudice.",
-    "artistic_jury_link_invalid": "Un account può essere collegato a un solo giudice, e un giudice a un solo account."
+    "artistic_jury_link_invalid": "Un account può essere collegato a un solo giudice, e un giudice a un solo account.",
+    "artistic_elements_unavailable": "Questo profilo non valuta elementi annunciati.",
+    "artistic_elements_locked": "Elementi bloccati: esibizione iniziata o scheda registrata.",
+    "artistic_elements_invalid": "Dichiarazione rifiutata: valore base o cellula non consentiti."
   },
   "properties": {
     "backup_dir_label": "Cartella di backup dedicata (facoltativa)",

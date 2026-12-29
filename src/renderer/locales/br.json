@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Abeg dieub : rannañ ar poentoù kosg.",
     "artistic_reopen_refused": "Digeriñ nac'het : ne c'hall bezañ digeret nemet ur perfomañs aotreet.",
     "artistic_judge_forbidden": "N'eo ket liammet ar gont-mañ d'ar barner-mañ.",
-    "artistic_jury_link_invalid": "Ur gont a c'hall bezañ liammet d'ur barner hepken, hag ur barner d'ur gont hepken."
+    "artistic_jury_link_invalid": "Ur gont a c'hall bezañ liammet d'ur barner hepken, hag ur barner d'ur gont hepken.",
+    "artistic_elements_unavailable": "Ar profil-mañ ne noten ket elfennoù kemennet.",
+    "artistic_elements_locked": "Elfennoù skornet : kroget eo an abadenn pe enrollet ez eus un notenn.",
+    "artistic_elements_invalid": "Disklêriadur nac'het : talvoudegezh diazez pe gellig nann-aotreet."
   },
   "properties": {
     "backup_dir_label": "Teuliad gopioù dedennet (diret)",

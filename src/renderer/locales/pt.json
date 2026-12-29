@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Motivo livre: fixar os pontos da penalização.",
     "artistic_reopen_refused": "Reabertura recusada: só pode ser reaberta uma apresentação validada.",
     "artistic_judge_forbidden": "Esta conta não está associada a este juiz.",
-    "artistic_jury_link_invalid": "Uma conta só pode ser associada a um juiz, e um juiz a uma só conta."
+    "artistic_jury_link_invalid": "Uma conta só pode ser associada a um juiz, e um juiz a uma só conta.",
+    "artistic_elements_unavailable": "Este perfil não pontua elementos anunciados.",
+    "artistic_elements_locked": "Elementos bloqueados: atuação começada ou boletim registado.",
+    "artistic_elements_invalid": "Declaração recusada: valor base ou célula não permitidos."
   },
   "properties": {
     "backup_dir_label": "Pasta de cópias dedicada (opcional)",

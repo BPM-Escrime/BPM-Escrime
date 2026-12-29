@@ -1140,7 +1140,10 @@
     "artistic_incident_points_required": "Motif libre : fixer les points de la pénalité.",
     "artistic_reopen_refused": "Réouverture refusée : seule une prestation validée peut être rouverte.",
     "artistic_judge_forbidden": "Ce compte n'est pas lié à ce juge.",
-    "artistic_jury_link_invalid": "Un compte ne peut être lié qu'à un seul juge, et un juge qu'à un seul compte."
+    "artistic_jury_link_invalid": "Un compte ne peut être lié qu'à un seul juge, et un juge qu'à un seul compte.",
+    "artistic_elements_unavailable": "Ce profil ne note pas des éléments annoncés.",
+    "artistic_elements_locked": "Éléments figés : prestation commencée ou bulletin enregistré.",
+    "artistic_elements_invalid": "Déclaration refusée : valeur de base ou cellule non permise."
   },
   "properties": {
     "backup_dir_label": "Dossier de sauvegarde dédié (facultatif)",
