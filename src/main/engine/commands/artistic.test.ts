@@ -57,6 +57,8 @@ d('escrime artistique (docs/adr/0088)', () => {
       'laser-asl-ffe-2026-2027',
     ]);
     expect(profiles.every((p: any) => !p.allowsN3)).toBe(true);
+    const art = profiles.find((p: any) => p.id === 'laser-art-proposal-2026');
+    expect([art.criterionStep, art.technicalMax]).toEqual([0.5, 5]);
   });
 
   it('éléments annoncés : déclarés, notés /20, figés au premier bulletin (ADR-0124)', async () => {
