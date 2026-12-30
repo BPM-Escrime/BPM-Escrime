@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 
-import type { TimeMark } from './timing';
+import type { TimeEntry, TimeMark } from './timing';
 import type { DeclaredChoreography } from './choreImport';
 import {
   groupIncidents,
@@ -38,6 +38,8 @@ export const ARTISTIC_EVENT = {
   ballotSubmitted: 'ArtisticBallotSubmitted',
   ballotClosed: 'ArtisticBallotClosed',
   timeMarked: 'ArtisticTimeMarked',
+  timeMarksVoided: 'ArtisticTimeMarksVoided',
+  timeEntered: 'ArtisticTimeEntered',
   penaltyDecided: 'ArtisticPenaltyDecided',
   penaltyReported: 'ArtisticPenaltyReported',
   penaltyReportRevised: 'ArtisticPenaltyReportRevised',
@@ -127,6 +129,8 @@ export interface PerformanceState {
   readonly declared: DeclaredChoreography | null;
   /** Relevés des chronométreurs, dans l'ordre du journal (faits, jamais écrasés). */
   readonly timeMarks: readonly TimeMark[];
+  /** Temps saisis à la main encore actifs (au plus un par chronométreur). */
+  readonly timeEntries: readonly TimeEntry[];
   readonly ballots: readonly StoredBallot[];
   /** Décisions entrant dans le calcul : manuelles (`decideArtisticPenalty`) et incidents acceptés. */
   readonly penalties: readonly PenaltyDecision[];
@@ -180,6 +184,9 @@ interface EventPayload {
   timekeeperId: string;
   kind: TimeMark['kind'];
   at: number;
+  durationMs: number;
+  oppositionMs: number;
+  scope: 'last' | 'all';
   fighters?: number;
   reportId: string;
   phraseId?: string | null;
@@ -226,6 +233,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           category: p.category ?? null,
           declared: p.declared ?? null,
           timeMarks: [],
+          timeEntries: [],
           ballots: [],
           penalties: [],
           penaltyReports: [],
@@ -273,6 +281,37 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
             },
           ],
         }));
+        break;
+      case ARTISTIC_EVENT.timeEntered:
+        patch(p.performanceId, x => ({
+          ...x,
+          timeEntries: [
+            ...x.timeEntries,
+            {
+              timekeeperId: p.timekeeperId,
+              durationMs: p.durationMs,
+              oppositionMs: p.oppositionMs,
+            },
+          ],
+        }));
+        break;
+      case ARTISTIC_EVENT.timeMarksVoided:
+        patch(p.performanceId, x => {
+          const mine = (f: { timekeeperId: string }) => f.timekeeperId === p.timekeeperId;
+          if (p.scope === 'all') {
+            return {
+              ...x,
+              timeMarks: x.timeMarks.filter(m => !mine(m)),
+              timeEntries: x.timeEntries.filter(e => !mine(e)),
+            };
+          }
+          // Une saisie à la main n'existe que sans relevé actif : elle est alors le dernier fait.
+          if (x.timeEntries.some(mine)) {
+            return { ...x, timeEntries: x.timeEntries.filter(e => !mine(e)) };
+          }
+          const last = x.timeMarks.map(mine).lastIndexOf(true);
+          return { ...x, timeMarks: x.timeMarks.filter((_, i) => i !== last) };
+        });
         break;
       case ARTISTIC_EVENT.penaltyDecided:
         patch(p.performanceId, x => ({
