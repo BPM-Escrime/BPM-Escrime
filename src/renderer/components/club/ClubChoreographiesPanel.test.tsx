@@ -88,6 +88,18 @@ describe('chorégraphies', () => {
     );
   });
 
+  it('importe un .chore en Windows-1252, envoyé en UTF-8', async () => {
+    platform.openBinaryFile.mockResolvedValueOnce({
+      name: 'a.chore',
+      bytes: Uint8Array.from([0xe9]),
+    });
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(screen.getByText('choreo.import'));
+    await waitFor(() =>
+      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'chore', 'w6k=', 'a')
+    );
+  });
+
   it('exporte le contenu rendu par le moteur', async () => {
     render(<ClubChoreographiesPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('.chore'));

@@ -14,6 +14,7 @@ import type {
   ChoreographySummary,
   ChoreographyVocabulary,
 } from '../../../shared/types/choreography';
+import { decodeTextFile } from '../../../shared/utils/fileParser/detect';
 import { exportChoreographyToPDF } from '../../../shared/utils/pdfExport/choreographyPdf';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
@@ -85,7 +86,10 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
       const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase();
       const format = FORMATS.find(f => f === extension) ?? 'chore';
       const title = file.name.replace(/\.[^.]*$/, '').slice(0, 200);
-      await api.importChoreography(clubId, format, bytesToBase64(file.bytes), title);
+      // Texte (.chore, .bpchoreo) : UTF-16 ou Windows-1252 acceptés, envoyé en UTF-8
+      const bytes =
+        format === 'xlsx' ? file.bytes : new TextEncoder().encode(decodeTextFile(file.bytes));
+      await api.importChoreography(clubId, format, bytesToBase64(bytes), title);
       showToast(t('choreo.imported'), 'success');
     });
 
