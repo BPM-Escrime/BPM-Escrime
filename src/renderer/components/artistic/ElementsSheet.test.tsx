@@ -151,6 +151,15 @@ describe('feuille /20', () => {
     expect(last.phrases.map((p: { mark: number }) => p.mark)).toEqual([40, 90]);
   });
 
+  it('refus du moteur : le niveau affiché revient en arrière', async () => {
+    run.mockResolvedValueOnce(null as never);
+    sheet([element]);
+    const level = () => screen.getByRole('button', { name: /artistic.level_70/ });
+    fireEvent.click(level());
+    await waitFor(() => expect(level()).toBeEnabled());
+    await waitFor(() => expect(level()).toHaveAttribute('aria-pressed', 'false'));
+  });
+
   it('sans déclaration : rien à noter', () => {
     sheet([]);
     expect(screen.getByText('artistic.elements_none')).toBeInTheDocument();
