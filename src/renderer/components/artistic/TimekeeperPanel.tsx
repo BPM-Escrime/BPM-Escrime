@@ -69,8 +69,8 @@ const TimekeeperPanel: React.FC<{
   const target = { competitionId, performanceId: performance.performanceId, timekeeperId: keeper };
   const durationInput = parseClock(manualDuration);
   const oppositionInput = parseClock(manualOpposition);
-  const manualValid =
-    durationInput != null && oppositionInput != null && oppositionInput <= durationInput;
+  // Lecture des champs seulement : la recevabilité des temps est jugée par le moteur.
+  const manualValid = durationInput != null && oppositionInput != null;
   // Deux clics pour la remise à zéro, liée au chronométreur choisi.
   const armed = resetArmed === keeper;
   const reset = () => {

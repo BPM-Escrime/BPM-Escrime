@@ -282,6 +282,11 @@ describe('classement et départage', () => {
 
 describe('pénalité issue du chronométrage (#2313)', () => {
   const judges = [ballot('a', 10), ballot('b', 8), ballot('c', 6)];
+  it('note encore provisoire si la décision « time:… » est remise à 0 point (ADR-0088)', () => {
+    const zero = [{ id: 'time:opposition_low:T1', points: 0 }];
+    expect(scoreLaserPerformance(LA, { profileId: LA.id }, judges, zero).provisional).toBe(true);
+  });
+
   it('note provisoire si une décision « time:… » dépend d’un arrondi non confirmé', () => {
     const cfg = { profileId: LA.id };
     expect(scoreLaserPerformance(LA, cfg, judges, [{ id: 'jury-1', points: 1 }]).provisional).toBe(

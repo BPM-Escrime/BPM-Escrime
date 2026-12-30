@@ -35,6 +35,10 @@ export interface TimeEntry {
   readonly oppositionMs: number;
 }
 
+/** Des temps saisis à la main sont recevables : l'opposition ne dépasse pas la durée. */
+export const isValidTimeEntry = (entry: Omit<TimeEntry, 'timekeeperId'>): boolean =>
+  entry.oppositionMs <= entry.durationMs;
+
 export type TimekeeperState = 'idle' | 'running' | 'ended';
 
 /** Le relevé suivant est-il permis pour ce chronométreur ? (début, fin, ouverture et fermeture d'opposition) */

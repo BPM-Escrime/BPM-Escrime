@@ -681,6 +681,41 @@ d('escrime artistique (docs/adr/0088)', () => {
       ).rejects.toMatchObject({ code: 'artistic_performance_closed' });
     });
 
+    it('corrections : dryRun sans écriture, journal conservé, rejeu sportif inchangé', async () => {
+      const { id, base } = await setup('duel');
+      const one = { ...base, timekeeperId: 'T1' };
+      const types = () => db.eventLog.getSince(id).map(e => e.type);
+      const entry = { ...one, durationMs: 1_000, oppositionMs: 0 };
+      let before = types();
+      await call('setArtisticTime', { ...entry, dryRun: true });
+      expect(types()).toEqual(before);
+      await call('setArtisticTime', entry);
+      before = types();
+      await call('voidArtisticTimeMarks', { ...one, scope: 'all', dryRun: true });
+      expect(types()).toEqual(before);
+      await call('voidArtisticTimeMarks', { ...one, scope: 'all' });
+      expect(types()).toEqual([...before, ARTISTIC_EVENT.timeMarksVoided]);
+      expect(types()).toContain(ARTISTIC_EVENT.timeEntered);
+      const events = db.eventLog.getSince(id) as never[];
+      const artistic = new Set<string>(Object.values(ARTISTIC_EVENT));
+      // seule la révision (rang dans le journal) change
+      const sport = (list: never[]) => ({ ...projectCompetition(list), revision: 0 });
+      expect(sport(events)).toEqual(
+        sport(events.filter((e: any) => !artistic.has(e.type)) as never[])
+      );
+    });
+
+    it('saisie à la main en bataille : sans contrôle des combattants, divergence calculée', async () => {
+      const { base } = await setup('battle');
+      const enter = (timekeeperId: string, durationMs: number, oppositionMs: number) =>
+        call('setArtisticTime', { ...base, timekeeperId, durationMs, oppositionMs });
+      await enter('T1', 300_000, 180_000);
+      await enter('T2', 302_000, 175_000);
+      const t = await call('getArtisticTiming', base);
+      expect(t.timekeepers[0]).toMatchObject({ oppositionMs: 180_000, violations: [] });
+      expect(t.divergence).toEqual({ durationMs: 2_000, oppositionMs: 5_000 });
+    });
+
     it('relevés divergents conservés côte à côte, jamais écrasés', async () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));

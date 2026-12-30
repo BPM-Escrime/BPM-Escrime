@@ -165,7 +165,7 @@ describe('TimekeeperPanel : corrections', () => {
     expect(sent()).toMatchObject({ scope: 'all' });
   });
 
-  it('saisit les temps à la main, pas plus d’opposition que de durée', () => {
+  it('saisit les temps à la main quand les deux champs sont lisibles', () => {
     timing = base([]);
     setup();
     const type = (field: string, value: string) =>
@@ -174,7 +174,6 @@ describe('TimekeeperPanel : corrections', () => {
       });
     const button = screen.getByRole('button', { name: 'artistic.time_manual_set' });
     type('duration', '1:00');
-    type('opposition', '2:00');
     expect(button).toBeDisabled();
     type('opposition', '0:30');
     fireEvent.click(button);

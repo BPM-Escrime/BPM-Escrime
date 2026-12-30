@@ -14,6 +14,7 @@ import {
   canChangeStatus,
   judgeScoreOf,
   canMark,
+  isValidTimeEntry,
   divergenceOf,
   sheetOf,
   timingRulesOf,
@@ -693,7 +694,7 @@ export function setArtisticTime(
       `Remettre à zéro avant de saisir les temps de ${input.timekeeperId}`
     );
   }
-  if (input.oppositionMs > input.durationMs) {
+  if (!isValidTimeEntry(input)) {
     throw new CommandError('artistic_time_mark_invalid', 'Opposition plus longue que la durée');
   }
   if (input.dryRun) return { dryRun: true };
