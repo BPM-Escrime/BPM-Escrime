@@ -1,6 +1,6 @@
 # ADR-0124 — Sabre laser artistique /20 : éléments annoncés, profil `laser-art-proposal-2026`
 
-- **Statut** : Acceptée (2026-12-29, choix et validation délégués par l'utilisateur : « Fais des choix pour moi, fais au mieux » ; ADR et amendements de 0088 et 0090 validés ensuite : « Oui continue », le 2026-12-30 pour la phrase de durée d'ADR-0090)
+- **Statut** : Acceptée (2026-12-29, choix et validation délégués par l'utilisateur : « Fais des choix pour moi, fais au mieux » ; ADR et amendements de 0088 et 0090 validés ensuite : « Oui continue », le 2026-12-30 pour la phrase de durée d'ADR-0090 ; champs de contrat `canDeclareElements`, `criterionStep`, `technicalMax` validés le 2026-12-30 : « Oui »)
 - **Date** : 2026-12-29
 - **Tickets** : épique #2302 ; complète [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md)
 
@@ -37,6 +37,9 @@ d'exécution à une valeur de base annoncée ; la fiche HTML moyenne des phrases
   bulletin (`artistic_elements_locked`) ou sur une prestation close. Événement
   `ArtisticElementsDeclared` (identifiants et valeurs ; le libellé est un code de cellule, pas de
   texte libre). `getArtisticState` rend `elements` et `format`.
+  `getArtisticState` rend aussi `canDeclareElements` (déclaration encore permise, règle du
+  moteur) ; `listArtisticProfiles` rend aussi `criterionStep` (pas des notes) et `technicalMax`
+  (plafond technique).
 - **Format** (`solo_short`, `solo_long`, `duo`, `group`) : facultatif, porté par la déclaration ;
   sert à afficher les repères (durée, temps martial, nombre de phrases). Aucun contrôle ni pénalité
   automatique.
