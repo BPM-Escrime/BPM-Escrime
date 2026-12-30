@@ -1,7 +1,7 @@
 /** Projection en perspective et « ma partie » (docs/adr/0123, lot 4) */
 import { describe, expect, it } from 'vitest';
 import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
-import { eyeCamera, orbitCamera, projectScene, type Shape } from './camera';
+import { eyeCamera, orbitCamera, projectPoint, projectScene, type Shape } from './camera';
 import { DEFAULT_STAGE, sceneAt } from './scene';
 
 const base = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
@@ -63,6 +63,24 @@ describe('projection', () => {
     const y = (s: Shape) => (s.kind === 'line' ? (s.from.y + s.to.y) / 2 : s.at.y);
     expect(part('audience')).toHaveLength(1);
     expect(y(part('audience')[0])).toBeGreaterThan(Math.max(...part('floor').map(y)) - 0.1);
+  });
+
+  it('ombre portée : la silhouette couchée au sol, tirée du squelette', () => {
+    const camera = orbitCamera(0, 30, 900);
+    const shadows = projectScene(poses, DEFAULT_STAGE, camera).filter(s => s.part === 'shadow');
+    // Dix membres par combattant, toujours sous les corps
+    expect(shadows).toHaveLength(10 * poses.length);
+    expect(shadows.every(s => s.depth === Infinity)).toBe(true);
+    // Bassin → cou : chaque point glisse au sol selon sa hauteur
+    const { pelvis } = poses[0].skeleton;
+    const ground = projectPoint(camera, {
+      x: pelvis.x + pelvis.z * 0.3,
+      y: pelvis.y + pelvis.z * 0.2,
+      z: 0,
+    })!;
+    const first = shadows[0];
+    expect(first.kind === 'line' && first.from.x).toBeCloseTo(ground.x);
+    expect(first.kind === 'line' && first.from.y).toBeCloseTo(ground.y);
   });
 
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {

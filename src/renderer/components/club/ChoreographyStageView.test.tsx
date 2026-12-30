@@ -146,6 +146,23 @@ describe('ChoreographyStageView', () => {
     vi.mocked(sceneAt).mockReset();
   });
 
+  it('en 3D, dessine le sol, puis les ombres en un seul groupe, puis les corps', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const parts = [...container.querySelectorAll('.choreo-stage-3d [data-part]')].map(e =>
+      e.getAttribute('data-part')!
+    );
+    const first = parts.indexOf('shadow');
+    const last = parts.lastIndexOf('shadow');
+    expect(first).toBeGreaterThan(parts.lastIndexOf('grid'));
+    expect(parts.indexOf('body')).toBeGreaterThan(last);
+    expect(parts.slice(first, last + 1).every(p => p === 'shadow')).toBe(true);
+    const groups = new Set(
+      [...container.querySelectorAll('[data-part="shadow"]')].map(e => e.parentElement)
+    );
+    expect(groups.size).toBe(1);
+  });
+
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {
     vi.mocked(sceneWarnings).mockReturnValue([
       { kind: 'crossing', fighter: 1, other: 2, sequence: 0, action: 0 },
