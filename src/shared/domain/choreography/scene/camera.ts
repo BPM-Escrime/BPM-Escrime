@@ -163,14 +163,14 @@ function area(c: Camera, corners: readonly Vec3[]): Point2[] | undefined {
 
 /** Arme : épaisseur de lame, rayon de la garde, quillons de part et d'autre (cm) */
 const WEAPON_LOOK: Readonly<
-  Record<WeaponKind, { width: number; guard: number; quillon?: number; double?: boolean }>
+  Record<WeaponKind, { width: number; guard: number; quillon?: number }>
 > = {
   none: { width: 0, guard: 0 },
   saber: { width: 2.2, guard: 6 },
-  staffSaber: { width: 2.2, guard: 0, double: true },
+  staffSaber: { width: 2.2, guard: 0 },
   sword: { width: 2.2, guard: 5, quillon: 10 },
   dagger: { width: 3.4, guard: 3, quillon: 5 },
-  staff: { width: 4.5, guard: 0, double: true },
+  staff: { width: 4.5, guard: 0 },
   other: { width: 3, guard: 4 },
 };
 
@@ -298,21 +298,17 @@ export function projectScene(
     };
     arm(s.rightShoulder, s.rightElbow, s.rightHand, farRight);
     arm(s.leftShoulder, s.leftElbow, s.leftHand, farLeft);
-    for (const { base, tip, kind, hand } of pose.blades) {
-      const { width, guard, quillon, double } = WEAPON_LOOK[kind];
+    for (const { base, tip, kind, hand, rear } of pose.blades) {
+      const { width, guard, quillon } = WEAPON_LOOK[kind];
       const color = hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
       const paint = {
         ...(color && { color }),
         ...(pose.look?.glow && { glow: true }),
       };
-      // Arme double : la seconde lame prolonge la première derrière la main
-      const ends = double
-        ? [tip, vec(2 * base.x - tip.x, 2 * base.y - tip.y, 2 * base.z - tip.z)]
-        : [tip];
-      for (const end of ends) {
-        const line = segment(camera, base, end, width);
-        if (line) shapes.push({ ...line, ...mark, ...paint, part: 'blade' });
-      }
+      const line = segment(camera, base, tip, width);
+      if (line) shapes.push({ ...line, ...mark, ...paint, part: 'blade' });
+      // Arme double : une seule garde pour les deux lames
+      if (rear) continue;
       if (quillon) {
         // Perpendiculaires à la lame et à la verticale (vers le haut si la lame est verticale)
         const d = sub(tip, base);

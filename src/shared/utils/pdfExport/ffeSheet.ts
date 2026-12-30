@@ -118,7 +118,7 @@ export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => st
 
 /** Vue de dessus au milieu d'une action */
 export function thumb(doc: Choreography, ms: number): string {
-  const { widthCm: w, depthCm: d, floor = 'none' } = doc.stage ?? DEFAULT_STAGE;
+  const { widthCm: w, depthCm: d, floor = 'none', backdrop } = doc.stage ?? DEFAULT_STAGE;
   const figures = sceneAt(doc, ms)
     .map(p => {
       const color = suitColor(doc.fighters, p.fighterId)!;
@@ -144,7 +144,8 @@ export function thumb(doc: Choreography, ms: number): string {
     extras
       .map(e => `<circle class="extra" cx="${e.at.xCm}" cy="${-e.at.yCm}" r="22" fill="#888"/>`)
       .join('');
-  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="${floor}" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
+  const mood = backdrop ? ` style="background:${backdrop}"` : '';
+  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"${mood}><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="${floor}" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
 }
 
 /** Réplique en bulle sous les gestes du combattant */

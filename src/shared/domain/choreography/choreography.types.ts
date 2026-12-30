@@ -68,7 +68,7 @@ export interface ChoreographyStage {
   widthCm: number;
   depthCm: number;
   audience: AudienceSide;
-  /** Couleurs d'ambiance : fond de la vue en perspective et sol */
+  /** Couleurs d'ambiance : fond et sol du plateau */
   backdrop?: string;
   floor?: string;
 }

@@ -238,3 +238,35 @@ describe('figurants et décor sur les vignettes (docs/adr/0123)', () => {
     );
   });
 });
+
+describe('apparence sur les vignettes (docs/adr/0123)', () => {
+  it('tenue, masque, lames, fond et sol choisis', () => {
+    const doc = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
+    const styled = {
+      ...doc,
+      fighters: doc.fighters.map(f => ({
+        ...f,
+        look: { suit: '#123456', bladeRight: '#aa0000' },
+      })),
+      sequences: [addAction(doc.sequences[0])],
+      stage: {
+        widthCm: 800,
+        depthCm: 600,
+        audience: 'front' as const,
+        backdrop: '#101010',
+        floor: '#202020',
+      },
+    };
+    const svg = parse(generateChoreographyHTML(styled)).querySelector('.choreo-thumb svg')!;
+    expect(svg.getAttribute('style')).toBe('background:#101010');
+    expect(svg.querySelector('rect')!.getAttribute('fill')).toBe('#202020');
+    expect(svg.querySelector('line')!.getAttribute('stroke')).toBe('#aa0000');
+    // Sans masque choisi, la tête prend la tenue
+    expect(svg.querySelector('circle')!.getAttribute('fill')).toBe('#123456');
+    const masked = {
+      ...styled,
+      fighters: styled.fighters.map(f => ({ ...f, look: { mask: '#654321' } })),
+    };
+    expect(generateChoreographyHTML(masked)).toContain('fill="#654321"');
+  });
+});

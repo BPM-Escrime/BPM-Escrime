@@ -93,7 +93,7 @@ export function sceneWarnings(doc: Choreography): SceneWarning[] {
       const poses = sceneAt(doc, step.startMs + Math.max(0, at));
       for (const [n, pose] of poses.entries()) {
         const blades = pose.blades.flatMap(b => {
-          const last = before?.[n].blades.find(x => x.hand === b.hand);
+          const last = before?.[n].blades.find(x => x.hand === b.hand && x.rear === b.rear);
           return last ? swept(last, b) : [b];
         });
         for (const other of poses) {

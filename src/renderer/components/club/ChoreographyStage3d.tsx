@@ -14,6 +14,7 @@ import {
   type StageSetting,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
+import { surfaceStyle } from './choreographySurface';
 import { ChoreographyBubble } from './ChoreographyBubble';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -158,12 +159,6 @@ const Defs: React.FC<{ ids: string }> = ({ ids }) => (
   </defs>
 );
 
-/** Traits du plateau lisibles sur une ambiance choisie, quel que soit le thème de l'interface */
-function ink(surface: string): string {
-  const [r, g, b] = [1, 3, 5].map(i => parseInt(surface.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b < 128 ? '#e2e8f0' : '#1f2937';
-}
-
 interface Props {
   poses: readonly FighterPose[];
   stage: ChoreographyStage;
@@ -212,10 +207,7 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
       <svg
         viewBox="-400 -250 800 500"
         className="choreo-stage choreo-stage-3d"
-        style={{
-          ...(stage.backdrop && { background: stage.backdrop }),
-          ...((stage.floor ?? stage.backdrop) && { color: ink(stage.floor ?? stage.backdrop!) }),
-        }}
+        style={surfaceStyle(stage)}
         role="img"
         aria-label={t('choreo.stage_view_3d')}
         onPointerDown={e => {

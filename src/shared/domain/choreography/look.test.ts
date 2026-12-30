@@ -33,6 +33,17 @@ describe('apparence', () => {
     expect(ChoreographySchema.parse(styled).stage).toEqual(styled.stage);
   });
 
+  it('écrit des balises « Bpm », que l’éditeur ASL-FFE ignore, à leur place', () => {
+    const xml = writeChoreFile(styled);
+    expect(xml).toMatch(/<Combattant>(?:(?!<\/Combattant>)[\s\S])*<BpmApparence>/);
+    expect(xml).toMatch(/<BpmScene>(?:(?!<\/BpmScene>)[\s\S])*<BpmAmbiance>/);
+    // Sans ces balises (aller-retour par un autre éditeur) : le rendu par défaut
+    const stripped = xml.replace(/<(BpmApparence|BpmAmbiance)>[\s\S]*?<\/\1>/g, '');
+    const read = readChoreography(stripped);
+    expect(read.fighters[0].look).toBeUndefined();
+    expect(read.stage?.floor).toBeUndefined();
+  });
+
   it('refuse une couleur qui n’est pas « #rrggbb »', () => {
     const bad = writeChoreFile(styled).replace('#112233', 'url(x)').replace('#c0ffee', 'red');
     const read = readChoreography(bad);

@@ -44,7 +44,7 @@ const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color })
       {line([s.rightShoulder, s.rightElbow, s.rightHand], 7)}
       {line([s.leftShoulder, s.leftElbow, s.leftHand], 7)}
       {pose.blades.map(b => (
-        <React.Fragment key={b.hand}>
+        <React.Fragment key={`${b.hand}${b.rear ? '-rear' : ''}`}>
           {line(
             [b.base, b.tip],
             4,
@@ -141,6 +141,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
         <svg
           viewBox={`${-w / 2 - margin} ${-d / 2 - margin} ${w + 2 * margin} ${d + 2 * margin}`}
           className="choreo-stage"
+          style={surfaceStyle(stage)}
           role="img"
           aria-label={t('choreo.stage_title')}
         >

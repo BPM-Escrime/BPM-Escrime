@@ -70,6 +70,8 @@ export interface Skeleton {
 export interface Blade {
   hand: 'right' | 'left';
   kind: WeaponKind;
+  /** Seconde lame d’une arme double */
+  rear?: boolean;
   base: Vec3;
   tip: Vec3;
 }
@@ -421,7 +423,11 @@ function blades(
     const { ahead, left, up } = GUARD_HAND.aim;
     const d = aims[hand] ?? fromBody(0, 0, facingDeg, ahead, left, up);
     const tip = toward(base, vec(base.x + d.x, base.y + d.y, base.z + d.z), BLADE_CM[kind]);
-    return [{ hand, kind, base, tip }];
+    const front: Blade = { hand, kind, base, tip };
+    if (kind !== 'staffSaber' && kind !== 'staff') return [front];
+    // Arme double : la seconde lame prolonge la première derrière la main
+    const back = vec(2 * base.x - tip.x, 2 * base.y - tip.y, 2 * base.z - tip.z);
+    return [front, { hand, kind, base, tip: back, rear: true }];
   });
 }
 
