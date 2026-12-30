@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 47 | 412 |
-| `src/main/` | 291 | 3018 |
+| `src/main/` | 291 | 3023 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 250 | 1702 |
+| `src/renderer/components/` | 250 | 1705 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 211 | 2578 |
+| `src/shared/domain/` | 211 | 2579 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1157** | **10216** |
+| **Total** | **1157** | **10225** |
 
-Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3918,7 +3918,7 @@ Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 44 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 49 tests</summary>
 
 - profils listés, N3 absent
 - refuse N3, profil inconnu et prestation sans profil
@@ -3955,6 +3955,11 @@ Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage st
   - relevés sur l’horloge du moteur : durée, opposition, chrono qui survit à un rafraîchissement
   - séquence refusée, sans catégorie ou profil sans chronométrage refusés
   - profil classique même avec catégorie : refusé ; un « at » envoyé par le client est ignoré
+  - annulation : « last » retire le dernier relevé, « all » remet à zéro, le journal garde tout
+  - saisie à la main : retenue telle quelle, mêmes contrôles, refusée avec relevés actifs
+  - corrections refusées sans chronométrage ou sur une prestation retirée
+  - corrections : dryRun sans écriture, journal conservé, rejeu sportif inchangé
+  - saisie à la main en bataille : sans contrôle des combattants, divergence calculée
   - relevés divergents conservés côte à côte, jamais écrasés
   - combattants engagés : bornes 1 et 20 acceptées, 0 et 21 refusées ; le rejeu sportif ignore les relevés
   - simulation (dryRun) et prestation sortie : rien n’est écrit
@@ -11068,7 +11073,7 @@ Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 6 tests</summary>
+<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 9 tests</summary>
 
 - **TimekeeperPanel : valeurs déclarées**
   - affiche la durée et l’opposition déclarées par la chorégraphie importée
@@ -11078,6 +11083,10 @@ Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage st
   - avant le début : seul « Début » est actif, le relevé ne porte aucun instant
   - en cours : opposition avec combattants, puis fin
   - proposition : décidée par decideArtisticPenalty avec son identifiant
+- **TimekeeperPanel : corrections**
+  - lit M:SS, centièmes et secondes ; refuse le reste
+  - annule le dernier relevé ; la remise à zéro demande deux clics
+  - saisit les temps à la main quand les deux champs sont lisibles
 
 </details>
 
@@ -15323,7 +15332,7 @@ Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 21 tests</summary>
+<summary><code>src/shared/domain/artistic/artistic.test.ts</code> — 22 tests</summary>
 
 - **profils**
   - N3 absent des deux profils officiels, config N3 refusée
@@ -15352,6 +15361,7 @@ Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage st
   - classique : départage par la meilleure note technique
   - phrase « manquante » : annotation ignorée du calcul, zéro compté au dénominateur
 - **pénalité issue du chronométrage (#2313)**
+  - note encore provisoire si la décision « time:… » est remise à 0 point (ADR-0088)
   - note provisoire si une décision « time:… » dépend d’un arrondi non confirmé
 
 </details>
