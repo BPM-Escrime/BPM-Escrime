@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 249 | 1691 |
+| `src/renderer/components/` | 249 | 1692 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 210 | 2563 |
+| `src/shared/domain/` | 210 | 2564 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1154** | **10175** |
+| **Total** | **1154** | **10177** |
 
-Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1123 fichiers, 10104 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11102,7 +11102,7 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 17 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11112,6 +11112,7 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
   - avertit « hors de mesure » et zone non confirmée, et marque le contact
   - vue 3D tournante, puis « ma partie » sans ma tête ni curseurs
   - en 3D, le terme sans geste est translucide, lames et contact dessinés
+  - en 3D, dessine le sol, puis les ombres en un seul groupe, puis les corps
   - liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité
   - rien sans combattant
 - **dialogues**
@@ -15634,13 +15635,14 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 6 tests</summary>
 
 - **projection**
   - vue de face : le combattant 1 à gauche, la tête au-dessus des pieds, triés par profondeur
   - tourner la caméra de 180° inverse la gauche et la droite ; loin = petit
   - terme sans geste : translucide, avec ou sans place écrite
   - lames, contact, plateau et bord du public : les points de la scène
+  - ombre portée : la silhouette couchée au sol, tirée du squelette
   - ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi
 
 </details>
