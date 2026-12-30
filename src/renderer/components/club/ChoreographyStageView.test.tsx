@@ -436,6 +436,11 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
     expect(
       [...named.container.querySelectorAll('.choreo-stage-label')].map(e => e.textContent)
     ).toEqual(['Trône', 'Ana']);
+    // Par-dessus la scène : après la dernière forme dessinée, sans tri par profondeur
+    const drawn = [
+      ...named.container.querySelectorAll('.choreo-stage-3d [data-part], .choreo-stage-label'),
+    ].map(e => e.classList.contains('choreo-stage-label'));
+    expect(drawn.slice(drawn.indexOf(true))).toEqual([true, true]);
     // À leur place (projection du domaine), et fixes au fil du temps
     const spots = () =>
       [...named.container.querySelectorAll('.choreo-stage-label')].map(e => [
