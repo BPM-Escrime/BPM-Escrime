@@ -40,6 +40,21 @@ export const WEAPON_KINDS = [
 ] as const;
 export type WeaponKind = (typeof WEAPON_KINDS)[number];
 
+/** Couleur choisie, seule forme admise (docs/adr/0123 § « Apparence ») */
+export const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+
+/** Apparence d'un combattant ; champ absent : rendu par défaut */
+export interface FighterLook {
+  suit?: string;
+  mask?: string;
+  bladeRight?: string;
+  bladeLeft?: string;
+  /** Lame lumineuse */
+  glow?: boolean;
+}
+
+export const LOOK_COLORS = ['suit', 'mask', 'bladeRight', 'bladeLeft'] as const;
+
 export const STAGE_LIMITS = {
   sizeCm: 10_000,
   coordinateCm: 10_000,
@@ -53,6 +68,9 @@ export interface ChoreographyStage {
   widthCm: number;
   depthCm: number;
   audience: AudienceSide;
+  /** Couleurs d'ambiance : fond et sol du plateau */
+  backdrop?: string;
+  floor?: string;
 }
 
 export interface ChoreographyPosition {
@@ -75,6 +93,7 @@ export interface ChoreographyFighter {
   captain: boolean;
   start?: ChoreographyPosition;
   weapons?: FighterWeapons;
+  look?: FighterLook;
 }
 
 export interface ChoreographyAssistant {

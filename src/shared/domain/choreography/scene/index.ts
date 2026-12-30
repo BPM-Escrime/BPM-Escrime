@@ -4,6 +4,7 @@ export * from './scene';
 export * from './setting';
 export * from './techniques';
 export * from './zones';
+export * from './weapons';
 export * from './camera';
 export * from './checks';
 export * from './custom';

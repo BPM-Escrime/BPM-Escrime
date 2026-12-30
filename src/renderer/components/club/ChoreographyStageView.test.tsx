@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** Vue de dessus (docs/adr/0123, lot 2) */
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addAction,
@@ -10,10 +10,12 @@ import {
   emptyChoreography,
   emptyMove,
   setMove,
+  WEAPON_KINDS,
 } from '../../../shared/domain/choreography';
 import {
   DEFAULT_STAGE,
   eyeCamera,
+  fitDistance,
   orbitCamera,
   projectPoint,
   sceneAt,
@@ -146,6 +148,152 @@ describe('ChoreographyStageView', () => {
     vi.mocked(sceneAt).mockReset();
   });
 
+  it('en 3D, dessine le sol, puis les ombres en un seul groupe, puis les corps', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const parts = [...container.querySelectorAll('.choreo-stage-3d [data-part]')].map(e =>
+      e.getAttribute('data-part')!
+    );
+    const first = parts.indexOf('shadow');
+    const last = parts.lastIndexOf('shadow');
+    expect(first).toBeGreaterThan(parts.lastIndexOf('grid'));
+    expect(parts.indexOf('body')).toBeGreaterThan(last);
+    expect(parts.slice(first, last + 1).every(p => p === 'shadow')).toBe(true);
+    const groups = new Set(
+      [...container.querySelectorAll('[data-part="shadow"]')].map(e => e.parentElement)
+    );
+    expect(groups.size).toBe(1);
+  });
+
+  it('couleurs choisies : tenue, masque, lames, fond et sol, en 3D et vue de dessus', () => {
+    const look = {
+      suit: '#123456',
+      mask: '#654321',
+      bladeRight: '#aa0000',
+      bladeLeft: '#00bb00',
+      glow: true,
+    };
+    const styled = {
+      ...doc,
+      fighters: doc.fighters.map(f => ({
+        ...f,
+        look,
+        weapons: { right: 'saber' as const, left: 'dagger' as const },
+      })),
+      stage: { ...DEFAULT_STAGE, backdrop: '#101010', floor: '#202020' },
+    };
+    const { container } = render(<ChoreographyStageView doc={styled} />);
+    const has = (selector: string) => expect(container.querySelector(selector)).not.toBeNull();
+    const top = container.querySelector<SVGSVGElement>('svg.choreo-stage')!;
+    expect(top.style.background).toBe('rgb(16, 16, 16)');
+    expect(top.querySelector('rect')!.getAttribute('fill')).toBe('#202020');
+    has('polyline[stroke="#123456"]');
+    has('circle[fill="#654321"]');
+    has('polyline[stroke="#aa0000"]');
+    has('polyline[stroke="#00bb00"]');
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const svg = container.querySelector<SVGSVGElement>('.choreo-stage-3d')!;
+    expect(svg.style.background).toBe('rgb(16, 16, 16)');
+    // Sol sombre : traits clairs, même sur un thème clair
+    expect(svg.style.color).toBe('rgb(226, 232, 240)');
+    has('polygon[data-part="floor"][fill="#202020"]');
+    has('[data-part="head"][fill="#654321"]');
+    has('stop[stop-color="#123456"]');
+    has('stop[stop-color="#aa0000"]');
+    has('stop[stop-color="#00bb00"]');
+    // Halo de la lame lumineuse
+    has('line[stroke="#aa0000"][opacity="0.25"]');
+  });
+
+  it('vue de dessus : un dessin propre à chaque arme', () => {
+    const drawings = WEAPON_KINDS.map(kind => {
+      const armed = {
+        ...doc,
+        fighters: doc.fighters.map(f => ({
+          ...f,
+          weapons: { right: kind, left: 'none' as const },
+        })),
+      };
+      const { container } = render(<ChoreographyStageView doc={armed} />);
+      const html = [...container.querySelectorAll('[data-weapon]')].map(e => e.innerHTML).join('');
+      cleanup();
+      return html;
+    });
+    expect(new Set(drawings).size).toBe(WEAPON_KINDS.length);
+  });
+
+  it('vues prêtes, molette et suivi déplacent la caméra libre', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const slider = (name: string) => (screen.getByLabelText(name) as HTMLInputElement).value;
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.camera_side' }));
+    expect(slider('choreo.stage_rotate')).toBe('90');
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.camera_above' }));
+    expect(slider('choreo.stage_tilt')).toBe('80');
+    const svg = container.querySelector('.choreo-stage-3d')!;
+    const before = Number(slider('choreo.stage_zoom'));
+    // Retenu : la page ne défile pas pendant le zoom
+    expect(fireEvent.wheel(svg, { deltaY: 200 })).toBe(false);
+    expect(Number(slider('choreo.stage_zoom'))).toBeGreaterThan(before);
+    fireEvent.click(screen.getByLabelText('choreo.camera_follow'));
+    expect((screen.getByLabelText('choreo.camera_follow') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('lecture : l’instant avance à chaque image', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    render(<ChoreographyStageView doc={doc} />);
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_play' }));
+    now.mockReturnValue(1100);
+    act(() => frames[0](0));
+    expect((screen.getByLabelText('choreo.stage_time') as HTMLInputElement).value).toBe('100');
+    now.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('ralenti, boucle et plein écran', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    const time = () => (screen.getByLabelText('choreo.stage_time') as HTMLInputElement).value;
+    fireEvent.change(screen.getByLabelText('choreo.stage_speed'), { target: { value: '0.5' } });
+    fireEvent.click(screen.getByLabelText('choreo.stage_loop'));
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_play' }));
+    now.mockReturnValue(1200);
+    act(() => frames[frames.length - 1](0));
+    expect(time()).toBe('100');
+    // Arrivée au bout : elle repart du début sans s'arrêter
+    now.mockReturnValue(1_000_000);
+    act(() => frames[frames.length - 1](0));
+    expect(time()).toBe('0');
+    expect(screen.getByRole('button', { name: 'choreo.stage_pause' })).toBeTruthy();
+    // Agrandi dans la fenêtre, refermé par Échap
+    const card = () => container.querySelector('.choreo-stage-card--expanded');
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_fullscreen' }));
+    expect(card()).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(card()).toBeNull();
+    now.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('en 3D, les segments d’un membre partagent leur dégradé', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const svg = container.querySelector('.choreo-stage-3d')!;
+    const used = [...svg.querySelectorAll('line[stroke^="url("]')];
+    const declared = svg.querySelectorAll('linearGradient');
+    expect(declared.length).toBeLessThan(used.length / 3);
+    for (const line of used) {
+      const id = line.getAttribute('stroke')!.slice(5, -1);
+      expect([...declared].some(g => g.id === id)).toBe(true);
+    }
+  });
+
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {
     vi.mocked(sceneWarnings).mockReturnValue([
       { kind: 'crossing', fighter: 1, other: 2, sequence: 0, action: 0 },
@@ -215,7 +363,7 @@ describe('dialogues', () => {
     const view = screen.getByLabelText('choreo.stage_view');
     const { x, y, z } = speaker.skeleton.head;
     for (const [value, camera] of [
-      ['3d', orbitCamera(0, 12, 750)],
+      ['3d', orbitCamera(0, 12, fitDistance(sceneAt(talking, 0)))],
       ['2', eyeCamera(other)],
     ] as const) {
       fireEvent.change(view, { target: { value } });
@@ -225,6 +373,12 @@ describe('dialogues', () => {
       // Perspective : le point est pris un peu plus haut, x s’écarte à peine
       expect(Math.abs(Number(tipX) - head.x)).toBeLessThan(5);
       expect(Number(tipY)).toBeLessThan(head.y);
+      // Posée par-dessus la scène : aucune forme dessinée après la bulle
+      const drawn = [
+        ...container.querySelectorAll('.choreo-stage-3d [data-part], .choreo-bubble'),
+      ].map(e => e.classList.contains('choreo-bubble'));
+      expect(drawn.indexOf(true)).toBeGreaterThan(0);
+      expect(drawn.slice(drawn.indexOf(true))).not.toContain(false);
     }
   });
 
@@ -277,6 +431,37 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
       return shapes;
     };
     expect(count([extra], decor)).toBe(count([], []) + 6);
+
+    // Noms affichés en 3D aussi ; un décor sans nom n'en a pas
+    const named = render(
+      <ChoreographyStageView
+        doc={{ ...doc, assistants: [extra], decor: [{ ...decor[0], label: 'Trône' }, decor[0]] }}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    expect(
+      [...named.container.querySelectorAll('.choreo-stage-label')].map(e => e.textContent)
+    ).toEqual(['Trône', 'Ana']);
+    // Par-dessus la scène : après la dernière forme dessinée, sans tri par profondeur
+    const drawn = [
+      ...named.container.querySelectorAll('.choreo-stage-3d [data-part], .choreo-stage-label'),
+    ].map(e => e.classList.contains('choreo-stage-label'));
+    expect(drawn.slice(drawn.indexOf(true))).toEqual([true, true]);
+    // À leur place (projection du domaine), et fixes au fil du temps
+    const spots = () =>
+      [...named.container.querySelectorAll('.choreo-stage-label')].map(e => [
+        Number(e.getAttribute('x')),
+        Number(e.getAttribute('y')),
+      ]);
+    const camera = orbitCamera(0, 12, fitDistance(sceneAt(doc, 0)));
+    const expected = [
+      projectPoint(camera, { x: 0, y: 200, z: 0 })!,
+      projectPoint(camera, { x: 100, y: 50, z: 190 })!,
+    ].map(p => [p.x, p.y]);
+    expect(spots()).toEqual(expected);
+    fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '1000' } });
+    expect(spots()).toEqual(expected);
+    named.unmount();
 
     const { container } = render(
       <ChoreographyStageView doc={{ ...doc, assistants: [extra], decor }} />

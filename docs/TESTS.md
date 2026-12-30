@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 970 |
+| `src/shared/utils/` | 95 | 972 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 249 | 1691 |
+| `src/renderer/components/` | 250 | 1699 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 210 | 2563 |
+| `src/shared/domain/` | 211 | 2577 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1154** | **10175** |
+| **Total** | **1156** | **10199** |
 
-Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,7 +1197,7 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 14 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
@@ -1216,6 +1216,9 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
   - 8 actions par tableau, réplique dans le bloc de son combattant
 - **figurants et décor sur les vignettes (docs/adr/0123)**
   - %s _(each)_
+- **apparence sur les vignettes (docs/adr/0123)**
+  - tenue, masque, lames, fond et sol choisis
+  - lame gauche, et un dessin propre à chaque arme
 
 </details>
 
@@ -11090,6 +11093,14 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/club/ChoreographyLookFields.test.tsx</code> — 1 test</summary>
+
+- **apparence d’un combattant**
+  - choisit l’arme et les couleurs ; le retour au défaut efface le champ
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/club/ChoreographyPlacement.test.tsx</code> — 4 tests</summary>
 
 - **figurant**
@@ -11102,7 +11113,7 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 23 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11112,6 +11123,13 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
   - avertit « hors de mesure » et zone non confirmée, et marque le contact
   - vue 3D tournante, puis « ma partie » sans ma tête ni curseurs
   - en 3D, le terme sans geste est translucide, lames et contact dessinés
+  - en 3D, dessine le sol, puis les ombres en un seul groupe, puis les corps
+  - couleurs choisies : tenue, masque, lames, fond et sol, en 3D et vue de dessus
+  - vue de dessus : un dessin propre à chaque arme
+  - vues prêtes, molette et suivi déplacent la caméra libre
+  - lecture : l’instant avance à chaque image
+  - ralenti, boucle et plein écran
+  - en 3D, les segments d’un membre partagent leur dégradé
   - liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité
   - rien sans combattant
 - **dialogues**
@@ -15624,6 +15642,18 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/look.test.ts</code> — 5 tests</summary>
+
+- **apparence**
+  - fait l’aller-retour par le .chore et passe le schéma
+  - le schéma du contrat garde \`look\` à l’enregistrement et refuse une couleur invalide
+  - écrit des balises « Bpm », que l’éditeur ASL-FFE ignore, à leur place
+  - refuse une couleur qui n’est pas « #rrggbb »
+  - la tenue choisie remplace la palette
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/choreography/rules/rules.test.ts</code> — 3 tests</summary>
 
 - **contrôles**
@@ -15634,23 +15664,32 @@ Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 5 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 13 tests</summary>
 
 - **projection**
   - vue de face : le combattant 1 à gauche, la tête au-dessus des pieds, triés par profondeur
   - tourner la caméra de 180° inverse la gauche et la droite ; loin = petit
   - terme sans geste : translucide, avec ou sans place écrite
   - lames, contact, plateau et bord du public : les points de la scène
+  - ombre portée : la silhouette couchée au sol, tirée du squelette
+  - apparence choisie : lame, masque, halo et aplat du sol
+  - chaque arme a son dessin : lame, garde, quillons, seconde lame
+  - membres lisses, pouce, ceinture et bavette
+  - traînée : le chemin des pointes, de plus en plus net ; rien sans mouvement
+  - vues prêtes selon le côté du public ; la caméra suit les combattants
+  - la bavette prend la couleur du masque, la traînée celle de la lame
+  - recul de départ : serré sur un duel, élargi si les combattants sont étalés
   - ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi
 
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/checks.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/checks.test.ts</code> — 9 tests</summary>
 
 - **aides à la relecture**
   - duel de profil pour le public : rien
   - une lame à travers un combattant non visé est signalée avec la phrase et l’action
+  - sillage : la seconde lame d’une arme double compte aussi
   - surface balayée : une taille rapide ne saute pas par-dessus un corps
   - une action n’est relevée que sur ses propres instants
   - action sans durée : ignorée si une autre suit, relevée si elle est la dernière

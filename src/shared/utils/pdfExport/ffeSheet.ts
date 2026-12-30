@@ -8,6 +8,7 @@
 import {
   choreCategoryOf,
   fighterColor,
+  suitColor,
   isDefensive,
   moveOf,
   type Choreography,
@@ -23,6 +24,9 @@ import {
   sceneAt,
   stageSetting,
   timeline,
+  quillons,
+  WEAPON_STYLES,
+  type Vec3,
 } from '../../domain/choreography/scene';
 import { escHtml as esc } from './bookToc';
 import { pdfT, uiT } from './core';
@@ -117,18 +121,27 @@ export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => st
 
 /** Vue de dessus au milieu d'une action */
 export function thumb(doc: Choreography, ms: number): string {
-  const { widthCm: w, depthCm: d } = doc.stage ?? DEFAULT_STAGE;
+  const { widthCm: w, depthCm: d, floor = 'none', backdrop } = doc.stage ?? DEFAULT_STAGE;
   const figures = sceneAt(doc, ms)
     .map(p => {
-      const color = fighterColor(doc.fighters, p.fighterId)!.main;
+      const color = suitColor(doc.fighters, p.fighterId)!;
       const head = p.skeleton.head;
+      const stroke = (x1: Vec3, x2: Vec3, width: number, color: string) =>
+        `<line x1="${x1.x}" y1="${-x1.y}" x2="${x2.x}" y2="${-x2.y}" stroke="${color}" stroke-width="${width}"/>`;
       const blades = p.blades
-        .map(
-          b =>
-            `<line x1="${b.base.x}" y1="${-b.base.y}" x2="${b.tip.x}" y2="${-b.tip.y}" stroke="#000" stroke-width="10"/>`
-        )
+        .map(b => {
+          const { width, guard, quillon } = WEAPON_STYLES[b.kind];
+          const ink = (b.hand === 'right' ? p.look?.bladeRight : p.look?.bladeLeft) ?? '#000';
+          const blade = stroke(b.base, b.tip, width * 4.5, ink);
+          if (b.rear) return blade;
+          const bar = quillon ? stroke(...quillons(b.base, b.tip, quillon * 2), 8, ink) : '';
+          const cup = guard
+            ? `<rect class="guard" x="${b.base.x - guard * 2}" y="${-b.base.y - guard * 2}" width="${guard * 4}" height="${guard * 4}" rx="${guard * 2}" fill="${ink}"/>`
+            : '';
+          return blade + bar + cup;
+        })
         .join('');
-      return `${blades}<circle cx="${head.x}" cy="${-head.y}" r="28" fill="${color}"/>
+      return `${blades}<circle cx="${head.x}" cy="${-head.y}" r="28" fill="${p.look?.mask ?? color}"/>
         <text x="${head.x}" y="${-head.y + 13}" text-anchor="middle" font-size="38" fill="#fff">${p.fighterId}</text>`;
     })
     .join('');
@@ -143,7 +156,8 @@ export function thumb(doc: Choreography, ms: number): string {
     extras
       .map(e => `<circle class="extra" cx="${e.at.xCm}" cy="${-e.at.yCm}" r="22" fill="#888"/>`)
       .join('');
-  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="none" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
+  const mood = backdrop ? ` style="background:${backdrop}"` : '';
+  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"${mood}><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="${floor}" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
 }
 
 /** Réplique en bulle sous les gestes du combattant */

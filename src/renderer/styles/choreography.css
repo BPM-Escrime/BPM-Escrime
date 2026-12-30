@@ -215,3 +215,59 @@
   background-color: var(--fighter-soft);
   color: var(--fighter-text);
 }
+
+/* Scène en perspective : lumière venant des cintres */
+.choreo-stage-3d {
+  background: radial-gradient(
+    ellipse at 50% 15%,
+    color-mix(in srgb, currentColor 3%, transparent),
+    color-mix(in srgb, currentColor 14%, transparent)
+  );
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.choreo-stage-3d:active {
+  cursor: grabbing;
+}
+
+.choreo-stage-card--expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: auto;
+  margin: 0;
+  background: var(--color-surface, #fff);
+}
+
+/* Commandes de la scène : libellé détaché de son curseur ou de sa case, listes dans la carte */
+.choreo-stage-card label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+:where(.choreo-stage-card) ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* Agrandie : la scène garde sa hauteur au lieu de se tasser dans la colonne */
+.choreo-stage-card--expanded .choreo-stage {
+  flex-shrink: 0;
+  height: 62vh;
+  max-height: 62vh;
+}
+
+/* Noms en 3D : cernés de blanc, lisibles sur tout fond choisi */
+.choreo-stage-label {
+  dominant-baseline: central;
+  font-size: 15px;
+  text-anchor: middle;
+  fill: #1f2937;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
