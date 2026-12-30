@@ -6062,6 +6062,13 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "attack": "Ofensiva",
+    "attack_attack": "Atac",
+    "attack_feint": "Finta",
+    "line": "Posició",
+    "line_height": "Alçada de la parada",
+    "line_height_high": "Alta",
+    "line_height_low": "Baixa",
     "gesture": "Gest",
     "gesture_none": "Sense gest",
     "gesture_height": "Alçada (cm)",
@@ -6113,7 +6120,7 @@
     "kind_zone": "Zona",
     "tab": "Coreografies",
     "title": "Coreografies ({{count}})",
-    "help": "Frases d’armes, accions i combatents. Fitxers .chore compatibles amb l’editor de coreografies ASL-FFE.",
+    "help": "Frases d’armes, accions i combatents. Fitxers .chore compatibles amb l’editor de coreografies ASL-FFE. Esgrima artística: importació i exportació Excel (.xlsx) amb el model FFE.",
     "empty": "Cap coreografia",
     "add": "Coreografia nova",
     "untitled": "Sense títol",

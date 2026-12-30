@@ -7,6 +7,8 @@
  */
 import {
   choreCategoryOf,
+  FFE_ATTACK_LABELS,
+  FFE_HEIGHT_LABELS,
   fighterColor,
   suitColor,
   isDefensive,
@@ -201,13 +203,21 @@ export function ffeSequenceTable(
       return {
         offensive: offence.length > 0,
         html: [
-          text(offence, h => h.technique),
+          [m.attack && esc(FFE_ATTACK_LABELS[m.attack]), text(offence, h => h.technique)]
+            .filter(Boolean)
+            .join(' · '),
           // À plus de deux, qui est visé n'est pas évident
           text(hands, h => {
             const target = duel ? undefined : doc.fighters.find(f => f.id === h.target);
             return [h.zone, target && `→ ${name(target)}`].filter(Boolean).join(' ');
           }),
-          text(defence, h => h.technique),
+          [
+            text(defence, h => h.technique),
+            m.line,
+            m.lineHeight && esc(FFE_HEIGHT_LABELS[m.lineHeight]),
+          ]
+            .filter(Boolean)
+            .join(' · '),
           esc(m.footwork),
         ]
           .map((v, i) => {

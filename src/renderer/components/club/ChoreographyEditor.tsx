@@ -16,6 +16,9 @@ import {
   fighterColor,
   phraseDifficulty,
   CHOREOGRAPHY_DISCIPLINES,
+  ATTACK_KINDS,
+  LINE_HEIGHTS,
+  MAX_LINE,
   MOVE_ROLES,
   moveOf,
   removeFighter,
@@ -503,6 +506,61 @@ export const ChoreographyEditor: React.FC<{
                                 </option>
                               ))}
                             </select>
+                            {record.document.discipline === 'artistic' && (
+                              <>
+                                <select
+                                  className="form-input"
+                                  aria-label={`${context} · ${t('choreo.attack')}`}
+                                  value={move.attack ?? ''}
+                                  onChange={e => {
+                                    const { attack: _, ...rest } = move;
+                                    const attack = ATTACK_KINDS.find(k => k === e.target.value);
+                                    update(attack ? { ...rest, attack } : rest);
+                                  }}
+                                >
+                                  <option value="">{t('choreo.attack')}</option>
+                                  {ATTACK_KINDS.map(k => (
+                                    <option key={k} value={k}>
+                                      {t(`choreo.attack_${k}`)}
+                                    </option>
+                                  ))}
+                                </select>
+                                <select
+                                  className="form-input"
+                                  aria-label={`${context} · ${t('choreo.line')}`}
+                                  value={move.line ?? ''}
+                                  onChange={e => {
+                                    const { line: _, ...rest } = move;
+                                    const line = Number(e.target.value);
+                                    update(line ? { ...rest, line } : rest);
+                                  }}
+                                >
+                                  <option value="">{t('choreo.line')}</option>
+                                  {Array.from({ length: MAX_LINE }, (_, i) => (
+                                    <option key={i} value={i + 1}>
+                                      {i + 1}
+                                    </option>
+                                  ))}
+                                </select>
+                                <select
+                                  className="form-input"
+                                  aria-label={`${context} · ${t('choreo.line_height')}`}
+                                  value={move.lineHeight ?? ''}
+                                  onChange={e => {
+                                    const { lineHeight: _, ...rest } = move;
+                                    const lineHeight = LINE_HEIGHTS.find(h => h === e.target.value);
+                                    update(lineHeight ? { ...rest, lineHeight } : rest);
+                                  }}
+                                >
+                                  <option value="">{t('choreo.line_height')}</option>
+                                  {LINE_HEIGHTS.map(h => (
+                                    <option key={h} value={h}>
+                                      {t(`choreo.line_height_${h}`)}
+                                    </option>
+                                  ))}
+                                </select>
+                              </>
+                            )}
                             <select
                               className="form-input"
                               aria-label={`${context} · ${t('choreo.level')}`}

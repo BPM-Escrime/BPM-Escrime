@@ -6062,6 +6062,13 @@
     "failed": "Anulação recusada: {{message}}"
   },
   "choreo": {
+    "attack": "Ofensiva",
+    "attack_attack": "Ataque",
+    "attack_feint": "Finta",
+    "line": "Posição",
+    "line_height": "Altura da parada",
+    "line_height_high": "Alta",
+    "line_height_low": "Baixa",
     "gesture": "Gesto",
     "gesture_none": "Sem gesto",
     "gesture_height": "Altura (cm)",
@@ -6113,7 +6120,7 @@
     "kind_zone": "Zona",
     "tab": "Coreografias",
     "title": "Coreografias ({{count}})",
-    "help": "Frases de armas, ações e combatentes. Ficheiros .chore compatíveis com o editor coreográfico ASL-FFE.",
+    "help": "Frases de armas, ações e combatentes. Ficheiros .chore compatíveis com o editor coreográfico ASL-FFE. Esgrima artística: importação e exportação Excel (.xlsx) no modelo FFE.",
     "empty": "Nenhuma coreografia",
     "add": "Nova coreografia",
     "untitled": "Sem título",

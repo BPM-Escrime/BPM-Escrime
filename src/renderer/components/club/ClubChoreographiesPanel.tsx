@@ -26,7 +26,7 @@ import { ChoreographyEditor } from './ChoreographyEditor';
 import { ChoreographyVocabularyCard } from './ChoreographyVocabularyCard';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo'];
+const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo', 'xlsx'];
 
 export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ clubId }) => {
   const { t } = useTranslation();
@@ -77,14 +77,15 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
 
   const importFile = () =>
     run(async () => {
-      const file = await defaultPlatform.openFile({
+      const file = await defaultPlatform.openBinaryFile({
         title: t('choreo.import'),
         filters: [{ name: t('choreo.files'), extensions: [...FORMATS] }],
       });
       if (!file) return;
-      const format = file.name.toLowerCase().endsWith('.bpchoreo') ? 'bpchoreo' : 'chore';
-      const content = bytesToBase64(new TextEncoder().encode(file.content));
-      await api.importChoreography(clubId, format, content);
+      const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase();
+      const format = FORMATS.find(f => f === extension) ?? 'chore';
+      const title = file.name.replace(/\.[^.]*$/, '').slice(0, 200);
+      await api.importChoreography(clubId, format, bytesToBase64(file.bytes), title);
       showToast(t('choreo.imported'), 'success');
     });
 
@@ -95,7 +96,7 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
         title: t('choreo.export'),
         suggestedName: file.fileName,
         filters: [{ name: t('choreo.files'), extensions: [format] }],
-        content: new TextDecoder().decode(base64ToBytes(file.content)),
+        content: base64ToBytes(file.content),
       });
     });
 
@@ -180,7 +181,7 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
                       PDF
                     </Button>
                   )}
-                  {FORMATS.map(format => (
+                  {FORMATS.filter(f => f !== 'xlsx' || c.discipline === 'artistic').map(format => (
                     <Button
                       key={format}
                       icon={<Upload size={15} aria-hidden="true" />}

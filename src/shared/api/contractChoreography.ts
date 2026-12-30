@@ -16,8 +16,8 @@ import type {
 
 const ChoreographyId = Id.describe('Identifiant de la chorégraphie (listChoreographies)');
 const ClubId = Id.describe('Identifiant du club (listClubs)');
-const Format = z.enum(['chore', 'bpchoreo']);
-/** 4 Mo de texte en base64 (limite du lecteur .chore) */
+const Format = z.enum(['chore', 'bpchoreo', 'xlsx']);
+/** 4 Mo de fichier en base64 (limite du lecteur .chore) */
 const Content = z.string().max(6_000_000);
 
 export const choreographyOperations = {
@@ -86,14 +86,20 @@ export const choreographyOperations = {
   }),
   importChoreography: command({
     description:
-      'Importe un fichier .chore (Éditeur Chorégraphique ASL-FFE) ou .bpchoreo, donné en contenu.',
-    input: z.object({ clubId: ClubId.nullable(), format: Format, content: Content }),
+      'Importe un fichier .chore (Éditeur Chorégraphique ASL-FFE), .bpchoreo ou .xlsx (modèle FFE d’escrime artistique), donné en contenu.',
+    input: z.object({
+      clubId: ClubId.nullable(),
+      format: Format,
+      content: Content,
+      title: z.string().max(200).optional().describe('Titre d’un import .xlsx, qui n’en porte pas'),
+    }),
     output: z.custom<ChoreographyRecord>(),
     permissions: ['club:write'],
   }),
   // Commande de lecture : ADR-0027 la nomme « export… », une requête commence par get ou list
   exportChoreography: command({
-    description: 'Contenu du fichier .chore ou .bpchoreo d’une chorégraphie.',
+    description:
+      'Contenu du fichier .chore, .bpchoreo ou .xlsx (escrime artistique seulement) d’une chorégraphie.',
     input: z.object({ choreographyId: ChoreographyId, format: Format }),
     output: z.custom<ChoreographyFile>(),
     permissions: ['club:read'],

@@ -6062,6 +6062,13 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "attack": "Tagadenn",
+    "attack_attack": "Tagadenn",
+    "attack_feint": "Troidell",
+    "line": "Lec’hiadur",
+    "line_height": "Uhelder ar parañ",
+    "line_height_high": "Uhel",
+    "line_height_low": "Izel",
     "gesture": "Jestr",
     "gesture_none": "Jestr ebet",
     "gesture_height": "Uhelder (cm)",
@@ -6113,7 +6120,7 @@
     "kind_zone": "Takad",
     "tab": "Koregrafiezhoù",
     "title": "Koregrafiezhoù ({{count}})",
-    "help": "Frazennoù, oberoù ha stourmerien. Restroù .chore kenglotus gant embanner koregrafiezh ASL-FFE.",
+    "help": "Frazennoù, oberoù ha stourmerien. Restroù .chore kenglotus gant embanner koregrafiezh ASL-FFE. Kleze arzel: enporzhiañ hag ezporzhiañ Excel (.xlsx) diouzh patrom FFE.",
     "empty": "Koregrafiezh ebet",
     "add": "Koregrafiezh nevez",
     "untitled": "Hep titl",

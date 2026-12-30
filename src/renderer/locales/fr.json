@@ -6062,6 +6062,13 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "attack": "Offensive",
+    "attack_attack": "Attaque",
+    "attack_feint": "Feinte",
+    "line": "Position",
+    "line_height": "Hauteur de parade",
+    "line_height_high": "Haute",
+    "line_height_low": "Basse",
     "gesture": "Geste",
     "gesture_none": "Sans geste",
     "gesture_height": "Hauteur (cm)",
@@ -6113,7 +6120,7 @@
     "kind_zone": "Zone",
     "tab": "Chorégraphies",
     "title": "Chorégraphies ({{count}})",
-    "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE.",
+    "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE. Escrime artistique : import et export Excel (.xlsx) au modèle FFE.",
     "empty": "Aucune chorégraphie",
     "add": "Nouvelle chorégraphie",
     "untitled": "Sans titre",

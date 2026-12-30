@@ -33,7 +33,10 @@ const api = {
   exportChoreography: vi.fn(async () => ({ fileName: 'Duel.chore', content: 'w6l0w6k=' })),
 };
 const platform = vi.hoisted(() => ({
-  openFile: vi.fn(async () => ({ name: 'Été.BPCHOREO', content: 'été' })),
+  openBinaryFile: vi.fn(async () => ({
+    name: 'Été.BPCHOREO',
+    bytes: new TextEncoder().encode('été'),
+  })),
   saveFile: vi.fn(async () => true),
   capabilities: { printToPdf: true },
 }));
@@ -81,7 +84,7 @@ describe('chorégraphies', () => {
     render(<ClubChoreographiesPanel clubId="c1" />);
     fireEvent.click(screen.getByText('choreo.import'));
     await waitFor(() =>
-      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'bpchoreo', 'w6l0w6k=')
+      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'bpchoreo', 'w6l0w6k=', 'Été')
     );
   });
 
@@ -90,7 +93,10 @@ describe('chorégraphies', () => {
     fireEvent.click(await screen.findByText('.chore'));
     await waitFor(() =>
       expect(platform.saveFile).toHaveBeenCalledWith(
-        expect.objectContaining({ suggestedName: 'Duel.chore', content: 'été' })
+        expect.objectContaining({
+          suggestedName: 'Duel.chore',
+          content: Uint8Array.from([0xc3, 0xa9, 0x74, 0xc3, 0xa9]),
+        })
       )
     );
     expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');

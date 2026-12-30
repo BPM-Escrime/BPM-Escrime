@@ -6062,6 +6062,13 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
+    "attack": "Offensive",
+    "attack_attack": "Angriff",
+    "attack_feint": "Finte",
+    "line": "Position",
+    "line_height": "Paradenhöhe",
+    "line_height_high": "Hoch",
+    "line_height_low": "Tief",
     "gesture": "Geste",
     "gesture_none": "Keine Geste",
     "gesture_height": "Höhe (cm)",
@@ -6113,7 +6120,7 @@
     "kind_zone": "Zone",
     "tab": "Choreografien",
     "title": "Choreografien ({{count}})",
-    "help": "Fechtphrasen, Aktionen und Kämpfer. .chore-Dateien kompatibel mit dem ASL-FFE-Choreografie-Editor.",
+    "help": "Fechtphrasen, Aktionen und Kämpfer. .chore-Dateien kompatibel mit dem ASL-FFE-Choreografie-Editor. Artistisches Fechten: Excel-Import und -Export (.xlsx) nach der FFE-Vorlage.",
     "empty": "Noch keine Choreografie",
     "add": "Neue Choreografie",
     "untitled": "Ohne Titel",

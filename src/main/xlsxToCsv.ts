@@ -10,6 +10,11 @@ import JSZip from 'jszip';
 import { decodeTextFile } from '../shared/utils/fileParser/detect';
 import { checkZipEntries, readBoundedFile } from './pathAuthorization';
 
+/** Bornes de lecture d'un classeur */
+const MAX_COLUMNS = 1000;
+const MAX_ROWS = 10_000;
+const MAX_SHEETS = 200;
+
 const decodeXml = (s: string): string =>
   s
     .replace(/&lt;/g, '<')
@@ -38,33 +43,28 @@ const columnIndex = (ref: string): number => {
   return n - 1;
 };
 
-/** Lignes de la première feuille d'un classeur .xlsx */
-export async function xlsxToRows(buffer: Buffer): Promise<string[][]> {
-  const zip = await JSZip.loadAsync(buffer);
-  const names = checkZipEntries(zip);
-  const sheets = names.filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort();
-  const sheetName = sheets.includes('xl/worksheets/sheet1.xml')
-    ? 'xl/worksheets/sheet1.xml'
-    : sheets[0];
-  if (!sheetName) throw new Error('Classeur XLSX invalide : aucune feuille');
-
-  const sstXml = (await zip.file('xl/sharedStrings.xml')?.async('string')) ?? '';
-  const shared = [...sstXml.matchAll(/<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g)].map(m =>
+/** Chaînes partagées du classeur */
+async function sharedStrings(zip: JSZip): Promise<string[]> {
+  const xml = (await zip.file('xl/sharedStrings.xml')?.async('string')) ?? '';
+  return [...xml.matchAll(/<(?:\w+:)?si\b[^>]*>([\s\S]*?)<\/(?:\w+:)?si>/g)].map(m =>
     richText(m[1])
   );
+}
 
-  const sheetXml = await zip.file(sheetName)!.async('string');
+/** Lignes d'une feuille ; `positioned` : chaque ligne à son numéro, les lignes absentes restent vides */
+function sheetRows(sheetXml: string, shared: string[], positioned = false): string[][] {
   const rows: string[][] = [];
-  for (const rowMatch of sheetXml.matchAll(/<(?:\w+:)?row\b[^>]*>([\s\S]*?)<\/(?:\w+:)?row>/g)) {
+  for (const rowMatch of sheetXml.matchAll(/<(?:\w+:)?row\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?row>/g)) {
     const row: string[] = [];
     let next = 0;
-    for (const c of rowMatch[1].matchAll(
+    for (const c of rowMatch[2].matchAll(
       /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g
     )) {
       const attrs = c[1];
       const body = c[2] ?? '';
       const ref = /\br="([A-Z]+\d+)"/i.exec(attrs)?.[1];
       const col = ref ? columnIndex(ref) : next;
+      if (col >= MAX_COLUMNS) continue;
       const type = /\bt="(\w+)"/.exec(attrs)?.[1];
       const raw = /<(?:\w+:)?v\b[^>]*>([\s\S]*?)<\/(?:\w+:)?v>/.exec(body)?.[1] ?? '';
       let value: string;
@@ -75,9 +75,49 @@ export async function xlsxToRows(buffer: Buffer): Promise<string[][]> {
       row[col] = value;
       next = col + 1;
     }
-    rows.push(row);
+    const number = positioned ? Number(/\br="(\d+)"/.exec(rowMatch[1])?.[1]) : 0;
+    if (number > 0 && number <= MAX_ROWS) rows[number - 1] = row;
+    else rows.push(row);
   }
   return rows;
+}
+
+/** Lignes de la première feuille d'un classeur .xlsx */
+export async function xlsxToRows(buffer: Buffer): Promise<string[][]> {
+  const zip = await JSZip.loadAsync(buffer);
+  const names = checkZipEntries(zip);
+  const sheets = names.filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort();
+  const sheetName = sheets.includes('xl/worksheets/sheet1.xml')
+    ? 'xl/worksheets/sheet1.xml'
+    : sheets[0];
+  if (!sheetName) throw new Error('Classeur XLSX invalide : aucune feuille');
+  return sheetRows(await zip.file(sheetName)!.async('string'), await sharedStrings(zip));
+}
+
+/** Feuilles visibles d'un classeur, dans l'ordre des onglets, lignes à leur numéro */
+export async function xlsxToSheets(buffer: Buffer): Promise<{ name: string; rows: string[][] }[]> {
+  const zip = await JSZip.loadAsync(buffer);
+  const names = new Set(checkZipEntries(zip));
+  const read = async (path: string): Promise<string> =>
+    names.has(path) ? zip.file(path)!.async('string') : '';
+  const attribute = (tag: string, name: string): string =>
+    decodeXml(new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1] ?? '');
+  const targets = new Map(
+    [...(await read('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\b[^>]*>/g)].map(
+      m => [attribute(m[0], 'Id'), attribute(m[0], 'Target')] as const
+    )
+  );
+  const shared = await sharedStrings(zip);
+  const out: { name: string; rows: string[][] }[] = [];
+  for (const [tag] of (await read('xl/workbook.xml')).matchAll(/<(?:\w+:)?sheet\b[^>]*>/g)) {
+    if (attribute(tag, 'state')) continue;
+    const target = targets.get(attribute(tag, 'r:id'));
+    if (!target) continue;
+    const path = target.startsWith('/') ? target.slice(1) : `xl/${target}`;
+    out.push({ name: attribute(tag, 'name'), rows: sheetRows(await read(path), shared, true) });
+    if (out.length >= MAX_SHEETS) break;
+  }
+  return out;
 }
 
 /** CSV séparé par « ; » (format des exports français, lu par les parseurs d'import) */
@@ -98,7 +138,7 @@ export async function readImportText(filePath: string): Promise<string> {
 }
 
 /** « 1 » → A, « 27 » → AB (index de colonne base 0) */
-const columnLetters = (index: number): string => {
+export const columnLetters = (index: number): string => {
   let s = '';
   for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
     s = String.fromCharCode(65 + ((n - 1) % 26)) + s;
@@ -107,7 +147,7 @@ const columnLetters = (index: number): string => {
 };
 
 /** Caractères interdits en XML 1.0 retirés ; échappement des entités */
-const xmlText = (v: string): string =>
+export const xmlText = (v: string): string =>
   v
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')

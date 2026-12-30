@@ -230,7 +230,14 @@ commentaire, rôle, niveau). Case **Mouvement imposé** (forme, brique, passe fa
 `.bpchoreo`. Bouton **PDF** : page de garde (informations, combattants, assistants) puis une page
 par séquence. Enregistrer avant de fermer.
 
-En escrime artistique, la saisie propose les termes du modèle FFE « Rédaction des combats » et le PDF suit ce modèle (fiche technique de performance, puis Offensive, Cible, Défensive, Action de jambe par combattant, avec une vignette vue de dessus). L’éditeur montre aussi les déplacements animés, vus de dessus.
+En escrime artistique, la saisie propose les termes du modèle FFE « Rédaction des combats » et le PDF suit ce modèle (fiche technique de performance, puis Offensive, Cible, Défensive, Action de jambe par combattant, avec une vignette vue de dessus).
+
+**Excel** (escrime artistique) : import et export `.xlsx` au modèle FFE (version 1.0e), une feuille
+par phrase ; Attaque ou Feinte, position de parade (1 à 9) et Haute ou Basse se saisissent aussi
+dans l'éditeur. Au-delà de trois tireurs, les colonnes sont prolongées. Le classeur ne porte pas la
+main, les commentaires, répliques, niveaux, mouvements imposés, placements ni la description d'une
+phrase : garder `.bpchoreo` pour une copie complète. Les feuilles « ex - … » ne sont lues que
+s'il n'y en a pas d'autre. L’éditeur montre aussi les déplacements animés, vus de dessus.
 
 **Dialogues** : champ **Réplique** de chaque combattant, à chaque action (500 caractères au plus).
 La simulation l'affiche en bulle au-dessus de celui qui parle (vue de dessus et 3D ; en « ma partie »,

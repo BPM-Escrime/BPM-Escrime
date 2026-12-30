@@ -29,7 +29,10 @@ import {
   type ChoreographyTerm,
 } from '../domain/choreography/terms';
 import {
+  ATTACK_KINDS,
   AUDIENCE_SIDES,
+  LINE_HEIGHTS,
+  MAX_LINE,
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
   MOVE_ROLES,
@@ -65,6 +68,9 @@ const MoveSchema = z.object({
   comment: LongText,
   speech: z.string().max(STAGE_LIMITS.speechChars).optional(),
   role: z.enum(MOVE_ROLES).optional(),
+  attack: z.enum(ATTACK_KINDS).optional(),
+  line: z.number().int().min(1).max(MAX_LINE).optional(),
+  lineHeight: z.enum(LINE_HEIGHTS).optional(),
   level: z.enum(TECHNIQUE_LEVELS).optional(),
   imposed: z.object({ form: Name, brick: Name, pass: Name }).optional(),
   position: PositionSchema.optional(),

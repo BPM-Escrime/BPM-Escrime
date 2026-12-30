@@ -8,3 +8,4 @@ export * from './terms';
 export * from './example';
 export * from './gestures';
 export * from './colors';
+export * from './ffeWorkbook';
