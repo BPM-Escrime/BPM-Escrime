@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 968 |
+| `src/shared/utils/` | 95 | 970 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 248 | 1685 |
+| `src/renderer/components/` | 249 | 1691 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 208 | 2548 |
+| `src/shared/domain/` | 210 | 2563 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1151** | **10152** |
+| **Total** | **1154** | **10175** |
 
-Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1123 fichiers, 10102 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1197,7 +1197,7 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/pdfExport/choreographyPdf.test.ts</code> — 12 tests</summary>
 
 - **chorégraphie PDF**
   - suit la langue : libellés repris de ceux de l’écran
@@ -1212,6 +1212,10 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
   - fiche technique en page de garde, champs absents vides
 - **réplique dans le PDF (docs/adr/0123)**
   - sous les gestes, échappée : %s _(each)_
+- **tableau sabre laser au format ASL-FFE**
+  - 8 actions par tableau, réplique dans le bloc de son combattant
+- **figurants et décor sur les vignettes (docs/adr/0123)**
+  - %s _(each)_
 
 </details>
 
@@ -11086,7 +11090,19 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyPlacement.test.tsx</code> — 4 tests</summary>
+
+- **figurant**
+  - cocher le place au centre, décocher le retire du plateau
+  - une saisie en cours ou hors bornes n’est pas retenue
+- **décor**
+  - ajouter, modifier, puis retirer le dernier efface le champ
+  - 30 éléments au plus
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 16 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11104,6 +11120,9 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
   - « ma partie » : sa réplique sous la scène, sans bulle ; l’autre la voit en bulle
   - 3D et « ma partie » : la bulle pointe au-dessus de la tête projetée
   - vue de dessus : marge élargie pour ne pas rogner la bulle
+- **figurants et décor en vue de dessus (docs/adr/0123)**
+  - dessinés à leur place
+  - en 3D aussi, et à la même place au fil du temps
 
 </details>
 
@@ -15554,6 +15573,17 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/choreography/colors.test.ts</code> — 3 tests</summary>
+
+- **couleur d’un combattant**
+  - au rang de l’identifiant, comme l’éditeur ASL-FFE
+  - aucune pour une cible vide ou inconnue
+- **feuille de style de l’éditeur**
+  - reprend la palette
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/choreography/edit.test.ts</code> — 5 tests</summary>
 
 - **édition**
@@ -15616,7 +15646,7 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/checks.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/checks.test.ts</code> — 8 tests</summary>
 
 - **aides à la relecture**
   - duel de profil pour le public : rien
@@ -15626,6 +15656,8 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
   - action sans durée : ignorée si une autre suit, relevée si elle est la dernière
   - public du côté de l’attaquant : la touche est masquée par un corps
   - l’œil suit le bord déclaré
+- **figurants et décor (docs/adr/0123)**
+  - ne comptent pas dans les avertissements, même sur le trajet de la lame
 
 </details>
 
@@ -15676,7 +15708,7 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/scene.test.ts</code> — 23 tests</summary>
 
 - **repère**
   - x à droite, y au fond, angle 0 vers +x, sens direct
@@ -15703,6 +15735,27 @@ Unitaires : 1120 fichiers, 10079 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **dialogues : durée**
   - suit la réplique la plus longue ; la durée écrite l’emporte
   - se tait après l’action
+- **bord du plateau (docs/adr/0123)**
+  - un déplacement déduit s’arrête au bord
+  - un départ écrit dehors est gardé, sans s’éloigner davantage
+  - une place écrite dehors est gardée telle quelle
+- **bord d’un plateau déclaré**
+  - suit sa largeur et sa profondeur
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/choreography/scene/setting.test.ts</code> — 7 tests</summary>
+
+- **figurants et décor**
+  - seuls les assistants placés sont sur le plateau
+  - aller-retour .chore et schéma
+  - bornes : 30 éléments, 100 caractères
+  - dessinés en 3D, sans effet sur les avertissements ni les combattants
+- **figurants et décor : format et bornes (docs/adr/0123)**
+  - balises BpmDepart sous Assistant et Decor sous BpmDecors
+  - l’éditeur ASL-FFE les ignore sans casser le fichier
+  - mêmes bornes que la scène
 
 </details>
 

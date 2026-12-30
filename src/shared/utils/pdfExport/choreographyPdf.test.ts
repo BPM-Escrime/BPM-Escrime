@@ -41,8 +41,17 @@ describe('chorégraphie PDF', () => {
     expect(page.querySelector('script')).toBeNull();
     expect(page.querySelector('h1')!.textContent).toBe('<script>x</script>');
     expect(page.querySelectorAll('.choreo-page')).toHaveLength(2);
-    const cell = page.querySelectorAll('.choreo-page tbody td')[2];
-    expect(cell.textContent).toBe('MD <b>Estoc</b> (Tête) → Combattant 2');
+    const rows = [...page.querySelectorAll('.choreo-sheet tbody tr')].map(r => r.textContent);
+    expect(rows).toEqual([
+      'Combattant 1 (1)',
+      'Main droite<b>Estoc</b>',
+      'Zone MDTête',
+      'Cible MDCombattant 2',
+      'Combattant 2 (2)',
+    ]);
+    // La case de la cible porte la couleur du combattant visé
+    const aimed = page.querySelectorAll('.choreo-sheet tbody td')[2];
+    expect(aimed.getAttribute('style')).toContain('#D5F5E3');
   });
 
   it('nom proposé assaini, sans dossier (ADR-0021)', async () => {
@@ -151,7 +160,7 @@ describe('escrime artistique : modèle FFE (docs/adr/0027 § 6)', () => {
     doc = addSequence(doc, 'phrase');
     doc = { ...doc, sequences: [addAction(addAction(doc.sequences[0]))] };
     const page = parse(generateChoreographyHTML(doc));
-    const rows = page.querySelectorAll('tbody tr .choreo-thumb svg');
+    const rows = page.querySelectorAll('.choreo-sheet .choreo-thumb svg');
     expect(rows.length).toBe(doc.sequences[0].actions.length);
     expect(rows[0].querySelectorAll('circle')).toHaveLength(2);
   });
@@ -179,10 +188,53 @@ describe('réplique dans le PDF (docs/adr/0123)', () => {
       const page = parse(generateChoreographyHTML(doc));
       expect(page.querySelector('.choreo-speech')!.textContent).toBe('« <b>Halte</b> »');
       expect(page.querySelector('.choreo-speech b')).toBeNull();
-      // Sous les gestes : dans la même cellule, après eux
-      const cell = page.querySelector('.choreo-speech')!.closest('td')!.textContent!;
-      expect(cell).toContain('Marche');
-      expect(cell.indexOf('Marche')).toBeLessThan(cell.indexOf('«'));
+      // Sous les gestes : même cellule (artistique) ou ligne suivante du bloc (sabre laser)
+      const table = page.querySelector('.choreo-speech')!.closest('table')!.textContent!;
+      expect(table.indexOf('Marche')).toBeGreaterThan(-1);
+      expect(table.indexOf('Marche')).toBeLessThan(table.indexOf('«'));
     }
   );
+});
+
+describe('tableau sabre laser au format ASL-FFE', () => {
+  it('8 actions par tableau, réplique dans le bloc de son combattant', () => {
+    let doc = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
+    let phrase = doc.sequences[0];
+    for (let i = 0; i < 10; i++) phrase = addAction(phrase);
+    phrase = setMove(phrase, 9, { ...emptyMove(2), speech: 'Halte' });
+    const page = parse(generateChoreographyHTML({ ...doc, sequences: [phrase] }));
+    const tables = [...page.querySelectorAll('.choreo-sheet')];
+    expect(tables.map(t => t.querySelectorAll('.choreo-thumb').length)).toEqual([8, 2]);
+    const blocks = [...tables[1].querySelectorAll('tbody')];
+    expect(blocks.map(b => !!b.querySelector('.choreo-speech'))).toEqual([false, true]);
+  });
+});
+
+describe('figurants et décor sur les vignettes (docs/adr/0123)', () => {
+  it.each(['artistic', 'laserChoreography'] as const)('%s', discipline => {
+    let doc = addSequence(addFighter(emptyChoreography('t', discipline)), 'phrase');
+    doc = {
+      ...doc,
+      sequences: [addAction(doc.sequences[0])],
+      assistants: [
+        {
+          firstName: 'Ana',
+          lastName: '',
+          license: '',
+          role: '',
+          position: { xCm: 100, yCm: 0, facingDeg: 0 },
+        },
+      ],
+      decor: [{ label: '<b>Trône</b>', xCm: 0, yCm: 200, widthCm: 100, depthCm: 50 }],
+    };
+    const page = parse(generateChoreographyHTML(doc));
+    expect(page.querySelectorAll('svg rect.decor')).toHaveLength(1);
+    expect(page.querySelectorAll('svg circle.extra')).toHaveLength(1);
+    expect(page.querySelector('.ffe-fiche b b')).toBeNull();
+    // Fiche technique (artistique) : la case « Décors » reprend les libellés (ADR-0027 § 6)
+    const boxes = [...page.querySelectorAll('.ffe-fiche td')].map(c => c.textContent);
+    expect(boxes.includes('Décors, ambiance lumineuse<b>Trône</b>')).toBe(
+      discipline === 'artistic'
+    );
+  });
 });
