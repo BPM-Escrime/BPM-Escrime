@@ -108,6 +108,27 @@ describe('classeur de chorégraphie', () => {
     expect(readChoreography(writeChoreFile(doc)).sequences).toEqual(doc.sequences);
   });
 
+  it('ignore une position hors de 1 à 9, en .xlsx comme en .chore', () => {
+    for (const position of ['0', '10']) {
+      const cell = {
+        offensive: '',
+        action: '',
+        target: '',
+        defensive: 'Parade cape',
+        position,
+        height: '',
+        footwork: '',
+      };
+      const doc = choreographyFromFfeSheets([{ fighters: [''], rows: [[cell]] }], 'x');
+      expect(doc.sequences[0].actions[0].moves[0]).not.toHaveProperty('line');
+      const text = writeChoreFile(document(1, 1)).replace(
+        '<Commentaire/>',
+        `<Commentaire/><BpmLigne>${position}</BpmLigne>`
+      );
+      expect(readChoreography(text).sequences[0].actions[0].moves[0].line).toBeUndefined();
+    }
+  });
+
   it('gabarit sans métadonnée d’auteur ni réglage d’imprimante', async () => {
     const names = Object.keys((await JSZip.loadAsync(template)).files);
     expect(names.filter(n => /docProps|printerSettings/.test(n))).toEqual([]);

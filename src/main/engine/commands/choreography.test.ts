@@ -213,6 +213,100 @@ d('bibliothèque', () => {
     expect(back.document).toEqual(doc('Duel / final'));
   });
 
+  const artistic = (title: string): Choreography => ({
+    ...doc(title),
+    discipline: 'artistic',
+    fighters: [{ id: 1, lastName: 'Martin', firstName: 'Léa', license: '12', captain: false }],
+    sequences: [
+      {
+        type: 'phrase',
+        description: 'ouverture',
+        actions: [
+          {
+            moves: [
+              {
+                fighterId: 1,
+                rightHand: { technique: 'Parade cape', zone: '', target: 0 },
+                leftHand: { technique: '', zone: '', target: 0 },
+                footwork: 'Marche',
+                force: 'f',
+                comment: 'commentaire',
+                speech: 'réplique',
+                level: 'simple',
+                imposed: { form: '1', brick: '2', pass: '3' },
+                position: { xCm: 1, yCm: 2, facingDeg: 3 },
+                line: 9,
+                lineHeight: 'low',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+  it('exporte puis réimporte en xlsx : noms et colonnes FFE gardés, le reste perdu', async () => {
+    const c = await op('createChoreography', { clubId: null, document: artistic('Solo') });
+    const file = await op('exportChoreography', { choreographyId: c.id, format: 'xlsx' });
+    expect(file.fileName).toBe('Solo.xlsx');
+    const back = await op('importChoreography', {
+      clubId: null,
+      format: 'xlsx',
+      content: file.content,
+      title: 'Relu',
+    });
+    expect(back.document).toMatchObject({ discipline: 'artistic', title: 'Relu' });
+    expect(back.document.fighters).toEqual([
+      { id: 1, lastName: 'Martin', firstName: 'Léa', license: '', captain: false },
+    ]);
+    expect(back.document.sequences).toEqual([
+      {
+        type: 'phrase',
+        description: '',
+        actions: [
+          {
+            moves: [
+              {
+                fighterId: 1,
+                rightHand: { technique: 'Parade cape', zone: '', target: 0 },
+                leftHand: { technique: '', zone: '', target: 0 },
+                footwork: 'Marche',
+                force: '',
+                comment: '',
+                line: 9,
+                lineHeight: 'low',
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('xlsx : escrime artistique seulement', async () => {
+    const c = await op('createChoreography', { clubId: null, document: doc('Sabre') });
+    await expect(
+      op('exportChoreography', { choreographyId: c.id, format: 'xlsx' })
+    ).rejects.toMatchObject({ code: 'club_refused' });
+  });
+
+  it('classeur illisible : invalid_file, rien d’écrit', async () => {
+    await expect(
+      op('importChoreography', { clubId: null, format: 'xlsx', content: b64('pas un zip') })
+    ).rejects.toMatchObject({ code: 'invalid_file' });
+    expect(await op('listChoreographies')).toHaveLength(0);
+  });
+
+  it('position de parade : de 1 à 9', async () => {
+    for (const line of [0, 10]) {
+      const bad = artistic('x');
+      bad.sequences[0].actions[0].moves[0].line = line;
+      await expect(op('createChoreography', { clubId: null, document: bad })).rejects.toMatchObject(
+        { code: 'invalid_input' }
+      );
+    }
+  });
+
   it('fichier illisible : invalid_file', async () => {
     for (const format of ['chore', 'bpchoreo']) {
       await expect(

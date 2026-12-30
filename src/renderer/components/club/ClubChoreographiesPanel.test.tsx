@@ -102,6 +102,18 @@ describe('chorégraphies', () => {
     expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');
   });
 
+  it('bouton .xlsx : escrime artistique seulement', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    await screen.findByText('.chore');
+    expect(screen.queryByText('.xlsx')).toBeNull();
+    cleanup();
+    api.listChoreographies.mockResolvedValueOnce([
+      { ...record, discipline: 'artistic' as unknown as typeof record.discipline },
+    ]);
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    expect(await screen.findByText('.xlsx')).toBeTruthy();
+  });
+
   it('PDF du document complet', async () => {
     render(<ClubChoreographiesPanel clubId="c1" />);
     fireEvent.click(await screen.findByText('PDF'));
