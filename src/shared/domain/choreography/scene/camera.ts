@@ -133,6 +133,8 @@ function disc(c: Camera, p: Vec3, radiusCm: number) {
 
 /** Carreaux d'un mètre : on voit de combien un combattant se déplace */
 const TILE_CM = 100;
+/** Décalage de l'ombre au sol par centimètre de hauteur */
+const LIGHT = { x: 0.3, y: 0.2 };
 
 /** Plateau, bord du public, combattants et contacts ; `eyesOf` : combattant qui regarde */
 export function projectScene(
@@ -158,11 +160,25 @@ export function projectScene(
     const s = segment(camera, from, corner[(i + 1) % 4], i === audience ? 6 : 1.5);
     if (s) shapes.push({ ...s, depth: Infinity, part: i === audience ? 'audience' : 'floor' });
   });
-  for (const { skeleton } of poses) {
-    // Ombre : un segment plat sous le bassin
-    const { x, y } = skeleton.pelvis;
-    const shadow = segment(camera, vec(x - 32, y, 0), vec(x + 32, y, 0), 9);
-    if (shadow) shapes.push({ ...shadow, depth: Infinity, part: 'shadow' });
+  // Ombre portée : la silhouette couchée au sol, lumière venant de l'avant gauche
+  const cast = (p: Vec3) => vec(p.x + p.z * LIGHT.x, p.y + p.z * LIGHT.y, 0);
+  for (const { skeleton: k } of poses) {
+    const limbs: [Vec3, Vec3, number][] = [
+      [k.pelvis, k.neck, 22],
+      [k.neck, k.head, 18],
+      [k.rightHip, k.rightKnee, 13],
+      [k.rightKnee, k.rightFoot, 9],
+      [k.leftHip, k.leftKnee, 13],
+      [k.leftKnee, k.leftFoot, 9],
+      [k.rightShoulder, k.rightElbow, 9],
+      [k.rightElbow, k.rightHand, 7],
+      [k.leftShoulder, k.leftElbow, 9],
+      [k.leftElbow, k.leftHand, 7],
+    ];
+    for (const [a, b, width] of limbs) {
+      const shadow = segment(camera, cast(a), cast(b), width);
+      if (shadow) shapes.push({ ...shadow, depth: Infinity, part: 'shadow' });
+    }
   }
 
   for (const pose of poses) {
