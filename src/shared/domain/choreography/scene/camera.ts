@@ -6,6 +6,7 @@
 import type { ChoreographyStage } from '../choreography.types';
 import { fromBody, vec, type Vec3 } from './geometry';
 import type { FighterPose } from './scene';
+import type { StageSetting } from './setting';
 
 export interface Camera {
   position: Vec3;
@@ -138,7 +139,8 @@ export function projectScene(
   poses: readonly FighterPose[],
   stage: ChoreographyStage,
   camera: Camera,
-  eyesOf?: number
+  eyesOf?: number,
+  setting?: StageSetting
 ): Shape[] {
   const shapes: Shape[] = [];
   const w = stage.widthCm / 2;
@@ -244,6 +246,27 @@ export function projectScene(
       const found = disc(camera, pose.contact, 8);
       if (found) shapes.push({ ...found, fighterId: pose.fighterId, part: 'contact' });
     }
+  }
+  // Décor : son emprise au sol ; figurant : une silhouette immobile, sans numéro
+  for (const item of setting?.decor ?? []) {
+    const hw = item.widthCm / 2;
+    const hd = item.depthCm / 2;
+    const base = [
+      vec(item.xCm - hw, item.yCm - hd, 0),
+      vec(item.xCm + hw, item.yCm - hd, 0),
+      vec(item.xCm + hw, item.yCm + hd, 0),
+      vec(item.xCm - hw, item.yCm + hd, 0),
+    ];
+    base.forEach((from, i) => {
+      const s = segment(camera, from, base[(i + 1) % 4], 4);
+      if (s) shapes.push({ ...s, part: 'floor' });
+    });
+  }
+  for (const { at } of setting?.extras ?? []) {
+    const body = segment(camera, vec(at.xCm, at.yCm, 0), vec(at.xCm, at.yCm, 140), 30);
+    if (body) shapes.push({ ...body, part: 'body', faded: true });
+    const head = disc(camera, vec(at.xCm, at.yCm, 160), 12);
+    if (head) shapes.push({ ...head, part: 'head', faded: true });
   }
   return shapes.sort((a, b) => b.depth - a.depth);
 }

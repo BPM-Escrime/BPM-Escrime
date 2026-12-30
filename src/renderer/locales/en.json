@@ -6238,6 +6238,11 @@
     "audience_front": "Front",
     "audience_back": "Back",
     "audience_left": "Left",
-    "audience_right": "Right"
+    "audience_right": "Right",
+    "extra_placed": "Placed on stage",
+    "stage_x": "X (cm)",
+    "stage_y": "Y (cm)",
+    "decor_label": "Set piece",
+    "add_decor": "Add set piece"
   }
 }

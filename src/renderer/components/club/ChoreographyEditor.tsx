@@ -13,6 +13,7 @@ import {
   checkChoreography,
   defaultLevel,
   defaultVocabulary,
+  fighterColor,
   phraseDifficulty,
   CHOREOGRAPHY_DISCIPLINES,
   MOVE_ROLES,
@@ -38,9 +39,16 @@ import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
 import { Button } from '../common/Button';
 import { useToast } from '../Toast';
+import { AssistantPlacement } from './ChoreographyPlacement';
 import { ChoreographyBeat } from './ChoreographyBeat';
 import { ChoreographyStageFields } from './ChoreographyStageFields';
 import { ChoreographyStageView } from './ChoreographyStageView';
+
+/** Classe de la couleur d'un combattant (choreography.css) */
+const colorClass = (fighters: Choreography['fighters'], id: number): string => {
+  const c = fighterColor(fighters, id);
+  return c ? ` choreo-color-${c.index}` : '';
+};
 
 const icon = (Icon: typeof Plus) => <Icon size={15} aria-hidden="true" />;
 
@@ -146,7 +154,7 @@ export const ChoreographyEditor: React.FC<{
         />
         {doc.fighters.length > 2 && (
           <select
-            className="form-input"
+            className={`form-input${colorClass(doc.fighters, value.target)}`}
             aria-label={`${label} · ${t('choreo.target')}`}
             value={value.target}
             onChange={e => update({ target: Number(e.target.value) })}
@@ -331,6 +339,7 @@ export const ChoreographyEditor: React.FC<{
                 onChange={license => update({ license })}
               />
               <Field label={t('choreo.role')} value={a.role} onChange={role => update({ role })} />
+              <AssistantPlacement assistant={a} onChange={update} />
               <Button
                 icon={icon(Trash2)}
                 aria-label={t('actions.delete')}
@@ -390,7 +399,11 @@ export const ChoreographyEditor: React.FC<{
                 <tr>
                   <th scope="col">#</th>
                   {doc.fighters.map(f => (
-                    <th key={f.id} scope="col">
+                    <th
+                      key={f.id}
+                      scope="col"
+                      className={`choreo-head${colorClass(doc.fighters, f.id)}`}
+                    >
                       {fighterName(f.id)}
                     </th>
                   ))}
