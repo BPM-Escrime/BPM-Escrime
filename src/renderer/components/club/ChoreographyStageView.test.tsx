@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /** Vue de dessus (docs/adr/0123, lot 2) */
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   addAction,
@@ -219,6 +219,37 @@ describe('ChoreographyStageView', () => {
       return html;
     });
     expect(new Set(drawings).size).toBe(WEAPON_KINDS.length);
+  });
+
+  it('vues prêtes, molette et suivi déplacent la caméra libre', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const slider = (name: string) => (screen.getByLabelText(name) as HTMLInputElement).value;
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.camera_side' }));
+    expect(slider('choreo.stage_rotate')).toBe('90');
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.camera_above' }));
+    expect(slider('choreo.stage_tilt')).toBe('80');
+    const svg = container.querySelector('.choreo-stage-3d')!;
+    const before = Number(slider('choreo.stage_zoom'));
+    // Retenu : la page ne défile pas pendant le zoom
+    expect(fireEvent.wheel(svg, { deltaY: 200 })).toBe(false);
+    expect(Number(slider('choreo.stage_zoom'))).toBeGreaterThan(before);
+    fireEvent.click(screen.getByLabelText('choreo.camera_follow'));
+    expect((screen.getByLabelText('choreo.camera_follow') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('lecture : l’instant avance à chaque image', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    render(<ChoreographyStageView doc={doc} />);
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_play' }));
+    now.mockReturnValue(1100);
+    act(() => frames[0](0));
+    expect((screen.getByLabelText('choreo.stage_time') as HTMLInputElement).value).toBe('100');
+    now.mockRestore();
+    vi.unstubAllGlobals();
   });
 
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {

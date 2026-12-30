@@ -32,7 +32,21 @@ export type Shape =
       width: number;
       depth: number;
       fighterId?: number;
-      part: 'body' | 'shoe' | 'blade' | 'guard' | 'shadow' | 'floor' | 'grid' | 'audience';
+      part:
+        | 'body'
+        | 'shoe'
+        | 'blade'
+        | 'guard'
+        | 'belt'
+        | 'bib'
+        | 'thumb'
+        | 'trail'
+        | 'shadow'
+        | 'floor'
+        | 'grid'
+        | 'audience';
+      /** Opacité d'une traînée de lame : la plus ancienne est la plus pâle */
+      fade?: number;
       faded?: boolean;
       /** Côté du corps le plus loin de la caméra : assombri */
       far?: boolean;
@@ -84,11 +98,40 @@ function aim(position: Vec3, yawDeg: number, pitchDeg: number, focal: number): C
 }
 
 /** Caméra tournant autour du centre du plateau ; `yaw` 0 : vue depuis l'avant-scène */
-export function orbitCamera(yawDeg: number, pitchDeg: number, distanceCm: number): Camera {
+export function orbitCamera(
+  yawDeg: number,
+  pitchDeg: number,
+  distanceCm: number,
+  target: { x: number; y: number } = { x: 0, y: 0 }
+): Camera {
   const camera = aim(vec(0, 0, 100), yawDeg, pitchDeg, 700);
   const f = camera.forward;
-  camera.position = vec(-f.x * distanceCm, -f.y * distanceCm, 100 - f.z * distanceCm);
+  camera.position = vec(
+    target.x - f.x * distanceCm,
+    target.y - f.y * distanceCm,
+    100 - f.z * distanceCm
+  );
   return camera;
+}
+
+/** Point suivi : au milieu des combattants */
+export function sceneCenter(poses: readonly FighterPose[]): { x: number; y: number } {
+  const n = poses.length || 1;
+  return {
+    x: poses.reduce((sum, p) => sum + p.skeleton.pelvis.x, 0) / n,
+    y: poses.reduce((sum, p) => sum + p.skeleton.pelvis.y, 0) / n,
+  };
+}
+
+/** Vues prêtes : cap et plongée, en degrés, selon le côté du public */
+export function viewPresets(audience: ChoreographyStage['audience']) {
+  const yaw = { front: 0, back: 180, left: -90, right: 90 }[audience];
+  const side = yaw >= 90 ? yaw - 90 : yaw + 90;
+  return {
+    audience: { yaw, pitch: 12 },
+    side: { yaw: side, pitch: 12 },
+    above: { yaw, pitch: 80 },
+  };
 }
 
 /** « Ma partie » : à travers les yeux du combattant */
@@ -166,6 +209,8 @@ function area(c: Camera, corners: readonly Vec3[]): Point2[] | undefined {
 const TILE_CM = 100;
 /** Décalage de l'ombre au sol par centimètre de hauteur */
 const LIGHT = { x: 0.3, y: 0.2 };
+/** Segments d'un membre effilé : assez pour que le bord reste lisse */
+const TAPER = 14;
 
 /** Plateau, bord du public, combattants et contacts ; `eyesOf` : combattant qui regarde */
 export function projectScene(
@@ -173,7 +218,9 @@ export function projectScene(
   stage: ChoreographyStage,
   camera: Camera,
   eyesOf?: number,
-  setting?: StageSetting
+  setting?: StageSetting,
+  /** Poses des instants précédents, de la plus ancienne à la plus récente : traînée des lames */
+  past: readonly (readonly FighterPose[])[] = []
 ): Shape[] {
   const shapes: Shape[] = [];
   const w = stage.widthCm / 2;
@@ -207,6 +254,8 @@ export function projectScene(
     const limbs: [Vec3, Vec3, number][] = [
       [k.pelvis, k.neck, 22],
       [k.neck, k.head, 18],
+      [k.rightShoulder, k.leftShoulder, 12],
+      [k.rightHip, k.leftHip, 14],
       [k.rightHip, k.rightKnee, 13],
       [k.rightKnee, k.rightFoot, 9],
       [k.leftHip, k.leftKnee, 13],
@@ -237,9 +286,11 @@ export function projectScene(
     const member = (a: Vec3, b: Vec3, fromCm: number, toCm: number, far = false) => {
       const along = (k: number) =>
         vec(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
-      for (let i = 0; i < 6; i++) {
-        const width = fromCm + ((toCm - fromCm) * (i + 0.5)) / 6;
-        const line = segment(camera, along(i / 6), along((i + 1) / 6), width);
+      // Translucide : un seul segment, des segments recouverts cumuleraient leur opacité
+      const parts = faded ? 1 : TAPER;
+      for (let i = 0; i < parts; i++) {
+        const width = fromCm + ((toCm - fromCm) * (i + 0.5)) / parts;
+        const line = segment(camera, along(i / parts), along((i + 1) / parts), width);
         if (line) shapes.push({ ...line, ...shade(far), part: 'body' });
       }
     };
@@ -263,6 +314,15 @@ export function projectScene(
       member(shoulder, elbow, 11, 8, far);
       member(elbow, hand, 8, 6, far);
       ball(hand, 5, 'hand', far, 1);
+      // Pouce : dans le prolongement de l'avant-bras, relevé
+      const reach = Math.hypot(hand.x - elbow.x, hand.y - elbow.y, hand.z - elbow.z) || 1;
+      const tip = vec(
+        hand.x + ((hand.x - elbow.x) * 6) / reach,
+        hand.y + ((hand.y - elbow.y) * 6) / reach,
+        hand.z + ((hand.z - elbow.z) * 6) / reach + 3
+      );
+      const thumb = segment(camera, hand, tip, 3.5);
+      if (thumb) shapes.push({ ...thumb, depth: thumb.depth - 1, ...shade(far), part: 'thumb' });
     };
     // Pied arrière à angle droit, comme en garde ; il se remet dans l'axe en passant devant
     const forward = fromBody(0, 0, pose.at.facingDeg, 1, 0, 0);
@@ -310,6 +370,26 @@ export function projectScene(
       member(s.rightShoulder, s.leftShoulder, 13, 13);
       member(s.pelvis, s.neck, 20, 28);
       member(s.rightHip, s.leftHip, 16, 16);
+      const piece = (a: Vec3, b: Vec3, width: number, part: 'belt' | 'bib', nearer: number) => {
+        const line = segment(camera, a, b, width);
+        const color = part === 'bib' ? pose.look?.mask : undefined;
+        if (line) {
+          const depth = line.depth - nearer;
+          shapes.push({ ...line, depth, ...mark, ...(color && { color }), part });
+        }
+      };
+      // Ceinture : un anneau autour de la taille, sa moitié arrière cachée par le buste
+      const waist = vec(s.pelvis.x, s.pelvis.y, s.pelvis.z + 7);
+      const lifted = (p: Vec3) => vec(p.x, p.y, waist.z);
+      const ring = [
+        lifted(s.rightHip),
+        towards(waist, 11, 0),
+        lifted(s.leftHip),
+        towards(waist, -11, 0),
+      ];
+      ring.forEach((from, i) => piece(from, ring[(i + 1) % 4], 4, 'belt', 3));
+      // Bavette du masque, sur le haut de la poitrine
+      piece(towards(s.head, 4, -9), towards(s.head, 5, -13), 12, 'bib', 12);
       ball(s.head, 12, 'head');
       // Grille du masque, tournée vers l'avant : elle dit de quel côté il regarde
       const face = towards(s.head, 4, -1);
@@ -318,6 +398,31 @@ export function projectScene(
     if (pose.contact) {
       const found = disc(camera, pose.contact, 8);
       if (found) shapes.push({ ...found, fighterId: pose.fighterId, part: 'contact' });
+    }
+  }
+  // Traînée : le chemin parcouru par chaque pointe aux instants précédents
+  const moments = [...past, poses];
+  for (const [i, pose] of poses.entries()) {
+    for (const blade of pose.blades) {
+      const tips = moments.map(
+        m => m[i]?.blades.find(b => b.hand === blade.hand && b.rear === blade.rear)?.tip
+      );
+      for (let k = 0; k + 1 < tips.length; k++) {
+        const [a, b] = [tips[k], tips[k + 1]];
+        if (!a || !b || Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < 3) continue;
+        const line = segment(camera, a, b, 1.6 + (2 * (k + 1)) / tips.length);
+        const color = blade.hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
+        const fade = (0.6 * (k + 1)) / (tips.length - 1);
+        if (line) {
+          shapes.push({
+            ...line,
+            fighterId: pose.fighterId,
+            ...(color && { color }),
+            fade,
+            part: 'trail',
+          });
+        }
+      }
     }
   }
   // Décor : son emprise au sol ; figurant : une silhouette immobile, sans numéro

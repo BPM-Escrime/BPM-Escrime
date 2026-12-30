@@ -6260,6 +6260,10 @@
     "look_glow": "Glowing blade",
     "look_reset": "Default colour",
     "stage_backdrop": "Backdrop colour",
-    "stage_floor": "Floor colour"
+    "stage_floor": "Floor colour",
+    "camera_audience": "Audience view",
+    "camera_side": "Side view",
+    "camera_above": "High view",
+    "camera_follow": "Follow the fighters"
   }
 }

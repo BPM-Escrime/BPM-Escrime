@@ -3,161 +3,23 @@
  * de `projectScene`, sans règle. Glisser ou curseurs pour tourner autour du plateau.
  * Licensed under GPL-3.0
  */
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   eyeCamera,
   orbitCamera,
   projectPoint,
   projectScene,
+  sceneCenter,
+  viewPresets,
   type FighterPose,
-  type Shape,
   type StageSetting,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
 import { surfaceStyle } from './choreographySurface';
 import { ChoreographyBubble } from './ChoreographyBubble';
+import { Defs, ShapeView } from './ChoreographyShape3d';
+import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
-
-/** Teinte d'une forme : le combattant, assombri du côté éloigné ; cuir, acier, sol */
-function paint(shape: Shape, color: string): string {
-  if (shape.color) {
-    return 'far' in shape && shape.far ? mix(shape.color, 62, 'black') : shape.color;
-  }
-  if (shape.part === 'blade') return '#94a3b8';
-  if (shape.part === 'guard') return '#94a3b8';
-  if (shape.part === 'shoe' || shape.part === 'hand') return '#1f2937';
-  if (shape.part === 'mask') return '#334155';
-  if (shape.part === 'grid' || shape.part === 'floor' || shape.part === 'audience') {
-    return 'currentColor';
-  }
-  return 'far' in shape && shape.far ? `color-mix(in srgb, ${color} 62%, black)` : color;
-}
-
-const mix = (color: string, percent: number, other: 'white' | 'black') =>
-  `color-mix(in srgb, ${color} ${percent}%, ${other})`;
-
-/**
- * Dégradé en travers d'un segment : un cylindre éclairé d'en haut à gauche. Il se prolonge sans
- * couture sur les segments suivants du même membre, dont les bouts se recouvrent.
- */
-function cylinder(s: Extract<Shape, { kind: 'line' }>, width: number) {
-  const dx = s.to.x - s.from.x;
-  const dy = s.to.y - s.from.y;
-  const length = Math.hypot(dx, dy) || 1;
-  const half = ((dx - dy > 0 ? -1 : 1) * width) / 2 / length;
-  const nx = -dy * half;
-  const ny = dx * half;
-  return {
-    x1: s.from.x + nx,
-    y1: s.from.y + ny,
-    x2: s.from.x - nx,
-    y2: s.from.y - ny,
-    gradientUnits: 'userSpaceOnUse' as const,
-  };
-}
-
-const ShapeView: React.FC<{ shape: Shape; color: string; ids: string; gradient?: string }> = ({
-  shape: s,
-  color,
-  ids,
-  gradient,
-}) => {
-  const fill = paint(s, color);
-  const faded = 'faded' in s && s.faded;
-  const opacity = faded ? 0.4 : s.part === 'grid' ? 0.18 : 1;
-  if (s.kind === 'area') {
-    return (
-      <polygon
-        data-part={s.part}
-        points={s.points.map(p => `${p.x},${p.y}`).join(' ')}
-        fill={fill}
-      />
-    );
-  }
-  if (s.kind === 'line') {
-    const width = Math.max(1, s.width);
-    const solid = !!gradient && (s.part === 'body' || s.part === 'shoe' || s.part === 'blade');
-    return (
-      <>
-        {solid && (
-          <linearGradient id={gradient} {...cylinder(s, width)}>
-            <stop offset="0" stopColor={mix(fill, 85, 'white')} />
-            <stop offset="0.3" stopColor={mix(fill, 70, 'white')} />
-            <stop offset="0.55" stopColor={fill} />
-            <stop offset="1" stopColor={mix(fill, 60, 'black')} />
-          </linearGradient>
-        )}
-        {/* Halo d'une lame lumineuse : deux traits larges et translucides sous la lame */}
-        {s.glow &&
-          [5, 2.6].map(k => (
-            <line
-              key={k}
-              x1={s.from.x}
-              y1={s.from.y}
-              x2={s.to.x}
-              y2={s.to.y}
-              stroke={s.color ?? color}
-              strokeWidth={width * k}
-              strokeLinecap="round"
-              opacity={0.25}
-            />
-          ))}
-        <line
-          data-part={s.part}
-          x1={s.from.x}
-          y1={s.from.y}
-          x2={s.to.x}
-          y2={s.to.y}
-          stroke={solid ? `url(#${gradient})` : fill}
-          strokeWidth={width}
-          strokeLinecap="round"
-          opacity={opacity}
-        />
-      </>
-    );
-  }
-  if (s.part === 'contact') {
-    return (
-      <g data-part={s.part} opacity={opacity}>
-        <circle cx={s.at.x} cy={s.at.y} r={s.radius * 2} fill={`url(#${ids}flash)`} />
-        <circle
-          cx={s.at.x}
-          cy={s.at.y}
-          r={s.radius}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={3}
-        />
-      </g>
-    );
-  }
-  const round = { cx: s.at.x, cy: s.at.y, r: s.radius };
-  return (
-    <>
-      <circle data-part={s.part} {...round} fill={fill} opacity={opacity} />
-      {s.part === 'mask' && <circle {...round} fill={`url(#${ids}mesh)`} opacity={opacity} />}
-      <circle {...round} fill={`url(#${ids}shine)`} opacity={opacity} />
-    </>
-  );
-};
-
-/** Lumière des sphères, grillage du masque et éclat du contact */
-const Defs: React.FC<{ ids: string }> = ({ ids }) => (
-  <defs>
-    <radialGradient id={`${ids}shine`} cx="0.35" cy="0.3" r="0.75">
-      <stop offset="0" stopColor="#fff" stopOpacity={0.55} />
-      <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
-      <stop offset="1" stopColor="#000" stopOpacity={0.45} />
-    </radialGradient>
-    <radialGradient id={`${ids}flash`}>
-      <stop offset="0" stopColor="#fde047" stopOpacity={0.95} />
-      <stop offset="1" stopColor="#f59e0b" stopOpacity={0} />
-    </radialGradient>
-    <pattern id={`${ids}mesh`} width={3} height={3} patternUnits="userSpaceOnUse">
-      <path d="M0 0H3M0 0V3" stroke="#cbd5e1" strokeWidth={0.6} fill="none" />
-    </pattern>
-  </defs>
-);
 
 interface Props {
   poses: readonly FighterPose[];
@@ -166,17 +28,45 @@ interface Props {
   /** Combattant par les yeux duquel on regarde ; absent : caméra libre */
   eyesOf?: number;
   setting?: StageSetting;
+  /** Poses des instants précédents : traînée des lames */
+  past?: readonly (readonly FighterPose[])[];
 }
 
-export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eyesOf, setting }) => {
+const ZOOM = { min: 400, max: 2000 };
+
+export const ChoreographyStage3d: React.FC<Props> = ({
+  poses,
+  stage,
+  colors,
+  eyesOf,
+  setting,
+  past,
+}) => {
   const { t } = useTranslation();
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(12);
   const [zoom, setZoom] = useState(750);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
+  const [follow, setFollow] = useState(false);
+  const svg = useRef<SVGSVGElement>(null);
   const me = poses.find(p => p.fighterId === eyesOf);
-  const camera = me ? eyeCamera(me) : orbitCamera(yaw, pitch, zoom);
-  const shapes = projectScene(poses, stage, camera, me?.fighterId, setting);
+  const camera = me
+    ? eyeCamera(me)
+    : orbitCamera(yaw, pitch, zoom, follow ? sceneCenter(poses) : undefined);
+  const shapes = projectScene(poses, stage, camera, me?.fighterId, setting, past);
+  const free = !me;
+
+  // Molette : écoute native, pour pouvoir retenir le défilement de la page
+  useEffect(() => {
+    const element = svg.current;
+    if (!element || !free) return;
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault();
+      setZoom(z => Math.round(Math.max(ZOOM.min, Math.min(ZOOM.max, z * (1 + e.deltaY / 1000)))));
+    };
+    element.addEventListener('wheel', wheel, { passive: false });
+    return () => element.removeEventListener('wheel', wheel);
+  }, [free]);
   const ids = useId();
   const color = (id?: number) => {
     const i = poses.findIndex(p => p.fighterId === id);
@@ -205,6 +95,7 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
   return (
     <>
       <svg
+        ref={svg}
         viewBox="-400 -250 800 500"
         className="choreo-stage choreo-stage-3d"
         style={surfaceStyle(stage)}
@@ -229,7 +120,17 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
           ) : null
         )}
         {/* Opacité sur le groupe : les ombres qui se recouvrent ne noircissent pas */}
-        <g opacity={0.22}>
+        <filter
+          id={`${ids}soft`}
+          filterUnits="userSpaceOnUse"
+          x={-400}
+          y={-250}
+          width={800}
+          height={500}
+        >
+          <feGaussianBlur stdDeviation={3} />
+        </filter>
+        <g opacity={0.28} filter={`url(#${ids}soft)`}>
           {shapes.map((s, i) =>
             s.kind === 'line' && s.part === 'shadow' ? (
               <line
@@ -279,7 +180,22 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
         <div className="club-row">
           {slider('choreo.stage_rotate', Math.round(yaw), -180, 180, setYaw)}
           {slider('choreo.stage_tilt', Math.round(pitch), 0, 80, tilt)}
-          {slider('choreo.stage_zoom', zoom, 400, 2000, setZoom)}
+          {slider('choreo.stage_zoom', zoom, ZOOM.min, ZOOM.max, setZoom)}
+          {Object.entries(viewPresets(stage.audience)).map(([name, preset]) => (
+            <Button
+              key={name}
+              onClick={() => {
+                setYaw(preset.yaw);
+                setPitch(preset.pitch);
+              }}
+            >
+              {t(`choreo.camera_${name}`)}
+            </Button>
+          ))}
+          <label>
+            <input type="checkbox" checked={follow} onChange={e => setFollow(e.target.checked)} />
+            {t('choreo.camera_follow')}
+          </label>
         </div>
       )}
     </>

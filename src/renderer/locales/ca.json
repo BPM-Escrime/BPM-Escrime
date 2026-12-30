@@ -6260,6 +6260,10 @@
     "look_glow": "Fulla lluminosa",
     "look_reset": "Color per defecte",
     "stage_backdrop": "Color del fons",
-    "stage_floor": "Color del terra"
+    "stage_floor": "Color del terra",
+    "camera_audience": "Vista del públic",
+    "camera_side": "Vista de perfil",
+    "camera_above": "Vista picada",
+    "camera_follow": "Seguir els combatents"
   }
 }

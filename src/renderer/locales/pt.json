@@ -6260,6 +6260,10 @@
     "look_glow": "Lâmina luminosa",
     "look_reset": "Cor predefinida",
     "stage_backdrop": "Cor do fundo",
-    "stage_floor": "Cor do chão"
+    "stage_floor": "Cor do chão",
+    "camera_audience": "Vista do público",
+    "camera_side": "Vista de perfil",
+    "camera_above": "Vista picada",
+    "camera_follow": "Seguir os combatentes"
   }
 }

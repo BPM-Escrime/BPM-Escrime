@@ -6260,6 +6260,10 @@
     "look_glow": "Leuchtende Klinge",
     "look_reset": "Standardfarbe",
     "stage_backdrop": "Hintergrundfarbe",
-    "stage_floor": "Bodenfarbe"
+    "stage_floor": "Bodenfarbe",
+    "camera_audience": "Publikumssicht",
+    "camera_side": "Seitenansicht",
+    "camera_above": "Draufsicht schräg",
+    "camera_follow": "Kämpfern folgen"
   }
 }

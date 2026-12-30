@@ -6260,6 +6260,10 @@
     "look_glow": "Hoja luminosa",
     "look_reset": "Color predeterminado",
     "stage_backdrop": "Color del fondo",
-    "stage_floor": "Color del suelo"
+    "stage_floor": "Color del suelo",
+    "camera_audience": "Vista del público",
+    "camera_side": "Vista de perfil",
+    "camera_above": "Vista picada",
+    "camera_follow": "Seguir a los combatientes"
   }
 }

@@ -6260,6 +6260,10 @@
     "look_glow": "Светящийся клинок",
     "look_reset": "Цвет по умолчанию",
     "stage_backdrop": "Цвет фона",
-    "stage_floor": "Цвет пола"
+    "stage_floor": "Цвет пола",
+    "camera_audience": "Вид из зала",
+    "camera_side": "Вид сбоку",
+    "camera_above": "Вид сверху",
+    "camera_follow": "Следить за бойцами"
   }
 }
