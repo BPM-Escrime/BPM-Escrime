@@ -6,6 +6,7 @@ import {
   eyeCamera,
   orbitCamera,
   projectPoint,
+  fitDistance,
   projectScene,
   sceneCenter,
   viewPresets,
@@ -212,6 +213,18 @@ describe('projection', () => {
     const of = (part: string) => shapes.find(s => s.part === part && s.fighterId === 1);
     expect(of('bib')).toMatchObject({ color: '#00ff00' });
     expect(of('trail')).toMatchObject({ color: '#ff0000' });
+  });
+
+  it('recul de départ : serré sur un duel, élargi si les combattants sont étalés', () => {
+    const at = (x: number) =>
+      poses.map((p, i) => ({
+        ...p,
+        skeleton: { ...p.skeleton, pelvis: { ...p.skeleton.pelvis, x: i ? x : -x, y: 0 } },
+      }));
+    expect(fitDistance(at(50))).toBe(550);
+    expect(fitDistance(at(300))).toBe(970);
+    expect(fitDistance(at(2000))).toBe(1400);
+    expect(fitDistance([])).toBe(550);
   });
 
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {

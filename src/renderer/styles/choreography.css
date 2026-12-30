@@ -241,6 +241,21 @@
   background: var(--color-surface, #fff);
 }
 
+/* Commandes de la scène : libellé détaché de son curseur ou de sa case, listes dans la carte */
+.choreo-stage-card label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.choreo-stage-card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* Agrandie : la scène garde sa hauteur au lieu de se tasser dans la colonne */
 .choreo-stage-card--expanded .choreo-stage {
-  max-height: 75vh;
+  flex-shrink: 0;
+  height: 62vh;
+  max-height: 62vh;
 }

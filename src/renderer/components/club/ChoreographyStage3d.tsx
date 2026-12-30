@@ -6,6 +6,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   eyeCamera,
+  fitDistance,
   orbitCamera,
   projectPoint,
   projectScene,
@@ -45,7 +46,7 @@ export const ChoreographyStage3d: React.FC<Props> = ({
   const { t } = useTranslation();
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(12);
-  const [zoom, setZoom] = useState(750);
+  const [zoom, setZoom] = useState(() => fitDistance(poses));
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const [follow, setFollow] = useState(false);
   const svg = useRef<SVGSVGElement>(null);
