@@ -225,6 +225,12 @@ describe('projection', () => {
     expect(fitDistance(at(300))).toBe(970);
     expect(fitDistance(at(2000))).toBe(1400);
     expect(fitDistance([])).toBe(550);
+    // Un duel serré loin du centre du plateau reste dans le cadre
+    const aside = at(50).map(p => ({
+      ...p,
+      skeleton: { ...p.skeleton, pelvis: { ...p.skeleton.pelvis, x: p.skeleton.pelvis.x + 350 } },
+    }));
+    expect(fitDistance(aside)).toBe(1170);
   });
 
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {
