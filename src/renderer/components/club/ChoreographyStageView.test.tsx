@@ -15,6 +15,7 @@ import {
 import {
   DEFAULT_STAGE,
   eyeCamera,
+  fitDistance,
   orbitCamera,
   projectPoint,
   sceneAt,
@@ -362,7 +363,7 @@ describe('dialogues', () => {
     const view = screen.getByLabelText('choreo.stage_view');
     const { x, y, z } = speaker.skeleton.head;
     for (const [value, camera] of [
-      ['3d', orbitCamera(0, 12, 750)],
+      ['3d', orbitCamera(0, 12, fitDistance(sceneAt(talking, 0)))],
       ['2', eyeCamera(other)],
     ] as const) {
       fireEvent.change(view, { target: { value } });

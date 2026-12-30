@@ -123,6 +123,16 @@ export function sceneCenter(poses: readonly FighterPose[]): { x: number; y: numb
   };
 }
 
+/** Recul de départ qui cadre les combattants : près pour un duel, plus loin s'ils sont étalés */
+export function fitDistance(poses: readonly FighterPose[]): number {
+  // La caméra libre vise le centre du plateau : c'est de lui qu'on mesure l'étalement
+  const reach = Math.max(
+    0,
+    ...poses.map(p => Math.hypot(p.skeleton.pelvis.x, p.skeleton.pelvis.y))
+  );
+  return Math.round(Math.max(550, Math.min(1400, 370 + reach * 2)));
+}
+
 /** Vues prêtes : cap et plongée, en degrés, selon le côté du public */
 export function viewPresets(audience: ChoreographyStage['audience']) {
   const yaw = { front: 0, back: 180, left: -90, right: 90 }[audience];
