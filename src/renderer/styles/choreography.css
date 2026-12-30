@@ -259,3 +259,15 @@
   height: 62vh;
   max-height: 62vh;
 }
+
+/* Noms en 3D : cernés de blanc, lisibles sur tout fond choisi */
+.choreo-stage-label {
+  dominant-baseline: central;
+  font-size: 15px;
+  text-anchor: middle;
+  fill: #1f2937;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}

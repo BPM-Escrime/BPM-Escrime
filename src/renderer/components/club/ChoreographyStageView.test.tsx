@@ -373,6 +373,12 @@ describe('dialogues', () => {
       // Perspective : le point est pris un peu plus haut, x s’écarte à peine
       expect(Math.abs(Number(tipX) - head.x)).toBeLessThan(5);
       expect(Number(tipY)).toBeLessThan(head.y);
+      // Posée par-dessus la scène : aucune forme dessinée après la bulle
+      const drawn = [
+        ...container.querySelectorAll('.choreo-stage-3d [data-part], .choreo-bubble'),
+      ].map(e => e.classList.contains('choreo-bubble'));
+      expect(drawn.indexOf(true)).toBeGreaterThan(0);
+      expect(drawn.slice(drawn.indexOf(true))).not.toContain(false);
     }
   });
 
@@ -425,6 +431,37 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
       return shapes;
     };
     expect(count([extra], decor)).toBe(count([], []) + 6);
+
+    // Noms affichés en 3D aussi ; un décor sans nom n'en a pas
+    const named = render(
+      <ChoreographyStageView
+        doc={{ ...doc, assistants: [extra], decor: [{ ...decor[0], label: 'Trône' }, decor[0]] }}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    expect(
+      [...named.container.querySelectorAll('.choreo-stage-label')].map(e => e.textContent)
+    ).toEqual(['Trône', 'Ana']);
+    // Par-dessus la scène : après la dernière forme dessinée, sans tri par profondeur
+    const drawn = [
+      ...named.container.querySelectorAll('.choreo-stage-3d [data-part], .choreo-stage-label'),
+    ].map(e => e.classList.contains('choreo-stage-label'));
+    expect(drawn.slice(drawn.indexOf(true))).toEqual([true, true]);
+    // À leur place (projection du domaine), et fixes au fil du temps
+    const spots = () =>
+      [...named.container.querySelectorAll('.choreo-stage-label')].map(e => [
+        Number(e.getAttribute('x')),
+        Number(e.getAttribute('y')),
+      ]);
+    const camera = orbitCamera(0, 12, fitDistance(sceneAt(doc, 0)));
+    const expected = [
+      projectPoint(camera, { x: 0, y: 200, z: 0 })!,
+      projectPoint(camera, { x: 100, y: 50, z: 190 })!,
+    ].map(p => [p.x, p.y]);
+    expect(spots()).toEqual(expected);
+    fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '1000' } });
+    expect(spots()).toEqual(expected);
+    named.unmount();
 
     const { container } = render(
       <ChoreographyStageView doc={{ ...doc, assistants: [extra], decor }} />
