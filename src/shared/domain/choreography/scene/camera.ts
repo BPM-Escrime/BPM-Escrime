@@ -210,7 +210,7 @@ const TILE_CM = 100;
 /** Décalage de l'ombre au sol par centimètre de hauteur */
 const LIGHT = { x: 0.3, y: 0.2 };
 /** Segments d'un membre effilé : assez pour que le bord reste lisse */
-const TAPER = 14;
+const TAPER = 10;
 
 /** Plateau, bord du public, combattants et contacts ; `eyesOf` : combattant qui regarde */
 export function projectScene(
@@ -412,7 +412,9 @@ export function projectScene(
         if (!a || !b || Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) < 3) continue;
         const line = segment(camera, a, b, 1.6 + (2 * (k + 1)) / tips.length);
         const color = blade.hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
-        const fade = (0.6 * (k + 1)) / (tips.length - 1);
+        // Traînée d'un mannequin translucide : pâle comme lui
+        const ghost = !!pose.unknownLabel || pose.origin === 'unknown';
+        const fade = ((ghost ? 0.25 : 0.6) * (k + 1)) / (tips.length - 1);
         if (line) {
           shapes.push({
             ...line,

@@ -47,12 +47,27 @@ function cylinder(s: Extract<Shape, { kind: 'line' }>, width: number) {
   };
 }
 
+const SOLID: readonly Shape['part'][] = ['body', 'shoe', 'blade', 'bib', 'belt'];
+
+/**
+ * Clé du dégradé d'un segment plein : même teinte et même droite, donc même dégradé. Les segments
+ * d'un membre le partagent : un dégradé par membre et non par segment, pour l'animation.
+ */
+export function gradientKey(s: Shape, color: string): string | undefined {
+  if (s.kind !== 'line' || !SOLID.includes(s.part)) return undefined;
+  const angle = Math.atan2(s.to.y - s.from.y, s.to.x - s.from.x);
+  const offset = s.from.y * Math.cos(angle) - s.from.x * Math.sin(angle);
+  return `${paint(s, color)}|${angle.toFixed(2)}|${Math.round(offset)}`;
+}
+
 export const ShapeView: React.FC<{
   shape: Shape;
   color: string;
   ids: string;
   gradient?: string;
-}> = ({ shape: s, color, ids, gradient }) => {
+  /** Première forme à employer ce dégradé : elle le déclare */
+  defines?: boolean;
+}> = ({ shape: s, color, ids, gradient, defines }) => {
   const fill = paint(s, color);
   const faded = 'faded' in s && s.faded;
   const trail = s.kind === 'line' ? s.fade : undefined;
@@ -68,10 +83,10 @@ export const ShapeView: React.FC<{
   }
   if (s.kind === 'line') {
     const width = Math.max(1, s.width);
-    const solid = !!gradient && ['body', 'shoe', 'blade', 'bib', 'belt'].includes(s.part);
+    const solid = !!gradient && SOLID.includes(s.part);
     return (
       <>
-        {solid && (
+        {solid && defines && (
           <linearGradient id={gradient} {...cylinder(s, width)}>
             <stop offset="0" stopColor={mix(fill, 85, 'white')} />
             <stop offset="0.3" stopColor={mix(fill, 70, 'white')} />

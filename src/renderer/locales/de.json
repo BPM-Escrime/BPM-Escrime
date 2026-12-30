@@ -6264,6 +6264,9 @@
     "camera_audience": "Publikumssicht",
     "camera_side": "Seitenansicht",
     "camera_above": "Draufsicht schräg",
-    "camera_follow": "Kämpfern folgen"
+    "camera_follow": "Kämpfern folgen",
+    "stage_speed": "Wiedergabetempo",
+    "stage_loop": "Endlosschleife",
+    "stage_fullscreen": "Vollbild"
   }
 }

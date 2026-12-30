@@ -231,3 +231,11 @@
 .choreo-stage-3d:active {
   cursor: grabbing;
 }
+
+.choreo-stage-card:fullscreen {
+  overflow: auto;
+}
+
+.choreo-stage-card:fullscreen .choreo-stage {
+  max-height: 75vh;
+}

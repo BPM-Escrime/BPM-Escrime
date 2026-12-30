@@ -6264,6 +6264,9 @@
     "camera_audience": "Vista del públic",
     "camera_side": "Vista de perfil",
     "camera_above": "Vista picada",
-    "camera_follow": "Seguir els combatents"
+    "camera_follow": "Seguir els combatents",
+    "stage_speed": "Velocitat de reproducció",
+    "stage_loop": "En bucle",
+    "stage_fullscreen": "Pantalla completa"
   }
 }

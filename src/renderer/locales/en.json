@@ -6264,6 +6264,9 @@
     "camera_audience": "Audience view",
     "camera_side": "Side view",
     "camera_above": "High view",
-    "camera_follow": "Follow the fighters"
+    "camera_follow": "Follow the fighters",
+    "stage_speed": "Playback speed",
+    "stage_loop": "Loop",
+    "stage_fullscreen": "Full screen"
   }
 }
