@@ -14,6 +14,7 @@ import type {
   ChoreographySummary,
   ChoreographyVocabulary,
 } from '../../../shared/types/choreography';
+import { decodeTextFile } from '../../../shared/utils/fileParser/detect';
 import { exportChoreographyToPDF } from '../../../shared/utils/pdfExport/choreographyPdf';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useClubApi } from '../../api/clubApi';
@@ -26,7 +27,7 @@ import { ChoreographyEditor } from './ChoreographyEditor';
 import { ChoreographyVocabularyCard } from './ChoreographyVocabularyCard';
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
-const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo'];
+const FORMATS: readonly ChoreographyFileFormat[] = ['chore', 'bpchoreo', 'xlsx'];
 
 export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ clubId }) => {
   const { t } = useTranslation();
@@ -77,25 +78,38 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
 
   const importFile = () =>
     run(async () => {
-      const file = await defaultPlatform.openFile({
+      const file = await defaultPlatform.openBinaryFile({
         title: t('choreo.import'),
         filters: [{ name: t('choreo.files'), extensions: [...FORMATS] }],
       });
       if (!file) return;
-      const format = file.name.toLowerCase().endsWith('.bpchoreo') ? 'bpchoreo' : 'chore';
-      const content = bytesToBase64(new TextEncoder().encode(file.content));
-      await api.importChoreography(clubId, format, content);
+      const extension = file.name.slice(file.name.lastIndexOf('.') + 1).toLowerCase();
+      const format = FORMATS.find(f => f === extension) ?? 'chore';
+      const title = file.name.replace(/\.[^.]*$/, '').slice(0, 200);
+      // Texte (.chore, .bpchoreo) : UTF-16 ou Windows-1252 acceptés, envoyé en UTF-8
+      const bytes =
+        format === 'xlsx' ? file.bytes : new TextEncoder().encode(decodeTextFile(file.bytes));
+      await api.importChoreography(clubId, format, bytesToBase64(bytes), title);
       showToast(t('choreo.imported'), 'success');
     });
 
   const exportFile = (id: string, format: ChoreographyFileFormat) =>
     run(async () => {
+      // Le modèle Excel ne porte qu'une partie du document : prévenir avant d'écrire
+      if (
+        format === 'xlsx' &&
+        !(await confirm({
+          message: t('choreo.xlsx_warning'),
+          confirmLabel: t('choreo.export'),
+        }))
+      )
+        return;
       const file = await api.exportChoreography(id, format);
       await defaultPlatform.saveFile({
         title: t('choreo.export'),
         suggestedName: file.fileName,
         filters: [{ name: t('choreo.files'), extensions: [format] }],
-        content: new TextDecoder().decode(base64ToBytes(file.content)),
+        content: base64ToBytes(file.content),
       });
     });
 
@@ -180,7 +194,7 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
                       PDF
                     </Button>
                   )}
-                  {FORMATS.map(format => (
+                  {FORMATS.filter(f => f !== 'xlsx' || c.discipline === 'artistic').map(format => (
                     <Button
                       key={format}
                       icon={<Upload size={15} aria-hidden="true" />}

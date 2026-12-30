@@ -6062,6 +6062,14 @@
     "failed": "取消被拒：{{message}}"
   },
   "choreo": {
+    "xlsx_warning": "FFE Excel 範本不會保留全部內容。\n\n將會遺失：左右手、備註、對白、力度、角色、級別、指定動作、站位及佈景、劍句描述、時長、劇情、會社、牌照、隊長、助理。\n敬禮、演繹、銜接及單元段落不會匯出。\n超過 3 名劍手：會加上 FFE 範本以外的欄位。\n目標：每名劍手只保留一個，被攻擊的對手會在匯入時重新推算。武器、外觀及自訂組合動作亦會遺失。\n\n如需完整副本，請匯出為 .bpchoreo。",
+    "attack": "攻擊方式",
+    "attack_attack": "攻擊",
+    "attack_feint": "假動作",
+    "line": "防守位置",
+    "line_height": "擋格高度",
+    "line_height_high": "高",
+    "line_height_low": "低",
     "gesture": "動作",
     "gesture_none": "無動作",
     "gesture_height": "高度（厘米）",
@@ -6113,7 +6121,7 @@
     "kind_zone": "部位",
     "tab": "套路編排",
     "title": "套路編排（{{count}}）",
-    "help": "劍句、動作及參演者。.chore 檔案與 ASL-FFE 編排編輯器相容。",
+    "help": "劍句、動作及參演者。.chore 檔案與 ASL-FFE 編排編輯器相容。藝術劍擊：可按 FFE 範本匯入及匯出 Excel（.xlsx）。",
     "empty": "尚未有套路",
     "add": "新增套路",
     "untitled": "未命名",

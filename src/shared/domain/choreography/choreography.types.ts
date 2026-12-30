@@ -25,6 +25,16 @@ export type MoveRole = (typeof MOVE_ROLES)[number];
 export const TECHNIQUE_LEVELS = ['simple', 'compound', 'advanced'] as const;
 export type TechniqueLevel = (typeof TECHNIQUE_LEVELS)[number];
 
+/** Colonnes « Offensive », « Position » et haute / basse du modèle FFE (docs/adr/0027 § 1) */
+export const ATTACK_KINDS = ['attack', 'feint'] as const;
+export type AttackKind = (typeof ATTACK_KINDS)[number];
+
+export const LINE_HEIGHTS = ['high', 'low'] as const;
+export type LineHeight = (typeof LINE_HEIGHTS)[number];
+
+/** Positions de parade, de 1 à 9 */
+export const MAX_LINE = 9;
+
 /** Unités et repère des champs de scène : docs/adr/0123 § « Document et vocabulaire » */
 export const AUDIENCE_SIDES = ['front', 'back', 'left', 'right'] as const;
 export type AudienceSide = (typeof AUDIENCE_SIDES)[number];
@@ -129,6 +139,10 @@ export interface ChoreographyMove {
   /** Réplique dite pendant l'action, montrée en bulle */
   speech?: string;
   role?: MoveRole;
+  attack?: AttackKind;
+  /** Position de parade */
+  line?: number;
+  lineHeight?: LineHeight;
   level?: TechniqueLevel;
   imposed?: ImposedReference;
   /** Place atteinte à la fin du mouvement */

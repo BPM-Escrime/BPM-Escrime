@@ -1,6 +1,6 @@
 # ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
 
-- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui ») ; amendée le même jour (figurants et décor, texte validé par le mainteneur en session : « Oui ») ; amendée le 2026-12-30 (apparence des combattants, des lames et du plateau, aplat du sol, texte validé par le mainteneur en session : « Je valide », puis « Oui, aplat ») ; amendée le même jour (noms du décor et des figurants en 3D, texte validé par le mainteneur en session : « Je valide »)
+- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui ») ; amendée le même jour (figurants et décor, texte validé par le mainteneur en session : « Oui ») ; amendée le 2026-12-30 (apparence des combattants, des lames et du plateau, aplat du sol, texte validé par le mainteneur en session : « Je valide », puis « Oui, aplat ») ; amendée le même jour (noms du décor et des figurants en 3D, texte validé par le mainteneur en session : « Je valide ») ; amendée le 2026-12-30 (échange `.xlsx` en escrime artistique, validé par le mainteneur en session : « Valide »)
 - **Date** : 2026-12-26
 - **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
 
@@ -105,7 +105,7 @@
   droits `club:read` / `club:write` inchangés. L'écran reste dans l'interface
   ([ADR-0004](0004-features-couche-interface.md)).
 - On échange par fichier : `.bpchoreo` (format de BPM, gestes copiés compris) et `.chore`
-  (ADR-0027 § 5).
+  (ADR-0027 § 5), et `.xlsx` au modèle FFE en escrime artistique _(Amendé le 2026-12-30 : ajout)_.
 
 ### Une seule projection, plusieurs vues
 
