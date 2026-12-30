@@ -5,6 +5,7 @@
  */
 import type { ChoreographyStage } from '../choreography.types';
 import { fromBody, vec, type Vec3 } from './geometry';
+import { quillons, WEAPON_STYLES } from './weapons';
 import type { FighterPose } from './scene';
 import type { StageSetting } from './setting';
 
@@ -31,10 +32,14 @@ export type Shape =
       width: number;
       depth: number;
       fighterId?: number;
-      part: 'body' | 'shoe' | 'blade' | 'shadow' | 'floor' | 'grid' | 'audience';
+      part: 'body' | 'shoe' | 'blade' | 'guard' | 'shadow' | 'floor' | 'grid' | 'audience';
       faded?: boolean;
       /** Côté du corps le plus loin de la caméra : assombri */
       far?: boolean;
+      /** Couleur choisie (lame, masque, sol) : elle remplace celle du composant */
+      color?: string;
+      /** Lame lumineuse */
+      glow?: boolean;
     }
   | {
       kind: 'disc';
@@ -45,6 +50,17 @@ export type Shape =
       part: 'head' | 'mask' | 'hand' | 'guard' | 'foot' | 'contact';
       faded?: boolean;
       far?: boolean;
+      color?: string;
+    }
+  | {
+      /** Aplat du sol coloré */
+      kind: 'area';
+      points: Point2[];
+      color: string;
+      depth: number;
+      part: 'floor';
+      fighterId?: undefined;
+      faded?: undefined;
     };
 
 /** Rien de plus proche que ce plan n'est dessiné (cm) */
@@ -131,6 +147,21 @@ function disc(c: Camera, p: Vec3, radiusCm: number) {
   };
 }
 
+/** Aplat au sol, coupé au plan proche ; `undefined` s'il est entièrement derrière */
+function area(c: Camera, corners: readonly Vec3[]): Point2[] | undefined {
+  const seen = corners.map(p => view(c, p));
+  const kept: Vec3[] = [];
+  seen.forEach((a, i) => {
+    const b = seen[(i + 1) % seen.length];
+    if (a.z >= NEAR) kept.push(a);
+    if (a.z >= NEAR !== b.z >= NEAR) {
+      const k = (a.z - NEAR) / (a.z - b.z);
+      kept.push(vec(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, NEAR));
+    }
+  });
+  return kept.length > 2 ? kept.map(v => screenOf(c, v)) : undefined;
+}
+
 /** Carreaux d'un mètre : on voit de combien un combattant se déplace */
 const TILE_CM = 100;
 /** Décalage de l'ombre au sol par centimètre de hauteur */
@@ -149,6 +180,16 @@ export function projectScene(
   const d = stage.depthCm / 2;
   const corner = [vec(-w, -d, 0), vec(w, -d, 0), vec(w, d, 0), vec(-w, d, 0)];
   const audience = { front: 0, right: 1, back: 2, left: 3 }[stage.audience];
+  const floor = stage.floor && area(camera, corner);
+  if (floor) {
+    shapes.push({
+      kind: 'area',
+      points: floor,
+      color: stage.floor!,
+      depth: Infinity,
+      part: 'floor',
+    });
+  }
   // Le sol reste derrière les corps : profondeur infinie, dans l'ordre de dessin
   const tile = (a: Vec3, b: Vec3) => {
     const s = segment(camera, a, b, 0.6);
@@ -210,7 +251,11 @@ export function projectScene(
       nearer = 0
     ) => {
       const found = disc(camera, p, radius);
-      if (found) shapes.push({ ...found, depth: found.depth - nearer, ...shade(far), part });
+      const color = part === 'head' || part === 'mask' ? pose.look?.mask : undefined;
+      if (found) {
+        const depth = found.depth - nearer;
+        shapes.push({ ...found, depth, ...shade(far), ...(color && { color }), part });
+      }
     };
     const towards = (p: Vec3, ahead: number, up: number) =>
       fromBody(p.x, p.y, pose.at.facingDeg, ahead, 0, p.z + up);
@@ -241,10 +286,22 @@ export function projectScene(
     };
     arm(s.rightShoulder, s.rightElbow, s.rightHand, farRight);
     arm(s.leftShoulder, s.leftElbow, s.leftHand, farLeft);
-    for (const blade of pose.blades) {
-      const line = segment(camera, blade.base, blade.tip, 2.2);
-      if (line) shapes.push({ ...line, ...mark, part: 'blade' });
-      ball(blade.base, 6, 'guard', false, 2);
+    for (const { base, tip, kind, hand, rear } of pose.blades) {
+      const { width, guard, quillon } = WEAPON_STYLES[kind];
+      const color = hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
+      const paint = {
+        ...(color && { color }),
+        ...(pose.look?.glow && { glow: true }),
+      };
+      const line = segment(camera, base, tip, width);
+      if (line) shapes.push({ ...line, ...mark, ...paint, part: 'blade' });
+      // Arme double : une seule garde pour les deux lames
+      if (rear) continue;
+      if (quillon) {
+        const bar = segment(camera, ...quillons(base, tip, quillon), 2);
+        if (bar) shapes.push({ ...bar, depth: bar.depth - 2, ...mark, part: 'guard' });
+      }
+      if (guard) ball(base, guard, 'guard', false, 2);
     }
     leg(s.rightHip, s.rightKnee, s.rightFoot, farRight, 0);
     leg(s.leftHip, s.leftKnee, s.leftFoot, farLeft, turnOut);

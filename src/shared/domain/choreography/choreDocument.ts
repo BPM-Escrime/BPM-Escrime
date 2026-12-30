@@ -42,6 +42,8 @@ import {
   MOVE_ROLES,
   SEQUENCE_TYPES,
   STAGE_LIMITS,
+  HEX_COLOR,
+  type FighterLook,
   TECHNIQUE_LEVELS,
   WEAPON_KINDS,
   type Choreography,
@@ -113,8 +115,42 @@ function readStage(el: XmlElement | undefined): ChoreographyStage | undefined {
   const widthCm = boundedInt(el, 'Largeur', 1, STAGE_LIMITS.sizeCm);
   const depthCm = boundedInt(el, 'Profondeur', 1, STAGE_LIMITS.sizeCm);
   const audience = oneOf(AUDIENCE_SIDES, textOf(el, 'Public'));
-  return widthCm && depthCm && audience ? { widthCm, depthCm, audience } : undefined;
+  if (!widthCm || !depthCm || !audience) return undefined;
+  const mood = child(el, 'BpmAmbiance');
+  const backdrop = readColor(mood, 'Fond');
+  const floor = readColor(mood, 'Sol');
+  return { widthCm, depthCm, audience, ...(backdrop && { backdrop }), ...(floor && { floor }) };
 }
+
+const readColor = (el: XmlElement | undefined, tag: string): string | undefined => {
+  const value = el ? textOf(el, tag) : '';
+  return HEX_COLOR.test(value) ? value : undefined;
+};
+
+/** Balises d'apparence → champs du document ; une valeur invalide est ignorée */
+const LOOK_TAGS = [
+  ['suit', 'Tenue'],
+  ['mask', 'Masque'],
+  ['bladeRight', 'LameDroite'],
+  ['bladeLeft', 'LameGauche'],
+] as const;
+
+function readLook(el: XmlElement | undefined): FighterLook | undefined {
+  if (!el) return undefined;
+  const look: FighterLook = {};
+  for (const [key, tag] of LOOK_TAGS) {
+    const color = readColor(el, tag);
+    if (color) look[key] = color;
+  }
+  if (readBool(textOf(el, 'Lumineuse'))) look.glow = true;
+  return Object.keys(look).length ? look : undefined;
+}
+
+const lookNode = (look: FighterLook | undefined): Node[] => {
+  const content: Node[] = LOOK_TAGS.flatMap(([key, tag]) => optional(tag, look?.[key]));
+  if (look?.glow) content.push(['Lumineuse', 'true']);
+  return content.length ? [['BpmApparence', content]] : [];
+};
 
 /** Élément de décor ; incomplet ou hors bornes : ignoré */
 function readDecor(el: XmlElement): ChoreographyDecor[] {
@@ -323,6 +359,7 @@ export function readChoreography(source: string): Choreography {
     fighters: listOf(root, 'ListeCombattants', 'Combattant').map(c => {
       const start = readPosition(child(c, 'BpmDepart'));
       const weapons = readWeapons(child(c, 'BpmArmes'));
+      const look = readLook(child(c, 'BpmApparence'));
       return {
         id: readInt(textOf(c, 'ID')),
         lastName: textOf(c, 'Nom'),
@@ -331,6 +368,7 @@ export function readChoreography(source: string): Choreography {
         captain: readBool(textOf(c, 'Capitaine')),
         ...(start && { start }),
         ...(weapons && { weapons }),
+        ...(look && { look }),
       };
     }),
     assistants: listOf(root, 'ListeAssistants', 'Assistant').map(a => {
@@ -501,6 +539,7 @@ export function writeChoreFile(doc: Choreography): string {
                   ] as Node,
                 ]
               : []),
+            ...lookNode(f.look),
           ],
         ]),
       ],
@@ -570,6 +609,17 @@ export function writeChoreFile(doc: Choreography): string {
                 ['Largeur', String(doc.stage.widthCm)],
                 ['Profondeur', String(doc.stage.depthCm)],
                 ['Public', doc.stage.audience],
+                ...(doc.stage.backdrop || doc.stage.floor
+                  ? [
+                      [
+                        'BpmAmbiance',
+                        [
+                          ...optional('Fond', doc.stage.backdrop),
+                          ...optional('Sol', doc.stage.floor),
+                        ],
+                      ] as Node,
+                    ]
+                  : []),
               ],
             ] as Node,
           ]

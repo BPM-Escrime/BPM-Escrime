@@ -11,6 +11,7 @@ import {
   type ChoreographyStage,
 } from '../../../shared/domain/choreography';
 import { DEFAULT_STAGE } from '../../../shared/domain/choreography/scene';
+import { ColorField } from './ChoreographyColorField';
 import { DecorFields } from './ChoreographyPlacement';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -69,6 +70,20 @@ export const ChoreographyStageFields: React.FC<Props> = ({ doc, onChange }) => {
             ))}
           </select>
         </label>
+      </div>
+      <div className="choreo-grid">
+        <ColorField
+          label={t('choreo.stage_backdrop')}
+          value={stage.backdrop}
+          fallback="#f1f5f9"
+          onChange={backdrop => set({ backdrop })}
+        />
+        <ColorField
+          label={t('choreo.stage_floor')}
+          value={stage.floor}
+          fallback="#e2e8f0"
+          onChange={floor => set({ floor })}
+        />
       </div>
       <DecorFields doc={doc} onChange={onChange} />
     </>

@@ -10,6 +10,7 @@ import {
   emptyChoreography,
   emptyMove,
   setMove,
+  WEAPON_KINDS,
 } from '../../../shared/domain/choreography';
 import {
   DEFAULT_STAGE,
@@ -161,6 +162,63 @@ describe('ChoreographyStageView', () => {
       [...container.querySelectorAll('[data-part="shadow"]')].map(e => e.parentElement)
     );
     expect(groups.size).toBe(1);
+  });
+
+  it('couleurs choisies : tenue, masque, lames, fond et sol, en 3D et vue de dessus', () => {
+    const look = {
+      suit: '#123456',
+      mask: '#654321',
+      bladeRight: '#aa0000',
+      bladeLeft: '#00bb00',
+      glow: true,
+    };
+    const styled = {
+      ...doc,
+      fighters: doc.fighters.map(f => ({
+        ...f,
+        look,
+        weapons: { right: 'saber' as const, left: 'dagger' as const },
+      })),
+      stage: { ...DEFAULT_STAGE, backdrop: '#101010', floor: '#202020' },
+    };
+    const { container } = render(<ChoreographyStageView doc={styled} />);
+    const has = (selector: string) => expect(container.querySelector(selector)).not.toBeNull();
+    const top = container.querySelector<SVGSVGElement>('svg.choreo-stage')!;
+    expect(top.style.background).toBe('rgb(16, 16, 16)');
+    expect(top.querySelector('rect')!.getAttribute('fill')).toBe('#202020');
+    has('polyline[stroke="#123456"]');
+    has('circle[fill="#654321"]');
+    has('polyline[stroke="#aa0000"]');
+    has('polyline[stroke="#00bb00"]');
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const svg = container.querySelector<SVGSVGElement>('.choreo-stage-3d')!;
+    expect(svg.style.background).toBe('rgb(16, 16, 16)');
+    // Sol sombre : traits clairs, même sur un thème clair
+    expect(svg.style.color).toBe('rgb(226, 232, 240)');
+    has('polygon[data-part="floor"][fill="#202020"]');
+    has('[data-part="head"][fill="#654321"]');
+    has('stop[stop-color="#123456"]');
+    has('stop[stop-color="#aa0000"]');
+    has('stop[stop-color="#00bb00"]');
+    // Halo de la lame lumineuse
+    has('line[stroke="#aa0000"][opacity="0.25"]');
+  });
+
+  it('vue de dessus : un dessin propre à chaque arme', () => {
+    const drawings = WEAPON_KINDS.map(kind => {
+      const armed = {
+        ...doc,
+        fighters: doc.fighters.map(f => ({
+          ...f,
+          weapons: { right: kind, left: 'none' as const },
+        })),
+      };
+      const { container } = render(<ChoreographyStageView doc={armed} />);
+      const html = [...container.querySelectorAll('[data-weapon]')].map(e => e.innerHTML).join('');
+      cleanup();
+      return html;
+    });
+    expect(new Set(drawings).size).toBe(WEAPON_KINDS.length);
   });
 
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {

@@ -14,11 +14,15 @@ import {
   type StageSetting,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
+import { surfaceStyle } from './choreographySurface';
 import { ChoreographyBubble } from './ChoreographyBubble';
 import { useTranslation } from '../../hooks/useTranslation';
 
 /** Teinte d'une forme : le combattant, assombri du côté éloigné ; cuir, acier, sol */
 function paint(shape: Shape, color: string): string {
+  if (shape.color) {
+    return 'far' in shape && shape.far ? mix(shape.color, 62, 'black') : shape.color;
+  }
   if (shape.part === 'blade') return '#94a3b8';
   if (shape.part === 'guard') return '#94a3b8';
   if (shape.part === 'shoe' || shape.part === 'hand') return '#1f2937';
@@ -61,6 +65,15 @@ const ShapeView: React.FC<{ shape: Shape; color: string; ids: string; gradient?:
   const fill = paint(s, color);
   const faded = 'faded' in s && s.faded;
   const opacity = faded ? 0.4 : s.part === 'grid' ? 0.18 : 1;
+  if (s.kind === 'area') {
+    return (
+      <polygon
+        data-part={s.part}
+        points={s.points.map(p => `${p.x},${p.y}`).join(' ')}
+        fill={fill}
+      />
+    );
+  }
   if (s.kind === 'line') {
     const width = Math.max(1, s.width);
     const solid = !!gradient && (s.part === 'body' || s.part === 'shoe' || s.part === 'blade');
@@ -74,6 +87,21 @@ const ShapeView: React.FC<{ shape: Shape; color: string; ids: string; gradient?:
             <stop offset="1" stopColor={mix(fill, 60, 'black')} />
           </linearGradient>
         )}
+        {/* Halo d'une lame lumineuse : deux traits larges et translucides sous la lame */}
+        {s.glow &&
+          [5, 2.6].map(k => (
+            <line
+              key={k}
+              x1={s.from.x}
+              y1={s.from.y}
+              x2={s.to.x}
+              y2={s.to.y}
+              stroke={s.color ?? color}
+              strokeWidth={width * k}
+              strokeLinecap="round"
+              opacity={0.25}
+            />
+          ))}
         <line
           data-part={s.part}
           x1={s.from.x}
@@ -179,6 +207,7 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
       <svg
         viewBox="-400 -250 800 500"
         className="choreo-stage choreo-stage-3d"
+        style={surfaceStyle(stage)}
         role="img"
         aria-label={t('choreo.stage_view_3d')}
         onPointerDown={e => {

@@ -1,5 +1,6 @@
 /** Projection en perspective et « ma partie » (docs/adr/0123, lot 4) */
 import { describe, expect, it } from 'vitest';
+import { WEAPON_KINDS } from '../choreography.types';
 import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
 import { eyeCamera, orbitCamera, projectPoint, projectScene, type Shape } from './camera';
 import { DEFAULT_STAGE, sceneAt } from './scene';
@@ -60,7 +61,8 @@ describe('projection', () => {
     expect(part('contact')).toHaveLength(1);
     expect(part('floor')).toHaveLength(3);
     // Public devant : le bord le plus bas à l'écran
-    const y = (s: Shape) => (s.kind === 'line' ? (s.from.y + s.to.y) / 2 : s.at.y);
+    const y = (s: Shape) =>
+      s.kind === 'line' ? (s.from.y + s.to.y) / 2 : s.kind === 'disc' ? s.at.y : 0;
     expect(part('audience')).toHaveLength(1);
     expect(y(part('audience')[0])).toBeGreaterThan(Math.max(...part('floor').map(y)) - 0.1);
   });
@@ -81,6 +83,55 @@ describe('projection', () => {
     const first = shadows[0];
     expect(first.kind === 'line' && first.from.x).toBeCloseTo(ground.x);
     expect(first.kind === 'line' && first.from.y).toBeCloseTo(ground.y);
+  });
+
+  it('apparence choisie : lame, masque, halo et aplat du sol', () => {
+    const look = { bladeRight: '#ff0000', mask: '#00ff00', glow: true };
+    const styled = [{ ...poses[0], look }, poses[1]];
+    const stage = { ...DEFAULT_STAGE, floor: '#0000ff' };
+    const shapes = projectScene(styled, stage, orbitCamera(0, 30, 900));
+    const of = (part: string) => shapes.filter(s => s.part === part && s.fighterId === 1);
+    expect(of('blade')[0]).toMatchObject({ color: '#ff0000', glow: true });
+    expect(of('head')[0]).toMatchObject({ color: '#00ff00' });
+    expect(shapes[0]).toMatchObject({ kind: 'area', color: '#0000ff', depth: Infinity });
+    const plain = projectScene(poses, DEFAULT_STAGE, orbitCamera(0, 30, 900));
+    expect(plain.some(s => s.kind === 'area' || ('color' in s && s.color))).toBe(false);
+  });
+
+  it('chaque arme a son dessin : lame, garde, quillons, seconde lame', () => {
+    const drawn = WEAPON_KINDS.map(kind => {
+      const armed = {
+        ...doc,
+        fighters: doc.fighters.map(f => ({
+          ...f,
+          weapons: { right: kind, left: 'none' as const },
+        })),
+      };
+      const camera = orbitCamera(30, 30, 900);
+      const shapes = projectScene(sceneAt(armed, 0).slice(0, 1), DEFAULT_STAGE, camera);
+      const of = (part: string) => shapes.filter(s => s.part === part);
+      const [blade] = of('blade');
+      return {
+        kind,
+        blades: of('blade').length,
+        guards: of('guard').length,
+        length: blade?.kind === 'line' ? sceneAt(armed, 0)[0].blades[0].tip : undefined,
+        width: blade?.kind === 'line' ? Math.round((blade.width * blade.depth) / 70) / 10 : 0,
+      };
+    });
+    // Aucun dessin n'est le même qu'un autre
+    expect(new Set(drawn.map(d => JSON.stringify({ ...d, kind: '' }))).size).toBe(
+      WEAPON_KINDS.length
+    );
+    expect(Object.fromEntries(drawn.map(d => [d.kind, [d.blades, d.guards]]))).toEqual({
+      none: [0, 0],
+      saber: [1, 1],
+      staffSaber: [2, 0],
+      sword: [1, 2],
+      dagger: [1, 2],
+      staff: [2, 0],
+      other: [1, 1],
+    });
   });
 
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {

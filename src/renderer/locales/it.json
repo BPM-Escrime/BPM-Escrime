@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Elemento scenico",
-    "add_decor": "Aggiungi scenografia"
+    "add_decor": "Aggiungi scenografia",
+    "weapon_right": "Arma mano destra",
+    "weapon_left": "Arma mano sinistra",
+    "weapon_none": "Nessuna",
+    "weapon_saber": "Sciabola",
+    "weapon_staffSaber": "Sciabola doppia",
+    "weapon_sword": "Spada",
+    "weapon_dagger": "Pugnale",
+    "weapon_staff": "Bastone",
+    "weapon_other": "Altra",
+    "look_suit": "Colore della divisa",
+    "look_mask": "Colore della maschera",
+    "look_blade_right": "Lama destra",
+    "look_blade_left": "Lama sinistra",
+    "look_glow": "Lama luminosa",
+    "look_reset": "Colore predefinito",
+    "stage_backdrop": "Colore dello sfondo",
+    "stage_floor": "Colore del pavimento"
   }
 }

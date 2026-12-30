@@ -1,6 +1,6 @@
 # ADR-0123 — La simulation d'une chorégraphie est calculée par une grammaire de gestes pure
 
-- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui ») ; amendée le même jour (figurants et décor, texte validé par le mainteneur en session : « Oui »)
+- **Statut** : Acceptée (2026-12-26, validée par le mainteneur en session : « Passe l'ADR-0123 en « Acceptée » ») ; amendée le 2026-12-29 (dialogues en bulles, texte validé par le mainteneur en session : « Oui ») ; amendée le même jour (positions déduites arrêtées au bord du plateau, validé par le mainteneur en session : « Oui ») ; amendée le même jour (figurants et décor, texte validé par le mainteneur en session : « Oui ») ; amendée le 2026-12-30 (apparence des combattants, des lames et du plateau, aplat du sol, texte validé par le mainteneur en session : « Je valide », puis « Oui, aplat »)
 - **Date** : 2026-12-26
 - **Tickets** : #3033 (simulation 3D) ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md)
 
@@ -113,7 +113,9 @@
   combattant N), vue de dessus avec traces des déplacements, et **planche imprimable** (une
   vignette de dessus par action, dans le PDF existant).
 - La 3D est une projection en perspective calculée dans `scene/`, pure, et dessinée en SVG, sans
-  bibliothèque 3D ni WebGL : des segments et des disques, triés par profondeur ; le composant ne
+  bibliothèque 3D ni WebGL : des segments et des disques, triés par profondeur, et l'aplat du sol
+  (polygone SVG) ; _(Amendé le 2026-12-30, voir « Apparence » : remplace « des segments et des
+  disques, triés par profondeur ; ».)_ le composant ne
   contient aucune règle. _(Amendé le 2026-12-26, validé par le mainteneur en session (« 3D maison
   en SVG ») : remplace « repli SVG sans WebGL » et « On confine `three` au composant d'affichage,
   chargé à la demande. Il dessine des segments et des capsules ; il ne contient aucune règle. »)_
@@ -154,6 +156,16 @@
   décor sont fixes. Ils apparaissent en vue de dessus, en 3D et sur les vignettes du PDF. Ils ne
   comptent ni dans les avertissements ni dans la catégorie. L'éditeur ASL-FFE ignore ces balises ;
   un aller-retour par lui les perd.
+- _(Amendé le 2026-12-30 : apparence, demandée par le mainteneur en session (« rend customisable
+  le rendu 3d ( couleur des combatant ) type d arme . couleur de la lame etc.. ») ; texte validé
+  par le mainteneur en session (« Je valide », puis « Oui, aplat ») le 2026-12-30.)_
+  **Apparence.** Champs facultatifs, `schemaVersion` inchangé, couleurs « #rrggbb ». Par
+  combattant `look` = `suit` (tenue), `mask`, `bladeRight`, `bladeLeft`, `glow` (lame lumineuse,
+  oui ou non) ; sur la scène `stage.backdrop` (fond) et `stage.floor` (sol, dessiné en aplat).
+  Balises `BpmApparence` sous `Combattant` et `BpmAmbiance` sous `BpmScene` ; l'éditeur ASL-FFE les
+  ignore, un aller-retour par lui les perd. Sans valeur, le rendu par défaut. Ces couleurs
+  s'appliquent en 3D, en vue de dessus et sur les vignettes du PDF. Chaque arme du champ `weapons`
+  a son propre dessin.
 - Dans le `.chore`, ces champs vont dans des balises `Bpm…` (ADR-0027 § 5).
 - Aucune migration (documents JSON), aucune opération **nouvelle** du contrat, aucun événement du
   journal.

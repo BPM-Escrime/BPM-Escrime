@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Element de decorat",
-    "add_decor": "Afegeix un decorat"
+    "add_decor": "Afegeix un decorat",
+    "weapon_right": "Arma mà dreta",
+    "weapon_left": "Arma mà esquerra",
+    "weapon_none": "Cap",
+    "weapon_saber": "Sabre",
+    "weapon_staffSaber": "Sabre doble",
+    "weapon_sword": "Espasa",
+    "weapon_dagger": "Daga",
+    "weapon_staff": "Bastó",
+    "weapon_other": "Altra",
+    "look_suit": "Color del vestit",
+    "look_mask": "Color de la careta",
+    "look_blade_right": "Fulla dreta",
+    "look_blade_left": "Fulla esquerra",
+    "look_glow": "Fulla lluminosa",
+    "look_reset": "Color per defecte",
+    "stage_backdrop": "Color del fons",
+    "stage_floor": "Color del terra"
   }
 }

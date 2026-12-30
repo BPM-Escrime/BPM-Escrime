@@ -10,6 +10,7 @@ import type {
   ChoreographyPosition,
   ChoreographyStage,
   WeaponKind,
+  FighterLook,
 } from '../choreography.types';
 import { GUARD_HAND, techniqueAt, type Mark, type TechniqueGesture } from './techniques';
 import { footworkFor, techniqueFor } from './custom';
@@ -69,6 +70,8 @@ export interface Skeleton {
 export interface Blade {
   hand: 'right' | 'left';
   kind: WeaponKind;
+  /** Seconde lame d’une arme double */
+  rear?: boolean;
   base: Vec3;
   tip: Vec3;
 }
@@ -98,6 +101,7 @@ export interface FighterPose {
   at: ChoreographyPosition;
   skeleton: Skeleton;
   blades: Blade[];
+  look?: FighterLook;
 }
 
 /** Actions à la suite, avec les pauses ; un `startMs` de phrase ne peut que retarder */
@@ -340,7 +344,8 @@ function offSegment(p: Vec3, a: Vec3, b: Vec3): number {
 const SIDES = ['right', 'left'] as const;
 type Side = (typeof SIDES)[number];
 
-function weaponsOf(doc: Choreography, index: number): Record<Side, WeaponKind> {
+/** Armes tenues ; sans choix écrit, celle de la discipline à droite */
+export function weaponsOf(doc: Choreography, index: number): Record<Side, WeaponKind> {
   return (
     doc.fighters[index].weapons ?? {
       right: doc.discipline === 'artistic' ? 'sword' : 'saber',
@@ -419,7 +424,11 @@ function blades(
     const { ahead, left, up } = GUARD_HAND.aim;
     const d = aims[hand] ?? fromBody(0, 0, facingDeg, ahead, left, up);
     const tip = toward(base, vec(base.x + d.x, base.y + d.y, base.z + d.z), BLADE_CM[kind]);
-    return [{ hand, kind, base, tip }];
+    const front: Blade = { hand, kind, base, tip };
+    if (kind !== 'staffSaber' && kind !== 'staff') return [front];
+    // Arme double : la seconde lame prolonge la première derrière la main
+    const back = vec(2 * base.x - tip.x, 2 * base.y - tip.y, 2 * base.z - tip.z);
+    return [front, { hand, kind, base, tip: back, rear: true }];
   });
 }
 
@@ -538,6 +547,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     at: placement.at,
     skeleton,
     blades: held,
+    ...(doc.fighters[state.index].look && { look: doc.fighters[state.index].look }),
   };
 }
 
