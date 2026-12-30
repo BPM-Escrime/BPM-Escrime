@@ -373,6 +373,12 @@ describe('dialogues', () => {
       // Perspective : le point est pris un peu plus haut, x s’écarte à peine
       expect(Math.abs(Number(tipX) - head.x)).toBeLessThan(5);
       expect(Number(tipY)).toBeLessThan(head.y);
+      // Posée par-dessus la scène : aucune forme dessinée après la bulle
+      const drawn = [
+        ...container.querySelectorAll('.choreo-stage-3d [data-part], .choreo-bubble'),
+      ].map(e => e.classList.contains('choreo-bubble'));
+      expect(drawn.indexOf(true)).toBeGreaterThan(0);
+      expect(drawn.slice(drawn.indexOf(true))).not.toContain(false);
     }
   });
 
