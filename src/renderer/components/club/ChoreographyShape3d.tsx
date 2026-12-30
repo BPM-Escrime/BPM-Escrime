@@ -54,8 +54,7 @@ export const ShapeView: React.FC<{
   gradient?: string;
 }> = ({ shape: s, color, ids, gradient }) => {
   const fill = paint(s, color);
-  // Un mannequin translucide l'est par son groupe : ici les membres resteraient cumulés
-  const faded = 'faded' in s && s.faded && s.fighterId === undefined;
+  const faded = 'faded' in s && s.faded;
   const trail = s.kind === 'line' ? s.fade : undefined;
   const opacity = faded ? 0.4 : s.part === 'grid' ? 0.18 : (trail ?? 1);
   if (s.kind === 'area') {

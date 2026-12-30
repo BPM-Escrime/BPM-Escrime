@@ -150,6 +150,10 @@ describe('projection', () => {
     expect(of('bib')).toHaveLength(1);
     // Onze membres et barres, quatorze segments chacun
     expect(of('body')).toHaveLength(11 * 14);
+    // Translucide : un seul segment par membre, l'opacité ne se cumule pas
+    const ghost = [{ ...poses[0], unknownLabel: 'Pas inventé' }, poses[1]];
+    const faded = projectScene(ghost, DEFAULT_STAGE, orbitCamera(0, 15, 700));
+    expect(faded.filter(s => s.part === 'body' && s.fighterId === 1)).toHaveLength(11);
   });
 
   it('traînée : le chemin des pointes, de plus en plus net ; rien sans mouvement', () => {

@@ -286,9 +286,11 @@ export function projectScene(
     const member = (a: Vec3, b: Vec3, fromCm: number, toCm: number, far = false) => {
       const along = (k: number) =>
         vec(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k);
-      for (let i = 0; i < TAPER; i++) {
-        const width = fromCm + ((toCm - fromCm) * (i + 0.5)) / TAPER;
-        const line = segment(camera, along(i / TAPER), along((i + 1) / TAPER), width);
+      // Translucide : un seul segment, des segments recouverts cumuleraient leur opacité
+      const parts = faded ? 1 : TAPER;
+      for (let i = 0; i < parts; i++) {
+        const width = fromCm + ((toCm - fromCm) * (i + 0.5)) / parts;
+        const line = segment(camera, along(i / parts), along((i + 1) / parts), width);
         if (line) shapes.push({ ...line, ...shade(far), part: 'body' });
       }
     };
