@@ -6062,7 +6062,7 @@
     "failed": "Annullamento rifiutato: {{message}}"
   },
   "choreo": {
-    "xlsx_warning": "Il modello Excel FFE non conserva tutto.\n\nSi perde: mano destra o sinistra, commenti, battute, forza, ruolo, livello, movimenti imposti, posizioni e scenografia, descrizione delle frasi, durate, trama, club, licenze, capitano, assistenti.\nLe sequenze di saluto, recitazione, collegamento e cella non vengono esportate.\nPiù di 3 schermidori: si aggiungono colonne, fuori dal modello FFE.\n\nPer una copia completa, esportare in .bpchoreo.",
+    "xlsx_warning": "Il modello Excel FFE non conserva tutto.\n\nSi perde: mano destra o sinistra, commenti, battute, forza, ruolo, livello, movimenti imposti, posizioni e scenografia, descrizione delle frasi, durate, trama, club, licenze, capitano, assistenti.\nLe sequenze di saluto, recitazione, collegamento e cella non vengono esportate.\nPiù di 3 schermidori: si aggiungono colonne, fuori dal modello FFE.\nBersaglio: uno solo per schermidore, e il combattente mirato viene ricalcolato all'importazione. Si perdono anche: armi, aspetto, gesti composti.\n\nPer una copia completa, esportare in .bpchoreo.",
     "attack": "Offensiva",
     "attack_attack": "Attacco",
     "attack_feint": "Finta",

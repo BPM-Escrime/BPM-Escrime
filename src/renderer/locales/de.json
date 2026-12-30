@@ -6062,7 +6062,7 @@
     "failed": "Aufhebung abgelehnt: {{message}}"
   },
   "choreo": {
-    "xlsx_warning": "Die FFE-Excel-Vorlage behält nicht alles.\n\nVerloren: rechte oder linke Hand, Kommentare, Dialogzeilen, Kraft, Rolle, Niveau, Pflichtbewegungen, Positionen und Bühnenbild, Beschreibung der Phrasen, Dauer, Handlung, Verein, Lizenzen, Kapitän, Assistenten.\nGruß-, Spiel-, Verbindungs- und Zellensequenzen werden nicht exportiert.\nMehr als 3 Fechter: Spalten werden ergänzt, außerhalb der FFE-Vorlage.\n\nFür eine vollständige Kopie als .bpchoreo exportieren.",
+    "xlsx_warning": "Die FFE-Excel-Vorlage behält nicht alles.\n\nVerloren: rechte oder linke Hand, Kommentare, Dialogzeilen, Kraft, Rolle, Niveau, Pflichtbewegungen, Positionen und Bühnenbild, Beschreibung der Phrasen, Dauer, Handlung, Verein, Lizenzen, Kapitän, Assistenten.\nGruß-, Spiel-, Verbindungs- und Zellensequenzen werden nicht exportiert.\nMehr als 3 Fechter: Spalten werden ergänzt, außerhalb der FFE-Vorlage.\nTrefffläche: nur eine pro Fechter, und der anvisierte Kämpfer wird beim Import neu ermittelt. Ebenfalls verloren: Waffen, Aussehen, zusammengesetzte Gesten.\n\nFür eine vollständige Kopie als .bpchoreo exportieren.",
     "attack": "Offensive",
     "attack_attack": "Angriff",
     "attack_feint": "Finte",

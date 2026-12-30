@@ -6062,7 +6062,7 @@
     "failed": "Anulação recusada: {{message}}"
   },
   "choreo": {
-    "xlsx_warning": "O modelo Excel da FFE não guarda tudo.\n\nPerde-se: mão direita ou esquerda, comentários, falas, força, papel, nível, movimentos impostos, posições e cenário, descrição das frases, durações, enredo, clube, licenças, capitão, assistentes.\nAs sequências de saudação, representação, ligação e célula não são exportadas.\nMais de 3 esgrimistas: são acrescentadas colunas, fora do modelo FFE.\n\nPara uma cópia completa, exporte em .bpchoreo.",
+    "xlsx_warning": "O modelo Excel da FFE não guarda tudo.\n\nPerde-se: mão direita ou esquerda, comentários, falas, força, papel, nível, movimentos impostos, posições e cenário, descrição das frases, durações, enredo, clube, licenças, capitão, assistentes.\nAs sequências de saudação, representação, ligação e célula não são exportadas.\nMais de 3 esgrimistas: são acrescentadas colunas, fora do modelo FFE.\nAlvo: apenas um por esgrimista, e o combatente visado é recalculado na importação. Perdem-se também: armas, aparência, gestos compostos.\n\nPara uma cópia completa, exporte em .bpchoreo.",
     "attack": "Ofensiva",
     "attack_attack": "Ataque",
     "attack_feint": "Finta",
