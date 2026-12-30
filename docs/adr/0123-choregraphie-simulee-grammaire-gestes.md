@@ -113,9 +113,11 @@
   combattant N), vue de dessus avec traces des déplacements, et **planche imprimable** (une
   vignette de dessus par action, dans le PDF existant).
 - La 3D est une projection en perspective calculée dans `scene/`, pure, et dessinée en SVG, sans
-  bibliothèque 3D ni WebGL : des segments et des disques, triés par profondeur, et l'aplat du sol
-  (polygone SVG) ; _(Amendé le 2026-12-30, voir « Apparence » : remplace « des segments et des
-  disques, triés par profondeur ; ».)_ le composant ne
+  bibliothèque 3D ni WebGL : des segments et des disques, triés par profondeur, l'aplat du sol
+  (polygone SVG), et du texte posé par-dessus (bulles et noms) ; _(Amendé le 2026-12-30, voir
+  « Apparence » : remplace « des segments et des disques, triés par profondeur ; ».)_ _(Amendé le
+  2026-12-30, validé par le mainteneur en session (« Je valide ») : remplace « des segments et des
+  disques, triés par profondeur, et l'aplat du sol (polygone SVG) ».)_ le composant ne
   contient aucune règle. _(Amendé le 2026-12-26, validé par le mainteneur en session (« 3D maison
   en SVG ») : remplace « repli SVG sans WebGL » et « On confine `three` au composant d'affichage,
   chargé à la demande. Il dessine des segments et des capsules ; il ne contient aucune règle. »)_
