@@ -148,7 +148,7 @@ describe('projection', () => {
     expect(of('thumb')).toHaveLength(2);
     expect(of('belt')).toHaveLength(4);
     expect(of('bib')).toHaveLength(1);
-    // Onze membres et barres, quatorze segments chacun
+    // Onze membres et barres, dix segments chacun
     expect(of('body')).toHaveLength(11 * 10);
     // Translucide : un seul segment par membre, l'opacité ne se cumule pas
     const ghost = [{ ...poses[0], unknownLabel: 'Pas inventé' }, poses[1]];

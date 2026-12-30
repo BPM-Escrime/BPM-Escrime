@@ -232,10 +232,15 @@
   cursor: grabbing;
 }
 
-.choreo-stage-card:fullscreen {
+.choreo-stage-card--expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   overflow: auto;
+  margin: 0;
+  background: var(--color-surface, #fff);
 }
 
-.choreo-stage-card:fullscreen .choreo-stage {
+.choreo-stage-card--expanded .choreo-stage {
   max-height: 75vh;
 }

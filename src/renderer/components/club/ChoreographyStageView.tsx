@@ -4,7 +4,7 @@
  * Licensed under GPL-3.0
  */
 import { suitColor } from '../../../shared/domain/choreography';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Maximize, Pause, Play } from 'lucide-react';
 import type { Choreography } from '../../../shared/domain/choreography';
 import {
@@ -80,7 +80,8 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState(false);
-  const card = useRef<HTMLElement>(null);
+  /** Carte étalée sur la fenêtre : le plein écran du navigateur est refusé par l'application */
+  const [expanded, setExpanded] = useState(false);
   /** 'top', '3d', ou le numéro du combattant dont on prend les yeux */
   const [view, setView] = useState('top');
   const duration = sceneDuration(doc);
@@ -107,10 +108,12 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
     else setPlaying(false);
   }, [playing, time, duration, loop]);
 
-  const fullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void card.current?.requestFullscreen?.();
-  };
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setExpanded(false);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [expanded]);
 
   const warnings = useMemo(() => sceneWarnings(doc), [doc]);
 
@@ -139,7 +142,9 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   const margin = talks ? 190 : 20;
 
   return (
-    <section className="club-card choreo-stage-card" ref={card}>
+    <section
+      className={`club-card choreo-stage-card${expanded ? ' choreo-stage-card--expanded' : ''}`}
+    >
       <h3 className="club-card-title">{t('choreo.stage_title')}</h3>
       <select
         value={view}
@@ -314,7 +319,8 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
         <Button
           icon={<Maximize size={15} />}
           aria-label={t('choreo.stage_fullscreen')}
-          onClick={fullscreen}
+          aria-pressed={expanded}
+          onClick={() => setExpanded(!expanded)}
         />
       </div>
       <ul className="choreo-dialogue" aria-live="polite">

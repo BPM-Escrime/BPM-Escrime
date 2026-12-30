@@ -270,10 +270,12 @@ describe('ChoreographyStageView', () => {
     act(() => frames[frames.length - 1](0));
     expect(time()).toBe('0');
     expect(screen.getByRole('button', { name: 'choreo.stage_pause' })).toBeTruthy();
-    const request = vi.fn(async () => {});
-    container.querySelector<HTMLElement>('.choreo-stage-card')!.requestFullscreen = request;
+    // Agrandi dans la fenêtre, refermé par Échap
+    const card = () => container.querySelector('.choreo-stage-card--expanded');
     fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_fullscreen' }));
-    expect(request).toHaveBeenCalled();
+    expect(card()).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(card()).toBeNull();
     now.mockRestore();
     vi.unstubAllGlobals();
   });
