@@ -25,7 +25,7 @@ export type MoveRole = (typeof MOVE_ROLES)[number];
 export const TECHNIQUE_LEVELS = ['simple', 'compound', 'advanced'] as const;
 export type TechniqueLevel = (typeof TECHNIQUE_LEVELS)[number];
 
-/** Colonnes « Offensive », « Position » et haute / basse du modèle FFE (docs/adr/0027 § 2) */
+/** Colonnes « Offensive », « Position » et haute / basse du modèle FFE (docs/adr/0027 § 1) */
 export const ATTACK_KINDS = ['attack', 'feint'] as const;
 export type AttackKind = (typeof ATTACK_KINDS)[number];
 

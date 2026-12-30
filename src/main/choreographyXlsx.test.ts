@@ -108,6 +108,18 @@ describe('classeur de chorégraphie', () => {
     expect(readChoreography(writeChoreFile(doc)).sequences).toEqual(doc.sequences);
   });
 
+  it('écrit une feuille par phrase d’armes, même vide, et aucune pour le salut ou le jeu', () => {
+    const doc = document(2, 3);
+    const [phrase] = doc.sequences;
+    doc.sequences = [
+      { ...phrase, type: 'salute' },
+      { ...phrase, actions: [] },
+      phrase,
+      { ...phrase, type: 'stage' },
+    ];
+    expect(ffeSheetsOf(doc).map(s => s.rows.length)).toEqual([0, 3]);
+  });
+
   it('ignore une position hors de 1 à 9, en .xlsx comme en .chore', () => {
     for (const position of ['0', '10']) {
       const cell = {

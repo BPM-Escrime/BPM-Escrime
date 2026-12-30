@@ -85,7 +85,7 @@ function cellOfMove(move: ChoreographyMove | undefined): FfeCell {
   };
 }
 
-/** Une feuille par séquence qui a des actions ; au moins une feuille, vide s'il le faut */
+/** Une feuille par phrase d'armes, même sans action ; au moins une feuille, vide s'il le faut */
 export function ffeSheetsOf(doc: Choreography): FfeSheet[] {
   const fighters = doc.fighters.length
     ? doc.fighters.map(f =>
@@ -93,7 +93,7 @@ export function ffeSheetsOf(doc: Choreography): FfeSheet[] {
       )
     : [''];
   const sheets = doc.sequences
-    .filter(s => s.actions.length > 0)
+    .filter(s => s.type === 'phrase')
     .map(s => ({
       fighters,
       rows: s.actions.map(a =>
