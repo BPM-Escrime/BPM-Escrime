@@ -3,8 +3,9 @@
  * caméra) → segments et disques` en coordonnées d'écran, du plus loin au plus proche. Pur.
  * Licensed under GPL-3.0
  */
-import type { ChoreographyStage, WeaponKind } from '../choreography.types';
+import type { ChoreographyStage } from '../choreography.types';
 import { fromBody, vec, type Vec3 } from './geometry';
+import { quillons, WEAPON_STYLES } from './weapons';
 import type { FighterPose } from './scene';
 import type { StageSetting } from './setting';
 
@@ -161,19 +162,6 @@ function area(c: Camera, corners: readonly Vec3[]): Point2[] | undefined {
   return kept.length > 2 ? kept.map(v => screenOf(c, v)) : undefined;
 }
 
-/** Arme : épaisseur de lame, rayon de la garde, quillons de part et d'autre (cm) */
-const WEAPON_LOOK: Readonly<
-  Record<WeaponKind, { width: number; guard: number; quillon?: number }>
-> = {
-  none: { width: 0, guard: 0 },
-  saber: { width: 2.2, guard: 6 },
-  staffSaber: { width: 2.2, guard: 0 },
-  sword: { width: 2.2, guard: 5, quillon: 10 },
-  dagger: { width: 3.4, guard: 3, quillon: 5 },
-  staff: { width: 4.5, guard: 0 },
-  other: { width: 3, guard: 4 },
-};
-
 /** Carreaux d'un mètre : on voit de combien un combattant se déplace */
 const TILE_CM = 100;
 /** Décalage de l'ombre au sol par centimètre de hauteur */
@@ -299,7 +287,7 @@ export function projectScene(
     arm(s.rightShoulder, s.rightElbow, s.rightHand, farRight);
     arm(s.leftShoulder, s.leftElbow, s.leftHand, farLeft);
     for (const { base, tip, kind, hand, rear } of pose.blades) {
-      const { width, guard, quillon } = WEAPON_LOOK[kind];
+      const { width, guard, quillon } = WEAPON_STYLES[kind];
       const color = hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
       const paint = {
         ...(color && { color }),
@@ -310,13 +298,7 @@ export function projectScene(
       // Arme double : une seule garde pour les deux lames
       if (rear) continue;
       if (quillon) {
-        // Perpendiculaires à la lame et à la verticale (vers le haut si la lame est verticale)
-        const d = sub(tip, base);
-        const flat = Math.hypot(d.x, d.y);
-        const side = flat > 1 ? vec(-d.y / flat, d.x / flat, 0) : vec(1, 0, 0);
-        const out = (k: number) =>
-          vec(base.x + side.x * k, base.y + side.y * k, base.z + side.z * k);
-        const bar = segment(camera, out(-quillon), out(quillon), 2);
+        const bar = segment(camera, ...quillons(base, tip, quillon), 2);
         if (bar) shapes.push({ ...bar, depth: bar.depth - 2, ...mark, part: 'guard' });
       }
       if (guard) ball(base, guard, 'guard', false, 2);

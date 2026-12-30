@@ -5,6 +5,8 @@ import {
   addAction,
   addFighter,
   addSequence,
+  WEAPON_KINDS,
+  type WeaponKind,
   emptyChoreography,
   emptyMove,
   setMove,
@@ -268,5 +270,24 @@ describe('apparence sur les vignettes (docs/adr/0123)', () => {
       fighters: styled.fighters.map(f => ({ ...f, look: { mask: '#654321' } })),
     };
     expect(generateChoreographyHTML(masked)).toContain('fill="#654321"');
+  });
+
+  it('lame gauche, et un dessin propre à chaque arme', () => {
+    const base = addSequence(addFighter(emptyChoreography('t')), 'phrase');
+    const thumb = (left: WeaponKind) => {
+      const armed = {
+        ...base,
+        fighters: base.fighters.map(f => ({
+          ...f,
+          look: { bladeLeft: '#00bb00' },
+          weapons: { right: 'none' as const, left },
+        })),
+        sequences: [addAction(base.sequences[0])],
+      };
+      return parse(generateChoreographyHTML(armed)).querySelector('.choreo-thumb svg')!;
+    };
+    const drawings = WEAPON_KINDS.map(kind => thumb(kind).innerHTML);
+    expect(new Set(drawings).size).toBe(WEAPON_KINDS.length);
+    expect(thumb('saber').querySelector('line')!.getAttribute('stroke')).toBe('#00bb00');
   });
 });

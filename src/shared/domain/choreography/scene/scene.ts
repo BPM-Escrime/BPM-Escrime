@@ -344,7 +344,8 @@ function offSegment(p: Vec3, a: Vec3, b: Vec3): number {
 const SIDES = ['right', 'left'] as const;
 type Side = (typeof SIDES)[number];
 
-function weaponsOf(doc: Choreography, index: number): Record<Side, WeaponKind> {
+/** Armes tenues ; sans choix écrit, celle de la discipline à droite */
+export function weaponsOf(doc: Choreography, index: number): Record<Side, WeaponKind> {
   return (
     doc.fighters[index].weapons ?? {
       right: doc.discipline === 'artistic' ? 'sword' : 'saber',

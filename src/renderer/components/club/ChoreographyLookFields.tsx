@@ -12,6 +12,7 @@ import {
   type ChoreographyFighter,
   type FighterLook,
 } from '../../../shared/domain/choreography';
+import { weaponsOf } from '../../../shared/domain/choreography/scene';
 import { ColorField } from './ChoreographyColorField';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -31,11 +32,10 @@ const LABELS = {
 
 export const ChoreographyLookFields: React.FC<Props> = ({ doc, fighter, name, onChange }) => {
   const { t } = useTranslation();
-  // Sans choix : l'arme de la discipline, comme la scène
-  const weapons = fighter.weapons ?? {
-    right: doc.discipline === 'artistic' ? ('sword' as const) : ('saber' as const),
-    left: 'none' as const,
-  };
+  const weapons = weaponsOf(
+    doc,
+    doc.fighters.findIndex(f => f.id === fighter.id)
+  );
   const look: FighterLook = fighter.look ?? {};
   const set = (patch: FighterLook) => {
     const next = Object.fromEntries(

@@ -58,6 +58,20 @@ describe('aides à la relecture', () => {
     });
   });
 
+  it('sillage : la seconde lame d’une arme double compte aussi', () => {
+    // Derrière le combattant 1, hors de portée d'une lame simple
+    const behind = scene('front', [{ xCm: -170, yCm: -20 }]);
+    const armed = (kind: 'saber' | 'staff') => ({
+      ...behind,
+      fighters: behind.fighters.map((f, i) =>
+        i === 0 ? { ...f, weapons: { right: kind, left: 'none' as const } } : f
+      ),
+    });
+    const crossing = { kind: 'crossing', fighter: 1, other: 3, sequence: 0, action: 0 };
+    expect(sceneWarnings(armed('saber'))).not.toContainEqual(crossing);
+    expect(sceneWarnings(armed('staff'))).toContainEqual(crossing);
+  });
+
   it('surface balayée : une taille rapide ne saute pas par-dessus un corps', () => {
     const doc = scene('front', [{ xCm: 50, yCm: -40 }]);
     doc.fighters[2] = { ...doc.fighters[2], start: { xCm: 50, yCm: -40, facingDeg: 90 } };

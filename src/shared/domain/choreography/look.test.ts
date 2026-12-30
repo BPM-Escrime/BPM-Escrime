@@ -33,6 +33,14 @@ describe('apparence', () => {
     expect(ChoreographySchema.parse(styled).stage).toEqual(styled.stage);
   });
 
+  it('le schéma du contrat garde `look` à l’enregistrement et refuse une couleur invalide', () => {
+    expect(ChoreographySchema.parse(styled).fighters[0].look).toEqual(look);
+    for (const key of ['suit', 'mask', 'bladeRight', 'bladeLeft']) {
+      const fighters = [{ ...styled.fighters[0], look: { ...look, [key]: 'red' } }];
+      expect(ChoreographySchema.safeParse({ ...styled, fighters }).success).toBe(false);
+    }
+  });
+
   it('écrit des balises « Bpm », que l’éditeur ASL-FFE ignore, à leur place', () => {
     const xml = writeChoreFile(styled);
     expect(xml).toMatch(/<Combattant>(?:(?!<\/Combattant>)[\s\S])*<BpmApparence>/);

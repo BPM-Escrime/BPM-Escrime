@@ -14,6 +14,8 @@ import {
   sceneWarnings,
   stageSetting,
   timeline,
+  quillons,
+  WEAPON_STYLES,
   type FighterPose,
   type Vec3,
 } from '../../../shared/domain/choreography/scene';
@@ -44,15 +46,20 @@ const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color })
       {line([s.rightShoulder, s.leftShoulder], 12)}
       {line([s.rightShoulder, s.rightElbow, s.rightHand], 7)}
       {line([s.leftShoulder, s.leftElbow, s.leftHand], 7)}
-      {pose.blades.map(b => (
-        <React.Fragment key={`${b.hand}${b.rear ? '-rear' : ''}`}>
-          {line(
-            [b.base, b.tip],
-            4,
-            (b.hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft) ?? 'currentColor'
-          )}
-        </React.Fragment>
-      ))}
+      {pose.blades.map(b => {
+        const { width, guard, quillon } = WEAPON_STYLES[b.kind];
+        const chosen = b.hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
+        const stroke = chosen ?? 'currentColor';
+        return (
+          <g key={`${b.hand}${b.rear ? '-rear' : ''}`} data-weapon={b.kind}>
+            {line([b.base, b.tip], width * 1.8, stroke)}
+            {!b.rear && quillon > 0 && line(quillons(b.base, b.tip, quillon), 3, stroke)}
+            {!b.rear && guard > 0 && (
+              <circle cx={b.base.x} cy={-b.base.y} r={guard} fill={stroke} />
+            )}
+          </g>
+        );
+      })}
       <circle cx={s.head.x} cy={-s.head.y} r={13} fill={pose.look?.mask ?? color} />
       <text x={s.head.x} y={-s.head.y + 6} textAnchor="middle" fontSize={17} fill="#fff">
         {pose.fighterId}

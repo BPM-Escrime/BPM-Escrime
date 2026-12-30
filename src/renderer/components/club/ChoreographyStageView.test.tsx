@@ -10,6 +10,7 @@ import {
   emptyChoreography,
   emptyMove,
   setMove,
+  WEAPON_KINDS,
 } from '../../../shared/domain/choreography';
 import {
   DEFAULT_STAGE,
@@ -201,6 +202,23 @@ describe('ChoreographyStageView', () => {
     has('stop[stop-color="#00bb00"]');
     // Halo de la lame lumineuse
     has('line[stroke="#aa0000"][opacity="0.25"]');
+  });
+
+  it('vue de dessus : un dessin propre à chaque arme', () => {
+    const drawings = WEAPON_KINDS.map(kind => {
+      const armed = {
+        ...doc,
+        fighters: doc.fighters.map(f => ({
+          ...f,
+          weapons: { right: kind, left: 'none' as const },
+        })),
+      };
+      const { container } = render(<ChoreographyStageView doc={armed} />);
+      const html = [...container.querySelectorAll('[data-weapon]')].map(e => e.innerHTML).join('');
+      cleanup();
+      return html;
+    });
+    expect(new Set(drawings).size).toBe(WEAPON_KINDS.length);
   });
 
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {

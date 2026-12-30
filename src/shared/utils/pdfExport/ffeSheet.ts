@@ -24,6 +24,9 @@ import {
   sceneAt,
   stageSetting,
   timeline,
+  quillons,
+  WEAPON_STYLES,
+  type Vec3,
 } from '../../domain/choreography/scene';
 import { escHtml as esc } from './bookToc';
 import { pdfT, uiT } from './core';
@@ -123,11 +126,20 @@ export function thumb(doc: Choreography, ms: number): string {
     .map(p => {
       const color = suitColor(doc.fighters, p.fighterId)!;
       const head = p.skeleton.head;
+      const stroke = (x1: Vec3, x2: Vec3, width: number, color: string) =>
+        `<line x1="${x1.x}" y1="${-x1.y}" x2="${x2.x}" y2="${-x2.y}" stroke="${color}" stroke-width="${width}"/>`;
       const blades = p.blades
-        .map(
-          b =>
-            `<line x1="${b.base.x}" y1="${-b.base.y}" x2="${b.tip.x}" y2="${-b.tip.y}" stroke="${(b.hand === 'right' ? p.look?.bladeRight : p.look?.bladeLeft) ?? '#000'}" stroke-width="10"/>`
-        )
+        .map(b => {
+          const { width, guard, quillon } = WEAPON_STYLES[b.kind];
+          const ink = (b.hand === 'right' ? p.look?.bladeRight : p.look?.bladeLeft) ?? '#000';
+          const blade = stroke(b.base, b.tip, width * 4.5, ink);
+          if (b.rear) return blade;
+          const bar = quillon ? stroke(...quillons(b.base, b.tip, quillon * 2), 8, ink) : '';
+          const cup = guard
+            ? `<rect class="guard" x="${b.base.x - guard * 2}" y="${-b.base.y - guard * 2}" width="${guard * 4}" height="${guard * 4}" rx="${guard * 2}" fill="${ink}"/>`
+            : '';
+          return blade + bar + cup;
+        })
         .join('');
       return `${blades}<circle cx="${head.x}" cy="${-head.y}" r="28" fill="${p.look?.mask ?? color}"/>
         <text x="${head.x}" y="${-head.y + 13}" text-anchor="middle" font-size="38" fill="#fff">${p.fighterId}</text>`;
