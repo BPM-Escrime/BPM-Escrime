@@ -57,3 +57,15 @@ Tests d'acceptation : `src/shared/domain/artistic/referenceCases.test.ts` (évé
 **Non validé** : ces valeurs sont des tests de calcul, pas des résultats de championnat. Le lien de
 chaque constante à un article, une page et une version du règlement, et la validation d'au moins un
 cas chiffré par départage par un référent identifié, restent à fournir par la fédération.
+
+## Sabre laser artistique /20 (proposition 2026, provisoire, ADR-0124)
+
+```
+technique  = min(5, Σ valeur de base × niveau)      niveau : 0, 40, 70, 90, 100 %
+artistique = Σ 5 composantes, 0 à 3 par pas de 0,5  /15
+note juge  = technique + artistique                 /20
+finale     = max(0, moyenne du jury − pénalités)
+```
+
+Valeurs de base : mouvement isolé 0,5 ; bloc partiel 1 à 1,5 ; cellule complète 2 ; enrichie 2,5 ;
+enchaînement 2 à 3. Départage : sans pénalité, artistique, technique, jury.

@@ -32,6 +32,7 @@ import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile } from '../../api/filesApi';
 import ArtisticRemote from './ArtisticRemote';
 import JudgeSheet from './JudgeSheet';
+import ElementDeclaration from './ElementDeclaration';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
 
@@ -427,6 +428,16 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           <p className="artistic-empty">{t('artistic.pick_performance')}</p>
         )}
       </section>
+
+      {chosen && profile.scoreFormulaId === 'laser_elements_art20' && (
+        <ElementDeclaration
+          key={`e:${chosen.performanceId}:${chosen.elements.length}`}
+          competitionId={competition.id}
+          performance={chosen}
+          technicalMax={profile.technicalMax ?? 0}
+          run={run as never}
+        />
+      )}
 
       {laser && chosen && chosen.category && (
         <TimekeeperPanel

@@ -25,6 +25,7 @@ import type {
   PhraseMark,
 } from '../../../shared/domain/artistic/artistic.types';
 import { Button } from '../common/Button';
+import ElementsJudgeSheet from './ElementsJudgeSheet';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = 'single' | 'technique' | 'free';
@@ -48,7 +49,7 @@ interface Props {
   run: Run;
 }
 
-const JudgeSheet: React.FC<Props> = ({
+const PhraseJudgeSheet: React.FC<Props> = ({
   competitionId,
   performance,
   judgeId,
@@ -384,5 +385,13 @@ const JudgeSheet: React.FC<Props> = ({
     </div>
   );
 };
+
+/** La formule du profil choisit la feuille (docs/adr/0124). */
+const JudgeSheet: React.FC<Props> = props =>
+  props.profile.scoreFormulaId === 'laser_elements_art20' ? (
+    <ElementsJudgeSheet {...props} />
+  ) : (
+    <PhraseJudgeSheet {...props} />
+  );
 
 export default JudgeSheet;

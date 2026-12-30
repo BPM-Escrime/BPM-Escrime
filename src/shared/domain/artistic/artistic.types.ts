@@ -4,8 +4,8 @@
  * Licensed under GPL-3.0
  */
 
-export type ArtisticDiscipline = 'classical' | 'laser_choreography';
-export type ScoreFormulaId = 'classical_two_programs' | 'laser_nfj_2n1_n2';
+export type ArtisticDiscipline = 'classical' | 'laser_choreography' | 'laser_artistic';
+export type ScoreFormulaId = 'classical_two_programs' | 'laser_nfj_2n1_n2' | 'laser_elements_art20';
 export type PhraseDifficulty = 'simple' | 'complex' | 'advanced';
 
 /** Note saisie ; `null` = pas encore saisie (bulletin incomplet). */
@@ -20,7 +20,23 @@ export interface PhraseMark {
 }
 
 /** Règle dont la source réglementaire n'est pas validée : le résultat est alors provisoire. */
-export type UnconfirmedRule = 'extremes_removal' | 'level_aggregation' | 'free_criteria_scale';
+export type UnconfirmedRule =
+  'extremes_removal' | 'level_aggregation' | 'free_criteria_scale' | 'draft_proposal';
+
+/** Élément technique annoncé avant la prestation (docs/adr/0124). */
+export type ElementType =
+  'isolated_move' | 'partial_block' | 'full_cell' | 'enriched_cell' | 'chained_cells';
+
+export interface DeclaredElement {
+  readonly elementId: string;
+  readonly type: ElementType;
+  /** Cellules du livret concernées (1 à 6) ; vide : mouvement hors cellule. Jamais de texte libre. */
+  readonly cells: readonly number[];
+  readonly baseValue: number;
+}
+
+/** Format d'une prestation artistique : repères affichés seulement, aucun contrôle. */
+export type ArtisticFormat = 'solo_short' | 'solo_long' | 'duo' | 'group';
 
 /** Catégorie d'une prestation laser : duel, bataille, mouvement d'ensemble. */
 export type PerformanceCategory = 'duel' | 'battle' | 'ensemble';
@@ -59,6 +75,10 @@ export interface ArtisticProfile {
   readonly phraseMax: number;
   readonly artisticCriteria: readonly string[];
   readonly artisticCriterionMax: number;
+  /** Pas des notes de critère (ex. 0,5) ; absent : note libre. */
+  readonly criterionStep?: number;
+  /** Plafond de la note technique par éléments annoncés (docs/adr/0124). */
+  readonly technicalMax?: number;
   readonly bonusEnabled: boolean;
   /** Retrait de la meilleure et de la plus mauvaise note du jury (option de l'épreuve). */
   readonly extremesRemovalAllowed: boolean;

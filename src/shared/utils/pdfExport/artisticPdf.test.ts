@@ -122,6 +122,17 @@ describe('feuilles artistiques', () => {
       generateArtisticHTML('deliberation', report({ rows: [row({ incidents: [] })] }), { now })
     ).toContain('Aucun incident tranché');
   });
+  it('profil /20 (ADR-0124) : feuille classement réutilisée, technique et artistique', () => {
+    const html = generateArtisticHTML(
+      'ranking',
+      report({ provisional: true, rows: [row({ meanN1: 4.25, meanN2: 13.5, final: 17.75 })] }),
+      { now }
+    );
+    expect(html).toContain('4.25');
+    expect(html).toContain('13.5');
+    expect(html).toContain('17.75');
+  });
+
   it('nom de fichier assaini', () => {
     expect(artisticFileName('ranking', report())).toMatch(/^Classement-artistique_.*\.pdf$/);
   });

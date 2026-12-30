@@ -53,9 +53,153 @@ d('escrime artistique (docs/adr/0088)', () => {
     const profiles = await call('listArtisticProfiles', {});
     expect(profiles.map((p: any) => p.id).sort()).toEqual([
       'classical-ffe-2024-v4.1',
+      'laser-art-proposal-2026',
       'laser-asl-ffe-2026-2027',
     ]);
     expect(profiles.every((p: any) => !p.allowsN3)).toBe(true);
+    const art = profiles.find((p: any) => p.id === 'laser-art-proposal-2026');
+    expect([art.criterionStep, art.technicalMax]).toEqual([0.5, 5]);
+  });
+
+  it('éléments annoncés : déclarés, notés /20, figés au premier bulletin (ADR-0124)', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-art-proposal-2026' });
+    const { performanceId } = await call('registerArtisticPerformance', {
+      competitionId: id,
+      title: 'Solo',
+      fencerIds: [],
+    });
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['J1'] });
+    const declare = (baseValue: number) =>
+      call('declareArtisticElements', {
+        competitionId: id,
+        performanceId,
+        elements: [{ type: 'full_cell', cells: [4], baseValue }],
+        format: 'solo_short',
+      });
+    await expect(declare(3)).rejects.toMatchObject({ code: 'artistic_elements_invalid' });
+    await declare(2);
+    await declare(2); // remplace : toujours un seul élément
+    // Journal : identifiants et valeurs seulement, un texte libre envoyé n'y entre pas (ADR-0124)
+    await call('declareArtisticElements', {
+      competitionId: id,
+      performanceId,
+      elements: [{ type: 'full_cell', cells: [4], baseValue: 2, label: 'Jean Dupont' }],
+      note: 'texte libre',
+      format: 'solo_short',
+    });
+    const [declared] = db.eventLog
+      .getSince(id)
+      .filter(e => e.type === ARTISTIC_EVENT.elementsDeclared)
+      .reverse() as unknown as Array<{ payload: unknown }>;
+    expect(declared.payload).toEqual({
+      performanceId,
+      elements: [{ elementId: 'e1', type: 'full_cell', cells: [4], baseValue: 2 }],
+      format: 'solo_short',
+    });
+    await call('submitArtisticBallot', {
+      competitionId: id,
+      performanceId,
+      program: 'single',
+      judgeId: 'J1',
+      phrases: [{ phraseId: 'e1', difficulty: 'simple', mark: 70 }],
+      criteria: {
+        composition: 2,
+        musicality: 2,
+        interpretation: 2,
+        flow: 2,
+        visualSpace: 2,
+      },
+    });
+    await expect(declare(2)).rejects.toMatchObject({ code: 'artistic_elements_locked' });
+    const state = await call('getArtisticState', { competitionId: id });
+    expect(state.performances[0].elements).toHaveLength(1);
+    expect(state.performances[0].canDeclareElements).toBe(false);
+    expect(state.performances[0].format).toBe('solo_short');
+    expect(state.performances[0].score.final).toBeCloseTo(11.4);
+    expect(state.performances[0].score.provisional).toBe(true);
+  });
+
+  it('éléments annoncés : clôture, carton, feuilles et exports réutilisés (ADR-0124)', async () => {
+    const id = competition();
+    await call('setArtisticProfile', { competitionId: id, profileId: 'laser-art-proposal-2026' });
+    const { performanceId } = await call('registerArtisticPerformance', {
+      competitionId: id,
+      title: 'Duo',
+      fencerIds: [],
+    });
+    const base = { competitionId: id, performanceId };
+    await call('composeArtisticJury', { competitionId: id, judgeIds: ['J1'] });
+    await call('declareArtisticElements', {
+      ...base,
+      elements: [{ type: 'full_cell', cells: [1], baseValue: 2 }],
+    });
+    await call('submitArtisticBallot', {
+      ...base,
+      program: 'single',
+      judgeId: 'J1',
+      phrases: [{ phraseId: 'e1', difficulty: 'simple', mark: 100 }],
+      criteria: { composition: 3, musicality: 3, interpretation: 3, flow: 3, visualSpace: 3 },
+    });
+    await call('closeArtisticBallot', { ...base, program: 'single', judgeId: 'J1' });
+    const { incidentId } = await call('reportArtisticPenalty', {
+      ...base,
+      program: 'single',
+      phraseId: 'e1',
+      color: 'red',
+      reason: 'fall',
+      authorId: 'J1',
+    });
+    await call('decideArtisticIncident', {
+      ...base,
+      incidentId,
+      accepted: true,
+      authorityId: 'dt',
+    });
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated']) {
+      await call('changeArtisticPerformanceStatus', { ...base, status });
+    }
+    const report = await call('getArtisticReport', { competitionId: id });
+    expect(report.rows[0]).toMatchObject({ rank: 1, penaltyTotal: 1, provisional: true });
+    expect(report.rows[0].final).toBeCloseTo(16);
+    const file = await call('getArtisticResultsFile', { competitionId: id, format: 'csv' });
+    expect(Buffer.from(file.content, 'base64').toString('utf8')).toContain('Duo');
+    // ADR-0088 : le rejeu sportif ignore la déclaration comme les autres faits artistiques
+    const events = db.eventLog.getSince(id);
+    expect(events.map(e => e.type)).toContain(ARTISTIC_EVENT.elementsDeclared);
+    expect(projectCompetition(events as never).rounds).toHaveLength(0);
+  });
+
+  it('éléments annoncés : refus selon le profil et l’état de la prestation (ADR-0124)', async () => {
+    const setup = async (profileId: string) => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId });
+      const { performanceId } = await call('registerArtisticPerformance', {
+        competitionId: id,
+        title: 'Solo',
+        fencerIds: [],
+      });
+      const declare = () =>
+        call('declareArtisticElements', { competitionId: id, performanceId, elements: [] });
+      const to = async (...steps: string[]) => {
+        for (const status of steps) {
+          await call('changeArtisticPerformanceStatus', {
+            competitionId: id,
+            performanceId,
+            status,
+          });
+        }
+      };
+      return { declare, to };
+    };
+    const other = await setup('laser-asl-ffe-2026-2027');
+    await expect(other.declare()).rejects.toMatchObject({ code: 'artistic_elements_unavailable' });
+    const started = await setup('laser-art-proposal-2026');
+    await started.to('called', 'ready', 'running');
+    await expect(started.declare()).rejects.toMatchObject({ code: 'artistic_elements_locked' });
+    const closed = await setup('laser-art-proposal-2026');
+    await closed.to('withdrawn');
+    await expect(closed.declare()).rejects.toMatchObject({ code: 'artistic_performance_closed' });
   });
 
   it('refuse N3, profil inconnu et prestation sans profil', async () => {
@@ -293,7 +437,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(14);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(15);
     expect(facts.rounds).toHaveLength(0);
   });
 
