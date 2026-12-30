@@ -184,7 +184,7 @@
   },
   "dependencies": {
     "better-sqlite3-multiple-ciphers": "^13.2.0",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "selfsigned": "^5.5.0"
   },
   "devDependencies": {
@@ -203,7 +203,7 @@
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "basic-ftp": "^6.2.6",
+    "basic-ftp": "^6.2.8",
     "bonjour-service": "^1.4.4",
     "concurrently": "^10.1.0",
     "copy-webpack-plugin": "^14.0.0",
@@ -220,7 +220,7 @@
     "fake-indexeddb": "^6.2.9",
     "globals": "^17.15.1",
     "html-webpack-plugin": "^5.6.8",
-    "immer": "^11.2.16",
+    "immer": "^11.2.26",
     "jsdom": "^31.3.0",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
@@ -243,13 +243,13 @@
     "uuid": "^14.0.3",
     "vitest": "^5.1.0",
     "wait-on": "^9.5.1",
-    "webpack": "^5.114.2",
+    "webpack": "^5.114.4",
     "webpack-bundle-analyzer": "^5.4.3",
-    "webpack-cli": "^7.3.3",
+    "webpack-cli": "^7.3.4",
     "webpack-dev-server": "^6.4.1",
     "xmllint-wasm": "5.3.0",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "overrides": {
     "app-builder-lib": {
