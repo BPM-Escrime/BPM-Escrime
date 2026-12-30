@@ -436,6 +436,20 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
     expect(
       [...named.container.querySelectorAll('.choreo-stage-label')].map(e => e.textContent)
     ).toEqual(['Trône', 'Ana']);
+    // À leur place (projection du domaine), et fixes au fil du temps
+    const spots = () =>
+      [...named.container.querySelectorAll('.choreo-stage-label')].map(e => [
+        Number(e.getAttribute('x')),
+        Number(e.getAttribute('y')),
+      ]);
+    const camera = orbitCamera(0, 12, fitDistance(sceneAt(doc, 0)));
+    const expected = [
+      projectPoint(camera, { x: 0, y: 200, z: 0 })!,
+      projectPoint(camera, { x: 100, y: 50, z: 190 })!,
+    ].map(p => [p.x, p.y]);
+    expect(spots()).toEqual(expected);
+    fireEvent.change(screen.getByLabelText('choreo.stage_time'), { target: { value: '1000' } });
+    expect(spots()).toEqual(expected);
     named.unmount();
 
     const { container } = render(
