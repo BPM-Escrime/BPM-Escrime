@@ -95,6 +95,15 @@ export const ClubChoreographiesPanel: React.FC<{ clubId: string | null }> = ({ c
 
   const exportFile = (id: string, format: ChoreographyFileFormat) =>
     run(async () => {
+      // Le modèle Excel ne porte qu'une partie du document : prévenir avant d'écrire
+      if (
+        format === 'xlsx' &&
+        !(await confirm({
+          message: t('choreo.xlsx_warning'),
+          confirmLabel: t('choreo.export'),
+        }))
+      )
+        return;
       const file = await api.exportChoreography(id, format);
       await defaultPlatform.saveFile({
         title: t('choreo.export'),

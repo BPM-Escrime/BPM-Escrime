@@ -6062,6 +6062,7 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "Ne vez ket miret pep tra gant patrom Excel FFE.\n\nKollet : dorn dehou pe gleiz, evezhiadennoù, frazennoù komzet, nerzh, roll, live, fiñvadennoù ret, lec’hiadurioù ha kinkladur, deskrivadur ar frazennoù, padelezhioù, istor, klub, aotreoù-c’hoari, kabiten, skoazellerien.\nNe vez ket ezporzhiet ar salud, ar c’hoari, al liammadennoù hag ar c’helligoù.\nOuzhpenn 3 stourmer : ouzhpennet e vez bannoù, er-maez eus patrom FFE.\n\nEvit un eilenn glok, ezporzhiit e .bpchoreo.",
     "attack": "Tagadenn",
     "attack_attack": "Tagadenn",
     "attack_feint": "Troidell",

@@ -6062,6 +6062,7 @@
     "failed": "Anulación rechazada: {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "La plantilla Excel de la FFE no lo conserva todo.\n\nSe pierde: mano derecha o izquierda, comentarios, réplicas, fuerza, papel, nivel, movimientos obligatorios, posiciones y decorado, descripción de las frases, duraciones, argumento, club, licencias, capitán, asistentes.\nLas secuencias de saludo, actuación, conexión y celda no se exportan.\nMás de 3 tiradores: se añaden columnas, fuera de la plantilla FFE.\n\nPara una copia completa, exporte en .bpchoreo.",
     "attack": "Ofensiva",
     "attack_attack": "Ataque",
     "attack_feint": "Finta",

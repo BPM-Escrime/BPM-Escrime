@@ -49,7 +49,8 @@ vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
 vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
-vi.mock('../ConfirmDialog', () => ({ useConfirm: () => ({ confirm: vi.fn() }) }));
+const confirm = vi.hoisted(() => vi.fn(async () => false));
+vi.mock('../ConfirmDialog', () => ({ useConfirm: () => ({ confirm }) }));
 
 afterEach(cleanup);
 
@@ -124,6 +125,25 @@ describe('chorégraphies', () => {
     ]);
     render(<ClubChoreographiesPanel clubId="c1" />);
     expect(await screen.findByText('.xlsx')).toBeTruthy();
+  });
+
+  it('export .xlsx : avertissement des pertes, rien sans confirmation', async () => {
+    api.listChoreographies.mockResolvedValue([
+      { ...record, discipline: 'artistic' as unknown as typeof record.discipline },
+    ]);
+    api.exportChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('.xlsx'));
+    await waitFor(() =>
+      expect(confirm).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'choreo.xlsx_warning' })
+      )
+    );
+    expect(api.exportChoreography).not.toHaveBeenCalled();
+    confirm.mockResolvedValueOnce(true);
+    fireEvent.click(await screen.findByText('.xlsx'));
+    await waitFor(() => expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'xlsx'));
+    api.listChoreographies.mockResolvedValue([record]);
   });
 
   it('PDF du document complet', async () => {

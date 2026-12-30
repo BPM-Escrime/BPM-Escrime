@@ -6062,6 +6062,7 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "Le modèle Excel FFE ne garde pas tout.\n\nPerdu : main droite ou gauche, commentaires, répliques, puissance, rôle, niveau, mouvements imposés, placements et décor, description des phrases, durées, intrigue, club, licences, capitaine, assistants.\nSéquences salut, jeu, connexion et cellule : non exportées.\nPlus de 3 tireurs : colonnes ajoutées, hors modèle FFE.\n\nPour une copie complète, exportez en .bpchoreo.",
     "attack": "Offensive",
     "attack_attack": "Attaque",
     "attack_feint": "Feinte",

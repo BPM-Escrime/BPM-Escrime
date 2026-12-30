@@ -237,7 +237,8 @@ par phrase ; Attaque ou Feinte, position de parade (1 à 9) et Haute ou Basse se
 dans l'éditeur. Au-delà de trois tireurs, les colonnes sont prolongées. Le classeur ne porte pas la
 main, les commentaires, répliques, niveaux, mouvements imposés, placements ni la description d'une
 phrase : garder `.bpchoreo` pour une copie complète. Les feuilles « ex - … » ne sont lues que
-s'il n'y en a pas d'autre. L’éditeur montre aussi les déplacements animés, vus de dessus.
+s'il n'y en a pas d'autre. Avant l'export,
+une fenêtre rappelle ces pertes et demande confirmation. L’éditeur montre aussi les déplacements animés, vus de dessus.
 
 **Dialogues** : champ **Réplique** de chaque combattant, à chaque action (500 caractères au plus).
 La simulation l'affiche en bulle au-dessus de celui qui parle (vue de dessus et 3D ; en « ma partie »,
