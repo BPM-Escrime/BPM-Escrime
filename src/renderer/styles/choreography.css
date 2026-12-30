@@ -215,3 +215,19 @@
   background-color: var(--fighter-soft);
   color: var(--fighter-text);
 }
+
+/* Scène en perspective : lumière venant des cintres */
+.choreo-stage-3d {
+  background: radial-gradient(
+    ellipse at 50% 15%,
+    color-mix(in srgb, currentColor 3%, transparent),
+    color-mix(in srgb, currentColor 14%, transparent)
+  );
+  border-radius: 8px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.choreo-stage-3d:active {
+  cursor: grabbing;
+}
