@@ -163,6 +163,23 @@ describe('ChoreographyStageView', () => {
     expect(groups.size).toBe(1);
   });
 
+  it('couleurs choisies : tenue, masque, fond et sol, en 3D et vue de dessus', () => {
+    const styled = {
+      ...doc,
+      fighters: doc.fighters.map(f => ({ ...f, look: { suit: '#123456', mask: '#654321' } })),
+      stage: { ...DEFAULT_STAGE, backdrop: '#101010', floor: '#202020' },
+    };
+    const { container } = render(<ChoreographyStageView doc={styled} />);
+    expect(container.querySelector('svg rect')!.getAttribute('fill')).toBe('#202020');
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const svg = container.querySelector<SVGSVGElement>('.choreo-stage-3d')!;
+    expect(svg.style.background).toBe('rgb(16, 16, 16)');
+    // Sol sombre : traits clairs, même sur un thème clair
+    expect(svg.style.color).toBe('rgb(226, 232, 240)');
+    expect(svg.querySelector('polygon[data-part="floor"]')!.getAttribute('fill')).toBe('#202020');
+    expect(svg.querySelector('[data-part="head"]')!.getAttribute('fill')).toBe('#654321');
+  });
+
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {
     vi.mocked(sceneWarnings).mockReturnValue([
       { kind: 'crossing', fighter: 1, other: 2, sequence: 0, action: 0 },

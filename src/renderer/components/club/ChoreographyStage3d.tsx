@@ -19,6 +19,9 @@ import { useTranslation } from '../../hooks/useTranslation';
 
 /** Teinte d'une forme : le combattant, assombri du côté éloigné ; cuir, acier, sol */
 function paint(shape: Shape, color: string): string {
+  if (shape.color) {
+    return 'far' in shape && shape.far ? mix(shape.color, 62, 'black') : shape.color;
+  }
   if (shape.part === 'blade') return '#94a3b8';
   if (shape.part === 'guard') return '#94a3b8';
   if (shape.part === 'shoe' || shape.part === 'hand') return '#1f2937';
@@ -61,6 +64,15 @@ const ShapeView: React.FC<{ shape: Shape; color: string; ids: string; gradient?:
   const fill = paint(s, color);
   const faded = 'faded' in s && s.faded;
   const opacity = faded ? 0.4 : s.part === 'grid' ? 0.18 : 1;
+  if (s.kind === 'area') {
+    return (
+      <polygon
+        data-part={s.part}
+        points={s.points.map(p => `${p.x},${p.y}`).join(' ')}
+        fill={fill}
+      />
+    );
+  }
   if (s.kind === 'line') {
     const width = Math.max(1, s.width);
     const solid = !!gradient && (s.part === 'body' || s.part === 'shoe' || s.part === 'blade');
@@ -74,6 +86,21 @@ const ShapeView: React.FC<{ shape: Shape; color: string; ids: string; gradient?:
             <stop offset="1" stopColor={mix(fill, 60, 'black')} />
           </linearGradient>
         )}
+        {/* Halo d'une lame lumineuse : deux traits larges et translucides sous la lame */}
+        {s.glow &&
+          [5, 2.6].map(k => (
+            <line
+              key={k}
+              x1={s.from.x}
+              y1={s.from.y}
+              x2={s.to.x}
+              y2={s.to.y}
+              stroke={s.color ?? color}
+              strokeWidth={width * k}
+              strokeLinecap="round"
+              opacity={0.25}
+            />
+          ))}
         <line
           data-part={s.part}
           x1={s.from.x}
@@ -131,6 +158,12 @@ const Defs: React.FC<{ ids: string }> = ({ ids }) => (
   </defs>
 );
 
+/** Traits du plateau lisibles sur une ambiance choisie, quel que soit le thème de l'interface */
+function ink(surface: string): string {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(surface.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b < 128 ? '#e2e8f0' : '#1f2937';
+}
+
 interface Props {
   poses: readonly FighterPose[];
   stage: ChoreographyStage;
@@ -179,6 +212,10 @@ export const ChoreographyStage3d: React.FC<Props> = ({ poses, stage, colors, eye
       <svg
         viewBox="-400 -250 800 500"
         className="choreo-stage choreo-stage-3d"
+        style={{
+          ...(stage.backdrop && { background: stage.backdrop }),
+          ...((stage.floor ?? stage.backdrop) && { color: ink(stage.floor ?? stage.backdrop!) }),
+        }}
         role="img"
         aria-label={t('choreo.stage_view_3d')}
         onPointerDown={e => {

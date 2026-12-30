@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Elemento de decorado",
-    "add_decor": "Añadir decorado"
+    "add_decor": "Añadir decorado",
+    "weapon_right": "Arma mano derecha",
+    "weapon_left": "Arma mano izquierda",
+    "weapon_none": "Ninguna",
+    "weapon_saber": "Sable",
+    "weapon_staffSaber": "Sable doble",
+    "weapon_sword": "Espada",
+    "weapon_dagger": "Daga",
+    "weapon_staff": "Bastón",
+    "weapon_other": "Otra",
+    "look_suit": "Color del traje",
+    "look_mask": "Color de la careta",
+    "look_blade_right": "Hoja derecha",
+    "look_blade_left": "Hoja izquierda",
+    "look_glow": "Hoja luminosa",
+    "look_reset": "Color predeterminado",
+    "stage_backdrop": "Color del fondo",
+    "stage_floor": "Color del suelo"
   }
 }

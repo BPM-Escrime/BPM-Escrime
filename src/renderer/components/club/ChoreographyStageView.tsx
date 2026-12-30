@@ -3,7 +3,7 @@
  * calculés par `sceneAt` : aucune règle ici.
  * Licensed under GPL-3.0
  */
-import { fighterColor } from '../../../shared/domain/choreography';
+import { suitColor } from '../../../shared/domain/choreography';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { Choreography } from '../../../shared/domain/choreography';
@@ -44,9 +44,15 @@ const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color })
       {line([s.rightShoulder, s.rightElbow, s.rightHand], 7)}
       {line([s.leftShoulder, s.leftElbow, s.leftHand], 7)}
       {pose.blades.map(b => (
-        <React.Fragment key={b.hand}>{line([b.base, b.tip], 4, 'currentColor')}</React.Fragment>
+        <React.Fragment key={b.hand}>
+          {line(
+            [b.base, b.tip],
+            4,
+            (b.hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft) ?? 'currentColor'
+          )}
+        </React.Fragment>
       ))}
-      <circle cx={s.head.x} cy={-s.head.y} r={13} fill={color} />
+      <circle cx={s.head.x} cy={-s.head.y} r={13} fill={pose.look?.mask ?? color} />
       <text x={s.head.x} y={-s.head.y + 6} textAnchor="middle" fontSize={17} fill="#fff">
         {pose.fighterId}
       </text>
@@ -126,7 +132,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
         <ChoreographyStage3d
           poses={poses}
           stage={stage}
-          colors={doc.fighters.map(f => fighterColor(doc.fighters, f.id)!.main)}
+          colors={doc.fighters.map(f => suitColor(doc.fighters, f.id)!)}
           eyesOf={view === '3d' ? undefined : Number(view)}
           setting={setting}
         />
@@ -138,7 +144,14 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
           role="img"
           aria-label={t('choreo.stage_title')}
         >
-          <rect x={-w / 2} y={-d / 2} width={w} height={d} fill="none" stroke="currentColor" />
+          <rect
+            x={-w / 2}
+            y={-d / 2}
+            width={w}
+            height={d}
+            fill={stage.floor ?? 'none'}
+            stroke="currentColor"
+          />
           <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={10}>
             <title>{t('choreo.stage_audience')}</title>
           </line>
@@ -184,7 +197,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
               key={doc.fighters[i].id}
               points={points}
               fill="none"
-              stroke={fighterColor(doc.fighters, doc.fighters[i].id)!.main}
+              stroke={suitColor(doc.fighters, doc.fighters[i].id)!}
               strokeWidth={3}
               strokeDasharray="10 8"
               opacity={0.5}
@@ -194,7 +207,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
             <Figure
               key={pose.fighterId}
               pose={pose}
-              color={fighterColor(doc.fighters, doc.fighters[i].id)!.main}
+              color={suitColor(doc.fighters, doc.fighters[i].id)!}
             />
           ))}
           {poses.map(
@@ -222,7 +235,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
                   x={pose.skeleton.head.x}
                   y={-pose.skeleton.head.y - 15}
                   text={pose.speech}
-                  color={fighterColor(doc.fighters, doc.fighters[i].id)!.main}
+                  color={suitColor(doc.fighters, doc.fighters[i].id)!}
                   fontSize={22}
                 />
               )

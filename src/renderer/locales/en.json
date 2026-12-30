@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Set piece",
-    "add_decor": "Add set piece"
+    "add_decor": "Add set piece",
+    "weapon_right": "Right-hand weapon",
+    "weapon_left": "Left-hand weapon",
+    "weapon_none": "None",
+    "weapon_saber": "Sabre",
+    "weapon_staffSaber": "Double-bladed sabre",
+    "weapon_sword": "Sword",
+    "weapon_dagger": "Dagger",
+    "weapon_staff": "Staff",
+    "weapon_other": "Other",
+    "look_suit": "Outfit colour",
+    "look_mask": "Mask colour",
+    "look_blade_right": "Right blade",
+    "look_blade_left": "Left blade",
+    "look_glow": "Glowing blade",
+    "look_reset": "Default colour",
+    "stage_backdrop": "Backdrop colour",
+    "stage_floor": "Floor colour"
   }
 }

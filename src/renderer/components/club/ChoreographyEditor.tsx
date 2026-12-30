@@ -41,6 +41,7 @@ import { Button } from '../common/Button';
 import { useToast } from '../Toast';
 import { AssistantPlacement } from './ChoreographyPlacement';
 import { ChoreographyBeat } from './ChoreographyBeat';
+import { ChoreographyLookFields } from './ChoreographyLookFields';
 import { ChoreographyStageFields } from './ChoreographyStageFields';
 import { ChoreographyStageView } from './ChoreographyStageView';
 
@@ -265,36 +266,44 @@ export const ChoreographyEditor: React.FC<{
           const update = (patch: Partial<typeof f>) =>
             set({ fighters: doc.fighters.map(x => (x.id === f.id ? { ...x, ...patch } : x)) });
           return (
-            <div key={f.id} className="choreo-grid">
-              <Field
-                label={t('choreo.first_name')}
-                value={f.firstName}
-                onChange={firstName => update({ firstName })}
-              />
-              <Field
-                label={t('choreo.last_name')}
-                value={f.lastName}
-                onChange={lastName => update({ lastName })}
-              />
-              <Field
-                label={t('choreo.license')}
-                value={f.license}
-                onChange={license => update({ license })}
-              />
-              <label className="choreo-field">
-                <span>{t('choreo.captain')}</span>
-                <input
-                  type="checkbox"
-                  checked={f.captain}
-                  onChange={e => update({ captain: e.target.checked })}
+            <React.Fragment key={f.id}>
+              <div className="choreo-grid">
+                <Field
+                  label={t('choreo.first_name')}
+                  value={f.firstName}
+                  onChange={firstName => update({ firstName })}
                 />
-              </label>
-              <Button
-                icon={icon(Trash2)}
-                aria-label={`${t('actions.delete')} ${fighterName(f.id)}`}
-                onClick={() => change(removeFighter(doc, f.id))}
+                <Field
+                  label={t('choreo.last_name')}
+                  value={f.lastName}
+                  onChange={lastName => update({ lastName })}
+                />
+                <Field
+                  label={t('choreo.license')}
+                  value={f.license}
+                  onChange={license => update({ license })}
+                />
+                <label className="choreo-field">
+                  <span>{t('choreo.captain')}</span>
+                  <input
+                    type="checkbox"
+                    checked={f.captain}
+                    onChange={e => update({ captain: e.target.checked })}
+                  />
+                </label>
+                <Button
+                  icon={icon(Trash2)}
+                  aria-label={`${t('actions.delete')} ${fighterName(f.id)}`}
+                  onClick={() => change(removeFighter(doc, f.id))}
+                />
+              </div>
+              <ChoreographyLookFields
+                doc={doc}
+                fighter={f}
+                name={fighterName(f.id)}
+                onChange={update}
               />
-            </div>
+            </React.Fragment>
           );
         })}
       </section>

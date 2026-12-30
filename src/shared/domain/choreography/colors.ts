@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Couleur d'un combattant d'une chorégraphie : palette de l'éditeur ASL-FFE
  * (viickel/Editeur-Chor-graphique-ASL-FFE, GPL-3.0), attribuée au rang de l'identifiant.
- * Rien n'est écrit dans le document ni dans le `.chore`.
+ * La palette n'est pas écrite ; une tenue choisie (`look.suit`, docs/adr/0123) la remplace en scène.
  * Licensed under GPL-3.0
  */
 export interface FighterColor {
@@ -33,4 +33,12 @@ export function fighterColor(
   if (!fighters.some(f => f.id === id)) return undefined;
   const index = fighters.filter(f => f.id < id).length % PALETTE.length;
   return { index, ...PALETTE[index] };
+}
+
+/** Couleur d'un combattant en scène : sa tenue choisie, sinon la palette */
+export function suitColor(
+  fighters: readonly { id: number; look?: { suit?: string } }[],
+  id: number
+): string | undefined {
+  return fighters.find(f => f.id === id)?.look?.suit ?? fighterColor(fighters, id)?.main;
 }

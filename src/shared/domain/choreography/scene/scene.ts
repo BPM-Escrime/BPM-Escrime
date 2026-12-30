@@ -10,6 +10,7 @@ import type {
   ChoreographyPosition,
   ChoreographyStage,
   WeaponKind,
+  FighterLook,
 } from '../choreography.types';
 import { GUARD_HAND, techniqueAt, type Mark, type TechniqueGesture } from './techniques';
 import { footworkFor, techniqueFor } from './custom';
@@ -98,6 +99,7 @@ export interface FighterPose {
   at: ChoreographyPosition;
   skeleton: Skeleton;
   blades: Blade[];
+  look?: FighterLook;
 }
 
 /** Actions à la suite, avec les pauses ; un `startMs` de phrase ne peut que retarder */
@@ -538,6 +540,7 @@ function pose(doc: Choreography, state: State, others: readonly FighterPose[]): 
     at: placement.at,
     skeleton,
     blades: held,
+    ...(doc.fighters[state.index].look && { look: doc.fighters[state.index].look }),
   };
 }
 

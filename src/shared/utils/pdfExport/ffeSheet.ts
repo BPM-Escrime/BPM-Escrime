@@ -8,6 +8,7 @@
 import {
   choreCategoryOf,
   fighterColor,
+  suitColor,
   isDefensive,
   moveOf,
   type Choreography,
@@ -117,18 +118,18 @@ export function ffeCover(doc: Choreography, name: (f: ChoreographyFighter) => st
 
 /** Vue de dessus au milieu d'une action */
 export function thumb(doc: Choreography, ms: number): string {
-  const { widthCm: w, depthCm: d } = doc.stage ?? DEFAULT_STAGE;
+  const { widthCm: w, depthCm: d, floor = 'none' } = doc.stage ?? DEFAULT_STAGE;
   const figures = sceneAt(doc, ms)
     .map(p => {
-      const color = fighterColor(doc.fighters, p.fighterId)!.main;
+      const color = suitColor(doc.fighters, p.fighterId)!;
       const head = p.skeleton.head;
       const blades = p.blades
         .map(
           b =>
-            `<line x1="${b.base.x}" y1="${-b.base.y}" x2="${b.tip.x}" y2="${-b.tip.y}" stroke="#000" stroke-width="10"/>`
+            `<line x1="${b.base.x}" y1="${-b.base.y}" x2="${b.tip.x}" y2="${-b.tip.y}" stroke="${(b.hand === 'right' ? p.look?.bladeRight : p.look?.bladeLeft) ?? '#000'}" stroke-width="10"/>`
         )
         .join('');
-      return `${blades}<circle cx="${head.x}" cy="${-head.y}" r="28" fill="${color}"/>
+      return `${blades}<circle cx="${head.x}" cy="${-head.y}" r="28" fill="${p.look?.mask ?? color}"/>
         <text x="${head.x}" y="${-head.y + 13}" text-anchor="middle" font-size="38" fill="#fff">${p.fighterId}</text>`;
     })
     .join('');
@@ -143,7 +144,7 @@ export function thumb(doc: Choreography, ms: number): string {
     extras
       .map(e => `<circle class="extra" cx="${e.at.xCm}" cy="${-e.at.yCm}" r="22" fill="#888"/>`)
       .join('');
-  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="none" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
+  return `<svg viewBox="${-w / 2} ${-d / 2} ${w} ${d}"><rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="${floor}" stroke="#999" stroke-width="4"/>${setting}${figures}</svg>`;
 }
 
 /** Réplique en bulle sous les gestes du combattant */

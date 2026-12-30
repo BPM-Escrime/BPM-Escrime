@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Bühnenelement",
-    "add_decor": "Bühnenelement hinzufügen"
+    "add_decor": "Bühnenelement hinzufügen",
+    "weapon_right": "Waffe rechte Hand",
+    "weapon_left": "Waffe linke Hand",
+    "weapon_none": "Keine",
+    "weapon_saber": "Säbel",
+    "weapon_staffSaber": "Doppelklingen-Säbel",
+    "weapon_sword": "Schwert",
+    "weapon_dagger": "Dolch",
+    "weapon_staff": "Stab",
+    "weapon_other": "Andere",
+    "look_suit": "Farbe der Kleidung",
+    "look_mask": "Farbe der Maske",
+    "look_blade_right": "Rechte Klinge",
+    "look_blade_left": "Linke Klinge",
+    "look_glow": "Leuchtende Klinge",
+    "look_reset": "Standardfarbe",
+    "stage_backdrop": "Hintergrundfarbe",
+    "stage_floor": "Bodenfarbe"
   }
 }

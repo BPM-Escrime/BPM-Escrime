@@ -1,0 +1,49 @@
+/** Apparence d'une chorégraphie (docs/adr/0123 § « Apparence ») */
+import { describe, expect, it } from 'vitest';
+import { ChoreographySchema } from '../../api/choreographySchema';
+import { readChoreography, writeChoreFile } from './choreDocument';
+import { suitColor } from './colors';
+import { addFighter, emptyChoreography } from './edit';
+
+const base = addFighter(emptyChoreography('t'));
+const look = {
+  suit: '#112233',
+  mask: '#445566',
+  bladeRight: '#ff0000',
+  bladeLeft: '#00ff00',
+  glow: true,
+};
+const styled = {
+  ...base,
+  fighters: [{ ...base.fighters[0], look }, ...base.fighters.slice(1)],
+  stage: {
+    widthCm: 800,
+    depthCm: 600,
+    audience: 'front' as const,
+    backdrop: '#000000',
+    floor: '#c0ffee',
+  },
+};
+
+describe('apparence', () => {
+  it('fait l’aller-retour par le .chore et passe le schéma', () => {
+    const read = readChoreography(writeChoreFile(styled));
+    expect(read.fighters[0].look).toEqual(look);
+    expect(read.stage).toEqual(styled.stage);
+    expect(ChoreographySchema.parse(styled).stage).toEqual(styled.stage);
+  });
+
+  it('refuse une couleur qui n’est pas « #rrggbb »', () => {
+    const bad = writeChoreFile(styled).replace('#112233', 'url(x)').replace('#c0ffee', 'red');
+    const read = readChoreography(bad);
+    expect(read.fighters[0].look?.suit).toBeUndefined();
+    expect(read.stage?.floor).toBeUndefined();
+    const stage = { ...styled.stage, floor: 'red' };
+    expect(ChoreographySchema.safeParse({ ...styled, stage }).success).toBe(false);
+  });
+
+  it('la tenue choisie remplace la palette', () => {
+    expect(suitColor(styled.fighters, styled.fighters[0].id)).toBe('#112233');
+    expect(suitColor(base.fighters, base.fighters[0].id)).toBe('#2E86C1');
+  });
+});

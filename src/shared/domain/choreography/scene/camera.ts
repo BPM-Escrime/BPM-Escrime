@@ -3,7 +3,7 @@
  * caméra) → segments et disques` en coordonnées d'écran, du plus loin au plus proche. Pur.
  * Licensed under GPL-3.0
  */
-import type { ChoreographyStage } from '../choreography.types';
+import type { ChoreographyStage, WeaponKind } from '../choreography.types';
 import { fromBody, vec, type Vec3 } from './geometry';
 import type { FighterPose } from './scene';
 import type { StageSetting } from './setting';
@@ -31,10 +31,14 @@ export type Shape =
       width: number;
       depth: number;
       fighterId?: number;
-      part: 'body' | 'shoe' | 'blade' | 'shadow' | 'floor' | 'grid' | 'audience';
+      part: 'body' | 'shoe' | 'blade' | 'guard' | 'shadow' | 'floor' | 'grid' | 'audience';
       faded?: boolean;
       /** Côté du corps le plus loin de la caméra : assombri */
       far?: boolean;
+      /** Couleur choisie (lame, masque, sol) : elle remplace celle du composant */
+      color?: string;
+      /** Lame lumineuse */
+      glow?: boolean;
     }
   | {
       kind: 'disc';
@@ -45,6 +49,17 @@ export type Shape =
       part: 'head' | 'mask' | 'hand' | 'guard' | 'foot' | 'contact';
       faded?: boolean;
       far?: boolean;
+      color?: string;
+    }
+  | {
+      /** Aplat du sol coloré */
+      kind: 'area';
+      points: Point2[];
+      color: string;
+      depth: number;
+      part: 'floor';
+      fighterId?: undefined;
+      faded?: undefined;
     };
 
 /** Rien de plus proche que ce plan n'est dessiné (cm) */
@@ -131,6 +146,34 @@ function disc(c: Camera, p: Vec3, radiusCm: number) {
   };
 }
 
+/** Aplat au sol, coupé au plan proche ; `undefined` s'il est entièrement derrière */
+function area(c: Camera, corners: readonly Vec3[]): Point2[] | undefined {
+  const seen = corners.map(p => view(c, p));
+  const kept: Vec3[] = [];
+  seen.forEach((a, i) => {
+    const b = seen[(i + 1) % seen.length];
+    if (a.z >= NEAR) kept.push(a);
+    if (a.z >= NEAR !== b.z >= NEAR) {
+      const k = (a.z - NEAR) / (a.z - b.z);
+      kept.push(vec(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, NEAR));
+    }
+  });
+  return kept.length > 2 ? kept.map(v => screenOf(c, v)) : undefined;
+}
+
+/** Arme : épaisseur de lame, rayon de la garde, quillons de part et d'autre (cm) */
+const WEAPON_LOOK: Readonly<
+  Record<WeaponKind, { width: number; guard: number; quillon?: number; double?: boolean }>
+> = {
+  none: { width: 0, guard: 0 },
+  saber: { width: 2.2, guard: 6 },
+  staffSaber: { width: 2.2, guard: 0, double: true },
+  sword: { width: 2.2, guard: 5, quillon: 10 },
+  dagger: { width: 3.4, guard: 3, quillon: 5 },
+  staff: { width: 4.5, guard: 0, double: true },
+  other: { width: 3, guard: 4 },
+};
+
 /** Carreaux d'un mètre : on voit de combien un combattant se déplace */
 const TILE_CM = 100;
 /** Décalage de l'ombre au sol par centimètre de hauteur */
@@ -149,6 +192,16 @@ export function projectScene(
   const d = stage.depthCm / 2;
   const corner = [vec(-w, -d, 0), vec(w, -d, 0), vec(w, d, 0), vec(-w, d, 0)];
   const audience = { front: 0, right: 1, back: 2, left: 3 }[stage.audience];
+  const floor = stage.floor && area(camera, corner);
+  if (floor) {
+    shapes.push({
+      kind: 'area',
+      points: floor,
+      color: stage.floor!,
+      depth: Infinity,
+      part: 'floor',
+    });
+  }
   // Le sol reste derrière les corps : profondeur infinie, dans l'ordre de dessin
   const tile = (a: Vec3, b: Vec3) => {
     const s = segment(camera, a, b, 0.6);
@@ -210,7 +263,11 @@ export function projectScene(
       nearer = 0
     ) => {
       const found = disc(camera, p, radius);
-      if (found) shapes.push({ ...found, depth: found.depth - nearer, ...shade(far), part });
+      const color = part === 'head' || part === 'mask' ? pose.look?.mask : undefined;
+      if (found) {
+        const depth = found.depth - nearer;
+        shapes.push({ ...found, depth, ...shade(far), ...(color && { color }), part });
+      }
     };
     const towards = (p: Vec3, ahead: number, up: number) =>
       fromBody(p.x, p.y, pose.at.facingDeg, ahead, 0, p.z + up);
@@ -241,10 +298,32 @@ export function projectScene(
     };
     arm(s.rightShoulder, s.rightElbow, s.rightHand, farRight);
     arm(s.leftShoulder, s.leftElbow, s.leftHand, farLeft);
-    for (const blade of pose.blades) {
-      const line = segment(camera, blade.base, blade.tip, 2.2);
-      if (line) shapes.push({ ...line, ...mark, part: 'blade' });
-      ball(blade.base, 6, 'guard', false, 2);
+    for (const { base, tip, kind, hand } of pose.blades) {
+      const { width, guard, quillon, double } = WEAPON_LOOK[kind];
+      const color = hand === 'right' ? pose.look?.bladeRight : pose.look?.bladeLeft;
+      const paint = {
+        ...(color && { color }),
+        ...(pose.look?.glow && { glow: true }),
+      };
+      // Arme double : la seconde lame prolonge la première derrière la main
+      const ends = double
+        ? [tip, vec(2 * base.x - tip.x, 2 * base.y - tip.y, 2 * base.z - tip.z)]
+        : [tip];
+      for (const end of ends) {
+        const line = segment(camera, base, end, width);
+        if (line) shapes.push({ ...line, ...mark, ...paint, part: 'blade' });
+      }
+      if (quillon) {
+        // Perpendiculaires à la lame et à la verticale (vers le haut si la lame est verticale)
+        const d = sub(tip, base);
+        const flat = Math.hypot(d.x, d.y);
+        const side = flat > 1 ? vec(-d.y / flat, d.x / flat, 0) : vec(1, 0, 0);
+        const out = (k: number) =>
+          vec(base.x + side.x * k, base.y + side.y * k, base.z + side.z * k);
+        const bar = segment(camera, out(-quillon), out(quillon), 2);
+        if (bar) shapes.push({ ...bar, depth: bar.depth - 2, ...mark, part: 'guard' });
+      }
+      if (guard) ball(base, guard, 'guard', false, 2);
     }
     leg(s.rightHip, s.rightKnee, s.rightFoot, farRight, 0);
     leg(s.leftHip, s.leftKnee, s.leftFoot, farLeft, turnOut);

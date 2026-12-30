@@ -6243,6 +6243,23 @@
     "stage_x": "X（厘米）",
     "stage_y": "Y（厘米）",
     "decor_label": "佈景道具",
-    "add_decor": "新增佈景"
+    "add_decor": "新增佈景",
+    "weapon_right": "右手武器",
+    "weapon_left": "左手武器",
+    "weapon_none": "無",
+    "weapon_saber": "軍刀",
+    "weapon_staffSaber": "雙刃軍刀",
+    "weapon_sword": "劍",
+    "weapon_dagger": "匕首",
+    "weapon_staff": "長棍",
+    "weapon_other": "其他",
+    "look_suit": "服裝顏色",
+    "look_mask": "面罩顏色",
+    "look_blade_right": "右劍刃",
+    "look_blade_left": "左劍刃",
+    "look_glow": "發光劍刃",
+    "look_reset": "預設顏色",
+    "stage_backdrop": "背景顏色",
+    "stage_floor": "地面顏色"
   }
 }

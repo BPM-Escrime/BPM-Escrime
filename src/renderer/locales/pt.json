@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Elemento de cenário",
-    "add_decor": "Adicionar cenário"
+    "add_decor": "Adicionar cenário",
+    "weapon_right": "Arma mão direita",
+    "weapon_left": "Arma mão esquerda",
+    "weapon_none": "Nenhuma",
+    "weapon_saber": "Sabre",
+    "weapon_staffSaber": "Sabre duplo",
+    "weapon_sword": "Espada",
+    "weapon_dagger": "Adaga",
+    "weapon_staff": "Bastão",
+    "weapon_other": "Outra",
+    "look_suit": "Cor do fato",
+    "look_mask": "Cor da máscara",
+    "look_blade_right": "Lâmina direita",
+    "look_blade_left": "Lâmina esquerda",
+    "look_glow": "Lâmina luminosa",
+    "look_reset": "Cor predefinida",
+    "stage_backdrop": "Cor do fundo",
+    "stage_floor": "Cor do chão"
   }
 }

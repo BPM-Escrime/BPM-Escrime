@@ -37,6 +37,7 @@ import {
   STAGE_LIMITS,
   TECHNIQUE_LEVELS,
   WEAPON_KINDS,
+  HEX_COLOR,
   type Choreography,
 } from '../domain/choreography';
 
@@ -132,6 +133,8 @@ const GestureTuningSchema = z.object({
   amplitude: z.number().min(GESTURE_LIMITS.minAmplitude).max(GESTURE_LIMITS.maxAmplitude),
 });
 
+const Color = z.string().regex(HEX_COLOR).optional();
+
 export const ChoreographySchema: z.ZodType<Choreography> = z.object({
   schemaVersion: z.literal(CHOREOGRAPHY_SCHEMA_VERSION),
   discipline: z.enum(CHOREOGRAPHY_DISCIPLINES),
@@ -151,6 +154,15 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
         captain: z.boolean(),
         start: PositionSchema.optional(),
         weapons: z.object({ right: z.enum(WEAPON_KINDS), left: z.enum(WEAPON_KINDS) }).optional(),
+        look: z
+          .object({
+            suit: Color,
+            mask: Color,
+            bladeRight: Color,
+            bladeLeft: Color,
+            glow: z.boolean().optional(),
+          })
+          .optional(),
       })
     )
     .max(100)
@@ -170,7 +182,15 @@ export const ChoreographySchema: z.ZodType<Choreography> = z.object({
     )
     .max(100),
   sequences: z.array(SequenceSchema).max(200),
-  stage: z.object({ widthCm: Size, depthCm: Size, audience: z.enum(AUDIENCE_SIDES) }).optional(),
+  stage: z
+    .object({
+      widthCm: Size,
+      depthCm: Size,
+      audience: z.enum(AUDIENCE_SIDES),
+      backdrop: Color,
+      floor: Color,
+    })
+    .optional(),
   decor: z
     .array(
       z.object({

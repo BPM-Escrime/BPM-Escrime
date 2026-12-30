@@ -6243,6 +6243,23 @@
     "stage_x": "X (см)",
     "stage_y": "Y (см)",
     "decor_label": "Элемент декорации",
-    "add_decor": "Добавить декорацию"
+    "add_decor": "Добавить декорацию",
+    "weapon_right": "Оружие в правой руке",
+    "weapon_left": "Оружие в левой руке",
+    "weapon_none": "Нет",
+    "weapon_saber": "Сабля",
+    "weapon_staffSaber": "Двухклинковая сабля",
+    "weapon_sword": "Меч",
+    "weapon_dagger": "Кинжал",
+    "weapon_staff": "Посох",
+    "weapon_other": "Другое",
+    "look_suit": "Цвет костюма",
+    "look_mask": "Цвет маски",
+    "look_blade_right": "Правый клинок",
+    "look_blade_left": "Левый клинок",
+    "look_glow": "Светящийся клинок",
+    "look_reset": "Цвет по умолчанию",
+    "stage_backdrop": "Цвет фона",
+    "stage_floor": "Цвет пола"
   }
 }

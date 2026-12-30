@@ -60,7 +60,8 @@ describe('projection', () => {
     expect(part('contact')).toHaveLength(1);
     expect(part('floor')).toHaveLength(3);
     // Public devant : le bord le plus bas à l'écran
-    const y = (s: Shape) => (s.kind === 'line' ? (s.from.y + s.to.y) / 2 : s.at.y);
+    const y = (s: Shape) =>
+      s.kind === 'line' ? (s.from.y + s.to.y) / 2 : s.kind === 'disc' ? s.at.y : 0;
     expect(part('audience')).toHaveLength(1);
     expect(y(part('audience')[0])).toBeGreaterThan(Math.max(...part('floor').map(y)) - 0.1);
   });
@@ -81,6 +82,35 @@ describe('projection', () => {
     const first = shadows[0];
     expect(first.kind === 'line' && first.from.x).toBeCloseTo(ground.x);
     expect(first.kind === 'line' && first.from.y).toBeCloseTo(ground.y);
+  });
+
+  it('apparence choisie : lame, masque, halo et aplat du sol', () => {
+    const look = { bladeRight: '#ff0000', mask: '#00ff00', glow: true };
+    const styled = [{ ...poses[0], look }, poses[1]];
+    const stage = { ...DEFAULT_STAGE, floor: '#0000ff' };
+    const shapes = projectScene(styled, stage, orbitCamera(0, 30, 900));
+    const of = (part: string) => shapes.filter(s => s.part === part && s.fighterId === 1);
+    expect(of('blade')[0]).toMatchObject({ color: '#ff0000', glow: true });
+    expect(of('head')[0]).toMatchObject({ color: '#00ff00' });
+    expect(shapes[0]).toMatchObject({ kind: 'area', color: '#0000ff', depth: Infinity });
+    const plain = projectScene(poses, DEFAULT_STAGE, orbitCamera(0, 30, 900));
+    expect(plain.some(s => s.kind === 'area' || ('color' in s && s.color))).toBe(false);
+  });
+
+  it('chaque arme a son dessin : quillons, double lame', () => {
+    const count = (kind: 'sword' | 'staff' | 'saber', part: string) => {
+      const blades = poses[0].blades.map(b => ({ ...b, kind }));
+      const shapes = projectScene(
+        [{ ...poses[0], blades }],
+        DEFAULT_STAGE,
+        orbitCamera(30, 30, 900)
+      );
+      return shapes.filter(s => s.part === part).length;
+    };
+    const held = poses[0].blades.length;
+    expect([count('saber', 'blade'), count('staff', 'blade')]).toEqual([held, 2 * held]);
+    expect([count('saber', 'guard'), count('staff', 'guard')]).toEqual([held, 0]);
+    expect(count('sword', 'guard')).toBe(2 * held);
   });
 
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {

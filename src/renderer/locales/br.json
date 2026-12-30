@@ -6243,6 +6243,23 @@
     "stage_x": "X (cm)",
     "stage_y": "Y (cm)",
     "decor_label": "Elfenn kinklañ",
-    "add_decor": "Ouzhpennañ un elfenn kinklañ"
+    "add_decor": "Ouzhpennañ un elfenn kinklañ",
+    "weapon_right": "Arm an dorn dehou",
+    "weapon_left": "Arm an dorn kleiz",
+    "weapon_none": "Hini ebet",
+    "weapon_saber": "Sabrenn",
+    "weapon_staffSaber": "Sabrenn doubl",
+    "weapon_sword": "Kleze",
+    "weapon_dagger": "Gourgleze",
+    "weapon_staff": "Bazh",
+    "weapon_other": "All",
+    "look_suit": "Liv an dilhad",
+    "look_mask": "Liv ar maskl",
+    "look_blade_right": "Laonenn zehou",
+    "look_blade_left": "Laonenn gleiz",
+    "look_glow": "Laonenn lugernus",
+    "look_reset": "Liv dre ziouer",
+    "stage_backdrop": "Liv an drekleur",
+    "stage_floor": "Liv al leur"
   }
 }
