@@ -76,6 +76,12 @@ la catégorie et sont rappelés à l'écran. Plusieurs chronométreurs peuvent r
 divergent, l'écran l'indique et **le DT tranche**. Un dépassement propose une pénalité (_Décider −n pt_) :
 rien n'est déduit tant que le DT ne l'a pas décidée.
 
+**Corriger une erreur** : _Annuler le dernier relevé_ (une « Fin » appuyée trop tôt : le chrono reprend
+depuis son départ) ou _Remettre à zéro_ (deux clics). Le journal garde tout. **Saisie à la main** (après
+remise à zéro) : durée et opposition lues sur un chronomètre, `M:SS` ou secondes, retenues telles
+quelles, sans les 5 s de respiration. Une pénalité déjà décidée ne change pas ; la remettre à 0 passe pour l’instant par le contrat
+(`decideArtisticPenalty`, même `decisionId`), pas par l’écran.
+
 ## Délibération et cartons
 
 - Un juge **signale un carton** (couleur, motif du profil, phrase d'armes ou « hors phrase », instant

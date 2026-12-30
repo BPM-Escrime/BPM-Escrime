@@ -21,6 +21,14 @@ export const fmtClock = (ms: number | null | undefined): string => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 };
 
+/** « 3:00 », « 3:00,45 » ou « 180 » (secondes) en millisecondes ; null : illisible. */
+export const parseClock = (text: string): number | null => {
+  const m = /^(?:(\d{1,2}):([0-5]\d)|(\d{1,4}))(?:[.,](\d{1,3}))?$/.exec(text.trim());
+  if (!m) return null;
+  const seconds = m[3] === undefined ? Number(m[1]) * 60 + Number(m[2]) : Number(m[3]);
+  return seconds * 1000 + Number((m[4] ?? '').padEnd(3, '0'));
+};
+
 const TimekeeperPanel: React.FC<{
   competitionId: string;
   performance: Performance;
@@ -32,6 +40,9 @@ const TimekeeperPanel: React.FC<{
   const [keeper, setKeeper] = useState('T1');
   const [fighters, setFighters] = useState('');
   const [now, setNow] = useState(() => Date.now());
+  const [manualDuration, setManualDuration] = useState('');
+  const [manualOpposition, setManualOpposition] = useState('');
+  const [resetArmed, setResetArmed] = useState('');
 
   const running = timing?.timekeepers.some(k => k.state === 'running') ?? false;
   useEffect(() => {
@@ -54,6 +65,18 @@ const TimekeeperPanel: React.FC<{
       kind,
       ...(kind === 'opposition_start' && Number.isInteger(n) && n > 0 ? { fighters: n } : {}),
     });
+  };
+  const target = { competitionId, performanceId: performance.performanceId, timekeeperId: keeper };
+  const durationInput = parseClock(manualDuration);
+  const oppositionInput = parseClock(manualOpposition);
+  // Lecture des champs seulement : la recevabilité des temps est jugée par le moteur.
+  const manualValid = durationInput != null && oppositionInput != null;
+  // Deux clics pour la remise à zéro, liée au chronométreur choisi.
+  const armed = resetArmed === keeper;
+  const reset = () => {
+    if (!armed) return setResetArmed(keeper);
+    setResetArmed('');
+    void run('voidArtisticTimeMarks', { ...target, scope: 'all' });
   };
   const live = (startedAt: number | null, endedAt: number | null, durationMs: number | null) =>
     state === 'running' && startedAt != null && endedAt == null
@@ -151,6 +174,45 @@ const TimekeeperPanel: React.FC<{
           {t('artistic.time_end')}
         </Button>
       </div>
+      <div className="artistic-toolbar">
+        <Button
+          variant="secondary"
+          disabled={!mine}
+          onClick={() => void run('voidArtisticTimeMarks', { ...target, scope: 'last' })}
+        >
+          {t('artistic.time_undo')}
+        </Button>
+        <Button variant={armed ? 'danger' : 'secondary'} disabled={!mine} onClick={reset}>
+          {t(armed ? 'artistic.time_reset_confirm' : 'artistic.time_reset')}
+        </Button>
+      </div>
+      <div className="artistic-toolbar">
+        <input
+          aria-label={t('artistic.time_manual_duration')}
+          placeholder={t('artistic.time_manual_duration')}
+          value={manualDuration}
+          onChange={e => setManualDuration(e.target.value)}
+        />
+        <input
+          aria-label={t('artistic.time_manual_opposition')}
+          placeholder={t('artistic.time_manual_opposition')}
+          value={manualOpposition}
+          onChange={e => setManualOpposition(e.target.value)}
+        />
+        <Button
+          disabled={!!mine || !manualValid}
+          onClick={() =>
+            void run('setArtisticTime', {
+              ...target,
+              durationMs: durationInput,
+              oppositionMs: oppositionInput,
+            })
+          }
+        >
+          {t('artistic.time_manual_set')}
+        </Button>
+      </div>
+      <p className="artistic-hint">{t('artistic.time_manual_hint')}</p>
       <div className="artistic-table-wrap">
         <table className="table artistic-table">
           <thead>
@@ -165,7 +227,10 @@ const TimekeeperPanel: React.FC<{
           <tbody>
             {timing.timekeepers.map(k => (
               <tr key={k.timekeeperId}>
-                <th scope="row">{k.timekeeperId}</th>
+                <th scope="row">
+                  {k.timekeeperId}
+                  {k.manual && ` (${t('artistic.time_manual')})`}
+                </th>
                 <td className="artistic-num">
                   {fmtClock(live(k.startedAt, k.endedAt, k.durationMs))}
                 </td>

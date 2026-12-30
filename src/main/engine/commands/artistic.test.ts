@@ -293,7 +293,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(12);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(14);
     expect(facts.rounds).toHaveLength(0);
   });
 
@@ -602,6 +602,118 @@ d('escrime artistique (docs/adr/0088)', () => {
         at: 5,
       } as never);
       expect(out.at).toBe(Date.parse('2026-12-17T10:00:00Z'));
+    });
+
+    it('annulation : « last » retire le dernier relevé, « all » remet à zéro, le journal garde tout', async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-12-30T10:00:00Z'));
+      const { base } = await setup('duel');
+      const one = { ...base, timekeeperId: 'T1' };
+      const sheets = async () => (await call('getArtisticTiming', base)).timekeepers;
+      await expect(call('voidArtisticTimeMarks', { ...one, scope: 'last' })).rejects.toMatchObject({
+        code: 'artistic_time_mark_invalid',
+      });
+      await call('markArtisticTime', { ...one, kind: 'performance_start' });
+      await call('markArtisticTime', { ...base, timekeeperId: 'T2', kind: 'performance_start' });
+      vi.advanceTimersByTime(30_000);
+      await call('markArtisticTime', { ...one, kind: 'performance_end' });
+      await call('voidArtisticTimeMarks', { ...one, scope: 'last' });
+      vi.advanceTimersByTime(30_000);
+      expect((await sheets())[0]).toMatchObject({ state: 'running', durationMs: 60_000 });
+      await call('voidArtisticTimeMarks', { ...one, scope: 'all' });
+      expect((await sheets()).map((k: any) => k.timekeeperId)).toEqual(['T2']);
+    });
+
+    it('saisie à la main : retenue telle quelle, mêmes contrôles, refusée avec relevés actifs', async () => {
+      const { base } = await setup('duel');
+      const one = { ...base, timekeeperId: 'T1' };
+      const enter = (durationMs: number, oppositionMs: number) =>
+        call('setArtisticTime', { ...one, durationMs, oppositionMs });
+      const invalid = { code: 'artistic_time_mark_invalid' };
+      await expect(enter(1_000, 2_000)).rejects.toMatchObject(invalid);
+      await enter(180_000, 65_000);
+      let t = await call('getArtisticTiming', base);
+      expect(t.timekeepers[0]).toMatchObject({
+        state: 'ended',
+        manual: true,
+        durationMs: 180_000,
+        oppositionMs: 65_000,
+      });
+      expect(t.timekeepers[0].proposals[0]).toMatchObject({
+        decisionId: 'time:opposition_low:T1',
+        points: 4,
+      });
+      await expect(enter(180_000, 65_000)).rejects.toMatchObject(invalid);
+      await expect(
+        call('markArtisticTime', { ...one, kind: 'performance_start' })
+      ).rejects.toMatchObject(invalid);
+      // une pénalité décidée survit à la correction ; le jury la remet à 0
+      const decide = (points: number) =>
+        call('decideArtisticPenalty', { ...base, decisionId: 'time:opposition_low:T1', points });
+      const penalties = async () =>
+        (await call('getArtisticState', { competitionId: base.competitionId })).performances[0]
+          .penalties;
+      await decide(4);
+      await call('voidArtisticTimeMarks', { ...one, scope: 'last' });
+      t = await call('getArtisticTiming', base);
+      expect(t.timekeepers).toEqual([]);
+      expect(await penalties()).toMatchObject([{ points: 4 }]);
+      await decide(0);
+      expect(await penalties()).toMatchObject([{ points: 0 }]);
+      expect(await penalties()).toHaveLength(1);
+    });
+
+    it('corrections refusées sans chronométrage ou sur une prestation retirée', async () => {
+      const none = await setup();
+      const enter = (base: object) =>
+        call('setArtisticTime', {
+          ...(base as any),
+          timekeeperId: 'T1',
+          durationMs: 1_000,
+          oppositionMs: 0,
+        });
+      await expect(enter(none.base)).rejects.toMatchObject({ code: 'artistic_timing_unavailable' });
+      const { base } = await setup('duel');
+      await call('changeArtisticPerformanceStatus', { ...base, status: 'withdrawn' });
+      await expect(enter(base)).rejects.toMatchObject({ code: 'artistic_performance_closed' });
+      await expect(
+        call('voidArtisticTimeMarks', { ...base, timekeeperId: 'T1', scope: 'all' })
+      ).rejects.toMatchObject({ code: 'artistic_performance_closed' });
+    });
+
+    it('corrections : dryRun sans écriture, journal conservé, rejeu sportif inchangé', async () => {
+      const { id, base } = await setup('duel');
+      const one = { ...base, timekeeperId: 'T1' };
+      const types = () => db.eventLog.getSince(id).map(e => e.type);
+      const entry = { ...one, durationMs: 1_000, oppositionMs: 0 };
+      let before = types();
+      await call('setArtisticTime', { ...entry, dryRun: true });
+      expect(types()).toEqual(before);
+      await call('setArtisticTime', entry);
+      before = types();
+      await call('voidArtisticTimeMarks', { ...one, scope: 'all', dryRun: true });
+      expect(types()).toEqual(before);
+      await call('voidArtisticTimeMarks', { ...one, scope: 'all' });
+      expect(types()).toEqual([...before, ARTISTIC_EVENT.timeMarksVoided]);
+      expect(types()).toContain(ARTISTIC_EVENT.timeEntered);
+      const events = db.eventLog.getSince(id) as never[];
+      const artistic = new Set<string>(Object.values(ARTISTIC_EVENT));
+      // seule la révision (rang dans le journal) change
+      const sport = (list: never[]) => ({ ...projectCompetition(list), revision: 0 });
+      expect(sport(events)).toEqual(
+        sport(events.filter((e: any) => !artistic.has(e.type)) as never[])
+      );
+    });
+
+    it('saisie à la main en bataille : sans contrôle des combattants, divergence calculée', async () => {
+      const { base } = await setup('battle');
+      const enter = (timekeeperId: string, durationMs: number, oppositionMs: number) =>
+        call('setArtisticTime', { ...base, timekeeperId, durationMs, oppositionMs });
+      await enter('T1', 300_000, 180_000);
+      await enter('T2', 302_000, 175_000);
+      const t = await call('getArtisticTiming', base);
+      expect(t.timekeepers[0]).toMatchObject({ oppositionMs: 180_000, violations: [] });
+      expect(t.divergence).toEqual({ durationMs: 2_000, oppositionMs: 5_000 });
     });
 
     it('relevés divergents conservés côte à côte, jamais écrasés', async () => {

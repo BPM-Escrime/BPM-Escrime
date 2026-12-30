@@ -267,6 +267,8 @@ describe('droits du contrat (ADR-0054)', () => {
         'submitArtisticBallot',
         'closeArtisticBallot',
         'markArtisticTime',
+        'voidArtisticTimeMarks',
+        'setArtisticTime',
         'reportArtisticPenalty',
         'correctArtisticPenaltyReport',
       ].sort()

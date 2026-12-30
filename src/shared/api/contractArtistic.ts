@@ -58,6 +58,8 @@ const TimekeeperSheetSchema = z.object({
   startedAt: z.number().nullable(),
   endedAt: z.number().nullable(),
   inOpposition: z.boolean(),
+  /** Temps saisis à la main, sans relevé */
+  manual: z.boolean(),
   /** Durée de performance ; provisoire tant que le chronomètre court */
   durationMs: z.number().nullable(),
   oppositionMs: z.number(),
@@ -421,6 +423,35 @@ export const artisticOperations = {
     }),
     permissions: [GROUPE_SAISIE],
     mcp: { name: 'mark_artistic_time', title: 'Relever un temps de prestation artistique' },
+  }),
+  voidArtisticTimeMarks: command({
+    description:
+      'Corrige le chronométrage d’un chronométreur : « last » annule son dernier relevé (ou sa saisie à la main), « all » remet son chronométrage à zéro. Rien n’est supprimé du journal. Refusé s’il n’a aucun relevé actif ou si la prestation est validée, publiée ou sortie. Une pénalité déjà décidée n’est pas modifiée.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      timekeeperId: Id,
+      scope: z.enum(['last', 'all']),
+      ...Write,
+    }),
+    output: z.object({ dryRun: z.boolean(), revision: Revision }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'void_artistic_time_marks', title: 'Annuler des relevés de temps artistiques' },
+  }),
+  setArtisticTime: command({
+    description:
+      'Saisit à la main la durée de performance et le temps d’opposition (ms) lus sur un chronomètre : retenus tels quels, sans respiration ajoutée. Refusé si le chronométreur a des relevés actifs (remise à zéro d’abord) ou si l’opposition dépasse la durée.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      timekeeperId: Id,
+      durationMs: z.number().int().min(0).max(3_600_000),
+      oppositionMs: z.number().int().min(0).max(3_600_000),
+      ...Write,
+    }),
+    output: z.object({ dryRun: z.boolean(), revision: Revision }),
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'set_artistic_time', title: 'Saisir les temps d’une prestation artistique' },
   }),
   getArtisticTiming: query({
     description:

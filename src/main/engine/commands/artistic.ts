@@ -14,6 +14,7 @@ import {
   canChangeStatus,
   judgeScoreOf,
   canMark,
+  isValidTimeEntry,
   divergenceOf,
   sheetOf,
   timingRulesOf,
@@ -617,7 +618,8 @@ export function markArtisticTime(
   const { perf } = requireTiming(state, input.performanceId);
   requireOpen(perf.status);
   const mine = perf.timeMarks.filter(m => m.timekeeperId === input.timekeeperId);
-  if (!canMark(mine, input.kind)) {
+  const entered = perf.timeEntries.some(f => f.timekeeperId === input.timekeeperId);
+  if (entered || !canMark(mine, input.kind)) {
     throw new CommandError(
       'artistic_time_mark_invalid',
       `Relevé « ${input.kind} » hors séquence pour ${input.timekeeperId}`
@@ -643,6 +645,73 @@ export function markArtisticTime(
   return { dryRun: false, at };
 }
 
+function timekeeperFacts(
+  ctx: CommandContext,
+  input: { competitionId: string; performanceId: string; timekeeperId: string }
+) {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const { perf } = requireTiming(stateOf(ctx, id), input.performanceId);
+  requireOpen(perf.status);
+  const active = [...perf.timeMarks, ...perf.timeEntries].some(
+    f => f.timekeeperId === input.timekeeperId
+  );
+  return { id, active };
+}
+
+export function voidArtisticTimeMarks(
+  ctx: CommandContext,
+  input: WriteIn<'voidArtisticTimeMarks'>
+): Out<'voidArtisticTimeMarks'> {
+  const { id, active } = timekeeperFacts(ctx, input);
+  if (!active) {
+    throw new CommandError(
+      'artistic_time_mark_invalid',
+      `Aucun relevé à annuler pour ${input.timekeeperId}`
+    );
+  }
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.timeMarksVoided,
+      payload: {
+        performanceId: input.performanceId,
+        timekeeperId: input.timekeeperId,
+        scope: input.scope,
+      },
+    },
+  ]);
+  return { dryRun: false };
+}
+
+export function setArtisticTime(
+  ctx: CommandContext,
+  input: WriteIn<'setArtisticTime'>
+): Out<'setArtisticTime'> {
+  const { id, active } = timekeeperFacts(ctx, input);
+  if (active) {
+    throw new CommandError(
+      'artistic_time_mark_invalid',
+      `Remettre à zéro avant de saisir les temps de ${input.timekeeperId}`
+    );
+  }
+  if (!isValidTimeEntry(input)) {
+    throw new CommandError('artistic_time_mark_invalid', 'Opposition plus longue que la durée');
+  }
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.timeEntered,
+      payload: {
+        performanceId: input.performanceId,
+        timekeeperId: input.timekeeperId,
+        durationMs: input.durationMs,
+        oppositionMs: input.oppositionMs,
+      },
+    },
+  ]);
+  return { dryRun: false };
+}
+
 export function getArtisticTiming(
   ctx: CommandContext,
   input: In<'getArtisticTiming'>
@@ -664,14 +733,15 @@ export function getArtisticTiming(
       provisional: false,
     };
   }
-  const ids = [...new Set(perf.timeMarks.map(m => m.timekeeperId))];
+  const ids = [...new Set([...perf.timeMarks, ...perf.timeEntries].map(f => f.timekeeperId))];
   const sheets = ids.map(t =>
     sheetOf(
       t,
       perf.timeMarks.filter(m => m.timekeeperId === t),
       timing,
       category,
-      now
+      now,
+      perf.timeEntries.find(f => f.timekeeperId === t)
     )
   );
   return {
@@ -1115,6 +1185,10 @@ export const artisticHandlers = {
   ),
   markArtisticTime: strip<In<'markArtisticTime'>, Out<'markArtisticTime'>>(markArtisticTime),
   getArtisticTiming,
+  voidArtisticTimeMarks: strip<In<'voidArtisticTimeMarks'>, Out<'voidArtisticTimeMarks'>>(
+    voidArtisticTimeMarks
+  ),
+  setArtisticTime: strip<In<'setArtisticTime'>, Out<'setArtisticTime'>>(setArtisticTime),
   closeArtisticBallot: strip<In<'closeArtisticBallot'>, Out<'closeArtisticBallot'>>(
     closeArtisticBallot
   ),

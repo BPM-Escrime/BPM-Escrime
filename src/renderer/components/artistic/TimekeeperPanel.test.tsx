@@ -19,7 +19,7 @@ vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticTiming: () => ({ timing, clockOffset: 0 }),
 }));
 
-import TimekeeperPanel, { fmtClock } from './TimekeeperPanel';
+import TimekeeperPanel, { fmtClock, parseClock } from './TimekeeperPanel';
 
 const run = vi.fn(async () => ({}));
 const keeper = (o: object = {}) => ({
@@ -28,6 +28,7 @@ const keeper = (o: object = {}) => ({
   startedAt: null,
   endedAt: null,
   inOpposition: false,
+  manual: false,
   durationMs: null,
   oppositionMs: 0,
   oppositionRatio: null,
@@ -140,5 +141,42 @@ describe('TimekeeperPanel', () => {
     );
     expect(screen.getByText(/artistic\.time_divergence/)).toBeInTheDocument();
     expect(screen.getByText('artistic.time_provisional')).toBeInTheDocument();
+  });
+});
+
+describe('TimekeeperPanel : corrections', () => {
+  beforeEach(() => run.mockClear());
+
+  it('lit M:SS, centièmes et secondes ; refuse le reste', () => {
+    expect([parseClock('3:00'), parseClock('1:05,45'), parseClock('180')]).toEqual([
+      180000, 65450, 180000,
+    ]);
+    expect([parseClock(''), parseClock('1:75'), parseClock('abc')]).toEqual([null, null, null]);
+  });
+
+  it('annule le dernier relevé ; la remise à zéro demande deux clics', () => {
+    timing = base([keeper({ state: 'running', startedAt: 0 })]);
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.time_undo' }));
+    expect(sent()).toMatchObject({ timekeeperId: 'T1', scope: 'last' });
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.time_reset' }));
+    expect(run).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.time_reset_confirm' }));
+    expect(sent()).toMatchObject({ scope: 'all' });
+  });
+
+  it('saisit les temps à la main quand les deux champs sont lisibles', () => {
+    timing = base([]);
+    setup();
+    const type = (field: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(`artistic.time_manual_${field}`), {
+        target: { value },
+      });
+    const button = screen.getByRole('button', { name: 'artistic.time_manual_set' });
+    type('duration', '1:00');
+    expect(button).toBeDisabled();
+    type('opposition', '0:30');
+    fireEvent.click(button);
+    expect(sent()).toMatchObject({ durationMs: 60000, oppositionMs: 30000 });
   });
 });
