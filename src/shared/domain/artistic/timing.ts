@@ -28,6 +28,17 @@ export interface TimeMark {
   readonly fighters?: number;
 }
 
+/** Temps saisis à la main (chronomètre à main) : retenus tels quels, sans respiration ajoutée. */
+export interface TimeEntry {
+  readonly timekeeperId: string;
+  readonly durationMs: number;
+  readonly oppositionMs: number;
+}
+
+/** Des temps saisis à la main sont recevables : l'opposition ne dépasse pas la durée. */
+export const isValidTimeEntry = (entry: Omit<TimeEntry, 'timekeeperId'>): boolean =>
+  entry.oppositionMs <= entry.durationMs;
+
 export type TimekeeperState = 'idle' | 'running' | 'ended';
 
 /** Le relevé suivant est-il permis pour ce chronométreur ? (début, fin, ouverture et fermeture d'opposition) */
@@ -139,6 +150,8 @@ export interface PenaltyProposal {
 export interface TimekeeperSheet {
   readonly timekeeperId: string;
   readonly state: TimekeeperState;
+  /** Temps saisis à la main, sans relevé. */
+  readonly manual: boolean;
   readonly startedAt: number | null;
   readonly endedAt: number | null;
   readonly inOpposition: boolean;
@@ -156,12 +169,13 @@ export function sheetOf(
   marks: readonly TimeMark[],
   timing: TimingRules,
   category: PerformanceCategory,
-  now: number
+  now: number,
+  entry?: TimeEntry
 ): TimekeeperSheet {
   const rules = timing.categories[category];
-  const state = timekeeperStateOf(marks);
-  const duration = durationMs(marks, now);
-  const opposition = oppositionMs(marks, timing, rules, now);
+  const state = entry ? 'ended' : timekeeperStateOf(marks);
+  const duration = entry ? entry.durationMs : durationMs(marks, now);
+  const opposition = entry ? entry.oppositionMs : oppositionMs(marks, timing, rules, now);
   const ratio = duration && duration > 0 ? opposition / duration : null;
   const violations: TimingViolation[] = [];
   const proposals: PenaltyProposal[] = [];
@@ -192,6 +206,7 @@ export function sheetOf(
   return {
     timekeeperId,
     state,
+    manual: entry !== undefined,
     startedAt: marks.find(m => m.kind === 'performance_start')?.at ?? null,
     endedAt: marks.find(m => m.kind === 'performance_end')?.at ?? null,
     inOpposition: isInOpposition(marks),

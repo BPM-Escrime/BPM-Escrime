@@ -284,7 +284,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (200)
+## Référence des outils (202)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -898,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (125)
+### En écriture, sur autorisation (127)
 
 ### `create_competition` — Créer une épreuve
 
@@ -2072,6 +2072,35 @@ Aucun argument.
 | `timekeeperId` | string | oui |  |
 | `kind` | `performance_start`, `performance_end`, `opposition_start`, `opposition_stop` | oui |  |
 | `fighters` | integer |  |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `void_artistic_time_marks` — Annuler des relevés de temps artistiques
+
+*écriture.* Corrige le chronométrage d’un chronométreur : « last » annule son dernier relevé (ou sa saisie à la main), « all » remet son chronométrage à zéro. Rien n’est supprimé du journal. Refusé s’il n’a aucun relevé actif ou si la prestation est validée, publiée ou sortie. Une pénalité déjà décidée n’est pas modifiée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `timekeeperId` | string | oui |  |
+| `scope` | `last`, `all` | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `set_artistic_time` — Saisir les temps d’une prestation artistique
+
+*écriture.* Saisit à la main la durée de performance et le temps d’opposition (ms) lus sur un chronomètre : retenus tels quels, sans respiration ajoutée. Refusé si le chronométreur a des relevés actifs (remise à zéro d’abord) ou si l’opposition dépasse la durée.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `timekeeperId` | string | oui |  |
+| `durationMs` | integer | oui |  |
+| `oppositionMs` | integer | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

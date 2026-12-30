@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (modèle FFE d'escrime artistique : vocabulaire et feuille remise au jury, choisi par le mainteneur en session : « Tout »)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (modèle FFE d'escrime artistique : vocabulaire et feuille remise au jury, choisi par le mainteneur en session : « Tout ») ; amendée le 2026-12-30 (classeur `.xlsx` au modèle FFE en import et export, trois champs de mouvement, validé par le mainteneur en session : « Valide », gabarit : « Ton fichier en gabarit », quatre tireurs et plus : « Étendre les colonnes »)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -33,6 +33,8 @@ besoin de chercher une action précise dans la base.
    - séquence typée : `phrase` | `cell` (forme imposée) | `connection` | `stage` (jeu) | `salute` ;
    - sur chaque mouvement : rôle dans la passe (`action` / `reaction`), niveau de la technique
      (`simple` / `compound` / `advanced`), référence d'imposé (forme, brique, passe) ;
+   - sur chaque mouvement, facultatifs : offensive (`attack` / `feint`), position de parade (1 à 9)
+     et sa hauteur (`high` / `low`) _(Amendé le 2026-12-30 : ajout)_ ;
    - temps facultatifs par séquence (début, fin, pause) ;
    - discipline (`artistic`, `laserTechnical`, `laserChoreography`), format (solo, duel,
      ensemble, bataille ; catégorie déduite du nombre de combattants, règle du `.chore`).
@@ -72,6 +74,12 @@ besoin de chercher une action précise dans la base.
      régulière de nettoyage. Les champs propres à BPM sont écrits dans des balises que
      l'éditeur viickel ignore ; un aller-retour par lui les perd, sans casser le fichier ;
    - `.bpchoreo` : le document JSON tel quel ;
+   - `.xlsx` au modèle FFE « Rédaction des combats » 1.0e, en lecture et en écriture, escrime
+     artistique : une feuille par phrase, une ligne par action. L'écriture remplit le classeur FFE
+     pris comme gabarit (métadonnées d'auteur retirées) ; au-delà de trois tireurs, le bloc de
+     colonnes du troisième est répété. Le format ne porte que offensive, action, cible, défensive,
+     position, hauteur et action de jambe : noms en « Nom, Prénom », tout le reste est perdu
+     _(Amendé le 2026-12-30 : ajout)_ ;
    - `OptionsMouvements.csv` : importé comme vocabulaire du club ou, hors club, du poste
      _(Amendé le 2026-12-26 : remplace « importé comme vocabulaire du club. » ; à effet avec le lot
      de #3033 qui le livre)_.

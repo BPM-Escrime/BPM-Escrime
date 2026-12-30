@@ -33,7 +33,10 @@ const api = {
   exportChoreography: vi.fn(async () => ({ fileName: 'Duel.chore', content: 'w6l0w6k=' })),
 };
 const platform = vi.hoisted(() => ({
-  openFile: vi.fn(async () => ({ name: 'Été.BPCHOREO', content: 'été' })),
+  openBinaryFile: vi.fn(async () => ({
+    name: 'Été.BPCHOREO',
+    bytes: new TextEncoder().encode('été'),
+  })),
   saveFile: vi.fn(async () => true),
   capabilities: { printToPdf: true },
 }));
@@ -46,7 +49,8 @@ vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({ t: (k: string) => k }),
 }));
 vi.mock('../Toast', () => ({ useToast: () => ({ showToast: vi.fn() }) }));
-vi.mock('../ConfirmDialog', () => ({ useConfirm: () => ({ confirm: vi.fn() }) }));
+const confirm = vi.hoisted(() => vi.fn(async () => false));
+vi.mock('../ConfirmDialog', () => ({ useConfirm: () => ({ confirm }) }));
 
 afterEach(cleanup);
 
@@ -81,7 +85,19 @@ describe('chorégraphies', () => {
     render(<ClubChoreographiesPanel clubId="c1" />);
     fireEvent.click(screen.getByText('choreo.import'));
     await waitFor(() =>
-      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'bpchoreo', 'w6l0w6k=')
+      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'bpchoreo', 'w6l0w6k=', 'Été')
+    );
+  });
+
+  it('importe un .chore en Windows-1252, envoyé en UTF-8', async () => {
+    platform.openBinaryFile.mockResolvedValueOnce({
+      name: 'a.chore',
+      bytes: Uint8Array.from([0xe9]),
+    });
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(screen.getByText('choreo.import'));
+    await waitFor(() =>
+      expect(api.importChoreography).toHaveBeenCalledWith('c1', 'chore', 'w6k=', 'a')
     );
   });
 
@@ -90,10 +106,44 @@ describe('chorégraphies', () => {
     fireEvent.click(await screen.findByText('.chore'));
     await waitFor(() =>
       expect(platform.saveFile).toHaveBeenCalledWith(
-        expect.objectContaining({ suggestedName: 'Duel.chore', content: 'été' })
+        expect.objectContaining({
+          suggestedName: 'Duel.chore',
+          content: Uint8Array.from([0xc3, 0xa9, 0x74, 0xc3, 0xa9]),
+        })
       )
     );
     expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'chore');
+  });
+
+  it('bouton .xlsx : escrime artistique seulement', async () => {
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    await screen.findByText('.chore');
+    expect(screen.queryByText('.xlsx')).toBeNull();
+    cleanup();
+    api.listChoreographies.mockResolvedValueOnce([
+      { ...record, discipline: 'artistic' as unknown as typeof record.discipline },
+    ]);
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    expect(await screen.findByText('.xlsx')).toBeTruthy();
+  });
+
+  it('export .xlsx : avertissement des pertes, rien sans confirmation', async () => {
+    api.listChoreographies.mockResolvedValue([
+      { ...record, discipline: 'artistic' as unknown as typeof record.discipline },
+    ]);
+    api.exportChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('.xlsx'));
+    await waitFor(() =>
+      expect(confirm).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'choreo.xlsx_warning' })
+      )
+    );
+    expect(api.exportChoreography).not.toHaveBeenCalled();
+    confirm.mockResolvedValueOnce(true);
+    fireEvent.click(await screen.findByText('.xlsx'));
+    await waitFor(() => expect(api.exportChoreography).toHaveBeenCalledWith('h1', 'xlsx'));
+    api.listChoreographies.mockResolvedValue([record]);
   });
 
   it('PDF du document complet', async () => {

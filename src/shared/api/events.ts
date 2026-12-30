@@ -530,6 +530,19 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     })
   ),
   member(
+    JOURNAL_EVENT.timeMarksVoided,
+    z.object({ performanceId: Id, timekeeperId: Id, scope: z.enum(['last', 'all']) })
+  ),
+  member(
+    JOURNAL_EVENT.timeEntered,
+    z.object({
+      performanceId: Id,
+      timekeeperId: Id,
+      durationMs: z.number().int().min(0),
+      oppositionMs: z.number().int().min(0),
+    })
+  ),
+  member(
     JOURNAL_EVENT.penaltyReported,
     z.object({
       performanceId: Id,

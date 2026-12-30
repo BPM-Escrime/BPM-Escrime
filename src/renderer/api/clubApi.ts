@@ -127,8 +127,12 @@ export function createClubApi(client: BpmClient) {
       expectedRevision: number
     ) => c('updateChoreography', { choreographyId, document, expectedRevision }),
     deleteChoreography: (choreographyId: string) => c('deleteChoreography', { choreographyId }),
-    importChoreography: (clubId: string | null, format: ChoreographyFileFormat, content: string) =>
-      c('importChoreography', { clubId, format, content }),
+    importChoreography: (
+      clubId: string | null,
+      format: ChoreographyFileFormat,
+      content: string,
+      title?: string
+    ) => c('importChoreography', { clubId, format, content, ...(title ? { title } : {}) }),
     exportChoreography: (choreographyId: string, format: ChoreographyFileFormat) =>
       c('exportChoreography', { choreographyId, format }),
     // Combats

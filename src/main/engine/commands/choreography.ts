@@ -7,7 +7,9 @@ import type { z } from 'zod';
 import { ChoreographySchema } from '../../../shared/api/choreographySchema';
 import type { choreographyOperations } from '../../../shared/api/contractChoreography';
 import {
+  choreographyFromFfeSheets,
   choreographyWeapon,
+  ffeSheetsOf,
   MAX_TERMS,
   mergeTerms,
   normalizeTerms,
@@ -16,6 +18,7 @@ import {
   writeChoreFile,
   type Choreography,
 } from '../../../shared/domain/choreography';
+import { readChoreographyXlsx, writeChoreographyXlsx } from '../../choreographyXlsx';
 import { CommandError, type CommandContext } from './context';
 import { refusing } from './refusal';
 
@@ -24,7 +27,10 @@ type Handlers = {
   [N in keyof Ops]: (
     ctx: CommandContext,
     input: z.output<Ops[N]['input']>
-  ) => z.output<Ops[N]['output']>;
+  ) => N extends 'importChoreography' | 'exportChoreography'
+    ? // .xlsx : lecture et écriture du classeur asynchrones
+      z.output<Ops[N]['output']> | Promise<z.output<Ops[N]['output']>>
+    : z.output<Ops[N]['output']>;
 };
 
 const repo = (ctx: CommandContext) => ctx.db.choreographies;
@@ -48,6 +54,17 @@ function readFile(format: 'chore' | 'bpchoreo', content: string): Choreography {
       format === 'chore' ? readChoreography(text) : JSON.parse(text.replace('\uFEFF', ''))
     );
   });
+}
+
+async function readWorkbook(content: string, title: string): Promise<Choreography> {
+  try {
+    const sheets = await readChoreographyXlsx(Buffer.from(content, 'base64'));
+    return ChoreographySchema.parse(choreographyFromFfeSheets(sheets, title.trim()));
+  } catch (e) {
+    return refusing('invalid_file', () => {
+      throw e;
+    });
+  }
 }
 
 /** Nom de fichier proposé : lettres, chiffres, espaces et tirets du titre */
@@ -120,17 +137,28 @@ export const choreographyHandlers: Handlers = {
       repo(ctx).delete(choreographyId);
       return { deleted: true as const };
     }),
-  importChoreography: (ctx, { clubId, format, content }) => {
-    const document = readFile(format, content);
-    return refuse(() => withWeapon(repo(ctx).create(document, clubId)));
+  importChoreography: (ctx, { clubId, format, content, title }) => {
+    const create = (document: Choreography) =>
+      refuse(() => withWeapon(repo(ctx).create(document, clubId)));
+    if (format !== 'xlsx') return create(readFile(format, content));
+    return readWorkbook(content, title ?? '').then(create);
   },
-  exportChoreography: (ctx, { choreographyId, format }) =>
-    refuse(() => {
-      const { title, document } = existing(ctx, choreographyId);
+  exportChoreography: (ctx, { choreographyId, format }) => {
+    const { title, document } = refuse(() => existing(ctx, choreographyId));
+    const file = (data: Buffer) => ({
+      fileName: fileName(title, format),
+      content: data.toString('base64'),
+    });
+    if (format !== 'xlsx') {
       const text = format === 'chore' ? writeChoreFile(document) : JSON.stringify(document);
-      return {
-        fileName: fileName(title, format),
-        content: Buffer.from(text, 'utf-8').toString('base64'),
-      };
-    }),
+      return file(Buffer.from(text, 'utf-8'));
+    }
+    if (document.discipline !== 'artistic') {
+      throw new CommandError(
+        'club_refused',
+        'Le modèle Excel FFE est celui de l’escrime artistique'
+      );
+    }
+    return writeChoreographyXlsx(ffeSheetsOf(document)).then(file);
+  },
 };

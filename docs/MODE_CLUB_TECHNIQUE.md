@@ -120,7 +120,8 @@ Familles acceptées pour `category` : `warmup`, `technique`, `tactics`, `bouts`,
 Table `choreographies` (migration 68) : un document JSON par ligne, `club_id` facultatif, `revision`.
 Opérations : `listChoreographies`, `getChoreography`, `createChoreography`, `updateChoreography`
 (`expectedRevision`), `deleteChoreography`, `importChoreography` / `exportChoreography` (`.chore`,
-`.bpchoreo`, en contenu). Chorégraphies du club dans la sauvegarde `.bpclub`, supprimées
+`.bpchoreo`, et `.xlsx` au modèle FFE en escrime artistique, en contenu : `choreographyXlsx.ts`,
+gabarit `choreographyXlsxTemplate.ts`). Chorégraphies du club dans la sauvegarde `.bpclub`, supprimées
 avec le club. vocabulaire du club ou, hors club, du poste (clé vide) : table `choreography_vocabularies` (migration 69),
 `getChoreographyVocabulary`, `updateChoreographyVocabulary` (`expectedRevision`),
 `importChoreographyVocabulary` ; écriture refusée à un compte limité à des armes. Compte limité à des armes : artistique = `A`, sabre laser = `L`, import refusé. Le document porte

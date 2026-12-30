@@ -157,6 +157,21 @@ describe('bornes et listes des champs de scène (docs/adr/0123)', () => {
     });
     expect(parseChoreFile(xml)).toEqual(parseChoreFile(writeChoreFile(plain)));
   });
+
+  it('offensive, position et hauteur : balises Bpm…, seules ajoutées au fichier', () => {
+    const base = doc().sequences[0];
+    const file = (extra: Parameters<typeof move>[1]) =>
+      writeChoreFile(doc({ sequences: [{ ...base, actions: [{ moves: [move(1, extra)] }] }] }));
+    const added = file({ attack: 'feint', line: 3, lineHeight: 'high' })
+      .split('\n')
+      .filter(line => !file({}).split('\n').includes(line))
+      .map(line => line.trim());
+    expect(added).toEqual([
+      '<BpmOffensive>feint</BpmOffensive>',
+      '<BpmLigne>3</BpmLigne>',
+      '<BpmHauteur>high</BpmHauteur>',
+    ]);
+  });
 });
 
 describe('writeChoreFile', () => {
