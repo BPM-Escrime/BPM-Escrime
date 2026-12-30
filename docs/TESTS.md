@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 211 | 2576 |
+| `src/shared/domain/` | 211 | 2577 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1156** | **10198** |
+| **Total** | **1156** | **10199** |
 
-Unitaires : 1125 fichiers, 10125 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -15664,7 +15664,7 @@ Unitaires : 1125 fichiers, 10125 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 13 tests</summary>
 
 - **projection**
   - vue de face : le combattant 1 à gauche, la tête au-dessus des pieds, triés par profondeur
@@ -15678,6 +15678,7 @@ Unitaires : 1125 fichiers, 10125 tests. E2E : 31 fichiers, 73 tests (comptage st
   - traînée : le chemin des pointes, de plus en plus net ; rien sans mouvement
   - vues prêtes selon le côté du public ; la caméra suit les combattants
   - la bavette prend la couleur du masque, la traînée celle de la lame
+  - recul de départ : serré sur un duel, élargi si les combattants sont étalés
   - ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi
 
 </details>
