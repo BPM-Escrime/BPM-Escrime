@@ -6260,6 +6260,10 @@
     "look_glow": "Laonenn lugernus",
     "look_reset": "Liv dre ziouer",
     "stage_backdrop": "Liv an drekleur",
-    "stage_floor": "Liv al leur"
+    "stage_floor": "Liv al leur",
+    "camera_audience": "Gwel an arvesterien",
+    "camera_side": "Gwel a-gostez",
+    "camera_above": "Gwel diwar-laez",
+    "camera_follow": "Heuliañ ar vrezelourien"
   }
 }

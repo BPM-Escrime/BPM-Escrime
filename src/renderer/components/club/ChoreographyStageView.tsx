@@ -68,6 +68,9 @@ const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color })
   );
 };
 
+/** Instants passés dont les pointes forment la traînée, du plus ancien au plus récent */
+const TRAIL_MS = [200, 180, 160, 140, 120, 100, 80, 60, 40, 20];
+
 export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) => {
   const { t } = useTranslation();
   const [ms, setMs] = useState(0);
@@ -78,16 +81,18 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   const time = Math.min(ms, duration);
   const stage = doc.stage ?? DEFAULT_STAGE;
 
+  // Lecture calée sur l'affichage : un pas par image
   useEffect(() => {
     if (!playing) return;
     let previous = Date.now();
-    const timer = setInterval(() => {
+    let frame = requestAnimationFrame(function step() {
       const now = Date.now();
       const elapsed = now - previous;
       previous = now;
       setMs(v => Math.min(v + elapsed, duration));
-    }, 40);
-    return () => clearInterval(timer);
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
   }, [playing, duration]);
 
   useEffect(() => {
@@ -143,6 +148,7 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
           colors={doc.fighters.map(f => suitColor(doc.fighters, f.id)!)}
           eyesOf={view === '3d' ? undefined : Number(view)}
           setting={setting}
+          past={TRAIL_MS.filter(ago => ago <= time).map(ago => sceneAt(doc, time - ago))}
         />
       )}
       {view === 'top' && (

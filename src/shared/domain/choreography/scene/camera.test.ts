@@ -2,7 +2,15 @@
 import { describe, expect, it } from 'vitest';
 import { WEAPON_KINDS } from '../choreography.types';
 import { addFighter, addSequence, emptyChoreography, emptyMove } from '../edit';
-import { eyeCamera, orbitCamera, projectPoint, projectScene, type Shape } from './camera';
+import {
+  eyeCamera,
+  orbitCamera,
+  projectPoint,
+  projectScene,
+  sceneCenter,
+  viewPresets,
+  type Shape,
+} from './camera';
 import { DEFAULT_STAGE, sceneAt } from './scene';
 
 const base = addSequence(addFighter(addFighter(emptyChoreography('t'))), 'phrase');
@@ -70,8 +78,8 @@ describe('projection', () => {
   it('ombre portée : la silhouette couchée au sol, tirée du squelette', () => {
     const camera = orbitCamera(0, 30, 900);
     const shadows = projectScene(poses, DEFAULT_STAGE, camera).filter(s => s.part === 'shadow');
-    // Dix membres par combattant, toujours sous les corps
-    expect(shadows).toHaveLength(10 * poses.length);
+    // Douze membres par combattant, toujours sous les corps
+    expect(shadows).toHaveLength(12 * poses.length);
     expect(shadows.every(s => s.depth === Infinity)).toBe(true);
     // Bassin → cou : chaque point glisse au sol selon sa hauteur
     const { pelvis } = poses[0].skeleton;
@@ -132,6 +140,53 @@ describe('projection', () => {
       staff: [2, 0],
       other: [1, 1],
     });
+  });
+
+  it('membres lisses, pouce, ceinture et bavette', () => {
+    const shapes = projectScene(poses, DEFAULT_STAGE, orbitCamera(0, 15, 700));
+    const of = (part: string) => shapes.filter(s => s.part === part && s.fighterId === 1);
+    expect(of('thumb')).toHaveLength(2);
+    expect(of('belt')).toHaveLength(4);
+    expect(of('bib')).toHaveLength(1);
+    // Onze membres et barres, quatorze segments chacun
+    expect(of('body')).toHaveLength(11 * 14);
+  });
+
+  it('traînée : le chemin des pointes, de plus en plus net ; rien sans mouvement', () => {
+    const moved = (dz: number) =>
+      poses.map(p => ({
+        ...p,
+        blades: p.blades.map(b => ({ ...b, tip: { ...b.tip, z: b.tip.z + dz } })),
+      }));
+    const camera = orbitCamera(0, 15, 700);
+    const trail = (past: (typeof poses)[]) =>
+      projectScene(poses, DEFAULT_STAGE, camera, undefined, undefined, past).flatMap(s =>
+        s.kind === 'line' && s.part === 'trail' && s.fighterId === 1 ? [s.fade!] : []
+      );
+    const fades = trail([moved(40), moved(20)]).sort();
+    expect(fades).toEqual([0.3, 0.6]);
+    expect(trail([poses, poses])).toEqual([]);
+  });
+
+  it('vues prêtes selon le côté du public ; la caméra suit les combattants', () => {
+    expect(viewPresets('front').audience.yaw).toBe(0);
+    expect(viewPresets('back').audience.yaw).toBe(180);
+    expect(viewPresets('left').audience.yaw).toBe(-90);
+    for (const side of ['front', 'back', 'left', 'right'] as const) {
+      const { audience, side: profile } = viewPresets(side);
+      expect(Math.abs(profile.yaw - audience.yaw) % 180).toBe(90);
+    }
+    const far = poses.map(p => ({
+      ...p,
+      skeleton: { ...p.skeleton, pelvis: { ...p.skeleton.pelvis, x: p.skeleton.pelvis.x + 300 } },
+    }));
+    expect(sceneCenter(far).x).toBeCloseTo(sceneCenter(poses).x + 300);
+    const seen = projectPoint(orbitCamera(0, 15, 700, sceneCenter(far)), {
+      ...sceneCenter(far),
+      z: 100,
+    })!;
+    expect(seen.x).toBeCloseTo(0);
+    expect(seen.y).toBeCloseTo(0);
   });
 
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {
