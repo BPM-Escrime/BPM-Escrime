@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 972 |
+| `src/shared/utils/` | 95 | 973 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 47 | 412 |
-| `src/main/` | 291 | 3023 |
+| `src/main/` | 291 | 3026 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 250 | 1705 |
+| `src/renderer/components/` | 251 | 1717 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 211 | 2579 |
+| `src/shared/domain/` | 212 | 2597 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1157** | **10225** |
+| **Total** | **1159** | **10259** |
 
-Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1116,7 +1116,7 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 10 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1127,6 +1127,7 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
   - détail : note écartée et incomplète signalées, absent = tiret
   - PV : incident tranché avec libellé du motif, temps m:ss
   - PV vide : message
+  - profil /20 (ADR-0124) : feuille classement réutilisée, technique et artistique
   - nom de fichier assaini
 
 </details>
@@ -3918,9 +3919,12 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 49 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 52 tests</summary>
 
 - profils listés, N3 absent
+- éléments annoncés : déclarés, notés /20, figés au premier bulletin (ADR-0124)
+- éléments annoncés : clôture, carton, feuilles et exports réutilisés (ADR-0124)
+- éléments annoncés : refus selon le profil et l’état de la prestation (ADR-0124)
 - refuse N3, profil inconnu et prestation sans profil
 - laser : bulletins, note finale, pénalité décidée, classement
 - bulletin : version incrémentée, brouillon ≠ zéro, juge hors jury et programme refusés
@@ -10116,7 +10120,7 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 11 tests</summary>
 
 - **NewCompetitionModal**
   - crée une compétition avec le titre saisi
@@ -10128,6 +10132,7 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
   - niveau GREG de l'import visible et modifiable dans Propriétés à la création (#1328)
   - format artistique : profil transmis, arme laser ou à la carte (docs/adr/0088)
   - format classique : arme à la carte ; sportif : aucun profil transmis
+  - format SL artistique /20 : arme laser, profil transmis (docs/adr/0124)
   - format sportif (défaut) : aucun profil transmis
 
 </details>
@@ -11047,6 +11052,25 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
   - seuil atteint : accepter et rejeter envoient une décision de l’autorité
   - prestation validée : plus de saisie, réouverture proposée
   - variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ElementsSheet.test.tsx</code> — 11 tests</summary>
+
+- **feuille /20**
+  - un niveau envoie le bulletin ; critère non noté reste nul
+  - niveau inchangé : pas de renvoi ; envoi en cours : le suivant est bloqué
+  - élément suivant signalé, note retirable ; scores lus du moteur
+  - clôture du bulletin complet, après confirmation
+  - élément manquant : zéro annoté après confirmation, puis retirable
+  - modifier un élément ne touche pas aux autres
+  - refus du moteur : le niveau affiché revient en arrière
+  - sans déclaration : rien à noter
+- **déclaration des éléments**
+  - affiche les repères du format choisi
+  - enregistre la déclaration
+  - figée dès qu’un bulletin existe
 
 </details>
 
@@ -15403,6 +15427,31 @@ Unitaires : 1126 fichiers, 10152 tests. E2E : 31 fichiers, 73 tests (comptage st
   - durée illisible avec opposition lue : avertissement quand même
   - durées non déclarées : avertissement
   - plus de 50 tireurs retrouvés : tronqué avec avertissement
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/elements.test.ts</code> — 18 tests</summary>
+
+- **sabre laser artistique /20 (ADR-0124)**
+  - exemple chiffré : technique 4,25 + artistique 13,5
+  - technique plafonnée à 5, déclaration au-delà permise
+  - élément ou critère absent : incomplet, jamais zéro
+  - refuse un niveau hors échelle et un pas de critère hors 0,5
+  - refuse une valeur de base hors du type
+  - moyenne du jury − pénalités, jamais sous 0, toujours provisoire
+  - valeurs de base : bornes de chaque type
+  - phrase ou critère omis : incomplet, jamais zéro ; pas de chronométrage
+  - cellules 1 à 6, entières
+  - couleurs : jaune 0,5, rouge 1 ou 2, noir éliminatoire
+  - bloc partiel 1 à 1,5 ; critère de 0 à 3
+  - discipline propre ; déclaration avant la prestation et sans bulletin
+  - élimination : prestation sans note finale
+  - niveaux 0 et 40 ; critère nul incomplet
+  - extrêmes retirés à 5 juges quand l’épreuve le demande
+  - départage : sans pénalité, puis artistique, puis technique
+  - pénalités : montants du tableau et élimination
+  - pénalités : tableau propre et majorité du jury
 
 </details>
 
