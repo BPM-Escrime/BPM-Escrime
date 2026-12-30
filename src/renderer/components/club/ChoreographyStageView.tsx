@@ -18,6 +18,7 @@ import {
   type Vec3,
 } from '../../../shared/domain/choreography/scene';
 import { ChoreographyBubble } from './ChoreographyBubble';
+import { surfaceStyle } from './choreographySurface';
 import { ChoreographyStage3d } from './ChoreographyStage3d';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
