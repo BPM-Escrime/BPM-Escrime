@@ -252,6 +252,47 @@ describe('ChoreographyStageView', () => {
     vi.unstubAllGlobals();
   });
 
+  it('ralenti, boucle et plein écran', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f));
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1000);
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    const time = () => (screen.getByLabelText('choreo.stage_time') as HTMLInputElement).value;
+    fireEvent.change(screen.getByLabelText('choreo.stage_speed'), { target: { value: '0.5' } });
+    fireEvent.click(screen.getByLabelText('choreo.stage_loop'));
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_play' }));
+    now.mockReturnValue(1200);
+    act(() => frames[frames.length - 1](0));
+    expect(time()).toBe('100');
+    // Arrivée au bout : elle repart du début sans s'arrêter
+    now.mockReturnValue(1_000_000);
+    act(() => frames[frames.length - 1](0));
+    expect(time()).toBe('0');
+    expect(screen.getByRole('button', { name: 'choreo.stage_pause' })).toBeTruthy();
+    // Agrandi dans la fenêtre, refermé par Échap
+    const card = () => container.querySelector('.choreo-stage-card--expanded');
+    fireEvent.click(screen.getByRole('button', { name: 'choreo.stage_fullscreen' }));
+    expect(card()).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(card()).toBeNull();
+    now.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('en 3D, les segments d’un membre partagent leur dégradé', () => {
+    const { container } = render(<ChoreographyStageView doc={doc} />);
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    const svg = container.querySelector('.choreo-stage-3d')!;
+    const used = [...svg.querySelectorAll('line[stroke^="url("]')];
+    const declared = svg.querySelectorAll('linearGradient');
+    expect(declared.length).toBeLessThan(used.length / 3);
+    for (const line of used) {
+      const id = line.getAttribute('stroke')!.slice(5, -1);
+      expect([...declared].some(g => g.id === id)).toBe(true);
+    }
+  });
+
   it('liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité', () => {
     vi.mocked(sceneWarnings).mockReturnValue([
       { kind: 'crossing', fighter: 1, other: 2, sequence: 0, action: 0 },

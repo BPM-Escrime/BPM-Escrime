@@ -17,7 +17,7 @@ import {
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
 import { surfaceStyle } from './choreographySurface';
 import { ChoreographyBubble } from './ChoreographyBubble';
-import { Defs, ShapeView } from './ChoreographyShape3d';
+import { Defs, gradientKey, ShapeView } from './ChoreographyShape3d';
 import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
 
@@ -68,6 +68,8 @@ export const ChoreographyStage3d: React.FC<Props> = ({
     return () => element.removeEventListener('wheel', wheel);
   }, [free]);
   const ids = useId();
+  /** Dégradés déjà déclarés dans ce rendu */
+  const gradients = new Map<string, string>();
   const color = (id?: number) => {
     const i = poses.findIndex(p => p.fighterId === id);
     return i < 0 ? 'currentColor' : colors[i % colors.length];
@@ -147,17 +149,22 @@ export const ChoreographyStage3d: React.FC<Props> = ({
             ) : null
           )}
         </g>
-        {shapes.map((s, i) =>
-          s.depth === Infinity ? null : (
+        {shapes.map((s, i) => {
+          if (s.depth === Infinity) return null;
+          const key = gradientKey(s, color(s.fighterId));
+          const defines = key !== undefined && !gradients.has(key);
+          if (defines) gradients.set(key, `${ids}g${i}`);
+          return (
             <ShapeView
               key={i}
               shape={s}
               color={color(s.fighterId)}
               ids={ids}
-              gradient={`${ids}g${i}`}
+              gradient={key === undefined ? undefined : gradients.get(key)}
+              defines={defines}
             />
-          )
-        )}
+          );
+        })}
         {poses.map(pose => {
           // Sa propre réplique n'a pas de tête où s'accrocher : elle reste dans la liste
           const { x, y, z } = pose.skeleton.head;

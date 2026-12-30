@@ -6264,6 +6264,9 @@
     "camera_audience": "Вид из зала",
     "camera_side": "Вид сбоку",
     "camera_above": "Вид сверху",
-    "camera_follow": "Следить за бойцами"
+    "camera_follow": "Следить за бойцами",
+    "stage_speed": "Скорость воспроизведения",
+    "stage_loop": "По кругу",
+    "stage_fullscreen": "Во весь экран"
   }
 }

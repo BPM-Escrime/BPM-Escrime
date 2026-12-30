@@ -148,8 +148,8 @@ describe('projection', () => {
     expect(of('thumb')).toHaveLength(2);
     expect(of('belt')).toHaveLength(4);
     expect(of('bib')).toHaveLength(1);
-    // Onze membres et barres, quatorze segments chacun
-    expect(of('body')).toHaveLength(11 * 14);
+    // Onze membres et barres, dix segments chacun
+    expect(of('body')).toHaveLength(11 * 10);
     // Translucide : un seul segment par membre, l'opacité ne se cumule pas
     const ghost = [{ ...poses[0], unknownLabel: 'Pas inventé' }, poses[1]];
     const faded = projectScene(ghost, DEFAULT_STAGE, orbitCamera(0, 15, 700));
@@ -170,6 +170,13 @@ describe('projection', () => {
     const fades = trail([moved(40), moved(20)]).sort();
     expect(fades).toEqual([0.3, 0.6]);
     expect(trail([poses, poses])).toEqual([]);
+    // Terme sans geste : la traînée reste plus pâle que le mannequin
+    const ghost = moved(20).map(p => ({ ...p, unknownLabel: 'Pas inventé' }));
+    const now = poses.map(p => ({ ...p, unknownLabel: 'Pas inventé' }));
+    const faded = projectScene(now, DEFAULT_STAGE, camera, undefined, undefined, [ghost]).flatMap(
+      s => (s.kind === 'line' && s.part === 'trail' ? [s.fade!] : [])
+    );
+    expect(Math.max(...faded)).toBeLessThan(0.4);
   });
 
   it('vues prêtes selon le côté du public ; la caméra suit les combattants', () => {

@@ -6264,6 +6264,9 @@
     "camera_audience": "Gwel an arvesterien",
     "camera_side": "Gwel a-gostez",
     "camera_above": "Gwel diwar-laez",
-    "camera_follow": "Heuliañ ar vrezelourien"
+    "camera_follow": "Heuliañ ar vrezelourien",
+    "stage_speed": "Tizh al lenn",
+    "stage_loop": "E boukl",
+    "stage_fullscreen": "Skramm a-bezh"
   }
 }

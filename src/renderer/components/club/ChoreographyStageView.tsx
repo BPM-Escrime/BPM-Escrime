@@ -5,7 +5,7 @@
  */
 import { suitColor } from '../../../shared/domain/choreography';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Maximize, Pause, Play } from 'lucide-react';
 import type { Choreography } from '../../../shared/domain/choreography';
 import {
   DEFAULT_STAGE,
@@ -71,10 +71,17 @@ const Figure: React.FC<{ pose: FighterPose; color: string }> = ({ pose, color })
 /** Instants passés dont les pointes forment la traînée, du plus ancien au plus récent */
 const TRAIL_MS = [200, 180, 160, 140, 120, 100, 80, 60, 40, 20];
 
+/** Vitesses de lecture : le ralenti sert à la répétition */
+const SPEEDS = [0.25, 0.5, 1, 2];
+
 export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) => {
   const { t } = useTranslation();
   const [ms, setMs] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [loop, setLoop] = useState(false);
+  /** Carte étalée sur la fenêtre : le plein écran du navigateur est refusé par l'application */
+  const [expanded, setExpanded] = useState(false);
   /** 'top', '3d', ou le numéro du combattant dont on prend les yeux */
   const [view, setView] = useState('top');
   const duration = sceneDuration(doc);
@@ -87,17 +94,26 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
     let previous = Date.now();
     let frame = requestAnimationFrame(function step() {
       const now = Date.now();
-      const elapsed = now - previous;
+      const elapsed = (now - previous) * speed;
       previous = now;
       setMs(v => Math.min(v + elapsed, duration));
       frame = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(frame);
-  }, [playing, duration]);
+  }, [playing, duration, speed]);
 
   useEffect(() => {
-    if (playing && time >= duration) setPlaying(false);
-  }, [playing, time, duration]);
+    if (!playing || time < duration) return;
+    if (loop) setMs(0);
+    else setPlaying(false);
+  }, [playing, time, duration, loop]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setExpanded(false);
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [expanded]);
 
   const warnings = useMemo(() => sceneWarnings(doc), [doc]);
 
@@ -126,7 +142,9 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
   const margin = talks ? 190 : 20;
 
   return (
-    <section className="club-card">
+    <section
+      className={`club-card choreo-stage-card${expanded ? ' choreo-stage-card--expanded' : ''}`}
+    >
       <h3 className="club-card-title">{t('choreo.stage_title')}</h3>
       <select
         value={view}
@@ -283,6 +301,27 @@ export const ChoreographyStageView: React.FC<{ doc: Choreography }> = ({ doc }) 
         <span className="club-muted">
           {(time / 1000).toFixed(1)} / {(duration / 1000).toFixed(1)} s
         </span>
+        <select
+          value={speed}
+          aria-label={t('choreo.stage_speed')}
+          onChange={e => setSpeed(Number(e.target.value))}
+        >
+          {SPEEDS.map(s => (
+            <option key={s} value={s}>
+              ×{s}
+            </option>
+          ))}
+        </select>
+        <label>
+          <input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)} />
+          {t('choreo.stage_loop')}
+        </label>
+        <Button
+          icon={<Maximize size={15} />}
+          aria-label={t('choreo.stage_fullscreen')}
+          aria-pressed={expanded}
+          onClick={() => setExpanded(!expanded)}
+        />
       </div>
       <ul className="choreo-dialogue" aria-live="polite">
         {poses.map(

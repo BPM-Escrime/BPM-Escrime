@@ -6264,6 +6264,9 @@
     "camera_audience": "Vista do público",
     "camera_side": "Vista de perfil",
     "camera_above": "Vista picada",
-    "camera_follow": "Seguir os combatentes"
+    "camera_follow": "Seguir os combatentes",
+    "stage_speed": "Velocidade de reprodução",
+    "stage_loop": "Em ciclo",
+    "stage_fullscreen": "Ecrã inteiro"
   }
 }

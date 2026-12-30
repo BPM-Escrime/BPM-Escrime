@@ -6264,6 +6264,9 @@
     "camera_audience": "觀眾視角",
     "camera_side": "側面視角",
     "camera_above": "俯瞰視角",
-    "camera_follow": "跟隨劍手"
+    "camera_follow": "跟隨劍手",
+    "stage_speed": "播放速度",
+    "stage_loop": "循環播放",
+    "stage_fullscreen": "全螢幕"
   }
 }
