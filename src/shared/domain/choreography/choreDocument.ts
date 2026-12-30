@@ -36,7 +36,10 @@ import {
   type XmlElement,
 } from './choreFile';
 import {
+  ATTACK_KINDS,
   AUDIENCE_SIDES,
+  LINE_HEIGHTS,
+  MAX_LINE,
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
   MOVE_ROLES,
@@ -185,6 +188,12 @@ function readMove(el: XmlElement): ChoreographyMove {
   if (speech) move.speech = speech;
   const role = oneOf(MOVE_ROLES, textOf(el, 'BpmRole'));
   if (role) move.role = role;
+  const attack = oneOf(ATTACK_KINDS, textOf(el, 'BpmOffensive'));
+  if (attack) move.attack = attack;
+  const line = boundedInt(el, 'BpmLigne', 1, MAX_LINE);
+  if (line !== undefined) move.line = line;
+  const lineHeight = oneOf(LINE_HEIGHTS, textOf(el, 'BpmHauteur'));
+  if (lineHeight) move.lineHeight = lineHeight;
   const level = oneOf(TECHNIQUE_LEVELS, textOf(el, 'BpmNiveau'));
   if (level) move.level = level;
   const imposed = child(el, 'BpmImpose');
@@ -462,6 +471,9 @@ function moveNode(m: ChoreographyMove): Node {
       ['Commentaire', m.comment],
       ...optional('BpmReplique', m.speech),
       ...optional('BpmRole', m.role),
+      ...optional('BpmOffensive', m.attack),
+      ...optional('BpmLigne', m.line),
+      ...optional('BpmHauteur', m.lineHeight),
       ...optional('BpmNiveau', m.level),
       ...(m.imposed
         ? [

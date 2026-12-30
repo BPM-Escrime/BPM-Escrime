@@ -6070,6 +6070,14 @@
     "failed": "Annullamento rifiutato: {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "Il modello Excel FFE non conserva tutto.\n\nSi perde: mano destra o sinistra, commenti, battute, forza, ruolo, livello, movimenti imposti, posizioni e scenografia, descrizione delle frasi, durate, trama, club, licenze, capitano, assistenti.\nLe sequenze di saluto, recitazione, collegamento e cella non vengono esportate.\nPiù di 3 schermidori: si aggiungono colonne, fuori dal modello FFE.\nBersaglio: uno solo per schermidore, e il combattente mirato viene ricalcolato all'importazione. Si perdono anche: armi, aspetto, gesti composti.\n\nPer una copia completa, esportare in .bpchoreo.",
+    "attack": "Offensiva",
+    "attack_attack": "Attacco",
+    "attack_feint": "Finta",
+    "line": "Posizione",
+    "line_height": "Altezza della parata",
+    "line_height_high": "Alta",
+    "line_height_low": "Bassa",
     "gesture": "Gesto",
     "gesture_none": "Nessun gesto",
     "gesture_height": "Altezza (cm)",
@@ -6121,7 +6129,7 @@
     "kind_zone": "Zona",
     "tab": "Coreografie",
     "title": "Coreografie ({{count}})",
-    "help": "Frasi d’armi, azioni e combattenti. File .chore compatibili con l’editor coreografico ASL-FFE.",
+    "help": "Frasi d’armi, azioni e combattenti. File .chore compatibili con l’editor coreografico ASL-FFE. Scherma artistica: importazione ed esportazione Excel (.xlsx) con il modello FFE.",
     "empty": "Nessuna coreografia",
     "add": "Nuova coreografia",
     "untitled": "Senza titolo",

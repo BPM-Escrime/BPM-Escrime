@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 47 | 412 |
-| `src/main/` | 290 | 3005 |
+| `src/main/` | 291 | 3018 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 250 | 1699 |
+| `src/renderer/components/` | 250 | 1702 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 211 | 2577 |
+| `src/shared/domain/` | 211 | 2578 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1156** | **10199** |
+| **Total** | **1157** | **10216** |
 
-Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1126 fichiers, 10143 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3247,6 +3247,22 @@ Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/main/choreographyXlsx.test.ts</code> — 9 tests</summary>
+
+- **classeur de chorégraphie**
+  - lit les feuilles d’exemple du modèle FFE
+  - fait l’aller-retour à %i tireur(s) _(each)_
+  - réexporte les exemples sans perte
+  - garde Tutorial, listes et menus, et prolonge au-delà de 30 actions et 3 tireurs
+  - refuse un classeur sans feuille au modèle
+  - garde offensive et position dans le .chore
+  - écrit une feuille par phrase d’armes, même vide, et aucune pour le salut ou le jeu
+  - ignore une position hors de 1 à 9, en .xlsx comme en .chore
+  - gabarit sans métadonnée d’auteur ni réglage d’imprimante
+
+</details>
+
+<details>
 <summary><code>src/main/cliArgs.test.ts</code> — 13 tests</summary>
 
 - **parseCliArgs**
@@ -4050,7 +4066,7 @@ Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/choreography.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/engine/commands/choreography.test.ts</code> — 21 tests</summary>
 
 - crée, liste, remplace avec la révision attendue, supprime
 - refuse un document invalide à chaque écriture
@@ -4059,6 +4075,10 @@ Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage st
 - portée d’arme : les lectures ne montrent que les armes du compte
 - aucune écriture au journal (ADR-0022)
 - exporte puis réimporte en %s _(each)_
+- exporte puis réimporte en xlsx : noms et colonnes FFE gardés, le reste perdu
+- xlsx : escrime artistique seulement
+- classeur illisible : invalid\_file, rien d’écrit
+- position de parade : de 1 à 9
 - fichier illisible : invalid\_file
 - club : sauvegarde, restauration, suppression
 - vocabulaire du club : révision, import CSV, sauvegarde et suppression
@@ -11145,12 +11165,15 @@ Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 16 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 19 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
   - importe par contenu, format selon l’extension
+  - importe un .chore en Windows-1252, envoyé en UTF-8
   - exporte le contenu rendu par le moteur
+  - bouton .xlsx : escrime artistique seulement
+  - export .xlsx : avertissement des pertes, rien sans confirmation
   - PDF du document complet
   - navigateur sans PDF : bouton masqué (ADR-0021)
   - propose les termes FFE en escrime artistique, ASL en sabre laser
@@ -15537,7 +15560,7 @@ Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 19 tests</summary>
+<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 20 tests</summary>
 
 - **mouvement imposé**
   - marqué sans référence : conservé à l’aller-retour .chore
@@ -15548,6 +15571,7 @@ Unitaires : 1125 fichiers, 10126 tests. E2E : 31 fichiers, 73 tests (comptage st
   - accepte les bornes, les quatre côtés et les sept armes
   - refuse hors bornes et les nombres non entiers
   - l’éditeur viickel ignore les nouvelles balises
+  - offensive, position et hauteur : balises Bpm…, seules ajoutées au fichier
 - **writeChoreFile**
   - sans champ BPM : éléments du profil d’écriture, dans l’ordre
   - catégorie dérivée, durée vide par défaut, balise vide, échappement

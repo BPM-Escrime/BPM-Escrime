@@ -6070,6 +6070,14 @@
     "failed": "Cancellation refused: {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "The FFE Excel template does not keep everything.\n\nLost: right or left hand, comments, spoken lines, force, role, level, imposed moves, positions and scenery, phrase descriptions, durations, plot, club, licences, captain, assistants.\nSalute, acting, connection and cell sequences are not exported.\nMore than 3 fencers: columns are added, outside the FFE template.\nTarget: only one per fencer, and the targeted fighter is worked out again on import. Also lost: weapons, appearance, composed gestures.\n\nFor a full copy, export as .bpchoreo.",
+    "attack": "Offensive",
+    "attack_attack": "Attack",
+    "attack_feint": "Feint",
+    "line": "Position",
+    "line_height": "Parry height",
+    "line_height_high": "High",
+    "line_height_low": "Low",
     "gesture": "Gesture",
     "gesture_none": "No gesture",
     "gesture_height": "Height (cm)",
@@ -6121,7 +6129,7 @@
     "kind_zone": "Zone",
     "tab": "Choreographies",
     "title": "Choreographies ({{count}})",
-    "help": "Fencing phrases, actions and fighters. .chore files compatible with the ASL-FFE choreography editor.",
+    "help": "Fencing phrases, actions and fighters. .chore files compatible with the ASL-FFE choreography editor. Artistic fencing: Excel (.xlsx) import and export using the FFE template.",
     "empty": "No choreography yet",
     "add": "New choreography",
     "untitled": "Untitled",

@@ -6070,6 +6070,14 @@
     "failed": "Nullidigezh nac’het: {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "Ne vez ket miret pep tra gant patrom Excel FFE.\n\nKollet : dorn dehou pe gleiz, evezhiadennoù, frazennoù komzet, nerzh, roll, live, fiñvadennoù ret, lec’hiadurioù ha kinkladur, deskrivadur ar frazennoù, padelezhioù, istor, klub, aotreoù-c’hoari, kabiten, skoazellerien.\nNe vez ket ezporzhiet ar salud, ar c’hoari, al liammadennoù hag ar c’helligoù.\nOuzhpenn 3 stourmer : ouzhpennet e vez bannoù, er-maez eus patrom FFE.\nPal : unan hepken dre stourmer, hag adjedet e vez ar stourmer paleet pa enporzhier. Kollet ivez : armoù, neuz, jestroù savet.\n\nEvit un eilenn glok, ezporzhiit e .bpchoreo.",
+    "attack": "Tagadenn",
+    "attack_attack": "Tagadenn",
+    "attack_feint": "Troidell",
+    "line": "Lec’hiadur",
+    "line_height": "Uhelder ar parañ",
+    "line_height_high": "Uhel",
+    "line_height_low": "Izel",
     "gesture": "Jestr",
     "gesture_none": "Jestr ebet",
     "gesture_height": "Uhelder (cm)",
@@ -6121,7 +6129,7 @@
     "kind_zone": "Takad",
     "tab": "Koregrafiezhoù",
     "title": "Koregrafiezhoù ({{count}})",
-    "help": "Frazennoù, oberoù ha stourmerien. Restroù .chore kenglotus gant embanner koregrafiezh ASL-FFE.",
+    "help": "Frazennoù, oberoù ha stourmerien. Restroù .chore kenglotus gant embanner koregrafiezh ASL-FFE. Kleze arzel: enporzhiañ hag ezporzhiañ Excel (.xlsx) diouzh patrom FFE.",
     "empty": "Koregrafiezh ebet",
     "add": "Koregrafiezh nevez",
     "untitled": "Hep titl",

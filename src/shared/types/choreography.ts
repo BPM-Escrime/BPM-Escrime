@@ -24,11 +24,11 @@ export interface ChoreographyRecord extends ChoreographySummary {
   document: Choreography;
 }
 
-export type ChoreographyFileFormat = 'chore' | 'bpchoreo';
+export type ChoreographyFileFormat = 'chore' | 'bpchoreo' | 'xlsx';
 
 export interface ChoreographyFile {
   fileName: string;
-  /** Contenu UTF-8 en base64 (ADR-0021 : jamais un chemin) */
+  /** Contenu du fichier en base64 (ADR-0021 : jamais un chemin) */
   content: string;
 }
 

@@ -6070,6 +6070,14 @@
     "failed": "Anul·lació rebutjada: {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "El model Excel de la FFE no ho conserva tot.\n\nEs perd: mà dreta o esquerra, comentaris, rèpliques, força, rol, nivell, moviments obligatoris, posicions i decorat, descripció de les frases, durades, argument, club, llicències, capità, assistents.\nLes seqüències de salutació, joc, connexió i cel·la no s’exporten.\nMés de 3 tiradors: s’afegeixen columnes, fora del model FFE.\nBlanc: només un per tirador, i el combatent apuntat es torna a calcular en importar. També es perden: armes, aparença, gestos compostos.\n\nPer a una còpia completa, exporteu en .bpchoreo.",
+    "attack": "Ofensiva",
+    "attack_attack": "Atac",
+    "attack_feint": "Finta",
+    "line": "Posició",
+    "line_height": "Alçada de la parada",
+    "line_height_high": "Alta",
+    "line_height_low": "Baixa",
     "gesture": "Gest",
     "gesture_none": "Sense gest",
     "gesture_height": "Alçada (cm)",
@@ -6121,7 +6129,7 @@
     "kind_zone": "Zona",
     "tab": "Coreografies",
     "title": "Coreografies ({{count}})",
-    "help": "Frases d’armes, accions i combatents. Fitxers .chore compatibles amb l’editor de coreografies ASL-FFE.",
+    "help": "Frases d’armes, accions i combatents. Fitxers .chore compatibles amb l’editor de coreografies ASL-FFE. Esgrima artística: importació i exportació Excel (.xlsx) amb el model FFE.",
     "empty": "Cap coreografia",
     "add": "Coreografia nova",
     "untitled": "Sense títol",

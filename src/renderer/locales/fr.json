@@ -6070,6 +6070,14 @@
     "failed": "Annulation refusée : {{message}}"
   },
   "choreo": {
+    "xlsx_warning": "Le modèle Excel FFE ne garde pas tout.\n\nPerdu : main droite ou gauche, commentaires, répliques, puissance, rôle, niveau, mouvements imposés, placements et décor, description des phrases, durées, intrigue, club, licences, capitaine, assistants.\nSéquences salut, jeu, connexion et cellule : non exportées.\nPlus de 3 tireurs : colonnes ajoutées, hors modèle FFE.\nCible : une seule par tireur, et le combattant visé est recalculé à l'import. Perdus aussi : armes, apparence, gestes composés.\n\nPour une copie complète, exportez en .bpchoreo.",
+    "attack": "Offensive",
+    "attack_attack": "Attaque",
+    "attack_feint": "Feinte",
+    "line": "Position",
+    "line_height": "Hauteur de parade",
+    "line_height_high": "Haute",
+    "line_height_low": "Basse",
     "gesture": "Geste",
     "gesture_none": "Sans geste",
     "gesture_height": "Hauteur (cm)",
@@ -6121,7 +6129,7 @@
     "kind_zone": "Zone",
     "tab": "Chorégraphies",
     "title": "Chorégraphies ({{count}})",
-    "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE.",
+    "help": "Phrases d’armes, actions et combattants. Fichiers .chore compatibles avec l’Éditeur Chorégraphique ASL-FFE. Escrime artistique : import et export Excel (.xlsx) au modèle FFE.",
     "empty": "Aucune chorégraphie",
     "add": "Nouvelle chorégraphie",
     "untitled": "Sans titre",
