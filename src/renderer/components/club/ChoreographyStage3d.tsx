@@ -166,6 +166,25 @@ export const ChoreographyStage3d: React.FC<Props> = ({
             />
           );
         })}
+        {/* Noms du décor et des figurants, comme en vue de dessus */}
+        {[
+          ...(setting?.decor ?? []).map(d => ({ name: d.label, x: d.xCm, y: d.yCm, z: 0 })),
+          ...(setting?.extras ?? []).map(e => ({
+            name: e.name,
+            x: e.at.xCm,
+            y: e.at.yCm,
+            z: 190,
+          })),
+        ].map(({ name, x, y, z }, i) => {
+          const at = name && projectPoint(camera, { x, y, z });
+          return (
+            at && (
+              <text key={`name-${i}`} className="choreo-stage-label" x={at.x} y={at.y}>
+                {name}
+              </text>
+            )
+          );
+        })}
         {poses.map(pose => {
           // Sa propre réplique n'a pas de tête où s'accrocher : elle reste dans la liste
           const { x, y, z } = pose.skeleton.head;

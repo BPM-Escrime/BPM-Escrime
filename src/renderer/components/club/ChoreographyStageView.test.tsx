@@ -426,6 +426,18 @@ describe('figurants et décor en vue de dessus (docs/adr/0123)', () => {
     };
     expect(count([extra], decor)).toBe(count([], []) + 6);
 
+    // Noms affichés en 3D aussi ; un décor sans nom n'en a pas
+    const named = render(
+      <ChoreographyStageView
+        doc={{ ...doc, assistants: [extra], decor: [{ ...decor[0], label: 'Trône' }, decor[0]] }}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('choreo.stage_view'), { target: { value: '3d' } });
+    expect(
+      [...named.container.querySelectorAll('.choreo-stage-label')].map(e => e.textContent)
+    ).toEqual(['Trône', 'Ana']);
+    named.unmount();
+
     const { container } = render(
       <ChoreographyStageView doc={{ ...doc, assistants: [extra], decor }} />
     );
