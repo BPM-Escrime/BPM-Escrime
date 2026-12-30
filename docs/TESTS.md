@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 250 | 1697 |
+| `src/renderer/components/` | 250 | 1699 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1156** | **10196** |
+| **Total** | **1156** | **10198** |
 
-Unitaires : 1125 fichiers, 10123 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1125 fichiers, 10125 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11113,7 +11113,7 @@ Unitaires : 1125 fichiers, 10123 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 21 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 23 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11128,6 +11128,8 @@ Unitaires : 1125 fichiers, 10123 tests. E2E : 31 fichiers, 73 tests (comptage st
   - vue de dessus : un dessin propre à chaque arme
   - vues prêtes, molette et suivi déplacent la caméra libre
   - lecture : l’instant avance à chaque image
+  - ralenti, boucle et plein écran
+  - en 3D, les segments d’un membre partagent leur dégradé
   - liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité
   - rien sans combattant
 - **dialogues**
