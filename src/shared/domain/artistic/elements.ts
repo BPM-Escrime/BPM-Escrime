@@ -48,6 +48,16 @@ export const FORMAT_GUIDES: Readonly<
 const isStep = (value: number, step: number) =>
   Number.isInteger(Math.round((value / step) * 1e6) / 1e6);
 
+/** « Avant la prestation » (ADR-0124) : plus de déclaration une fois commencée ou notée. */
+export function canDeclareElements(performance: {
+  readonly status: string;
+  readonly ballots: readonly unknown[];
+}): boolean {
+  return (
+    ['planned', 'called', 'ready'].includes(performance.status) && performance.ballots.length === 0
+  );
+}
+
 /** Première raison de refus d'une déclaration ; null : acceptée. Un total au-delà de 5 est permis. */
 export function checkElements(elements: readonly DeclaredElement[]): string | null {
   const ids = new Set<string>();

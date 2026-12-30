@@ -112,6 +112,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     await expect(declare(2)).rejects.toMatchObject({ code: 'artistic_elements_locked' });
     const state = await call('getArtisticState', { competitionId: id });
     expect(state.performances[0].elements).toHaveLength(1);
+    expect(state.performances[0].canDeclareElements).toBe(false);
     expect(state.performances[0].format).toBe('solo_short');
     expect(state.performances[0].score.final).toBeCloseTo(11.4);
     expect(state.performances[0].score.provisional).toBe(true);

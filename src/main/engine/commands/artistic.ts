@@ -37,6 +37,7 @@ import {
   nextOrderOf,
   getArtisticProfile,
   checkElements,
+  canDeclareElements,
   listArtisticProfiles as listProfiles,
   programsOf,
   projectArtistic,
@@ -318,6 +319,7 @@ export function getArtisticState(
         category: p.category,
         elements: p.elements.map(el => ({ ...el, cells: [...el.cells] })),
         format: p.format,
+        canDeclareElements: canDeclareElements(p),
         declared: p.declared ? { ...p.declared } : null,
         nextStatus: nextStatusOf(p.status),
         ballots: p.ballots.map(b => ({
@@ -440,8 +442,6 @@ export function setArtisticProfile(
   return { dryRun: false };
 }
 
-const BEFORE_PERFORMANCE = new Set(['planned', 'called', 'ready']);
-
 export function declareArtisticElements(
   ctx: CommandContext,
   input: WriteIn<'declareArtisticElements'>
@@ -454,8 +454,7 @@ export function declareArtisticElements(
   }
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
-  // « Avant la prestation » (ADR-0124) : plus de déclaration dès qu'elle a commencé
-  if (!BEFORE_PERFORMANCE.has(perf.status) || perf.ballots.length > 0) {
+  if (!canDeclareElements(perf)) {
     throw new CommandError('artistic_elements_locked', 'Prestation commencée ou bulletin reçu');
   }
   const elements = input.elements.map((el, i) => ({ elementId: `e${i + 1}`, ...el }));

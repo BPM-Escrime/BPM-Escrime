@@ -122,6 +122,8 @@ const PerformanceStateSchema = z.object({
   /** Éléments techniques annoncés (ADR-0124) ; vide pour les autres formules */
   elements: z.array(ArtisticElement),
   format: Format.nullable(),
+  /** Déclaration encore permise (règle du moteur) : l'écran ne la recode pas */
+  canDeclareElements: z.boolean(),
   /** Valeurs déclarées par la chorégraphie importée ; null : saisie à la main */
   declared: z
     .object({

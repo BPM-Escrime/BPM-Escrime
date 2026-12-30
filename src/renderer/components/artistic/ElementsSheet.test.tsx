@@ -29,7 +29,7 @@ const performance = (elements: object[], ballots: object[] = [], format: string 
     order: 1,
     elements,
     format,
-    status: 'planned',
+    canDeclareElements: ballots.length === 0,
     ballots,
     score: null,
   }) as never;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { checkElements, FORMAT_GUIDES, scoreElementsJudge } from './elements';
+import { canDeclareElements, checkElements, FORMAT_GUIDES, scoreElementsJudge } from './elements';
 import { rankPerformances } from './ranking';
 import { timingRulesOf } from './timing';
 import { LASER_ART_PROPOSAL_2026 as profile } from './profiles';
@@ -133,6 +133,13 @@ describe('sabre laser artistique /20 (ADR-0124)', () => {
         'invalid:criterion:flow',
       ]);
     }
+  });
+
+  it('discipline propre ; déclaration avant la prestation et sans bulletin', () => {
+    expect(profile.discipline).toBe('laser_artistic');
+    expect(canDeclareElements({ status: 'ready', ballots: [] })).toBe(true);
+    expect(canDeclareElements({ status: 'running', ballots: [] })).toBe(false);
+    expect(canDeclareElements({ status: 'planned', ballots: [{}] })).toBe(false);
   });
 
   it('élimination : prestation sans note finale', () => {

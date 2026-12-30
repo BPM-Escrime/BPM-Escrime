@@ -35,8 +35,7 @@ const ElementDeclaration: React.FC<Props> = ({ competitionId, performance, techn
     performance.elements.map(e => ({ type: e.type, cells: [...e.cells], baseValue: e.baseValue }))
   );
   const [format, setFormat] = useState<ArtisticFormat | ''>(performance.format ?? '');
-  const locked =
-    performance.ballots.length > 0 || !['planned', 'called', 'ready'].includes(performance.status);
+  const locked = !performance.canDeclareElements;
   const patch = (i: number, next: Partial<Row>) =>
     setRows(rows.map((r, j) => (j === i ? { ...r, ...next } : r)));
   const setCell = (i: number, slot: number, value: string) => {

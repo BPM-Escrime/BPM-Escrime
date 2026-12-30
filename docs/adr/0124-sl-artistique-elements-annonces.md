@@ -1,6 +1,6 @@
 # ADR-0124 — Sabre laser artistique /20 : éléments annoncés, profil `laser-art-proposal-2026`
 
-- **Statut** : Acceptée (2026-12-29, choix et validation délégués par l'utilisateur : « Fais des choix pour moi, fais au mieux » ; ADR et amendements de 0088 et 0090 validés le même jour : « Oui continue »)
+- **Statut** : Acceptée (2026-12-29, choix et validation délégués par l'utilisateur : « Fais des choix pour moi, fais au mieux » ; ADR et amendements de 0088 et 0090 validés ensuite : « Oui continue », le 2026-12-30 pour la phrase de durée d'ADR-0090)
 - **Date** : 2026-12-29
 - **Tickets** : épique #2302 ; complète [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md)
 
