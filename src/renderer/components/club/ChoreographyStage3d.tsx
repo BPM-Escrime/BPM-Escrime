@@ -12,6 +12,7 @@ import {
   sceneCenter,
   viewPresets,
   type FighterPose,
+  type Shape,
   type StageSetting,
 } from '../../../shared/domain/choreography/scene';
 import type { ChoreographyStage } from '../../../shared/domain/choreography';
@@ -20,6 +21,35 @@ import { ChoreographyBubble } from './ChoreographyBubble';
 import { Defs, ShapeView } from './ChoreographyShape3d';
 import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
+
+interface Layer {
+  items: [Shape, number][];
+  /** Mannequin translucide : ses formes sont peintes opaques puis le groupe est rendu pâle */
+  ghost?: number;
+}
+
+/**
+ * Découpe les formes en couches, sans changer leur ordre, sauf pour un mannequin translucide : il
+ * tient en un seul groupe, placé à sa profondeur médiane, pour que ses membres ne se cumulent pas.
+ */
+function layers(shapes: readonly Shape[]): Layer[] {
+  const standing = shapes
+    .map((s, i): [Shape, number] => [s, i])
+    .filter(([s]) => s.depth !== Infinity);
+  const ghosts = new Map<number, [Shape, number][]>();
+  for (const item of standing) {
+    const [s] = item;
+    if ('faded' in s && s.faded && s.fighterId !== undefined) {
+      ghosts.set(s.fighterId, [...(ghosts.get(s.fighterId) ?? []), item]);
+    }
+  }
+  return standing.flatMap(item => {
+    const [s] = item;
+    const mine = s.fighterId === undefined ? undefined : ghosts.get(s.fighterId);
+    if (!mine?.includes(item)) return [{ items: [item] }];
+    return item === mine[mine.length >> 1] ? [{ items: mine, ghost: s.fighterId }] : [];
+  });
+}
 
 interface Props {
   poses: readonly FighterPose[];
@@ -147,8 +177,8 @@ export const ChoreographyStage3d: React.FC<Props> = ({
             ) : null
           )}
         </g>
-        {shapes.map((s, i) =>
-          s.depth === Infinity ? null : (
+        {layers(shapes).map(layer => {
+          const drawn = layer.items.map(([s, i]) => (
             <ShapeView
               key={i}
               shape={s}
@@ -156,8 +186,15 @@ export const ChoreographyStage3d: React.FC<Props> = ({
               ids={ids}
               gradient={`${ids}g${i}`}
             />
-          )
-        )}
+          ));
+          return layer.ghost === undefined ? (
+            drawn
+          ) : (
+            <g key={`ghost-${layer.ghost}`} data-ghost={layer.ghost} opacity={0.4}>
+              {drawn}
+            </g>
+          );
+        })}
         {poses.map(pose => {
           // Sa propre réplique n'a pas de tête où s'accrocher : elle reste dans la liste
           const { x, y, z } = pose.skeleton.head;

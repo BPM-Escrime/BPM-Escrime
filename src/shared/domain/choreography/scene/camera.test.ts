@@ -189,6 +189,20 @@ describe('projection', () => {
     expect(seen.y).toBeCloseTo(0);
   });
 
+  it('la bavette prend la couleur du masque, la traînée celle de la lame', () => {
+    const look = { bladeRight: '#ff0000', mask: '#00ff00' };
+    const styled = [{ ...poses[0], look }, poses[1]];
+    const earlier = styled.map(p => ({
+      ...p,
+      blades: p.blades.map(b => ({ ...b, tip: { ...b.tip, z: b.tip.z + 20 } })),
+    }));
+    const camera = orbitCamera(0, 15, 700);
+    const shapes = projectScene(styled, DEFAULT_STAGE, camera, undefined, undefined, [earlier]);
+    const of = (part: string) => shapes.find(s => s.part === part && s.fighterId === 1);
+    expect(of('bib')).toMatchObject({ color: '#00ff00' });
+    expect(of('trail')).toMatchObject({ color: '#ff0000' });
+  });
+
   it('ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi', () => {
     for (const [me, other] of [
       [0, 2],

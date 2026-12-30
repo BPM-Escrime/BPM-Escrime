@@ -136,11 +136,19 @@ describe('ChoreographyStageView', () => {
     const all = (part: string) => [
       ...container.querySelectorAll(`.choreo-stage-3d [data-part="${part}"]`),
     ];
+    // Translucide : un seul groupe pâle, aux formes opaques (les membres ne se cumulent pas)
+    const ghosts = container.querySelectorAll('.choreo-stage-3d [data-ghost]');
+    expect(ghosts).toHaveLength(1);
+    expect(ghosts[0].getAttribute('opacity')).toBe('0.4');
     expect(
       all('head')
-        .map(h => h.getAttribute('opacity'))
+        .map(h => h.closest('[data-ghost]') !== null)
         .sort()
-    ).toEqual(['0.4', '1']);
+    ).toEqual([false, true]);
+    expect(
+      [...ghosts[0].querySelectorAll('[data-part]')].every(e => e.getAttribute('opacity') !== '0.4')
+    ).toBe(true);
+    expect(ghosts[0].querySelectorAll('[data-part="body"]').length).toBeGreaterThan(100);
     expect(all('blade').length).toBeGreaterThan(0);
     expect(all('contact')).toHaveLength(1);
     expect(all('audience')).toHaveLength(1);
