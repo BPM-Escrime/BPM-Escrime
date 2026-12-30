@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 290 | 3005 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 250 | 1695 |
+| `src/renderer/components/` | 250 | 1697 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 211 | 2572 |
+| `src/shared/domain/` | 211 | 2576 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1156** | **10190** |
+| **Total** | **1156** | **10196** |
 
-Unitaires : 1125 fichiers, 10117 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1125 fichiers, 10123 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11113,7 +11113,7 @@ Unitaires : 1125 fichiers, 10117 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/club/ChoreographyStageView.test.tsx</code> — 21 tests</summary>
 
 - **ChoreographyStageView**
   - dessine la scène, dit l’origine des poses et garde le libellé sans geste
@@ -11126,6 +11126,8 @@ Unitaires : 1125 fichiers, 10117 tests. E2E : 31 fichiers, 73 tests (comptage st
   - en 3D, dessine le sol, puis les ombres en un seul groupe, puis les corps
   - couleurs choisies : tenue, masque, lames, fond et sol, en 3D et vue de dessus
   - vue de dessus : un dessin propre à chaque arme
+  - vues prêtes, molette et suivi déplacent la caméra libre
+  - lecture : l’instant avance à chaque image
   - liste les aides à la relecture et dit que ce n’est pas un contrôle de sécurité
   - rien sans combattant
 - **dialogues**
@@ -15660,7 +15662,7 @@ Unitaires : 1125 fichiers, 10117 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/choreography/scene/camera.test.ts</code> — 12 tests</summary>
 
 - **projection**
   - vue de face : le combattant 1 à gauche, la tête au-dessus des pieds, triés par profondeur
@@ -15670,6 +15672,10 @@ Unitaires : 1125 fichiers, 10117 tests. E2E : 31 fichiers, 73 tests (comptage st
   - ombre portée : la silhouette couchée au sol, tirée du squelette
   - apparence choisie : lame, masque, halo et aplat du sol
   - chaque arme a son dessin : lame, garde, quillons, seconde lame
+  - membres lisses, pouce, ceinture et bavette
+  - traînée : le chemin des pointes, de plus en plus net ; rien sans mouvement
+  - vues prêtes selon le côté du public ; la caméra suit les combattants
+  - la bavette prend la couleur du masque, la traînée celle de la lame
   - ma partie : mes yeux, l’adversaire au centre, ma tête absente, rien derrière moi
 
 </details>
