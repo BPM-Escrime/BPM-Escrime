@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 48 | 415 |
-| `src/main/` | 292 | 3050 |
+| `src/main/` | 293 | 3066 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 252 | 1719 |
+| `src/renderer/components/` | 254 | 1726 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 214 | 2603 |
+| `src/shared/domain/` | 217 | 2653 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1165** | **10295** |
+| **Total** | **1171** | **10368** |
 
-Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -5457,6 +5457,28 @@ Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage st
 - 32 tireurs, places jusqu’à 8 : tableau 5-8 seul, classement complet par tour puis rang d’entrée
 - sans borne : tous les tableaux de classement (épreuve existante rejouée à l’identique)
 - S6 : placesUpTo verrouillé une fois le tableau tiré ; refus invalid\_settings des valeurs
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/tableauSkeleton.test.ts</code> — 16 tests</summary>
+
+- 34 pointés, 80 % qualifiés : 27 (26 à 29), 32 sûr, 5 exempts, 11 matchs
+- taille figée quand l’effectif tombe ; relancer la remplace ; suppression
+- rejeu : la demande perdue de l’état est reprise du journal
+- rejeu de la suppression : le squelette revenu dans l’état est retiré
+- effectif qui dépasse la taille figée : taille gardée, taille attendue signalée
+- plusieurs tours enchaînés : 34, puis 80 %, puis 50 %
+- ex aequo départagés : pas de marge haute
+- dernier tour clos : effectif réel du classement, min = max
+- refus : entrées directes, effectif cible, vainqueurs de poule, sans élimination
+- non pointés exclus de l’estimation
+- dernière poule close : effectif réel ; poule en cours : fourchette
+- demandé avant les poules : le journal reste complet (ADR-0017)
+- refus : tableaux séparés réglés ou prévus par la formule
+- arme « Autre » sans formule enregistrée : la qualification ancienne est appliquée
+- tableau construit : le squelette n’est plus servi, la création est refusée
+- refus : équipes, aucun pointé, tableaux séparés
 
 </details>
 
@@ -13006,6 +13028,18 @@ Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/tableau/TableauSkeletonPanel.test.tsx</code> — 5 tests</summary>
+
+- **TableauSkeletonPanel**
+  - sans demande : un seul bouton, qui crée le squelette
+  - rangs sans noms, exempts, impression vierge, suppression
+  - exempts possibles, taille incertaine, recalcul sur demande
+  - bouton de recalcul quand la taille attendue diffère
+  - effectif qui ne tient plus dans la taille figée : alerte, rien n’est recalculé seul
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/tableau/TableauStageBanner.test.tsx</code> — 2 tests</summary>
 
 - **TableauStageBanner**
@@ -13051,6 +13085,15 @@ Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage st
   - pan et zoom déplacent / réduisent le rectangle
   - tout visible quand le bracket tient dans la vue
   - clic minimap : centre la vue (aller-retour)
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/tableau/showsTableauSkeleton.test.ts</code> — 2 tests</summary>
+
+- **showsTableauSkeleton**
+  - pointage, poules et classement seulement
+  - jamais : sans élimination, équipes, tableaux séparés, tableau construit
 
 </details>
 
@@ -15614,6 +15657,80 @@ Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/artistic/rules/publishedProfiles.regression.test.ts</code> — 5 tests</summary>
+
+- **journaux des profils publiés rejoués à l’identique**
+  - laser ASL-FFE 2026-2027
+  - laser, extrêmes retirés à cinq juges : provisoire
+  - classique FFE v4.1
+  - sabre laser artistique /20 (proposition 2026)
+  - la somme pondérée retrouve la note laser d’un même bulletin
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/rules/rulesInvariants.test.ts</code> — 15 tests</summary>
+
+- **checkRulesProfile**
+  - accepte les trois modes
+  - identifiants uniques, entre familles de sanctions aussi ; \`other\` réservé
+  - somme des poids = échelle combinée ; Kata : poids technique = somme des cellules
+  - départage : décision du jury une seule fois, en dernier
+  - classique : ni \`weightedSum\` ni 2×N1+N2, ni en somme ni par les poids
+  - chorégraphie : deux composantes, aucune place pour N3
+  - durées : bornes, créneau et combattants engagés cohérents ; programmes du mode
+  - Kata : aucun passage tant que l’amendement A4 n’est pas livré
+  - cartons : seul le noir élimine ; une formule existe, même couleur, même échelle
+  - officiel : ni bonus, ni phrase retirée de la moyenne ; une copie les permet
+  - officiel Chorégraphie : N2 = cinq critères sur 10 ; une copie choisit les siens
+  - officiel classique : motif \`other\` seul ; une copie porte son catalogue
+  - nombres et barèmes : pas nul, niveaux au-dessus du maximum, poids ≠ somme brute
+- **checkRulesProfile : unités et poids**
+  - unités du mode : cellules en Kata, phrases ailleurs
+  - une copie choisit ses poids tant que leur somme égale l’échelle
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/rules/rulesScore.test.ts</code> — 25 tests</summary>
+
+- **chorégraphie : somme pondérée**
+  - N1 = 2 × moyenne(note × coefficient) sur 20, N2 sur 10, total sur 30
+  - saisie absente ou hors barème : incomplet, jamais zéro
+  - phrase non jouée : zéro compté, ou retirée de la moyenne dans une copie
+  - extrêmes retirés sur la note combinée, seulement si l’épreuve le demande
+  - extrêmes retirés composante par composante
+  - N3 refusé ; document invalide refusé par le calcul
+- **sanctions et bonus**
+  - le montant vient du catalogue du règlement, jamais de la décision
+  - même décision : remplacée, pas ajoutée
+  - motif hors catalogue ou carton désactivé refusé ; \`other\` exige des points
+  - carton noir : éliminé, sans note finale
+  - plancher zéro sur la note finale, selon le règlement
+  - bonus d’une copie ajouté à la note finale, dans sa limite
+- **durées et opposition du règlement**
+  - propose par tranche entamée, d’après les bornes du document
+  - modifier une borne dans une copie change la proposition
+  - décidée, elle est déduite et rend la note provisoire
+- **classique : moyenne de deux programmes**
+  - moyenne par niveau, Libre = (technique + artistique) / 2
+  - un programme manquant : incomplet
+- **Kata : cellules soustractives, note sur 100 ramenée sur 20**
+  - sans faute : 75 + 20 = 95 → 19 ; toujours provisoire
+  - fautes, passe manquée à zéro, plancher par cellule, passe non saisie incomplète
+  - pénalités avant ÷ 5, limitées en nombre ; cartons après
+- **classement**
+  - note, puis cascade du règlement, puis jury
+  - Kata : moins de points de pénalité d’abord
+- **durée trop courte**
+  - propose par tranche entamée sous le minimum du règlement
+- **motif libre et pénalités de temps par programme**
+  - \`other\` éliminatoire exige aussi des points
+  - deux programmes en dépassement : deux identifiants distincts
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/artistic/timing.test.ts</code> — 15 tests</summary>
 
 - **profils : chronométrage**
@@ -15710,7 +15827,7 @@ Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/choreFile.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/domain/choreography/choreFile.test.ts</code> — 17 tests</summary>
 
 - **durées déclarées**
   - %s _(each)_
@@ -15727,6 +15844,12 @@ Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage st
   - une entité inconnue reste telle quelle (aucune expansion)
   - limite du nombre d’éléments
   - limites : profondeur et taille
+- **parseChoreFile : projection du lecteur unique (docs/adr/0125 § 8)**
+  - garde Numero : trous, doublons dans l’ordre du fichier, absent ou invalide = 0
+  - compte les seules Action, mouvements en double ou sans combattant compris
+  - combattants : ordre et doublons conservés, champs du projet seuls, assistants ignorés
+  - valeurs absentes : projet vide
+  - mêmes refus que le lecteur de la bibliothèque (cas %#) _(each)_
 
 </details>
 
