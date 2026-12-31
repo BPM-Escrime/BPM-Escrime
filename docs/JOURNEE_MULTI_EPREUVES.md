@@ -26,7 +26,7 @@ Les appareils de piste de la salle (Cyrano, OPP2) se déclarent une fois dans Pa
 
 Sous « Épreuves », chaque épreuve est une carte avec son titre et son arme. Cliquez sur une carte pour l'ajouter à la journée, cliquez à nouveau pour la retirer. Une épreuve a une seule première journée : si elle est déjà dans une autre, la carte l'indique (« journée … »).
 
-**Épreuve sur plusieurs journées** : depuis sa première journée, sous « Épreuve sur plusieurs journées », choisissez pour chaque journée suivante le tour de tableau où elle reprend et, si vous la connaissez, l'heure de reprise. Les poules ne sont pas coupées.
+**Épreuve sur plusieurs journées** : depuis sa première journée, sous « Épreuves sur plusieurs journées », choisissez pour chaque journée suivante le tour de tableau où elle reprend et, si vous la connaissez, l'heure de reprise. Les poules ne sont pas coupées.
 
 Pour une épreuve qui n'existe pas encore, cliquez sur **Nouvelle épreuve** à côté du titre « Épreuves ». La fenêtre de création habituelle s'ouvre : formule proposée selon l'arme, la catégorie et le fichier fédéral importé, que vous pouvez changer. L'épreuve créée est ajoutée à la journée et vous restez dans la fenêtre « Journées multi-épreuves » pour créer la suivante. Elle s'ouvre ensuite depuis la liste des compétitions.
 
