@@ -10,7 +10,7 @@
  * chiffrées (window.electronAPI.privacy, ADR-0021).
  * Licensed under GPL-3.0
  */
-import type { DaySplit } from '../../shared/domain/dayTimeline/competitionDays';
+import type { DaySplit } from '../../shared/types/eventDay';
 import { useMemo } from 'react';
 import type { BpmClient } from '../../shared/api/client';
 import type { Input } from '../../shared/api/contract';

@@ -5428,6 +5428,9 @@
     "qr_unknown": "QR não reconhecido: não é um QR «Entrar na sala»"
   },
   "apiError": {
+    "day_split_locked": "Há resultados registados: repartição bloqueada",
+    "day_split_round_started": "Ronda já iniciada: não muda de dia",
+    "day_split_round_unknown": "Esta ronda não existe na fórmula",
     "bracket_exists": "Quadro já sorteado: poules bloqueadas",
     "pool_not_signed": "Não há nenhuma assinatura nesta folha",
     "pool_not_found": "Poule não encontrada",

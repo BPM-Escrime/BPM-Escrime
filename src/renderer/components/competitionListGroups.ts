@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Regroupement des compétitions de l'accueil par journée (#2699)
- * Une épreuve appartient à une journée au plus (competitions.event_day_id). Les groupes
+ * Une épreuve est listée sous une journée au plus (sa première, docs/adr/0119) (competitions.event_day_id). Les groupes
  * reprennent l'ordre du tri choisi à l'intérieur ; « Hors journée » en dernier.
  * Licensed under GPL-3.0
  */

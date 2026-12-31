@@ -13,7 +13,7 @@
  * exportEncryptedBpm, openEncryptedBpm, cancelEncryptedBpm. Proxy réseau : pas d'identifiants dans l'adresse (refusés par le poste).
  * Licensed under GPL-3.0
  */
-import type { DaySplit } from '../domain/dayTimeline/competitionDays';
+import type { DaySplit } from '../types/eventDay';
 import { z } from 'zod';
 import { command, CompetitionId, Id, query, subscription } from './contractDef';
 import { StripDeviceSchema } from './contractDevices';

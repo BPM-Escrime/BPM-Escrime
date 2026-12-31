@@ -505,3 +505,10 @@ export interface EventDayRefereesResult {
   /** Épreuves cochées sans poules ou sans arbitre pointé */
   skipped: Array<{ competitionId: string; reason: string }>;
 }
+
+/** Journée suivante d'une épreuve : premier tour joué, heure de reprise (HH:MM) au plus tôt */
+export interface DaySplit {
+  eventDayId: string;
+  fromRound: string;
+  scratchAt: string | null;
+}

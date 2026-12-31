@@ -4,7 +4,8 @@
  * Licensed under GPL-3.0
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import type { DaySplit } from '../../shared/domain/dayTimeline/competitionDays';
+import { ApiError } from '../../shared/api/client';
+import type { DaySplit } from '../../shared/types/eventDay';
 import type { Competition } from '../../shared/types';
 import type { EventDay } from '../../shared/types/eventDay';
 import { useTranslation } from '../hooks/useTranslation';
@@ -60,7 +61,10 @@ export const EventDaySplitsPanel: React.FC<Props> = ({
       await api.setDaySplits(competitionId, next);
       onChanged();
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error));
+      // Refus de répartition traduits (ADR-0009) ; sinon le message du moteur
+      if (error instanceof ApiError && error.code.startsWith('day_split_'))
+        onError(t(`apiError.${error.code}`));
+      else onError(error instanceof Error ? error.message : String(error));
     }
     await load();
   };

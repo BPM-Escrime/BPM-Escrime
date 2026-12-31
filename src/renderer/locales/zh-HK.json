@@ -5428,6 +5428,9 @@
     "qr_unknown": "無法識別：並非「加入場館」QR"
   },
   "apiError": {
+    "day_split_locked": "已輸入成績：分配已鎖定",
+    "day_split_round_started": "該輪已開始：不可更改比賽日",
+    "day_split_round_unknown": "賽制中沒有此輪",
     "bracket_exists": "淘汰賽已抽籤：小組已鎖定",
     "pool_not_signed": "此記錄表沒有簽名",
     "pool_not_found": "找不到小組",

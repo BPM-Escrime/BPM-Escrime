@@ -4,7 +4,8 @@
  * Les règles sont dans shared/domain/dayTimeline/competitionDays.
  * Licensed under GPL-3.0
  */
-import type { CompetitionDay, DaySplit } from '../../shared/domain/dayTimeline/competitionDays';
+import type { CompetitionDay } from '../../shared/domain/dayTimeline/competitionDays';
+import type { DaySplit } from '../../shared/types/eventDay';
 import type { SqlExecutor } from './sqlExecutor';
 
 /** Épreuves d'une journée : première journée ou journée suivante ; deux fois `dayId` en paramètre */

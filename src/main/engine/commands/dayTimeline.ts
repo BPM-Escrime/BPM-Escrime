@@ -73,6 +73,7 @@ import {
 } from '../../../shared/domain/progress/competitionProgress';
 import { CommandError, type CommandContext } from './context';
 import { estimateQualified } from '../../../shared/domain/tableau/tableauSkeleton';
+import { localToday } from '../../../database/repos/daySplitRepo';
 import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
 import { daySegment, startedRoundSizes } from '../../../shared/domain/dayTimeline/competitionDays';
 import { buildReplayDay } from '../../../shared/domain/dayTimeline/dayReplay';
@@ -138,6 +139,9 @@ export function tableauStateOf(
     startedSizes,
   };
 }
+
+/** Heure de reprise supposée d'une journée suivante sans horaire saisi */
+const DEFAULT_RESUME_TIME = '09:00';
 
 /** Règle de qualification vers le tableau de la formule ; absente : tous passent */
 function qualificationRuleOf(comp: Competition) {
@@ -236,10 +240,13 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
       category: comp.category != null ? String(comp.category) : undefined,
       fencers: timelineFencerCount(fencers.map(f => f.status)),
       team: !!comp.isTeamEvent,
-      scratchAt: localTimeAt(
-        resumed ? day.date : dateIso || day.date,
-        resumed ? (segment.scratchAt ?? start) : start
-      ),
+      scratchAt: resumed
+        ? // Sans heure connue : début de la date de la journée, jamais « maintenant » la veille
+          (localTimeAt(day.date, segment.scratchAt ?? start) ??
+          (day.date > localToday(new Date(now))
+            ? localTimeAt(day.date, DEFAULT_RESUME_TIME)
+            : null))
+        : localTimeAt(dateIso || day.date, start),
       ...(segment
         ? {
             segment,
@@ -394,7 +401,9 @@ export function getDayTimeline(
               idleStrips: observedFor(seen, 'idle', row.competitionId),
               waitingMatches: observedFor(seen, 'wait', row.competitionId),
               formulaEnd: formulaEnds.get(row.competitionId),
-              nextLater: nextRoundIsLater(f),
+              nextLater:
+                nextRoundIsLater(f) ||
+                (f.segment?.pools === false && day.date > localToday(new Date(now))),
             },
             now,
             threshold

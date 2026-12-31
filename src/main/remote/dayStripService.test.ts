@@ -30,6 +30,7 @@ function setup() {
       getDay: (id: string) =>
         id === 'd1' ? ({ id, stripCount: 3, competitionIds: ['c1'] } as never) : null,
     },
+    daySplits: { list: () => [] },
     stripRules: {
       getStripRules: () => rules,
       setStripRule: (_d: string, n: number, r: StripRule | null) => {

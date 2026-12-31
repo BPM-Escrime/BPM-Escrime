@@ -5,12 +5,9 @@
  * Licensed under GPL-3.0
  */
 
-/** Journée suivante d'une épreuve : premier tour joué, heure de reprise (HH:MM) au plus tôt */
-export interface DaySplit {
-  eventDayId: string;
-  fromRound: string;
-  scratchAt: string | null;
-}
+import type { DaySplit } from '../../types/eventDay';
+
+export type { DaySplit };
 
 /** Journée portant l'épreuve, avec sa date (AAAA-MM-JJ) */
 export interface CompetitionDay {

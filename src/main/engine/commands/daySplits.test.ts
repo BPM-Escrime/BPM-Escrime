@@ -11,6 +11,8 @@ import type { CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
 import { type OperationName, type Output } from '../../../shared/api/contract';
 import * as timeline from './dayTimeline';
+import * as cyrano from '../../cyrano/matchCoords';
+import { createDayStripService } from '../../remote/dayStripService';
 import * as domain from '../../../shared/domain/dayTimeline/dayTimeline';
 import { getDayTimeline } from './dayTimeline';
 import { resolveCompetitionVenue } from './devices';
@@ -296,5 +298,58 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
       32, 16, 8, 4, 2,
     ]);
     expect(network).toEqual(await invoke('getAnnouncedSchedule', { competitionId: id }));
+  });
+
+  it('§4 : reprise sans heure, la fin reste à la date de la journée suivante', async () => {
+    const { sat, sun, id } = setup();
+    db.updateCompetition(id, { settings: {} } as never);
+    await invoke('setCompetitionDaySplits', {
+      competitionId: id,
+      splits: [{ eventDayId: sun, fromRound: 'T16', scratchAt: null }],
+    });
+    const end = getDayTimeline(ctx, sat).competitions[0].estimatedEnd!;
+    expect(new Date(end).getDate()).toBe(3);
+  });
+
+  it('§9 : la veille, l’onglet de la journée suivante n’est pas « Bloquée » non plus', async () => {
+    const { sun, id } = setup();
+    await split(id, sun, 'T32');
+    const signals = vi.spyOn(domain, 'blockSignals');
+    getDayTimeline(ctx, sun);
+    expect(signals.mock.calls[0][0].nextLater).toBe(true);
+  });
+
+  it('§3 : pistes en direct, seuls les tours de la journée sont proposés', async () => {
+    const { sat, sun, id } = setup();
+    await split(id, sun);
+    const match = (mid: string) => ({
+      kind: 'match',
+      matchId: mid,
+      match: { id: mid },
+      fencers: [],
+    });
+    const server = {
+      hasSession: () => true,
+      hasArenaAssignment: () => false,
+      canHostStrip: () => true,
+      getWaitingWork: () => [
+        { kind: 'pool', poolId: 'p', poolNumber: 1 },
+        match('32-1'),
+        match('16-1'),
+      ],
+      moveWorkToArena: () => true,
+      getArenas: () => [],
+    };
+    vi.spyOn(cyrano, 'resolveCyranoCoords').mockImplementation(
+      m => ({ poulTab: `A${m.id.split('-')[0]}`, matchNum: 1 }) as never
+    );
+    const service = createDayStripService({ db, getServer: () => server as never });
+    const keys = (day: string) =>
+      service
+        .board(day)!
+        .strips[0].candidates.map(c => c.key.split('|')[1])
+        .sort();
+    expect(keys(sat)).toEqual(['match:32-1', 'pool:p']);
+    expect(keys(sun)).toEqual(['match:16-1']);
   });
 });

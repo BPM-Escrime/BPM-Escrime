@@ -5428,6 +5428,9 @@
     "qr_unknown": "QR dianav : n'eo ket ur QR « Mont er sal »"
   },
   "apiError": {
+    "day_split_locked": "Disoc’hoù enrollet : skornet eo ar rannañ",
+    "day_split_round_started": "Kroget eo an dro : ne cheñch ket a zevezh",
+    "day_split_round_unknown": "N’eus ket eus an dro-se er formulenn",
     "bracket_exists": "Tavolenn dija tennet: poulioù prennet",
     "pool_not_signed": "Ket eus sinadur ebet war al follenn-mañ",
     "pool_not_found": "Poulenn ne vez ket kavet",
