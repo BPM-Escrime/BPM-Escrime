@@ -122,13 +122,13 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 295 | 3090 |
+| `src/main/` | 295 | 3093 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 255 | 1740 |
+| `src/renderer/components/` | 255 | 1745 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
-| `src/renderer/api/` | 11 | 62 |
+| `src/renderer/api/` | 11 | 63 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 218 | 2665 |
+| `src/shared/domain/` | 218 | 2673 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1177** | **10432** |
+| **Total** | **1177** | **10449** |
 
-Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3940,7 +3940,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artistic.test.ts</code> — 52 tests</summary>
+<summary><code>src/main/engine/commands/artistic.test.ts</code> — 55 tests</summary>
 
 - profils listés, N3 absent
 - éléments annoncés : déclarés, notés /20, figés au premier bulletin (ADR-0124)
@@ -3993,6 +3993,9 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
   - ni tireur créé, ni note, ni pénalité, ni proposition modifiés ; passe à la suite
   - valeurs déclarées hors règle (10 s) : ni proposition, ni pénalité, ni violation
   - aucun nom ni licence du fichier n’entre dans le journal
+  - Kata, difficulté, programme : déclarés dans l’état, sans note ; codes seuls au journal
+  - solo dans une épreuve classique : inscrit sans avertissement de Kata
+  - plusieurs fichiers : une prestation par fichier, à la suite ; un refus n’annule pas les autres
   - simulation : rien n’est écrit ; titre de remplacement
   - fichier illisible : invalid\_file ; profil requis
   - rejeu identique et ignoré par le rejeu sportif
@@ -11155,7 +11158,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 18 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 20 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11173,6 +11176,8 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
   - feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic
   - clic sur le titre d’une prestation : la sélectionne pour la saisie du bulletin
   - import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet
+  - import de plusieurs .chore : une commande par fichier, dans l’ordre ; un refus n’arrête pas la suite
+  - formes déclarées d’un Kata affichées avec la prestation
   - jury composé J1..Jn par la commande
 - **ArtisticView : pénalité**
   - décision envoyée par decideArtisticPenalty
@@ -11222,7 +11227,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 17 tests</summary>
+<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 19 tests</summary>
 
 - **JudgeSheet**
   - 20 phrases notées à la suite, sans saisir de numéro ; la suivante s’affiche seule
@@ -11243,6 +11248,9 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **règlement personnalisé (docs/adr/0125 § 5)**
   - libellés du règlement ; barème de phrase propre au programme
   - critère hors de son barème ou de son pas : non envoyé
+- **difficulté déclarée par la chorégraphie (docs/adr/0089 § 3)**
+  - affichée pour la phrase à noter, jamais posée à la place du juge
+  - phrases du programme affiché seulement ; rien sans déclaration
 
 </details>
 
@@ -11348,7 +11356,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/club/ClubChoreographiesPanel.test.tsx</code> — 20 tests</summary>
 
 - **chorégraphies**
   - ouvre, saisit combattants et action, enregistre avec la révision lue
@@ -11363,6 +11371,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
   - avertissements affichés, texte libre et enregistrement jamais bloqués
   - vocabulaire du club : proposé, niveau repris, enregistré avec la révision lue
   - mouvement imposé : coché, référence saisie, puis retiré
+  - difficulté proposée, retenue seulement si choisie ; programme et forme (docs/adr/0125 § 9)
   - plateau : taille et côté du public enregistrés ; frappe incomplète ignorée
   - outil autonome : toute la bibliothèque, vocabulaire du poste, création sans club
   - exemple au hasard : une nouvelle fiche avec des phrases, rien d’écrasé
@@ -14928,7 +14937,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/api/filesApi.test.ts</code> — 7 tests</summary>
+<summary><code>src/renderer/api/filesApi.test.ts</code> — 8 tests</summary>
 
 - **filesApi : entrées du contrat**
   - %s _(each)_
@@ -14937,6 +14946,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **enregistrer et ouvrir par la plateforme**
   - saveDataFile : octets décodés du base64, nom proposé par le contrat
   - openDataFile : octets encodés en base64 ; annulé → null
+  - openDataFiles : plusieurs contenus en base64 ; annulé → null
   - .choreg : enregistré et choisi par la plateforme, en contenu (docs/adr/0125 § 7)
   - saveCompetitionFile : contenu par le contrat puis « Enregistrer sous » .bpm
 
@@ -15606,7 +15616,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 12 tests</summary>
 
 - **planChoreImport**
   - reprend titre, catégorie, valeurs déclarées et tireurs retrouvés par licence
@@ -15616,6 +15626,12 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
   - durée illisible avec opposition lue : avertissement quand même
   - durées non déclarées : avertissement
   - plus de 50 tireurs retrouvés : tronqué avec avertissement
+- **difficulté, programme et Kata déclarés (docs/adr/0089 § 2, § 3, § 5)**
+  - solo en classique ou en sabre laser artistique : ni catégorie, ni avertissement
+  - phrases : difficulté et programme écrits seulement, dans l’ordre
+  - difficulté non écrite : jamais déduite des niveaux à l’import
+  - Kata : ordre des formes, connexion entre deux cellules seulement
+  - bornes : 200 phrases et 200 cellules au plus
 
 </details>
 
@@ -15904,7 +15920,7 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 20 tests</summary>
+<summary><code>src/shared/domain/choreography/choreDocument.test.ts</code> — 23 tests</summary>
 
 - **mouvement imposé**
   - marqué sans référence : conservé à l’aller-retour .chore
@@ -15934,6 +15950,10 @@ Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage st
   - conservée à l’aller-retour .chore, échappée, acceptée par le schéma
 - **réplique : balise et borne**
   - écrite en BpmReplique ; 500 caractères au plus
+- **difficulté, programme et forme d’une séquence (docs/adr/0125 § 9)**
+  - aller-retour en balises Bpm, sans PartitionKata ni Discipline
+  - valeur inconnue ignorée, forme lue et écrite sur une cellule seulement
+  - Categorie du fichier jamais relue
 
 </details>
 
