@@ -224,6 +224,8 @@ d('bibliothèque du poste', () => {
       choreg({ ...CHOREO, tieBreak: [] }),
       { content: b64('pas du JSON') },
       { content: b64(' '.repeat(256 * 1024 + 1)) },
+      // Au-delà de toute borne de schéma : toujours invalid_file, jamais invalid_input
+      { content: 'A'.repeat(8_000_000) },
     ];
     for (const input of refused)
       await expect(op('importRulesProfile', input)).rejects.toMatchObject({ code: 'invalid_file' });

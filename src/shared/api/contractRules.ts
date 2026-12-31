@@ -7,11 +7,11 @@ import { z } from 'zod';
 import { command, Id, query } from './contractDef';
 import { RulesProfileSchema } from './rulesProfileSchema';
 import type { RulesProfileRecord, RulesProfileSummary } from '../types/rulesProfile';
-import type { DataFile } from './contractFiles';
+import type { DataFile } from '../types/dataFile';
 
 const ProfileId = Id.describe('Identifiant du règlement (listRulesProfiles)');
-/** Plus large que les 256 Ko d'un .choreg : le lecteur refuse par `invalid_file` */
-const Content = z.string().max(6_000_000).describe('Contenu du fichier .choreg en base64');
+/** Sans borne ici : le lecteur refuse au-delà de 256 Ko par `invalid_file`, pas `invalid_input` */
+const Content = z.string().describe('Contenu du fichier .choreg en base64');
 
 export const rulesOperations = {
   listRulesProfiles: query({

@@ -11,6 +11,7 @@
 import { z } from 'zod';
 import { command, CompetitionId, Id, query } from './contractDef';
 import type { ClubCompetitionImportReport, ClubCompetitionPreview } from '../types/club';
+import type { DataFile } from '../types/dataFile';
 
 /** Taille maximale d'un fichier de données échangé par le contrat (octets) */
 export const MAX_DATA_FILE_BYTES = 100 * 1024 * 1024;
@@ -31,11 +32,7 @@ const SpreadsheetCell = z.union([z.string().max(32_767), z.number()]);
 const ClubId = Id.describe('Identifiant du club (listClubs)');
 const Password = z.string().min(1).max(1000);
 
-/** Fichier rendu par le contrat : nom proposé et contenu base64 */
-export interface DataFile {
-  fileName: string;
-  content: string;
-}
+export type { DataFile };
 
 const EventDayIds = z.array(z.string().min(1).max(100)).min(1).max(50);
 
