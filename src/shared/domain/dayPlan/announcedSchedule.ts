@@ -45,6 +45,45 @@ export function announcedScheduleOf(
 }
 
 /**
+ * Épreuve répartie (docs/adr/0119 §9) : réunion des horaires de ses journées, chaque bloc pris
+ * dans la version publiée de la journée qui le joue. Numéro et instant de version : ceux de la
+ * journée du jour (à défaut de version ce jour-là, la dernière publiée). `days` dans l'ordre des
+ * dates.
+ */
+export function mergedSchedule(
+  days: ReadonlyArray<{
+    schedule: AnnouncedSchedule | null;
+    plays: (kind: 'pool' | 'tableau', index: number) => boolean;
+    current: boolean;
+  }>
+): AnnouncedSchedule | null {
+  const published = days.filter(d => d.schedule);
+  if (published.length === 0) return null;
+  const ref = (published.find(d => d.current) ?? published[published.length - 1]).schedule!;
+  const events = published.flatMap(d => (d.schedule!.event ? [d.schedule!.event] : []));
+  const first = <K extends 'start' | 'poolsEnd' | 'tableauStart' | 'finalAt'>(k: K) =>
+    events.find(e => e[k] !== null)?.[k] ?? null;
+  const last = days[days.length - 1].schedule?.event?.end ?? null;
+  return {
+    competitionId: ref.competitionId,
+    version: ref.version,
+    publishedAt: ref.publishedAt,
+    blocks: published
+      .flatMap(d => d.schedule!.blocks.filter(b => d.plays(b.kind, b.index)))
+      .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)),
+    event: events.length
+      ? ({
+          start: first('start'),
+          poolsEnd: first('poolsEnd'),
+          tableauStart: first('tableauStart'),
+          finalAt: first('finalAt'),
+          end: last,
+        } as AnnouncedSchedule['event'])
+      : null,
+  };
+}
+
+/**
  * Bloc annoncé d'une poule : le planificateur numérote les poules par rang de numéro
  * (`<épreuve>:pool:<rang>`, comme blockMatchIdsOf) ; `poolNumbers` : numéros des poules du tour.
  */

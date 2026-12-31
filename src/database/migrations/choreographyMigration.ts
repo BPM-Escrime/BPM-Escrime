@@ -2,6 +2,7 @@
  * BPM - Escrime - Bibliothèque de chorégraphies (#2164, docs/adr/0027 § 3)
  * Licensed under GPL-3.0
  */
+import { DAY_SPLITS_MIGRATION } from './daySplitsMigration';
 import type { Migration } from './index';
 import { DAY_REFEREE_ATTENDANCE_MIGRATION } from './dayRefereeAttendanceMigration';
 import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
@@ -50,4 +51,5 @@ export const LATE_MIGRATIONS: Migration[] = [
   CHOREOGRAPHY_VOCABULARY_MIGRATION,
   DAY_REFEREE_ATTENDANCE_MIGRATION,
   SALVES_MIGRATION,
+  DAY_SPLITS_MIGRATION,
 ];

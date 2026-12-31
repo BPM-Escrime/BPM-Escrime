@@ -26,6 +26,7 @@ import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { EventDayRefereeAssign } from './EventDayRefereeAssign';
+import { EventDaySplitsPanel } from './EventDaySplitsPanel';
 import { EventArchiveExport } from './EventArchiveExport';
 import {
   DayRefereeBreaksPanel,
@@ -178,7 +179,8 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const dayName = useMemo(() => new Map(days.map(d => [d.id, d.name])), [days]);
   const dayOfCompetition = useMemo(() => {
     const m = new Map<string, string>();
-    for (const d of days) for (const c of d.competitionIds) m.set(c, d.id);
+    for (const d of days)
+      for (const c of d.competitionIds) if (!d.continuedIds?.includes(c)) m.set(c, d.id);
     return m;
   }, [days]);
 
@@ -425,6 +427,14 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                 {competitions.map(c => {
                   const owner = dayOfCompetition.get(c.id);
                   const checked = owner === selected.id;
+                  // Suite d'une épreuve répartie : elle se règle depuis sa première journée
+                  if (selected.continuedIds?.includes(c.id))
+                    return (
+                      <li key={c.id}>
+                        <strong>{c.title}</strong> · {weaponLabel(c.weapon, t)} (
+                        {t('eventDay.split_continued', { name: dayName.get(owner ?? '') ?? '' })})
+                      </li>
+                    );
                   return (
                     <li key={c.id}>
                       <ToggleChip
@@ -444,6 +454,18 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                   );
                 })}
               </ul>
+
+              <EventDaySplitsPanel
+                key={`split-${selected.id}`}
+                day={selected}
+                days={days}
+                competitions={competitions.filter(
+                  c =>
+                    selected.competitionIds.includes(c.id) && !selected.continuedIds?.includes(c.id)
+                )}
+                onChanged={() => void loadDays()}
+                onError={setMessage}
+              />
 
               <div className="event-day-row">
                 <h3 className="event-day-h3-inline">

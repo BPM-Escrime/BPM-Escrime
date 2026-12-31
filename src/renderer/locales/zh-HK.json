@@ -3484,6 +3484,13 @@
     "device": "劍道器材"
   },
   "eventDay": {
+    "split_title": "跨多個賽事日的項目",
+    "split_hint": "選擇項目在之後的賽事日由哪一輪繼續。",
+    "split_none": "不續賽",
+    "split_from": "由 {{size}} 強起",
+    "split_final": "由決賽起",
+    "split_time": "續賽時間",
+    "split_continued": "{{name}} 的續賽",
     "button": "比賽日",
     "button_title": "將同一場館的賽事歸組：共用劍道及裁判",
     "title": "多項賽事比賽日",

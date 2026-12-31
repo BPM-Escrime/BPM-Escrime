@@ -94,6 +94,7 @@ const pruneForeignKeyViolations = (db: Db): void => {
 
 /** Tables propres à une journée (`event_day_id`), sans les arbitres */
 const DAY_TABLES = [
+  'competition_day_splits',
   'event_day_unavailability',
   'event_day_plan_versions',
   'event_day_plan_pins',
@@ -125,7 +126,11 @@ const pruneUnownedRows = (
     // publié (docs/adr/0079), indisponibilités et règles de pistes les suivent
     const kept = dayIds
       ? dayIds.map(id => `'${id.replace(/'/g, "''")}'`).join(', ')
-      : 'SELECT event_day_id FROM competitions WHERE event_day_id IS NOT NULL';
+      : `SELECT event_day_id FROM competitions WHERE event_day_id IS NOT NULL${
+          has('competition_day_splits')
+            ? ' UNION SELECT event_day_id FROM competition_day_splits'
+            : ''
+        }`;
     for (const t of [...DAY_TABLES, 'event_day_referees']) {
       if (has(t)) db.exec(`DELETE FROM ${t} WHERE event_day_id NOT IN (${kept})`);
     }
@@ -207,11 +212,31 @@ export function keepOnlyCompetition(db: Db, competitionId: string): void {
   keepOnly(db, [competitionId]);
 }
 
+/** Épreuve répartie (docs/adr/0119 §8) : toutes ses journées partent avec l'une d'elles */
+function withSplitDays(db: Db, dayIds: readonly string[]): string[] {
+  const days = new Set(dayIds);
+  if (!listTables(db, 'main').includes('competition_day_splits')) return [...days];
+  const links = db
+    .prepare(
+      `SELECT c.id, c.event_day_id AS day FROM competitions c
+         JOIN competition_day_splits s ON s.competition_id = c.id
+       UNION SELECT competition_id, event_day_id FROM competition_day_splits`
+    )
+    .all() as { id: string; day: string }[];
+  for (let size = 0; size !== days.size;) {
+    size = days.size;
+    const touched = new Set(links.filter(l => days.has(l.day)).map(l => l.id));
+    for (const l of links) if (touched.has(l.id) && l.day) days.add(l.day);
+  }
+  return [...days];
+}
+
 /**
  * Copie réduite aux journées données et à leurs épreuves, avec les seules salles qu'elles
  * utilisent, et marquée comme fichier d'événement (docs/adr/0117 § 1, § 2)
  */
-export function keepOnlyEventDays(db: Db, dayIds: readonly string[]): void {
+export function keepOnlyEventDays(db: Db, requested: readonly string[]): void {
+  const dayIds = withSplitDays(db, requested);
   const competitionIds = (
     db
       .prepare(`SELECT id FROM competitions WHERE event_day_id IN (${marks(dayIds)})`)

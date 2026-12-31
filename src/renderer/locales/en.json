@@ -3484,6 +3484,13 @@
     "device": "Piste device"
   },
   "eventDay": {
+    "split_title": "Competitions over several days",
+    "split_hint": "Choose the round with which the competition resumes on a later day.",
+    "split_none": "Not continued",
+    "split_from": "From the table of {{size}}",
+    "split_final": "From the final",
+    "split_time": "Resumes at",
+    "split_continued": "Continued from {{name}}",
     "button": "Event days",
     "button_title": "Group the events of one venue: shared strips and referees",
     "title": "Multi-event days",

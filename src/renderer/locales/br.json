@@ -3484,6 +3484,13 @@
     "device": "Benveg al leurenn"
   },
   "eventDay": {
+    "split_title": "Amprouennoù war meur a zevezh",
+    "split_hint": "Dibab an droiad ma krogo en-dro an amprouenn d’un devezh war-lerc’h.",
+    "split_none": "Kendalc’h ebet",
+    "split_from": "Adalek taolenn {{size}}",
+    "split_final": "Adalek ar maen-gounid",
+    "split_time": "Adkregiñ da",
+    "split_continued": "Kendalc’h {{name}}",
     "button": "Devezhioù",
     "button_title": "Strollañ kenstrivadegoù ur memes sal : leurennoù ha barnerien rannet",
     "title": "Devezhioù lies-kenstrivadeg",

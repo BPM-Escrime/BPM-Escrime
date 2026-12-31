@@ -3484,6 +3484,13 @@
     "device": "Aparelho de pista"
   },
   "eventDay": {
+    "split_title": "Provas em várias jornadas",
+    "split_hint": "Escolha a ronda com que a prova continua numa jornada posterior.",
+    "split_none": "Sem continuação",
+    "split_from": "A partir do quadro de {{size}}",
+    "split_final": "A partir da final",
+    "split_time": "Recomeça às",
+    "split_continued": "Continuação de {{name}}",
     "button": "Jornadas",
     "button_title": "Agrupar as provas de uma mesma sala: pistas e árbitros partilhados",
     "title": "Jornadas multiprova",

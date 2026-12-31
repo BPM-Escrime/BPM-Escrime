@@ -19,7 +19,11 @@ import {
   publishedEvents,
   startedAtOf,
 } from '../../../shared/domain/dayPlan/dayPlan';
-import { announcedScheduleOf } from '../../../shared/domain/dayPlan/announcedSchedule';
+import {
+  announcedScheduleOf,
+  mergedSchedule,
+} from '../../../shared/domain/dayPlan/announcedSchedule';
+import { daySegment, playsRound } from '../../../shared/domain/dayTimeline/competitionDays';
 import {
   blockMatchIdsOf,
   type ScheduleMatches,
@@ -123,12 +127,26 @@ function realStarts(
  * distant (§9), qui ne calcule rien.
  */
 export function readAnnouncedSchedule(
-  db: Pick<DatabaseManager, 'eventDays' | 'dayPlans'>,
+  db: Pick<DatabaseManager, 'eventDays' | 'dayPlans' | 'daySplits'>,
   competitionId: string
 ): AnnouncedSchedule | null {
   const dayId = db.eventDays.getCompetitionDayId(competitionId);
   if (!dayId) return null;
-  return announcedScheduleOf(db.dayPlans.getVersion(dayId), competitionId);
+  const scheduleOf = (id: string) => announcedScheduleOf(db.dayPlans.getVersion(id), competitionId);
+  const splits = db.daySplits.list(competitionId);
+  if (splits.length === 0) return scheduleOf(dayId);
+  const current = db.eventDays.getCurrentDayId(competitionId);
+  return mergedSchedule(
+    db.daySplits.days(competitionId).map(d => {
+      const segment = daySegment(dayId, splits, d.eventDayId)!;
+      return {
+        schedule: scheduleOf(d.eventDayId),
+        plays: (kind: 'pool' | 'tableau', index: number) =>
+          kind === 'pool' ? segment.pools : playsRound(segment, index),
+        current: d.eventDayId === current,
+      };
+    })
+  );
 }
 
 /**

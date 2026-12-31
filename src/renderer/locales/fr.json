@@ -3484,6 +3484,13 @@
     "device": "Appareil de piste"
   },
   "eventDay": {
+    "split_title": "Épreuves sur plusieurs journées",
+    "split_hint": "Choisir le tour par lequel l’épreuve reprend une journée suivante.",
+    "split_none": "Pas de suite",
+    "split_from": "À partir du tableau de {{size}}",
+    "split_final": "À partir de la finale",
+    "split_time": "Reprise à",
+    "split_continued": "Suite de {{name}}",
     "button": "Journées",
     "button_title": "Regrouper les épreuves d'une même salle : pistes et arbitres partagés",
     "title": "Journées multi-épreuves",

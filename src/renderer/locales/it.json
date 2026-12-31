@@ -3484,6 +3484,13 @@
     "device": "Apparecchio di pedana"
   },
   "eventDay": {
+    "split_title": "Gare su più giornate",
+    "split_hint": "Scegliere il turno con cui la gara riprende in una giornata successiva.",
+    "split_none": "Nessun seguito",
+    "split_from": "Dal tabellone da {{size}}",
+    "split_final": "Dalla finale",
+    "split_time": "Ripresa alle",
+    "split_continued": "Seguito di {{name}}",
     "button": "Giornate",
     "button_title": "Raggruppare le gare di una stessa sala: pedane e arbitri condivisi",
     "title": "Giornate multigara",

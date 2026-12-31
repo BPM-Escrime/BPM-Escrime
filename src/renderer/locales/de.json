@@ -3484,6 +3484,13 @@
     "device": "Bahngerät"
   },
   "eventDay": {
+    "split_title": "Wettbewerbe über mehrere Tage",
+    "split_hint": "Wählen Sie die Runde, mit der der Wettbewerb an einem späteren Tag fortgesetzt wird.",
+    "split_none": "Keine Fortsetzung",
+    "split_from": "Ab dem {{size}}er-Tableau",
+    "split_final": "Ab dem Finale",
+    "split_time": "Fortsetzung um",
+    "split_continued": "Fortsetzung von {{name}}",
     "button": "Turniertage",
     "button_title": "Wettbewerbe einer Halle gruppieren: gemeinsame Bahnen und Kampfrichter",
     "title": "Turniertage mit mehreren Wettbewerben",

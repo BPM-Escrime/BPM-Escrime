@@ -16,7 +16,7 @@ export interface CompetitionGroup {
   competitions: Competition[];
 }
 
-type DayRef = Pick<EventDay, 'id' | 'name' | 'date' | 'competitionIds'>;
+type DayRef = Pick<EventDay, 'id' | 'name' | 'date' | 'competitionIds' | 'continuedIds'>;
 
 /** Au moins une journée contient une des épreuves affichées */
 export function canGroupByDay(competitions: Competition[], days: DayRef[]): boolean {
@@ -35,7 +35,9 @@ export function groupByDay(
   sort: CompetitionSort
 ): CompetitionGroup[] {
   const dayOf = new Map<string, DayRef>();
-  for (const d of days) for (const id of d.competitionIds) dayOf.set(id, d);
+  // Épreuve répartie (docs/adr/0119) : rangée sous sa première journée
+  for (const d of days)
+    for (const id of d.competitionIds) if (!d.continuedIds?.includes(id)) dayOf.set(id, d);
   const byDay = new Map<string, Competition[]>();
   const outside: Competition[] = [];
   for (const c of competitions) {

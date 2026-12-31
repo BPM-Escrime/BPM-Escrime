@@ -55,7 +55,7 @@ export function refereeAbsences(
   db: DatabaseManager,
   competitionId: string
 ): Record<string, DayUnavailability[]> {
-  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  const dayId = db.eventDays.getCurrentDayId(competitionId);
   if (!dayId) return {};
   const byDayReferee = new Map<string, DayUnavailability[]>();
   for (const w of db.dayUnavailability.list(dayId)) {

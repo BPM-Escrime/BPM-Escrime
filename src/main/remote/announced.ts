@@ -19,7 +19,7 @@ import type { CommandContext } from '../engine/commands/context';
 
 /** Horaire annoncé de l'épreuve de la session ; null sans session, en entraînement ou sans version */
 export function readSessionAnnounced(
-  db: Pick<DatabaseManager, 'eventDays' | 'dayPlans'>,
+  db: Pick<DatabaseManager, 'eventDays' | 'dayPlans' | 'daySplits'>,
   competitionId: string | null | undefined,
   isTrainingMode: boolean
 ): AnnouncedSchedule | null {

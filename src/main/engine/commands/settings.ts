@@ -46,7 +46,7 @@ export function resolveSetting<K extends ResolvableKey>(
   if (key === 'stripCount') {
     const dayId =
       scope.eventDayId ??
-      (scope.competitionId ? ctx.db.eventDays.getCompetitionDayId(scope.competitionId) : null);
+      (scope.competitionId ? ctx.db.eventDays.getCurrentDayId(scope.competitionId) : null);
     const day = dayId ? ctx.db.eventDays.getDay(dayId) : null;
     if (day && day.stripCount > 0) return day.stripCount as ResolvedValue<K>;
     const venue = day?.venueId

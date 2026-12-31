@@ -27,6 +27,7 @@ import {
   latestActivity,
   localTimeAt,
   minutesToMs,
+  nextRoundIsLater,
   observedFor,
   poolFactsOf,
   refereesByWeapon,
@@ -71,6 +72,7 @@ import {
   type CompetitionProgress,
 } from '../../../shared/domain/progress/competitionProgress';
 import { CommandError, type CommandContext } from './context';
+import { daySegment } from '../../../shared/domain/dayTimeline/competitionDays';
 import { buildReplayDay } from '../../../shared/domain/dayTimeline/dayReplay';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
@@ -118,6 +120,18 @@ function projected(ctx: CommandContext, comp: Competition): Projected {
   };
   cache.set(comp.id, next);
   return next;
+}
+
+/** Tableau construit d'une épreuve : taille du premier tour et tours commencés (ADR-0119 §7) */
+export function tableauStateOf(
+  ctx: CommandContext,
+  comp: Competition
+): { builtSize: number | null; startedSizes: number[] } {
+  const rounds = projected(ctx, comp).tableauFacts;
+  return {
+    builtSize: rounds.length ? Math.max(...rounds.map(r => r.size)) : null,
+    startedSizes: rounds.filter(r => r.entered > 0).map(r => r.size),
+  };
 }
 
 /** Numéro de poule de chaque tireur des poules tirées */
@@ -197,6 +211,13 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
       ...progress,
       announcedStart: start,
     });
+    // Épreuve répartie (docs/adr/0119 §3, §4) : tours, date et heure de reprise de la journée
+    const splits = db.daySplits.list(id);
+    const segment =
+      splits.length > 0
+        ? daySegment(db.eventDays.getCompetitionDayId(id) ?? day.id, splits, day.id)
+        : null;
+    const resumed = !!segment && !segment.pools;
     facts.push({
       id,
       weapon: String(comp.weapon ?? ''),
@@ -204,7 +225,11 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
       category: comp.category != null ? String(comp.category) : undefined,
       fencers: timelineFencerCount(fencers.map(f => f.status)),
       team: !!comp.isTeamEvent,
-      scratchAt: localTimeAt(dateIso || day.date, start),
+      scratchAt: localTimeAt(
+        resumed ? day.date : dateIso || day.date,
+        resumed ? (segment.scratchAt ?? start) : start
+      ),
+      ...(segment ? { segment } : {}),
       order,
       ...formulaFactsOf(comp.settings),
       poolFacts: cached.poolFacts,
@@ -313,6 +338,29 @@ export function getDayTimeline(
   const seen = trackFirstSeen(byDay.get(dayId) ?? new Map(), keys, now);
   byDay.set(dayId, seen);
 
+  const lastDays = new Map<
+    string,
+    { ends: Map<string, number | null>; announced: Map<string, string | null> }
+  >();
+  const lastDayOf = (competitionId: string) => {
+    if (db.daySplits.list(competitionId).length === 0) return null;
+    const days = db.daySplits.days(competitionId);
+    const lastId = days[days.length - 1]?.eventDayId;
+    const lastDay = lastId && lastId !== dayId ? db.eventDays.getDay(lastId) : null;
+    if (!lastDay) return null;
+    let hit = lastDays.get(lastDay.id);
+    if (!hit) {
+      hit = {
+        ends: dayPlanOf(readDayFacts(ctx, lastDay, now).dayFacts).ends,
+        announced: new Map(
+          (db.dayPlans.getVersion(lastDay.id)?.events ?? []).map(e => [e.competitionId, e.end])
+        ),
+      };
+      lastDays.set(lastDay.id, hit);
+    }
+    return hit;
+  };
+
   const threshold = minutesToMs(blockedMinutes);
   const competitions: DayTimelineRow[] = rows.map((row, i) => {
     const f = facts[i];
@@ -327,13 +375,16 @@ export function getDayTimeline(
               idleStrips: observedFor(seen, 'idle', row.competitionId),
               waitingMatches: observedFor(seen, 'wait', row.competitionId),
               formulaEnd: formulaEnds.get(row.competitionId),
+              nextLater: nextRoundIsLater(f),
             },
             now,
             threshold
           )
         : [];
-    const end = f.finished ? null : (ends.get(row.competitionId) ?? null);
-    const announcedEnd = announcedEnds.get(row.competitionId) ?? null;
+    // Épreuve répartie : sa fin, estimée comme annoncée, est celle de sa dernière journée (§4)
+    const last = lastDayOf(row.competitionId);
+    const end = f.finished ? null : ((last?.ends ?? ends).get(row.competitionId) ?? null);
+    const announcedEnd = (last?.announced ?? announcedEnds).get(row.competitionId) ?? null;
     const lateMinutes = eventLateMinutes(end, announcedEnd);
     return {
       ...row,
@@ -519,7 +570,7 @@ export function getMatchSchedule(
   const { db } = ctx;
   const comp = db.getCompetition(competitionId);
   if (!comp) throw new CommandError('competition_not_found', 'Épreuve introuvable');
-  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  const dayId = db.eventDays.getCurrentDayId(competitionId);
   const day = dayId ? db.eventDays.getDay(dayId) : null;
   if (!day) return { dayId: null, now: iso(now), matches: {} };
   const { dayFacts } = readDayFacts(ctx, day, now);
@@ -544,7 +595,7 @@ export function refereeFencingOf(
   now: number = Date.now()
 ): Record<string, RefereeFencing[]> {
   const { db } = ctx;
-  const dayId = db.eventDays.getCompetitionDayId(competitionId);
+  const dayId = db.eventDays.getCurrentDayId(competitionId);
   const day = dayId ? db.eventDays.getDay(dayId) : null;
   if (!day) return {};
   const { dayFacts } = readDayFacts(ctx, day, now);

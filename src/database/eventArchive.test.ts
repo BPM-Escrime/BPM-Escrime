@@ -273,4 +273,21 @@ describe('archive d’un événement', () => {
     expect(names(post, 'event_days')).toEqual([]);
     expect(names(post, 'venues')).toEqual([]);
   });
+
+  it('épreuve répartie (ADR-0119 §8) : toutes ses journées partent avec l’une d’elles', async () => {
+    const { db: origin, sat, a } = await source();
+    const sun = origin.eventDays.createDay({ name: 'Dimanche', date: '2026-12-13' });
+    origin.daySplits.set(a.id, [{ eventDayId: sun.id, fromRound: 'T16', scratchAt: null }]);
+    for (const requested of [sat.id, sun.id]) {
+      const file = path.join(dir, `event-${n++}.bpm`);
+      await origin.exportEventDaysToFile([requested], file);
+      const post = await newDb();
+      await post.mergeFromFile(file);
+      expect(names(post, 'event_days')).toEqual(['Dimanche', 'Samedi']);
+      expect(titles(post)).toContain('Épée');
+      expect(post.daySplits.list(a.id)).toEqual([
+        { eventDayId: sun.id, fromRound: 'T16', scratchAt: null },
+      ]);
+    }
+  });
 });

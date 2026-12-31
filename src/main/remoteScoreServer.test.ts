@@ -303,6 +303,7 @@ describe('RemoteScoreServer', () => {
     const planDb = (plan: unknown) => ({
       ...mockDb,
       eventDays: { getCompetitionDayId: () => 'd1' },
+      daySplits: { list: () => [] },
       dayPlans: { getVersion: () => plan },
     });
     const PLAN = {
@@ -351,6 +352,7 @@ describe('RemoteScoreServer', () => {
       const db = {
         ...mockDb,
         eventDays: { getCompetitionDayId: () => 'd1' },
+        daySplits: { list: () => [] },
         dayPlans: { getVersion: () => plan },
       };
       const srv = new RemoteScoreServer(db as any, 8068);

@@ -17,6 +17,8 @@ export interface EventDay {
   venueId?: string | null;
   /** Épreuves rattachées */
   competitionIds: string[];
+  /** Parmi elles, les épreuves réparties commencées une journée précédente (docs/adr/0119) */
+  continuedIds?: string[];
   createdAt: string;
   updatedAt: string;
 }

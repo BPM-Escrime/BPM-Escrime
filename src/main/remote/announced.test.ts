@@ -78,6 +78,7 @@ const SCHEDULE = announcedScheduleOf(PLAN, 'c1')!;
 const fakeDb = (plan: PublishedDayPlan | null, dayId: string | null = 'd1') =>
   ({
     eventDays: { getCompetitionDayId: () => dayId },
+    daySplits: { list: () => [] },
     dayPlans: { getVersion: () => plan },
   }) as never;
 

@@ -21,6 +21,7 @@ import { FencerRepo } from './repos/fencerRepo';
 import { MatchRepo } from './repos/matchRepo';
 import { PoolRepo } from './repos/poolRepo';
 import { RefereeRepo } from './repos/refereeRepo';
+import { DaySplitRepo } from './repos/daySplitRepo';
 import { EventDayRepo } from './repos/eventDayRepo';
 import { StripRuleRepo } from './repos/stripRuleRepo';
 import { DayUnavailabilityRepo } from './repos/dayUnavailabilityRepo';
@@ -80,6 +81,8 @@ export class DatabaseManager {
   private readonly organisation = new OrganisationRepo(this.sql);
   /** Journée multi-épreuves : pistes et arbitres partagés (#1714) */
   public readonly eventDays = new EventDayRepo(this.sql);
+  /** Épreuve répartie sur plusieurs journées (docs/adr/0119) */
+  public readonly daySplits = new DaySplitRepo(this.sql);
   /** Journée multi-épreuves : réservation des pistes, affectation automatique (#1878) */
   public readonly stripRules = new StripRuleRepo(this.sql);
   /** Indisponibilités datées des arbitres et des pistes d'une journée (#2700, docs/adr/0068) */
