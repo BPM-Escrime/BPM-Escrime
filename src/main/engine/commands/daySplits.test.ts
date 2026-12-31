@@ -252,4 +252,36 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
     for (const day of [sat, sun])
       expect(getDayTimeline(ctx, day).plan.blocks.flatMap(b => b.strips)).not.toContain(1);
   });
+
+  it('§4 : vue Plan et pastille sur la dernière journée, première non publiée', async () => {
+    const { sat, sun, id } = setup();
+    await split(id, sun);
+    await invoke('publishDayPlan', { dayId: sun, expectedVersion: 0 });
+    const first = getDayTimeline(ctx, sat);
+    expect(first.plan.events[0].end).toBe(first.competitions[0].estimatedEnd);
+    expect(first.competitions[0].status).toBe('on_time');
+  });
+
+  it('§9 : qualifiés attendus, pas l’effectif ; un tour de poules à venir reste signalé', () => {
+    const segment = { pools: true, fromSize: null, untilSize: 16, scratchAt: null };
+    expect(domain.nextRoundIsLater({ segment, fencers: 24, expectedQualifiers: 16 })).toBe(true);
+    expect(domain.nextRoundIsLater({ segment, fencers: 24 })).toBe(false);
+    const input = {
+      phase: { kind: 'pools' as const, round: 1 },
+      matchesEntered: 10,
+      matchesTotal: 10,
+      lastActivityAt: 0,
+      idleStrips: [],
+      waitingMatches: [],
+      nextLater: true,
+    };
+    const signals = (poolRounds: number) =>
+      domain.blockSignals(
+        { ...input, formulaEnd: { poolRounds, afterPools: true } },
+        3_600_000,
+        60_000
+      );
+    expect(signals(1)).toEqual([]);
+    expect(signals(2).map(x => x.kind)).toEqual(['phase_settled']);
+  });
 });

@@ -106,6 +106,8 @@ export interface CompetitionFacts {
   closedStrips?: number[];
   /** Épreuve répartie (docs/adr/0119) : tours joués ce jour ; absent : toute l'épreuve */
   segment?: DaySegment;
+  /** Épreuve répartie : qualifiés attendus au tableau, avant sa construction */
+  expectedQualifiers?: number;
 }
 
 export interface DayFacts {
@@ -177,9 +179,14 @@ export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
  * de maintenant à maintenant + matchs restants × durée unitaire. Les blocs à venir restent libres.
  */
 /** Le tour qui suit les poules se joue-t-il une journée ultérieure ? (docs/adr/0119 §9) */
-export function nextRoundIsLater(c: Pick<CompetitionFacts, 'segment' | 'fencers'>): boolean {
+export function nextRoundIsLater(
+  c: Pick<CompetitionFacts, 'segment' | 'fencers' | 'expectedQualifiers'> & {
+    tableauFacts?: TableauRoundFact[];
+  }
+): boolean {
   const until = c.segment?.untilSize;
-  const first = tableauRounds(c.fencers)[0]?.size;
+  const qualifiers = qualifiersOf(c.tableauFacts ?? []) ?? c.expectedQualifiers ?? c.fencers;
+  const first = tableauRounds(qualifiers)[0]?.size;
   return !!until && !!first && first <= until;
 }
 
@@ -534,6 +541,10 @@ export interface SignalInput {
   nextLater?: boolean;
 }
 
+/** Aucun autre tour de poules à lancer : la suite est le tableau */
+const isLastPoolRound = ({ phase, formulaEnd }: SignalInput): boolean =>
+  phase.kind !== 'pools' || (phase.round ?? 1) >= (formulaEnd?.poolRounds ?? 1);
+
 /** Signaux de blocage qui durent depuis le seuil (ADR-0067 §4) ; pas de suite à lancer : pas de
  * `phase_settled` (amendement du 2026-12-13) */
 export function blockSignals(input: SignalInput, now: number, thresholdMs: number): BlockSignal[] {
@@ -543,7 +554,7 @@ export function blockSignals(input: SignalInput, now: number, thresholdMs: numbe
     input.lastActivityAt !== null &&
     isPhaseSettled(input.phase, input.matchesEntered, input.matchesTotal) &&
     !isLastPhaseSettled(input, input.formulaEnd) &&
-    !input.nextLater &&
+    !(input.nextLater && isLastPoolRound(input)) &&
     old(input.lastActivityAt)
   ) {
     out.push({ kind: 'phase_settled', since: input.lastActivityAt });

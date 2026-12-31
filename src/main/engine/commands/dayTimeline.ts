@@ -72,6 +72,8 @@ import {
   type CompetitionProgress,
 } from '../../../shared/domain/progress/competitionProgress';
 import { CommandError, type CommandContext } from './context';
+import { estimateQualified } from '../../../shared/domain/tableau/tableauSkeleton';
+import { tableauQualificationOf } from '../../../shared/domain/formula/formulaV2';
 import { daySegment, startedRoundSizes } from '../../../shared/domain/dayTimeline/competitionDays';
 import { buildReplayDay } from '../../../shared/domain/dayTimeline/dayReplay';
 import { competitionState } from './competitionState';
@@ -135,6 +137,12 @@ export function tableauStateOf(
     builtSize: tableauFacts.length ? Math.max(...tableauFacts.map(r => r.size)) : null,
     startedSizes,
   };
+}
+
+/** Règle de qualification vers le tableau de la formule ; absente : tous passent */
+function qualificationRuleOf(comp: Competition) {
+  const { formula } = resolveCompetitionSettings(comp.weapon, comp.settings);
+  return formula ? tableauQualificationOf(formula) : undefined;
 }
 
 /** Numéro de poule de chaque tireur des poules tirées */
@@ -232,7 +240,15 @@ function readDayFacts(ctx: CommandContext, day: StoredDay, now: number) {
         resumed ? day.date : dateIso || day.date,
         resumed ? (segment.scratchAt ?? start) : start
       ),
-      ...(segment ? { segment } : {}),
+      ...(segment
+        ? {
+            segment,
+            expectedQualifiers: estimateQualified({
+              checkedIn: timelineFencerCount(fencers.map(f => f.status)),
+              advancement: qualificationRuleOf(comp),
+            }).expected,
+          }
+        : {}),
       order,
       ...formulaFactsOf(comp.settings),
       poolFacts: cached.poolFacts,
@@ -397,9 +413,7 @@ export function getDayTimeline(
       status: timelineStatus(
         f.finished,
         blocks,
-        published && lateMinutes !== null
-          ? { minutes: lateMinutes, threshold: lateThreshold }
-          : null
+        lateMinutes !== null ? { minutes: lateMinutes, threshold: lateThreshold } : null
       ),
       blocks: blocks.map(b => ({
         kind: b.kind,
@@ -416,7 +430,20 @@ export function getDayTimeline(
     blockedMinutes,
     publishedVersion: published?.version ?? null,
     competitions,
-    plan: planView(plan, restMinutes, day.stripCount ?? 0, windows, published),
+    plan: planView(
+      {
+        ...plan,
+        // Fin d'une épreuve répartie : celle de sa dernière journée (§4), comme la ligne
+        events: plan.events.map(e => {
+          const last = lastDayOf(e.eventId);
+          return last ? { ...e, end: last.ends.get(e.eventId) ?? null } : e;
+        }),
+      },
+      restMinutes,
+      day.stripCount ?? 0,
+      windows,
+      published
+    ),
     resources: readDayResources(ctx, dayId, now, windows, fencing),
   };
 }
