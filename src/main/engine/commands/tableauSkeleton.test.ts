@@ -1,5 +1,5 @@
 /**
- * Tableau provisoire pendant les poules (#1966, docs/adr/0125) : taille figée, journal, refus,
+ * Tableau provisoire pendant les poules (#1966, docs/adr/0126) : taille figée, journal, refus,
  * rejeu. Base SQLite réelle.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -7,6 +7,7 @@ import { DatabaseManager } from '../../../database';
 import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, CompetitionSettings, FencerStatus, Gender, Weapon } from '../../../shared/types';
 import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/defaults';
+import { createDefaultCustomFormula } from '../../../shared/domain/formula/defaultCustomFormula';
 import { flatSettingsOf, formulaOf } from '../../../shared/domain/formula/formulaV2';
 import type { CommandContext } from './context';
 import { invoke } from '../api/engine';
@@ -76,7 +77,7 @@ const journal = async (competitionId: string) =>
     e.type.startsWith('TableauSkeleton')
   );
 
-d('tableau provisoire (ADR-0125)', () => {
+d('tableau provisoire (ADR-0126)', () => {
   it('34 pointés, 80 % qualifiés : 27 (26 à 29), 32 sûr, 5 exempts, 11 matchs', async () => {
     const { id } = competition();
     expect(await state(id)).toBeNull();
@@ -233,6 +234,8 @@ d('tableau provisoire (ADR-0125)', () => {
     const play = (matchId: string) =>
       call('recordScore', { competitionId: id, matchId, scoreA: 5, scoreB: 1 });
     for (const m of bouts.slice(1)) await play(m.matchId);
+    // Après le tirage des poules : la relance reste possible
+    expect((await call('createTableauSkeleton', { competitionId: id })).size).toBe(8);
     const open = (await state(id)).tableauSkeleton.estimate;
     expect(open.min).toBeLessThan(open.max);
     await play(bouts[0].matchId);
@@ -246,6 +249,42 @@ d('tableau provisoire (ADR-0125)', () => {
     await call('skipPools', { competitionId: id });
     const report = await call('rebuildCompetitionState', { competitionId: id, dryRun: true });
     expect(report.complete).toBe(true);
+  });
+
+  it('refus : tableaux séparés réglés ou prévus par la formule', async () => {
+    const byPhase = competition(8, false, phases => [...phases, { kind: 'split', branches: [] }]);
+    const bySetting = competition(8);
+    db.updateCompetition(bySetting.id, {
+      settings: { ...bySetting.settings, postPoolSplitCriteria: 'gender' } as never,
+    });
+    for (const { id } of [byPhase, bySetting]) {
+      await expect(call('createTableauSkeleton', { competitionId: id })).rejects.toMatchObject({
+        code: 'unsupported_format',
+      });
+    }
+  });
+
+  it('arme « Autre » sans formule enregistrée : la qualification ancienne est appliquée', async () => {
+    const { id, settings } = competition(34);
+    const { formula: _stored, ...flat } = settings as unknown as Record<string, any>;
+    const v1 = createDefaultCustomFormula();
+    const customFormula = {
+      ...v1,
+      phases: v1.phases.map(node =>
+        node.type === 'pool_round'
+          ? {
+              ...node,
+              config: { ...node.config, advancementRule: { mode: 'percentage', percentage: 50 } },
+            }
+          : node
+      ),
+    };
+    db.updateCompetition(id, {
+      weapon: Weapon.CUSTOM,
+      settings: { ...flat, customFormula } as never,
+    });
+    await call('createTableauSkeleton', { competitionId: id });
+    expect((await state(id)).tableauSkeleton.estimate.expected).toBe(17);
   });
 
   it('tableau construit : le squelette n’est plus servi, la création est refusée', async () => {
@@ -266,7 +305,7 @@ d('tableau provisoire (ADR-0125)', () => {
       call('createTableauSkeleton', { competitionId: competition(0).id })
     ).rejects.toMatchObject({ code: 'invalid_settings' });
     const split = competition(8).id;
-    writeSession(ctx, split, { groupTableaux: {} });
+    writeSession(ctx, split, { groupTableaux: { M: {} } });
     await expect(call('createTableauSkeleton', { competitionId: split })).rejects.toMatchObject({
       code: 'unsupported_format',
     });

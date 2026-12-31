@@ -161,7 +161,7 @@ export interface CompetitionFacts {
   rounds: RoundFact[];
   /** Tireurs de l'épreuve sans poules, dans l'ordre */
   skippedPoolsFencerIds: string[] | null;
-  /** Tableau provisoire demandé (docs/adr/0125) ; absent : jamais demandé */
+  /** Tableau provisoire demandé (docs/adr/0126) ; absent : jamais demandé */
   tableauSkeleton?: { size: number } | null;
   tableau: TableauFact | null;
   /**
@@ -257,7 +257,7 @@ const PRELUDE_EVENTS: ReadonlySet<string> = new Set([
   JOURNAL_EVENT.stripStartChanged,
   JOURNAL_EVENT.stripAvailabilityChanged,
   JOURNAL_EVENT.documentPrinted,
-  // Tableau provisoire demandé dès le pointage (docs/adr/0125)
+  // Tableau provisoire demandé dès le pointage (docs/adr/0126)
   JOURNAL_EVENT.tableauSkeletonCreated,
   JOURNAL_EVENT.tableauSkeletonDeleted,
   // Cartons des matchs individuels : la table match_cards fait foi (docs/adr/0104)

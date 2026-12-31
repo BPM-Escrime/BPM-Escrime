@@ -80,7 +80,7 @@ export const JOURNAL_EVENT = {
   rankingAdjusted: 'RankingAdjusted',
   poolsSkipped: 'PoolsSkipped',
   tableauCleared: 'TableauCleared',
-  // Squelette du tableau préparé pendant les poules (docs/adr/0125)
+  // Squelette du tableau préparé pendant les poules (docs/adr/0126)
   tableauSkeletonCreated: 'TableauSkeletonCreated',
   tableauSkeletonDeleted: 'TableauSkeletonDeleted',
   rapieresTeamsUpdated: 'RapieresTeamsUpdated',

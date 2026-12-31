@@ -212,7 +212,7 @@ const CategoryEnum = z.enum(Category);
 const SettingsPatch = CompetitionSettingsPatchSchema;
 
 const SkeletonSize = z.number().int();
-/** Tableau provisoire servi par le moteur (docs/adr/0125) */
+/** Tableau provisoire servi par le moteur (docs/adr/0126) */
 const TableauSkeletonSchema = z.strictObject({
   size: SkeletonSize,
   expectedSize: SkeletonSize,
@@ -264,7 +264,7 @@ const CompetitionStateSchema = z.object({
    * ordre d'entrée tiré ; tableaux séparés : dans le tableau de chaque groupe
    */
   tableauDraw: z.custom<TableauDrawState>().optional(),
-  /** Tableau provisoire demandé par le DT, absent une fois le tableau construit (ADR-0125) */
+  /** Tableau provisoire demandé par le DT, absent une fois le tableau construit (ADR-0126) */
   tableauSkeleton: TableauSkeletonSchema.optional(),
   /** Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle */
   teams: TeamsStateSchema.nullable().optional(),
@@ -651,7 +651,7 @@ export const contract = {
 
   createTableauSkeleton: command({
     description:
-      'Prépare le tableau pendant les poules (docs/adr/0125) : taille figée d’après l’effectif estimé, rangs sans noms. Relancer remplace le précédent. Lu dans « tableauSkeleton » de getCompetitionState.',
+      'Prépare le tableau pendant les poules (docs/adr/0126) : taille figée d’après l’effectif estimé, rangs sans noms. Relancer remplace le précédent. Lu dans « tableauSkeleton » de getCompetitionState.',
     input: z.object({
       competitionId: CompetitionId,
       expectedRevision: ExpectedRevision,
@@ -662,7 +662,7 @@ export const contract = {
   }),
 
   deleteTableauSkeleton: command({
-    description: 'Retire le tableau provisoire (docs/adr/0125).',
+    description: 'Retire le tableau provisoire (docs/adr/0126).',
     input: z.object({
       competitionId: CompetitionId,
       expectedRevision: ExpectedRevision,

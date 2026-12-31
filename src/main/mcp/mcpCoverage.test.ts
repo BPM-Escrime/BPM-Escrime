@@ -28,7 +28,7 @@ const EXCLUDED: Record<string, OperationName[]> = {
     'updateRole',
   ],
   'ADR-0064 : l’agent n’imprime pas': ['recordPrint'],
-  'ADR-0125 : tableau provisoire sans outil au lot 2 (lecture agent au lot 5 de #1966)': [
+  'ADR-0126 : tableau provisoire sans outil au lot 2 (lecture agent au lot 5 de #1966)': [
     'createTableauSkeleton',
     'deleteTableauSkeleton',
   ],

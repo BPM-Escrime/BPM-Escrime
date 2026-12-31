@@ -72,7 +72,7 @@ export interface TableauSkeleton {
 /** Squelette du tableau : taille (depuis la valeur attendue) et premier tour sans noms */
 export function buildTableauSkeleton(
   estimate: QualifiedEstimate,
-  /** Taille figée à la création (docs/adr/0125) ; absente : celle de l'estimation */
+  /** Taille figée à la création (docs/adr/0126) ; absente : celle de l'estimation */
   size: number = calculateTableSize(Math.max(estimate.expected, 2))
 ): TableauSkeleton {
   const sizeIsCertain =
@@ -155,7 +155,7 @@ export function fillTableauSkeleton(
   return { ok: true, matches };
 }
 
-/** Squelette tel que le moteur le sert (docs/adr/0125) : taille figée, estimation courante */
+/** Squelette tel que le moteur le sert (docs/adr/0126) : taille figée, estimation courante */
 export interface TableauSkeletonView extends TableauSkeleton {
   /** Taille que donne l'estimation courante : différente de `size`, le DT est alerté */
   expectedSize: number;
@@ -171,7 +171,7 @@ export interface FormulaEstimateInput {
   realCount?: number;
 }
 
-/** Estimation à travers les tours de poules (docs/adr/0125 §2) : marge basse 1, haute 2 */
+/** Estimation à travers les tours de poules (docs/adr/0126 §2) : marge basse 1, haute 2 */
 export function estimateFromRounds(input: FormulaEstimateInput): QualifiedEstimate {
   let active = Math.max(0, input.checkedIn - input.withdrawn);
   for (const rule of input.rules.slice(0, -1)) {

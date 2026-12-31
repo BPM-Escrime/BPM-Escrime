@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Squelette du tableau préparé pendant les poules (#1966, docs/adr/0125)
+ * BPM - Escrime - Squelette du tableau préparé pendant les poules (#1966, docs/adr/0126)
  * createTableauSkeleton / deleteTableauSkeleton : seule la demande du DT et la taille sont
  * écrites ; l'estimation et les cases sont recalculées à chaque lecture de l'état.
  * Journal : TableauSkeletonCreated, TableauSkeletonDeleted.
@@ -7,8 +7,7 @@
  */
 import { FencerStatus, type Competition } from '../../../shared/types';
 import { isWithdrawnStatus } from '../../../shared/domain/fencers/fencerStatus';
-import { resolveCompetitionSettings } from '../../../shared/domain/formula/customFormulaSettings';
-import { isWavesRound } from '../../../shared/domain/formula/formulaV2';
+import { formulaOf, isWavesRound } from '../../../shared/domain/formula/formulaV2';
 import { isPoolRoundFinished, poolWavesOf } from '../../../shared/domain/pools/waves';
 import {
   estimateFromRounds,
@@ -20,6 +19,7 @@ import { calculateTableSize } from '../../../shared/domain/tableau/tableSeeding'
 import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { EVENT, recordEvents } from './eventLog';
+import { splitCriteria } from './groupTableaux';
 import { readSession } from './sessionView';
 import { emitSession, effectiveSettings, tableauRankingCut, writeSession } from './sport';
 
@@ -31,14 +31,20 @@ const PRESENT = new Set<string>([
   FencerStatus.ELIMINATED,
 ]);
 
-function formulaOfComp(comp: Competition) {
-  return resolveCompetitionSettings(comp.weapon, comp.settings).formula;
+/** Phases de la formule, anciens réglages compris (ADR-0036 « Lecture ») */
+function phasesOf(comp: Competition) {
+  const { weapon, category, settings } = comp;
+  return formulaOf({ weapon, category, settings }).phases;
 }
 
-/** Formats sans squelette dans ce lot (docs/adr/0125 §3) */
+/** Formats sans squelette dans ce lot (docs/adr/0126 §3) */
 function assertSkeletonSupported(comp: Competition, session: Session): void {
-  const phases = formulaOfComp(comp)?.phases ?? [];
-  const grouped = !!session.groupTableaux || phases.some(p => p.kind === 'split');
+  const phases = phasesOf(comp);
+  // `groupTableaux: {}` est écrit par generatePools pour toute épreuve : seuls comptent les groupes
+  const grouped =
+    !!splitCriteria(comp) ||
+    Object.keys((session.groupTableaux ?? {}) as object).length > 0 ||
+    phases.some(p => p.kind === 'split');
   const direct = phases.some(p => {
     const q = p as { entries?: unknown[]; target?: number };
     return !!q.entries?.length || q.target !== undefined;
@@ -58,7 +64,7 @@ function assertSkeletonSupported(comp: Competition, session: Session): void {
 function estimateOf(ctx: CommandContext, comp: Competition, session: Session): QualifiedEstimate {
   const fencers = ctx.db.getFencersByCompetition(comp.id);
   const present = fencers.filter(f => PRESENT.has(f.status) || isWithdrawnStatus(f.status));
-  const phases = formulaOfComp(comp)?.phases ?? [];
+  const phases = phasesOf(comp);
   const tableauAt = phases.findIndex(p => p.kind === 'tableau');
   const rules = phases
     .slice(0, tableauAt < 0 ? phases.length : tableauAt)

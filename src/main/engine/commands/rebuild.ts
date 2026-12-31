@@ -279,7 +279,7 @@ export function rebuildCompetitionState(
     }
     // Vagues du tour courant : clé `waves` (anciens RapieresWave* rejoués dans les mêmes faits)
     if (plan.waves) patch.waves = plan.waves;
-    // Tableau provisoire (docs/adr/0125)
+    // Tableau provisoire (docs/adr/0126)
     if (plan.skeleton !== undefined) patch.tableauSkeleton = plan.skeleton;
     // Tableaux séparés (docs/adr/0024, lot A3) : groupes extraits, classement importé
     if (plan.splitOff) {
@@ -343,7 +343,7 @@ function planRepair(
   let splitOff: Record<string, string> | null = null;
   let splitHistory = false;
   let importRanking = false;
-  // Tableau provisoire (docs/adr/0125) : undefined, rien à reprendre
+  // Tableau provisoire (docs/adr/0126) : undefined, rien à reprendre
   let skeleton: { size: number } | null | undefined;
   const platePending: Divergence[] = [];
 

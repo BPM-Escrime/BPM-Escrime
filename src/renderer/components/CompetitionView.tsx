@@ -615,7 +615,7 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
 
       {/* Content — keyed pour animation de transition */}
       <div key={currentPhase} className="phase-content" style={CV_STYLES.phaseContent}>
-        {/* Tableau provisoire pendant les poules (docs/adr/0125) */}
+        {/* Tableau provisoire pendant les poules (docs/adr/0126) */}
         {showsTableauSkeleton({
           currentPhase,
           hasDirectElimination,

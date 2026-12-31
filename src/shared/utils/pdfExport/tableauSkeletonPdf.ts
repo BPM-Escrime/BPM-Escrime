@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Tableau provisoire vierge (#1966, docs/adr/0125) : premier tour en rangs,
+ * BPM - Escrime - Tableau provisoire vierge (#1966, docs/adr/0126) : premier tour en rangs,
  * cases de score et de vainqueur à remplir. Libellés déjà traduits ; tout passe par escHtml.
  * Licensed under GPL-3.0
  */

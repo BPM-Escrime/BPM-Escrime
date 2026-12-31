@@ -1,5 +1,5 @@
 /**
- * BPM - Escrime - Tableau provisoire pendant les poules (#1966, docs/adr/0125)
+ * BPM - Escrime - Tableau provisoire pendant les poules (#1966, docs/adr/0126)
  * Lu dans « tableauSkeleton » de getCompetitionState ; rangs sans noms, impression vierge.
  * Licensed under GPL-3.0
  */

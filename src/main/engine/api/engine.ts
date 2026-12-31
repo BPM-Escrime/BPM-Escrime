@@ -345,7 +345,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     const raw = competitionState(session, comp, teamsState(ctx, comp));
     // Arbitres avec leur rôle, lus dans la table (docs/adr/0084 §5)
     const withRoles = raw && !comp.isTeamEvent ? stateWithRoles(ctx, competitionId, raw) : raw;
-    // Tableau provisoire : cases et estimation recalculées, jamais écrites (docs/adr/0125)
+    // Tableau provisoire : cases et estimation recalculées, jamais écrites (docs/adr/0126)
     const skeleton = withRoles ? tableauSkeletonOf(ctx, comp, session) : null;
     const state = skeleton && withRoles ? { ...withRoles, tableauSkeleton: skeleton } : withRoles;
     return {

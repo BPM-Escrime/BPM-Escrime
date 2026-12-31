@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Panneau du tableau provisoire (#1966, docs/adr/0125) : demande, rangs, exempts, alerte,
+ * Panneau du tableau provisoire (#1966, docs/adr/0126) : demande, rangs, exempts, alerte,
  * impression vierge.
  */
 import React from 'react';

@@ -1,4 +1,4 @@
-/** Écrans du tableau provisoire (docs/adr/0125 §3) */
+/** Écrans du tableau provisoire (docs/adr/0126 §3) */
 import { describe, it, expect } from 'vitest';
 import { showsTableauSkeleton } from './showsTableauSkeleton';
 

@@ -583,7 +583,7 @@
   color: var(--color-text-muted);
 }
 
-/* Tableau provisoire pendant les poules (docs/adr/0125) */
+/* Tableau provisoire pendant les poules (docs/adr/0126) */
 .tableau-skeleton {
   padding: 0.5rem 1rem;
 }

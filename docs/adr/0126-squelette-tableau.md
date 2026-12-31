@@ -1,4 +1,4 @@
-# ADR-0125 — Squelette du tableau préparé pendant les poules : un fait léger, des cases calculées
+# ADR-0126 — Squelette du tableau préparé pendant les poules : un fait léger, des cases calculées
 
 - **Statut** : Acceptée (2026-12-31, validée par le mainteneur avant le code). §3 précisé avant fusion (panneau aux
   écrans pointage, poules et classement ; refus de `pool_winner`), choix délégués par le mainteneur

@@ -109,7 +109,7 @@ export interface CompetitionStateView {
   poolHistory: Pool[][];
   currentPoolRound: number;
   skipPoolPhase?: boolean;
-  /** Tableau provisoire (docs/adr/0125) */
+  /** Tableau provisoire (docs/adr/0126) */
   tableauSkeleton?: { size: number } | null;
   tableauMatches: TableauMatch[];
   consolationBrackets: ConsolationBracket[];
@@ -262,7 +262,7 @@ export function compareWithState(
     out.push({ kind: 'pools_skipped', id: 'pools', expected: true, actual: false });
   }
 
-  // Tableau provisoire (docs/adr/0125) : comparé dès que le journal en parle
+  // Tableau provisoire (docs/adr/0126) : comparé dès que le journal en parle
   const skeleton = facts.tableauSkeleton;
   if (skeleton !== undefined && skeleton?.size !== state.tableauSkeleton?.size) {
     out.push({
