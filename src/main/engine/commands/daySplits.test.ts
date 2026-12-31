@@ -352,4 +352,12 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
     expect(keys(sat)).toEqual(['match:32-1', 'pool:p']);
     expect(keys(sun)).toEqual(['match:16-1']);
   });
+
+  it('ADR-0022 : la répartition n’écrit rien au journal', async () => {
+    const { sun, id } = setup();
+    const journal = () => db['queryAll']('SELECT * FROM competition_events').length;
+    const before = journal();
+    await split(id, sun);
+    expect(journal()).toBe(before);
+  });
 });

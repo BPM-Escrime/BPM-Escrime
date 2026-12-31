@@ -278,6 +278,18 @@ describe('archive d’un événement', () => {
     const { db: origin, sat, a } = await source();
     const sun = origin.eventDays.createDay({ name: 'Dimanche', date: '2026-12-13' });
     origin.daySplits.set(a.id, [{ eventDayId: sun.id, fromRound: 'T16', scratchAt: null }]);
+    // Arbitres, plan publié et salle de la journée ajoutée
+    venue(origin, 'v3', 'Dojo', 0);
+    run(origin, 'UPDATE event_days SET venue_id = ? WHERE id = ?', 'v3', sun.id);
+    origin.eventDays.createReferee(sun.id, { firstName: 'Dom', lastName: 'D' });
+    origin.dayPlans.addVersion({
+      dayId: sun.id,
+      version: 1,
+      publishedAt: 'x',
+      publishedBy: 'DT',
+      blocks: [],
+      events: [],
+    });
     for (const requested of [sat.id, sun.id]) {
       const file = path.join(dir, `event-${n++}.bpm`);
       await origin.exportEventDaysToFile([requested], file);
@@ -285,6 +297,9 @@ describe('archive d’un événement', () => {
       await post.mergeFromFile(file);
       expect(names(post, 'event_days')).toEqual(['Dimanche', 'Samedi']);
       expect(titles(post)).toContain('Épée');
+      expect(names(post, 'venues')).toContain('Dojo');
+      expect(post.eventDays.listReferees(sun.id).map(r => r.lastName)).toEqual(['D']);
+      expect(post.dayPlans.getVersion(sun.id)).not.toBeNull();
       expect(post.daySplits.list(a.id)).toEqual([
         { eventDayId: sun.id, fromRound: 'T16', scratchAt: null },
       ]);

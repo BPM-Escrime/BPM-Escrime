@@ -655,7 +655,12 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                 <EventDayRefereeAssign
                   key={selected.id}
                   dayId={selected.id}
-                  competitions={competitions.filter(c => selected.competitionIds.includes(c.id))}
+                  // Épreuve continuée : affectation commune sur sa première journée seule (ADR-0119 §5)
+                  competitions={competitions.filter(
+                    c =>
+                      selected.competitionIds.includes(c.id) &&
+                      !selected.continuedIds?.includes(c.id)
+                  )}
                   onAssigned={() => void loadDay()}
                 />
               )}
