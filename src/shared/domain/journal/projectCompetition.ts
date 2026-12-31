@@ -161,6 +161,8 @@ export interface CompetitionFacts {
   rounds: RoundFact[];
   /** Tireurs de l'épreuve sans poules, dans l'ordre */
   skippedPoolsFencerIds: string[] | null;
+  /** Tableau provisoire demandé (docs/adr/0125) ; absent : jamais demandé */
+  tableauSkeleton?: { size: number } | null;
   tableau: TableauFact | null;
   /**
    * Tableaux séparés après les poules (docs/adr/0024) : tableau tiré de chaque groupe. Les
@@ -528,6 +530,12 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         }
         break;
       }
+      case JOURNAL_EVENT.tableauSkeletonCreated:
+        facts.tableauSkeleton = { size: event.payload.size };
+        break;
+      case JOURNAL_EVENT.tableauSkeletonDeleted:
+        facts.tableauSkeleton = null;
+        break;
       case JOURNAL_EVENT.tableauCleared:
         if (event.payload.group) {
           clearGroupResults(event.payload.group);

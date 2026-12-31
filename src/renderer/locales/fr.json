@@ -6342,5 +6342,18 @@
     "stage_speed": "Vitesse de lecture",
     "stage_loop": "En boucle",
     "stage_fullscreen": "Plein écran"
+  },
+  "tableauSkeleton": {
+    "prepare": "Préparer le tableau",
+    "title": "Tableau provisoire",
+    "rank": "Rang {{n}}",
+    "bye": "Exempt",
+    "bye_possible": "Exempt possible",
+    "summary": "Tableau de {{size}} · {{expected}} qualifiés attendus ({{min}} à {{max}})",
+    "uncertain": "Taille incertaine : tableau de {{small}} ou de {{large}} selon l’effectif.",
+    "mismatch": "L’effectif attendu donne désormais un tableau de {{size}}.",
+    "print": "Imprimer vierge",
+    "update": "Recalculer la taille",
+    "delete": "Retirer le tableau provisoire"
   }
 }

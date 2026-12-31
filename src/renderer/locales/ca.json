@@ -6342,5 +6342,18 @@
     "stage_speed": "Velocitat de reproducció",
     "stage_loop": "En bucle",
     "stage_fullscreen": "Pantalla completa"
+  },
+  "tableauSkeleton": {
+    "prepare": "Preparar el quadre",
+    "title": "Quadre provisional",
+    "rank": "Posició {{n}}",
+    "bye": "Exempt",
+    "bye_possible": "Possible exempt",
+    "summary": "Quadre de {{size}} · {{expected}} classificats previstos ({{min}} a {{max}})",
+    "uncertain": "Mida incerta: quadre de {{small}} o de {{large}} segons els efectius.",
+    "mismatch": "Els efectius previstos donen ara un quadre de {{size}}.",
+    "print": "Imprimir en blanc",
+    "update": "Recalcular la mida",
+    "delete": "Treure el quadre provisional"
   }
 }

@@ -77,6 +77,7 @@ import type { BarrageState } from '../domain/ranking/barrage';
 import type { RapieresLegacyState, RapieresSession } from '../domain/rapieres/rapieres.types';
 import type { GroupTableau } from '../domain/ranking/splitGroups';
 import type { TableauDrawState } from '../domain/tableau/tableauDraw';
+import type { TableauSkeletonView } from '../domain/tableau/tableauSkeleton';
 
 export type {
   ApiContract,
@@ -245,6 +246,8 @@ const CompetitionStateSchema = z.object({
    * ordre d'entrée tiré ; tableaux séparés : dans le tableau de chaque groupe
    */
   tableauDraw: z.custom<TableauDrawState>().optional(),
+  /** Tableau provisoire demandé par le DT, absent une fois le tableau construit (ADR-0125) */
+  tableauSkeleton: z.custom<TableauSkeletonView>().optional(),
   /** Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle */
   teams: TeamsStateSchema.nullable().optional(),
   poolPrepParams: z
@@ -626,6 +629,29 @@ export const contract = {
     output: z.object({ dryRun: z.boolean(), fencers: z.number().int(), revision: Revision }),
     permissions: ['pools:close'],
     mcp: { name: 'skip_pools', title: 'Passer les poules', destructive: true },
+  }),
+
+  createTableauSkeleton: command({
+    description:
+      'Prépare le tableau pendant les poules (docs/adr/0125) : taille figée d’après l’effectif estimé, rangs sans noms. Relancer remplace le précédent. Lu dans « tableauSkeleton » de getCompetitionState.',
+    input: z.object({
+      competitionId: CompetitionId,
+      expectedRevision: ExpectedRevision,
+      commandId: CommandId,
+    }),
+    output: z.object({ size: z.number().int(), revision: Revision }),
+    permissions: ['tableau:generate'],
+  }),
+
+  deleteTableauSkeleton: command({
+    description: 'Retire le tableau provisoire (docs/adr/0125).',
+    input: z.object({
+      competitionId: CompetitionId,
+      expectedRevision: ExpectedRevision,
+      commandId: CommandId,
+    }),
+    output: z.object({ deleted: z.boolean(), revision: Revision }),
+    permissions: ['tableau:generate'],
   }),
 
   clearTableau: command({

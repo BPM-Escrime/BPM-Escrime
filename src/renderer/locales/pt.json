@@ -6342,5 +6342,18 @@
     "stage_speed": "Velocidade de reprodução",
     "stage_loop": "Em ciclo",
     "stage_fullscreen": "Ecrã inteiro"
+  },
+  "tableauSkeleton": {
+    "prepare": "Preparar o quadro",
+    "title": "Quadro provisório",
+    "rank": "Posição {{n}}",
+    "bye": "Isento",
+    "bye_possible": "Possível isento",
+    "summary": "Quadro de {{size}} · {{expected}} apurados previstos ({{min}} a {{max}})",
+    "uncertain": "Tamanho incerto: quadro de {{small}} ou de {{large}} conforme os efetivos.",
+    "mismatch": "Os efetivos previstos dão agora um quadro de {{size}}.",
+    "print": "Imprimir em branco",
+    "update": "Recalcular o tamanho",
+    "delete": "Remover o quadro provisório"
   }
 }

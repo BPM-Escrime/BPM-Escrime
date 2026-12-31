@@ -279,6 +279,8 @@ export function rebuildCompetitionState(
     }
     // Vagues du tour courant : clé `waves` (anciens RapieresWave* rejoués dans les mêmes faits)
     if (plan.waves) patch.waves = plan.waves;
+    // Tableau provisoire (docs/adr/0125)
+    if (plan.skeleton !== undefined) patch.tableauSkeleton = plan.skeleton;
     // Tableaux séparés (docs/adr/0024, lot A3) : groupes extraits, classement importé
     if (plan.splitOff) {
       const splitOffCompetitionIds = { ...comp.settings?.splitOffCompetitionIds, ...plan.splitOff };
@@ -341,6 +343,8 @@ function planRepair(
   let splitOff: Record<string, string> | null = null;
   let splitHistory = false;
   let importRanking = false;
+  // Tableau provisoire (docs/adr/0125) : undefined, rien à reprendre
+  let skeleton: { size: number } | null | undefined;
   const platePending: Divergence[] = [];
 
   for (const d of divergences) {
@@ -391,6 +395,10 @@ function planRepair(
           splitOff[d.id] = facts.splitOffGroups[d.id].targetCompetitionId;
           repaired.push(d);
         }
+        break;
+      case 'tableau_skeleton':
+        skeleton = facts.tableauSkeleton;
+        repaired.push(d);
         break;
       case 'imported_ranking':
         importRanking = true;
@@ -447,5 +455,15 @@ function planRepair(
         plateInput(ctx, comp, session, slot)
       ),
     }));
-  return { repaired, statuses, pools, tableaux, waves, splitOff, splitHistory, importRanking };
+  return {
+    repaired,
+    statuses,
+    pools,
+    tableaux,
+    waves,
+    splitOff,
+    splitHistory,
+    importRanking,
+    skeleton,
+  };
 }

@@ -6342,5 +6342,18 @@
     "stage_speed": "Wiedergabetempo",
     "stage_loop": "Endlosschleife",
     "stage_fullscreen": "Vollbild"
+  },
+  "tableauSkeleton": {
+    "prepare": "Direktausscheidung vorbereiten",
+    "title": "Vorläufiges Tableau",
+    "rank": "Platz {{n}}",
+    "bye": "Freilos",
+    "bye_possible": "Mögliches Freilos",
+    "summary": "{{size}}er-Tableau · {{expected}} Qualifizierte erwartet ({{min}} bis {{max}})",
+    "uncertain": "Größe unsicher: {{small}}er- oder {{large}}er-Tableau je nach Teilnehmerzahl.",
+    "mismatch": "Die erwartete Teilnehmerzahl ergibt jetzt ein {{size}}er-Tableau.",
+    "print": "Leer drucken",
+    "update": "Größe neu berechnen",
+    "delete": "Vorläufiges Tableau entfernen"
   }
 }

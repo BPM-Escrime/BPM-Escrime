@@ -46,9 +46,10 @@
   ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)) (`unsupported_format`), formule sans
   élimination directe (`invalid_settings`), tableau déjà construit (`bracket_exists`), aucun
   tireur pointé (`invalid_settings`). Une seconde création remplace la première.
-- Vue Tableau, sans tableau construit : bouton « Préparer le tableau », puis squelette marqué
-  « provisoire », « Rang n » à la place des noms, exempts prévus et possibles, impression
-  vierge, bouton « Supprimer ».
+- Panneau « Tableau provisoire » aux écrans pointage, poules et classement, tant qu'aucun
+  tableau n'est construit (l'onglet Tableau reste verrouillé jusqu'aux poules finies) : bouton
+  « Préparer le tableau », puis rangs sans noms, exempts prévus et possibles, impression vierge,
+  recalcul de la taille sur demande, retrait.
 - Tableau construit : le squelette n'est plus affiché. `generateTableau` ne change pas ; le
   contrôle à la clôture (différences d'exempts, taille) est le lot 4, avec son ADR ou un
   amendement de celle-ci.

@@ -80,6 +80,9 @@ export const JOURNAL_EVENT = {
   rankingAdjusted: 'RankingAdjusted',
   poolsSkipped: 'PoolsSkipped',
   tableauCleared: 'TableauCleared',
+  // Squelette du tableau préparé pendant les poules (docs/adr/0125)
+  tableauSkeletonCreated: 'TableauSkeletonCreated',
+  tableauSkeletonDeleted: 'TableauSkeletonDeleted',
   rapieresTeamsUpdated: 'RapieresTeamsUpdated',
   groupSplitOff: 'GroupSplitOff',
   splitRankingImported: 'SplitRankingImported',
@@ -279,6 +282,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   ),
   member(JOURNAL_EVENT.poolsSkipped, z.object({ fencerIds: z.array(Id) })),
   member(JOURNAL_EVENT.tableauCleared, z.object({ group: Group.optional() })),
+  member(JOURNAL_EVENT.tableauSkeletonCreated, z.object({ size: z.number().int().min(2) })),
+  member(JOURNAL_EVENT.tableauSkeletonDeleted, z.object({})),
   // Composition des équipes des rapières : identifiants seulement (RGPD), non rejouable
   member(JOURNAL_EVENT.rapieresTeamsUpdated, z.object({ fencerIds: z.array(Id) })),
   member(

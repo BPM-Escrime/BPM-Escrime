@@ -582,3 +582,17 @@
   font-weight: 400;
   color: var(--color-text-muted);
 }
+
+/* Tableau provisoire pendant les poules (docs/adr/0125) */
+.tableau-skeleton {
+  padding: 0.5rem 1rem;
+}
+
+.tableau-skeleton ol {
+  columns: 16rem;
+  margin: 0.5rem 0;
+}
+
+.tableau-skeleton button {
+  margin-right: 0.5rem;
+}

@@ -6342,5 +6342,18 @@
     "stage_speed": "Playback speed",
     "stage_loop": "Loop",
     "stage_fullscreen": "Full screen"
+  },
+  "tableauSkeleton": {
+    "prepare": "Prepare the tableau",
+    "title": "Provisional tableau",
+    "rank": "Rank {{n}}",
+    "bye": "Bye",
+    "bye_possible": "Possible bye",
+    "summary": "Tableau of {{size}} · {{expected}} qualifiers expected ({{min}} to {{max}})",
+    "uncertain": "Uncertain size: tableau of {{small}} or {{large}} depending on numbers.",
+    "mismatch": "Expected numbers now give a tableau of {{size}}.",
+    "print": "Print blank",
+    "update": "Recalculate size",
+    "delete": "Remove provisional tableau"
   }
 }

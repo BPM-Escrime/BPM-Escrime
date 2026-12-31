@@ -6342,5 +6342,18 @@
     "stage_speed": "Tizh al lenn",
     "stage_loop": "E boukl",
     "stage_fullscreen": "Skramm a-bezh"
+  },
+  "tableauSkeleton": {
+    "prepare": "Prientiñ an daolenn",
+    "title": "Taolenn da c’hortoz",
+    "rank": "Renk {{n}}",
+    "bye": "Diskarget",
+    "bye_possible": "Diskarg posupl",
+    "summary": "Taolenn {{size}} · {{expected}} den kalifiet gortozet ({{min}} da {{max}})",
+    "uncertain": "Ment diasur : taolenn {{small}} pe {{large}} hervez an niver.",
+    "mismatch": "Gant an niver gortozet e vo bremañ un daolenn {{size}}.",
+    "print": "Moullañ goullo",
+    "update": "Jediñ ar ment en-dro",
+    "delete": "Lemel an daolenn da c’hortoz"
   }
 }
