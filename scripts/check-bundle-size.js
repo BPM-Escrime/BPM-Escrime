@@ -70,7 +70,9 @@ const BUDGETS = {
   // matchs (#2911) ; `dev` était à moins de 1 Ko du budget après dompurify 3.5.2 (#2916).
   // Relevé de 11.25 à 12 MiB (22 déc. 2026, demande explicite de l'utilisateur : « relève
   // directement à 12 ») : marge pour les prochaines fonctions.
-  total: 12 * MiB,
+  // Relevé de 12 à 12.1 MiB (31 déc. 2026, demande explicite de l'utilisateur) : épreuve sur
+  // plusieurs journées #2703, ADR-0119 (écran, contrat, 10 langues ; total ≈ 12.004 MiB).
+  total: 12.1 * MiB,
 };
 
 function walkJsFiles(dir) {
