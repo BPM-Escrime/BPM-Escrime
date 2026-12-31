@@ -50,7 +50,9 @@ describe('TableauSkeletonPanel', () => {
   it('rangs sans noms, exempts, impression vierge, suppression', async () => {
     query.mockResolvedValue({ state: { tableauSkeleton: view(34, 32) } });
     mount();
-    await screen.findByTestId('tableau-skeleton');
+    const panel = await screen.findByTestId('tableau-skeleton');
+    // Replié : les poules restent à l'écran
+    expect(panel.querySelector('details')?.open).toBe(false);
     expect(screen.getAllByRole('listitem')).toHaveLength(16);
     expect(screen.getAllByRole('listitem')[0].textContent).toContain('tableauSkeleton.rank 1');
     expect(screen.queryByRole('alert')).toBeNull();

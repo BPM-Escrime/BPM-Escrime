@@ -88,8 +88,6 @@ export const TableauSkeletonPanel: React.FC<Props> = ({ competitionId, competiti
 
   return (
     <section className="tableau-skeleton" data-testid="tableau-skeleton">
-      <h3>{t('tableauSkeleton.title')}</h3>
-      <p>{summary}</p>
       {!sizeIsCertain && (
         <p role="status">
           {t('tableauSkeleton.uncertain', {
@@ -101,20 +99,26 @@ export const TableauSkeletonPanel: React.FC<Props> = ({ competitionId, competiti
       {expectedSize !== size && (
         <p role="alert">{t('tableauSkeleton.mismatch', { size: expectedSize })}</p>
       )}
-      <ol>
-        {slots.map(s => (
-          <li key={s.matchId}>{sides(s).join(' – ')}</li>
-        ))}
-      </ol>
-      <Button onClick={() => void print()}>{t('tableauSkeleton.print')}</Button>
-      {expectedSize !== size && (
-        <Button onClick={() => void run('createTableauSkeleton')}>
-          {t('tableauSkeleton.update')}
+      {/* Replié par défaut : les poules restent à l'écran */}
+      <details>
+        <summary>
+          <strong>{t('tableauSkeleton.title')}</strong> · {summary}
+        </summary>
+        <ol>
+          {slots.map(s => (
+            <li key={s.matchId}>{sides(s).join(' – ')}</li>
+          ))}
+        </ol>
+        <Button onClick={() => void print()}>{t('tableauSkeleton.print')}</Button>
+        {expectedSize !== size && (
+          <Button onClick={() => void run('createTableauSkeleton')}>
+            {t('tableauSkeleton.update')}
+          </Button>
+        )}
+        <Button onClick={() => void run('deleteTableauSkeleton')}>
+          {t('tableauSkeleton.delete')}
         </Button>
-      )}
-      <Button onClick={() => void run('deleteTableauSkeleton')}>
-        {t('tableauSkeleton.delete')}
-      </Button>
+      </details>
     </section>
   );
 };
