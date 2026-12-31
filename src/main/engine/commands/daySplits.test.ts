@@ -14,6 +14,7 @@ import * as timeline from './dayTimeline';
 import * as domain from '../../../shared/domain/dayTimeline/dayTimeline';
 import { getDayTimeline } from './dayTimeline';
 import { resolveCompetitionVenue } from './devices';
+import { readSessionAnnounced } from '../../remote/announced';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
   default: (await import('../../../database/testing/nodeSqliteDatabase')).NodeSqliteDatabase,
@@ -283,5 +284,17 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
       );
     expect(signals(1)).toEqual([]);
     expect(signals(2).map(x => x.kind)).toEqual(['phase_settled']);
+  });
+
+  it('ADR-0079 §9 : le réseau suit la même réunion des journées', async () => {
+    const { sat, sun, id } = setup();
+    await split(id, sun);
+    await invoke('publishDayPlan', { dayId: sat, expectedVersion: 0 });
+    await invoke('publishDayPlan', { dayId: sun, expectedVersion: 0 });
+    const network = readSessionAnnounced(db, id, false)!;
+    expect(network.blocks.filter(b => b.kind === 'tableau').map(b => b.index)).toEqual([
+      32, 16, 8, 4, 2,
+    ]);
+    expect(network).toEqual(await invoke('getAnnouncedSchedule', { competitionId: id }));
   });
 });
