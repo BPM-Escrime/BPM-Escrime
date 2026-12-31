@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 977 |
+| `src/shared/utils/` | 95 | 978 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 296 | 3102 |
+| `src/main/` | 297 | 3113 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 256 | 1754 |
+| `src/renderer/components/` | 257 | 1766 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 219 | 2689 |
+| `src/shared/domain/` | 221 | 2711 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1180** | **10485** |
+| **Total** | **1184** | **10531** |
 
-Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1153 fichiers, 10458 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1116,12 +1116,13 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 15 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
   - classement : rang, note finale, mention provisoire
   - mention provisoire sur toutes les feuilles de notes, jamais sur l’ordre
+  - Kata : un tableau par passage, nom traduit, note de l’autre passage en tiret
   - aucun arrondi caché : deux décimales à l’affichage, valeur du calcul intacte
   - ordre de passage : trié par passage, sans note
   - détail : note écartée et incomplète signalées, absent = tiret
@@ -4005,7 +4006,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 25 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 26 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
@@ -4015,6 +4016,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 - Direction technique liée à un juge : saisit pour lui, jamais pour un autre
 - Direction technique : la portée compte, une autre épreuve ne donne pas la vue complète
 - classique : les moyennes de chaque programme sont masquées avant validation
+- Kata : un juge lié lit ses seules notes, ni moyenne ni note finale avant validation
 - chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)
 - le droit de saisie reste exigé par le transport : la liaison n’accorde rien
 - un jury sans lien (composé avant l’ADR-0097) se rejoue et reste saisissable du poste
@@ -4076,6 +4078,21 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/artisticKata.test.ts</code> — 9 tests</summary>
+
+- les deux règlements proposés à la création, barème rendu par le contrat
+- import, deux passages, connexions, cartons, rapport, fichiers, public, autre poste
+- formes inutilisables : ordre du règlement, avertissement, aucune connexion à noter
+- bulletin partiel enregistré, clôture refusée ; phrases reçues écartées
+- toute catégorie refusée, rien n’est écrit ; autre programme refusé
+- sans chronométrage : ni limite, ni pénalité de durée
+- quatre sorties de l’espace : la dernière est acceptée, à 0 point au rapport
+- cellules des pairs effacées pour un juge du réseau (docs/adr/0097)
+- une épreuve de Chorégraphie ne journalise jamais de cellules
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/artisticMultiClient.test.ts</code> — 7 tests</summary>
 
 - retransmission d’un bulletin (même commandId) : sans effet, une seule note au journal
@@ -4099,7 +4116,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 - profil publié : le rapport ne porte aucun règlement
 - bulletin hors pas ou hors barème : incomplet, clôture refusée
 - A4 : \`run1\` et \`run2\` admis par le contrat, refusés hors Kata
-- A8 : Kata et sa copie refusés, rien n’est écrit
+- A8 : règlement qui dépasse la saisie refusé, rien n’est écrit
 - retrait des extrêmes refusé si le règlement ne le permet pas
 
 </details>
@@ -5153,10 +5170,11 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/rulesProfiles.test.ts</code> — 14 tests</summary>
+<summary><code>src/main/engine/commands/rulesProfiles.test.ts</code> — 15 tests</summary>
 
 - duplique un officiel ou une copie : personnalisé, nouvel identifiant, règles gardées
 - liste : officiels puis personnalisés, sans document ; la table n’a que les personnalisés
+- règlement non notable : scorable false, consultable, exportable, jamais posé (§ 6)
 - la bibliothèque n’apparaît pas dans listArtisticProfiles (competition:read)
 - A10 : chaque enregistrement augmente revision sous le même identifiant
 - révision lue et écrite dans la même transaction (ADR-0006)
@@ -11210,7 +11228,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 9 tests</summary>
 
 - **DeliberationPanel**
   - signale un carton par la commande, sans points
@@ -11221,6 +11239,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
   - prestation validée : plus de saisie, réouverture proposée
   - variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)
   - règlement personnalisé : ses propres libellés de motif (ADR-0125)
+  - Kata : la cellule choisie dans la liste part comme phrase, incidents nommés par cellule
 
 </details>
 
@@ -11269,6 +11288,25 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **difficulté déclarée par la chorégraphie (docs/adr/0089 § 3)**
   - affichée pour la phrase à noter, jamais posée à la place du juge
   - phrases du programme affiché seulement ; rien sans déclaration
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/KataJudgeSheet.test.tsx</code> — 11 tests</summary>
+
+- **passage 1**
+  - ordre déclaré ; rien n’est envoyé avant la validation, puis cellule suivante
+  - faute retirée ; cellule incomplète validée : on y reste
+  - autre écriture, autre cellule et refus gardent les choix non validés
+  - envoi en cours : un second clic n’envoie rien
+  - saisie identique au bulletin : rien à renvoyer
+  - bulletin pas encore lu : aucun envoi possible
+  - clôture : bulletin complet et aucun choix en attente
+- **passage 2**
+  - une rangée par critère, connexion déclarée seulement ; second appui : retiré
+  - non évalué : une réponse, envoyée comme telle
+  - règlement sans connexion, ou formes inutilisables : aucune connexion à noter
+  - copie personnalisée : libellés du règlement
 
 </details>
 
@@ -15650,7 +15688,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 15 tests</summary>
 
 - **planChoreImport**
   - reprend titre, catégorie, valeurs déclarées et tireurs retrouvés par licence
@@ -15658,6 +15696,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
   - titre de remplacement et titre absent
   - catégorie absente du règlement de l’épreuve : laissée vide, avertissement (ADR-0088)
   - kata ou sans combattant : pas de catégorie, avertissement
+  - sans combattant dans une épreuve de Kata : aucun avertissement de catégorie (0089 § 2)
   - durée illisible avec opposition lue : avertissement quand même
   - durées non déclarées : avertissement
   - plus de 50 tireurs retrouvés : tronqué avec avertissement
@@ -15666,6 +15705,7 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
   - phrases : difficulté et programme écrits seulement, dans l’ordre
   - difficulté non écrite : jamais déduite des niveaux à l’import
   - Kata : ordre des formes, connexion entre deux cellules seulement
+  - épreuve de Kata : jamais de catégorie ; formes inutilisables signalées
   - bornes : 200 phrases et 200 cellules au plus
 
 </details>
@@ -15736,6 +15776,21 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **prestation à noter par défaut (ADR-0097 § 7)**
   - en cours d’abord, puis terminée, prête, appelée ; plus petit ordre à égalité
   - rien à noter : planifiée, délibérée, validée, publiée, retirée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/kataSheet.test.ts</code> — 6 tests</summary>
+
+- **ordre des formes**
+  - chaque forme une fois : ordre et connexions déclarés, jamais après la dernière
+  - forme absente, répétée, inconnue ou vide : ordre du règlement, aucune connexion
+- **saisie d’une passe**
+  - fautes comptées, retirées une à une ; une passe manquée redevient jouée
+  - même saisie : absent et null se valent, sans faute et pas notée diffèrent
+- **bulletin rangé sur le règlement**
+  - passage 1 : toutes les cellules et passes, fautes connues, rien d’autre
+  - passage 2 : critères du règlement, connexion seulement où elle est déclarée
 
 </details>
 
@@ -15820,15 +15875,38 @@ Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/artistic/rules/kataRules.test.ts</code> — 14 tests</summary>
+
+- **connexions (§ 1)**
+  - chaque connexion déclarée ajoute 2 au maximum de 150, avant mise au poids 25
+  - non évalué : ni points ni maximum, bulletin complet ; sans réponse : incomplet
+  - points hors des niveaux, ou « non évalué » non permis : bulletin invalide
+  - règlement sans connexion : une connexion reçue ne compte pas
+- **connexions : cohérence et fichier (§ 1, § 7)**
+  - mise au poids obligatoire, un niveau positif au moins, par cellule seulement
+  - aller-retour .choreg avec et sans connexion, schemaVersion 1
+  - r2 : identique, connexions en plus ; aucune des deux n’est validée (§ 3)
+- **règlement notable (§ 6)**
+  - diviseur admis, pénalités de durée sans effet
+  - refusé : borne de durée, opposition, deux grilles, grille par prestation
+  - refusé : plus de 20 cellules, de 20 passes ou de 21 notes possibles
+  - refusé : carton à formule, bonus, motif libre fermé, trois décimales
+  - barème de saisie : cellules, fautes, critères, connexion ; libellés d’une copie seulement
+  - points des motifs sur l’échelle de la note finale (docs/adr/0090 § 4)
+  - majorité stricte du jury (docs/adr/0090 § 3)
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/artistic/rules/officialRules.test.ts</code> — 13 tests</summary>
 
 - **officiels génériques (§ 3)**
-  - trois identifiants nouveaux, valides, exportables, distincts des profils publiés
+  - quatre identifiants nouveaux, valides, exportables, distincts des profils publiés
   - constantes figées en profondeur
   - valeurs sans article validé : listées, donc provisoires
   - valeurs de #3081 § 3.4
 - **règlement notable de bout en bout (§ 6)**
-  - Chorégraphie r2, classique r2 et leurs copies ; ni le Kata ni sa copie
+  - les quatre officiels et leurs copies
   - copie Chorégraphie refusée dès qu’une règle dépasse la saisie
   - barème Chorégraphie : trois critères par phrase, catégories, N1 /20 et N2 /10
   - copie classique refusée dès qu’une règle dépasse la saisie
