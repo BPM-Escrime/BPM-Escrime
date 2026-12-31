@@ -401,7 +401,6 @@ export class EventDayRepo {
       [dayId, dayId]
     );
     // Épreuve répartie : la fiche n'est reliée qu'à la journée du jour (docs/adr/0119 §5)
-    const splits = new DaySplitRepo(this.sql);
     const linkable = new Map<string, boolean>();
     const mayLink = (competitionId: string) => {
       let ok = linkable.get(competitionId);
