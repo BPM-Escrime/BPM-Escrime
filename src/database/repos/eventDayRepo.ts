@@ -1,5 +1,10 @@
 import { DAY_COMPETITIONS, DaySplitRepo, localToday } from './daySplitRepo';
-import { currentDayId } from '../../shared/domain/dayTimeline/competitionDays';
+import {
+  currentDayId,
+  daySegment,
+  playsRound,
+  type DaySegment,
+} from '../../shared/domain/dayTimeline/competitionDays';
 import { checkInStatus, competitionSelected } from '../../shared/domain/referees/dayAttendance';
 import { v4 as uuidv4 } from 'uuid';
 import type { Weapon } from '../../shared/types';
@@ -702,6 +707,18 @@ export class EventDayRepo {
     const stripCount = day.stripCount;
 
     const occupied = new Map<number, DayStripStatus>();
+    // Épreuve répartie : seuls les tours de la journée occupent ses pistes (ADR-0119 §3)
+    const segments = new Map<string, DaySegment | null>();
+    const segmentOf = (competitionId: string): DaySegment | null => {
+      if (!segments.has(competitionId)) {
+        const repo = new DaySplitRepo(this.sql);
+        const splits = repo.list(competitionId);
+        const first = this.getCompetitionDayId(competitionId) ?? dayId;
+        segments.set(competitionId, splits.length ? daySegment(first, splits, dayId) : null);
+      }
+      return segments.get(competitionId) ?? null;
+    };
+    const poolsPlayed = (competitionId: string) => segmentOf(competitionId)?.pools !== false;
 
     const pools = this.sql.queryAll<{
       strip: number;
@@ -732,7 +749,7 @@ export class EventDayRepo {
       [dayId, dayId]
     );
     for (const p of [...pools, ...splitStrips]) {
-      if (!occupied.has(p.strip)) {
+      if (!occupied.has(p.strip) && poolsPlayed(p.competition_id)) {
         occupied.set(p.strip, {
           strip: p.strip,
           free: false,
@@ -749,8 +766,9 @@ export class EventDayRepo {
       number: number;
       competition_id: string;
       title: string;
+      round: number | null;
     }>(
-      `SELECT m.strip, m.number, c.id AS competition_id, c.title
+      `SELECT m.strip, m.number, m.round, c.id AS competition_id, c.title
        FROM matches m
        JOIN fencers f ON f.id = m.fencer_a_id
        JOIN competitions c ON c.id = f.competition_id
@@ -759,7 +777,11 @@ export class EventDayRepo {
       [dayId, dayId]
     );
     for (const m of matches) {
-      if (!occupied.has(m.strip)) {
+      // Petite finale (tour 3) : jouée avec la finale
+      const segment = segmentOf(m.competition_id);
+      const played =
+        !segment || m.round == null || playsRound(segment, m.round === 3 ? 2 : m.round);
+      if (!occupied.has(m.strip) && played) {
         occupied.set(m.strip, {
           strip: m.strip,
           free: false,

@@ -360,4 +360,29 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
     await split(id, sun);
     expect(journal()).toBe(before);
   });
+
+  it('§3 : occupation des pistes, seuls les tours de la journée', async () => {
+    const { sat, sun, id } = setup();
+    const [a, b] = db.getFencersByCompetition(id);
+    const phase = db.createPhase(id, 'POOL' as never, 1, 'Poules') as unknown as { id: string };
+    const pool = db.createPool(phase.id, 1) as unknown as { id: string };
+    db['run']('UPDATE pools SET strip = 1 WHERE id = ?', [pool.id]);
+    for (const [mid, strip, round] of [
+      ['m32', 2, 32],
+      ['m16', 3, 16],
+    ])
+      db['run'](
+        `INSERT INTO matches (id, number, fencer_a_id, fencer_b_id, max_score, status, strip, round, created_at, updated_at)
+         VALUES (?, 1, ?, ?, 15, 'in_progress', ?, ?, 'x', 'x')`,
+        [mid, a.id, b.id, strip, round]
+      );
+    await split(id, sun);
+    const busy = (day: string) =>
+      db.eventDays
+        .getStripOccupation(day)
+        .filter(s => !s.free)
+        .map(s => s.strip);
+    expect(busy(sat)).toEqual([1, 2]);
+    expect(busy(sun)).toEqual([3]);
+  });
 });
