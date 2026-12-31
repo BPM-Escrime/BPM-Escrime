@@ -127,6 +127,9 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
     if (s?.technique || s?.free) {
       if (s.technique) add('technique', s.technique);
       if (s.free) add('free', s.free);
+    } else if (s?.run1 && s.run2) {
+      add('run1', s.run1);
+      add('run2', s.run2);
     } else if (s) {
       add('single', { judges: s.score.judges, score: s.score.meanTotal, dropped: s.score.dropped });
     }
@@ -144,7 +147,7 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
       meanTotal: s?.score.meanTotal ?? null,
       penalties: p.penalties.map(d => ({
         id: d.id,
-        points: d.points,
+        points: s?.deducted?.[d.id] ?? d.points,
         eliminated: d.eliminated === true,
         ...(colorOf(d.reason) ? { reason: d.reason, color: colorOf(d.reason) } : {}),
       })),
@@ -165,7 +168,8 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
                 elapsedMs: i.elapsedMs,
                 reporters: i.authors.length,
                 outcome: i.ruling.outcome,
-                points: i.ruling.points,
+                // Kata : 0 au-delà du nombre d'occurrences permis (docs/adr/0090 § 4)
+                points: s?.deducted?.[i.incidentId] ?? i.ruling.points,
                 eliminated: i.ruling.eliminated,
               },
             ]

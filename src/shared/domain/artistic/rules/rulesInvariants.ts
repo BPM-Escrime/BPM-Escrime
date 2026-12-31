@@ -27,6 +27,7 @@ export type RulesIssueCode =
   | 'criteria_weight_mismatch'
   | 'components_scale_mismatch'
   | 'criterion_levels_invalid'
+  | 'connection_invalid'
   | 'elimination_not_black'
   | 'formula_reference_invalid'
   | 'tie_break_component_unknown'
@@ -133,6 +134,13 @@ function checkComponent(p: RulesProfile, c: RulesComponent, report: Report): voi
   if (c.criteria.length === 0) report('number_invalid', c.id);
   c.criteria.forEach(x => checkCriterion(x, report));
   if (c.kind === 'additiveGrid') {
+    if (c.connection) {
+      const points = c.connection.levels.map(l => l.points);
+      // Le maximum varie avec les connexions déclarées : seule la mise au poids garde l'échelle
+      const fits = c.per === 'cell' && c.normalization === 'scaleToWeight';
+      if (!fits || points.some(n => !Number.isFinite(n)) || !(Math.max(...points) > 0))
+        report('connection_invalid', c.id);
+    }
     const cells = p.units.kind === 'fixedCells' ? p.units.cells.length : 0;
     if (c.per === 'cell' && cells === 0) report('mode_units_mismatch', c.id);
     // Sans mise à l'échelle, le poids est le maximum brut

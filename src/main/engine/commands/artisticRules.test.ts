@@ -269,14 +269,22 @@ d('règlement générique posé sur une épreuve', () => {
       ).rejects.toMatchObject({ code: 'artistic_program_invalid' });
   });
 
-  it('A8 : Kata et sa copie refusés, rien n’est écrit', async () => {
+  it('A8 : règlement qui dépasse la saisie refusé, rien n’est écrit', async () => {
     const id = competition();
     const before = journal(id).length;
+    // Kata avec une borne de durée : aucun chronométrage par passage (docs/adr/0125 § 6)
     const kata = await op('duplicateRulesProfile', { profileId: 'kata-laser-2026-2027' });
-    for (const profileId of ['kata-laser-2026-2027', kata.id])
-      await expect(
-        op('setArtisticProfile', { competitionId: id, profileId })
-      ).rejects.toMatchObject({ code: 'artistic_rules_unsupported' });
+    const categories = kata.document.categories.map((c: any) => ({
+      ...c,
+      timings: c.timings.map((t: any) => ({ ...t, maxMs: 120_000 })),
+    }));
+    await op('updateRulesProfile', {
+      document: { ...kata.document, categories },
+      expectedRevision: kata.revision,
+    });
+    await expect(
+      op('setArtisticProfile', { competitionId: id, profileId: kata.id })
+    ).rejects.toMatchObject({ code: 'artistic_rules_unsupported' });
     const refused = [
       [{ profileId: 'inconnu' }, 'artistic_profile_unknown'],
       [{ profileId: OFFICIAL.id, n3Enabled: true }, 'artistic_config_refused'],

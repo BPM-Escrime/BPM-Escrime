@@ -182,6 +182,26 @@ describe('difficulté, programme et Kata déclarés (docs/adr/0089 § 2, § 3, �
     ]);
   });
 
+  it('épreuve de Kata : jamais de catégorie ; formes inutilisables signalées', () => {
+    const forms = (...list: ('F1' | 'F2')[]) => ({
+      discipline: 'laserTechnical' as const,
+      sequences: list.map(form => seq('cell', { form })),
+    });
+    const plan = (document: Pick<Choreography, 'discipline' | 'sequences'>) =>
+      planChoreImport(project({ category: 'duel' }), known, undefined, {
+        document,
+        discipline: 'laser_kata',
+        cellIds: ['a', 'b'],
+      });
+    expect(plan(forms('F2', 'F1'))).toMatchObject({ category: null, warnings: [] });
+    for (const document of [
+      forms('F2', 'F2'),
+      forms('F1'),
+      { discipline: 'laserChoreography' as const, sequences: [] },
+    ])
+      expect(plan(document)).toMatchObject({ category: null, warnings: ['forms_unusable'] });
+  });
+
   it('bornes : 200 phrases et 200 cellules au plus', () => {
     const many = [
       ...Array.from({ length: 250 }, () => seq('phrase', { difficulty: 'simple' })),

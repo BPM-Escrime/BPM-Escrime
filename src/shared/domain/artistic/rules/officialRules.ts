@@ -197,6 +197,25 @@ export const KATA_LASER_2026_2027 = deepFreeze<RulesProfile>({
   ],
 });
 
+/** Kata avec le critère facultatif « connexions » de #3081 § 3.4 A ; tout le reste est identique. */
+export const KATA_LASER_2026_2027_R2 = deepFreeze<RulesProfile>({
+  ...KATA_LASER_2026_2027,
+  id: 'kata-laser-2026-2027-r2',
+  name: 'Kata Laser 26-27 avec connexions',
+  components: KATA_LASER_2026_2027.components.map(c =>
+    c.kind === 'additiveGrid'
+      ? {
+          ...c,
+          connection: {
+            label: 'Connexion',
+            levels: [2, 1, 0, -1].map(points => ({ label: String(points), points })),
+            notAssessed: true,
+          },
+        }
+      : c
+  ),
+});
+
 /** Libellés du tableau du Livret 4 ; couleurs et points viennent du catalogue publié. */
 const CHOREO_CARD_LABELS: Readonly<Record<string, string>> = {
   involuntary_contact: 'Contact involontaire',
@@ -445,6 +464,7 @@ export const CLASSICAL_FFE_V4_1_R2 = deepFreeze<RulesProfile>({
 
 export const OFFICIAL_RULES_PROFILES: readonly RulesProfile[] = Object.freeze([
   KATA_LASER_2026_2027,
+  KATA_LASER_2026_2027_R2,
   CHOREO_LASER_2026_2027_R2,
   CLASSICAL_FFE_V4_1_R2,
 ]);

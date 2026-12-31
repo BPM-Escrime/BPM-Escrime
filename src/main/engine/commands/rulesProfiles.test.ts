@@ -95,10 +95,10 @@ d('bibliothèque du poste', () => {
       ...OFFICIAL_RULES_PROFILES.map(p => p.id),
       copy.id,
     ]);
-    // Notables de bout en bout : pas encore le Kata (docs/adr/0125 § 6)
+    // Notables de bout en bout (docs/adr/0125 § 6)
     expect(
       list.filter((p: { scorable: boolean }) => p.scorable).map((p: { id: string }) => p.id)
-    ).toEqual(['choreo-laser-2026-2027-r2', 'classical-ffe-v4.1-r2']);
+    ).toEqual(list.map((p: { id: string }) => p.id));
     expect(list[0]).toMatchObject({ builtin: true, revision: null });
     for (const row of list) expect(row).not.toHaveProperty('document');
     expect(db.rulesProfiles.list().map(p => p.id)).toEqual([copy.id]);
