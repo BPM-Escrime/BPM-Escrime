@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0087--escrime-artistique--domaine-pur-artistic-profils-de-notation-figés-calcul-explicable">ADR-0087 — Escrime artistique : domaine pur <code>artistic/</code>, profils de notation figés, calcul explicable<a class="headerlink" href="#adr-0087--escrime-artistique--domaine-pur-artistic-profils-de-notation-figés-calcul-explicable" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (chronométrage laser hors du profil, table <code>timingRulesOf</code>, et pénalités chronométrées provisoires, EA-10 #2313 ; demandée par le mainteneur : « Continue avec les vues assesseurs et chronométreurs », sous la même validation d'ADR déléguée)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (chronométrage laser hors du profil, table <code>timingRulesOf</code>, et pénalités chronométrées provisoires, EA-10 #2313 ; demandée par le mainteneur : « Continue avec les vues assesseurs et chronométreurs », sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (règlement générique <code>RulesProfile</code>, <a href="../0125-reglements-artistiques-generiques/">ADR-0125</a>, #3081, amendements A1, A2, A3 et A11 : durées dans le document, formule <code>weightedSum</code>, bonus et phrase retirée de la moyenne dans une copie, critères libres ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : épique #2302 ; EA-01 #2304, EA-06 #2310, EA-07 #2308 ; coordination #2164 (<a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>), #2013 (<a href="../0036-formule-v2-arbre-par-phase/">ADR-0036</a>, <a href="../0037-deroule-genere-par-la-formule/">ADR-0037</a>), #1982 (<a href="../0029-multi-poste-roles-bail/">ADR-0029</a>)</li>
 </ul>
@@ -3075,19 +3075,30 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
   <code>laser-asl-ffe-2026-2027</code>). Il porte : formule de notation (<code>scoreFormulaId</code>), critères et
   échelles, règles de jury, ordre des départages (<code>tieBreakers</code>), <code>allowsN3</code>, source réglementaire. Distinct de
   <code>CompetitionSettings.formula</code> (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant et la
-  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). <em>(Amendé le 2026-12-17 : ajout)</em> Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (<code>timingRulesOf</code>).</li>
+  version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). <em>(Amendé le 2026-12-17 : ajout)</em> Les trois profils publiés ne sont pas modifiés par le chronométrage : leurs règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (<code>timingRulesOf</code>) ; un règlement générique <code>RulesProfile</code> (ADR-0125) porte les siennes dans son document. <em>(Amendé le 2026-12-31 : remplace « Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (<code>timingRulesOf</code>). »)</em></li>
 <li><strong>Formule par profil, jamais par un booléen</strong> : <code>laser_nfj_2n1_n2</code> (laser) et
-  <code>classical_two_programs</code> (classique) sont des formules distinctes ; aucune variante
-  <code>2×N1 + N2</code> en classique. <strong>N3 absent des deux profils officiels</strong> ; <code>allowsN3</code> est faux ; une
+  <code>classical_two_programs</code> (classique) sont des formules distinctes ; un <code>RulesProfile</code> (ADR-0125)
+  choisit la sienne dans une liste fermée : <code>weightedSum</code> (Kata, chorégraphie : la pondération est
+  une donnée) ou <code>classicalTwoPrograms</code> (classique) <em>(Amendé le 2026-12-31 : remplace
+  « <code>laser_nfj_2n1_n2</code> (laser) et <code>classical_two_programs</code> (classique) sont des formules
+  distinctes ; »)</em> ; aucune variante <code>2×N1 + N2</code> en classique. <strong>N3 absent des deux profils officiels</strong> ; <code>allowsN3</code> est faux ; une
   configuration qui l'active sur un profil qui ne l'autorise pas est refusée par le domaine
-  (<code>assertArtisticConfig</code>, appelé par chaque fonction de notation d'une prestation ; les fonctions de juge vérifient seulement la formule du profil). Un profil historique ou personnalisé avec N3 exige une formule
+  (<code>assertArtisticConfig</code>, appelé par chaque fonction de notation d'une prestation des profils publiés ; les fonctions de juge vérifient seulement la formule du profil ; <code>scoreRulesPerformance</code> refuse N3 pour tout <code>RulesProfile</code>) <em>(Amendé le 2026-12-31 : remplace « (<code>assertArtisticConfig</code>, appelé par chaque fonction de notation d'une prestation ; les fonctions de juge vérifient seulement la formule du profil) »)</em>. Un profil historique ou personnalisé avec N3 exige une formule
   propre, validée avant d'être ajouté (aucun profil N3 n'est livré ici).</li>
-<li><strong>N2 laser = moyenne de cinq critères sur 10</strong> (histoire, scénographie, espace, harmonie,
-  interprétation). L'ancien 5×2 du classeur n'existe pas comme option. Aucun pas de 0,25 imposé
-  (mention barrée dans le livret). Bonification <code>B</code> : désactivée par le profil (<code>bonusEnabled: false</code>), non appliquée tant qu'une source n'est pas documentée.</li>
+<li><strong>N2 laser des profils publiés et des officiels Chorégraphie = moyenne de cinq critères sur 10</strong>
+  (histoire, scénographie, espace, harmonie, interprétation) ; une copie personnalisée et le Kata
+  choisissent leurs critères (ADR-0125). <em>(Amendé le 2026-12-31 : remplace « <strong>N2 laser = moyenne de
+  cinq critères sur 10</strong> (histoire, scénographie, espace, harmonie, interprétation). »)</em> L'ancien 5×2 du classeur n'existe pas comme option. Aucun pas de 0,25 imposé
+  (mention barrée dans le livret). Bonification <code>B</code> : désactivée dans les profils publiés (<code>bonusEnabled: false</code>) et refusée dans tout officiel, tant qu'une source n'est pas documentée ; un règlement
+  personnalisé peut en porter (<code>bonuses</code>, ajoutés à la note finale). <em>(Amendé le 2026-12-31 : remplace
+  « Bonification <code>B</code> : désactivée par le profil (<code>bonusEnabled: false</code>), non appliquée tant qu'une
+  source n'est pas documentée. »)</em></li>
 <li><strong>Saisie absente ≠ zéro</strong> : une note est <code>number | null</code> ; <code>null</code> rend le bulletin
   <code>incomplete</code> (brouillon, jamais complété par un zéro implicite). Un zéro explicite est une note.
-  Une phrase notée zéro explicitement compte au dénominateur de N1.</li>
+  Une phrase notée zéro explicitement compte au dénominateur de N1 ; seul un règlement
+  personnalisé peut retirer de la moyenne une phrase que le juge déclare non jouée (<code>missing</code>,
+  <code>excludeFromMean</code>), jamais un officiel. <em>(Amendé le 2026-12-31 : remplace « Une phrase notée zéro
+  explicitement compte au dénominateur de N1. »)</em></li>
 <li><strong>Pénalités</strong> : le calcul reçoit des <strong>décisions validées</strong> (points ou élimination), jamais les
   signalements. Le calcul de NFJ ne les lit pas ; seul <code>NFP</code> les soustrait, une fois.</li>
 <li><strong>Résultat explicable</strong> : chaque fonction renvoie le détail (N1, N2, NFJ de chaque juge,
@@ -3097,7 +3108,7 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
   extrêmes, agrégation par niveau du classique, échelle des six critères du Libre) est marqué
   <code>unconfirmed</code> dans le profil <em>(Amendé le 2026-12-17 : remplace « est marqué <code>unconfirmed</code> dans le profil »)</em> (ou, pour le chronométrage, par la constante <code>TIMING_PENALTY_ROUNDING_UNCONFIRMED</code> de la table <code>timingRulesOf</code>, le profil restant figé) ; tout résultat qui en dépend porte <code>provisional: true</code> et ne
   peut être publié comme officiel. Un référent les lève par cas de référence (EA-01).
-  <em>(Amendé le 2026-12-17 : ajout)</em> Le chronométrage laser (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité ; <code>timingRulesOf</code>, le classique n'en a pas) ne modifie pas le profil. L'arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants) n'est pas confirmé : la note finale d'une prestation portant une pénalité décidée depuis une proposition de chronométrage (identifiant <code>time:…</code>) est <code>provisional: true</code> ; aucun résultat existant ne change.</li>
+  <em>(Amendé le 2026-12-17 : ajout)</em> Le chronométrage laser des profils publiés (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité ; <code>timingRulesOf</code>, le classique publié n'en a pas) ne modifie pas le profil. <em>(Amendé le 2026-12-31 : remplace « Le chronométrage laser (durées et taux d'opposition du Livret 4, respiration de 5 s, pas de pénalité ; <code>timingRulesOf</code>, le classique n'en a pas) ne modifie pas le profil. »)</em> L'arrondi des pénalités de durée (1 point par 10 s) et d'opposition (1 point par 5 % manquants) n'est pas confirmé : la note finale d'une prestation portant une pénalité décidée depuis une proposition de chronométrage (identifiant <code>time:…</code>) est <code>provisional: true</code> ; aucun résultat existant ne change.</li>
 <li><strong>Chorégraphie</strong> : on ne crée pas de second modèle de phrases/actions. Le document de
   chorégraphie reste celui d'ADR-0027 (issu du <code>.chore</code> de viickel, attribution et GPL-3.0
   conservées) ; une prestation en référencera une révision figée (lot EA-02/EA-04) ; la difficulté d'une phrase passée au calcul en est une copie d'entrée. Les notes restent des données
