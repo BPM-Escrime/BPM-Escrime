@@ -5428,7 +5428,8 @@
     "qr_unknown": "QR non riconosciuto: non è un QR «Entra in sala»"
   },
   "apiError": {
-    "day_split_locked": "Risultati inseriti: ripartizione bloccata",
+    "invalid_date": "Data non valida",
+    "day_split_locked": "Gara ripartita su questa giornata: rimuovere la ripartizione",
     "day_split_round_started": "Turno già iniziato: non cambia giornata",
     "day_split_round_unknown": "Questo turno non esiste nella formula",
     "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",

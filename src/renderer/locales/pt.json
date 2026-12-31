@@ -5428,7 +5428,8 @@
     "qr_unknown": "QR não reconhecido: não é um QR «Entrar na sala»"
   },
   "apiError": {
-    "day_split_locked": "Há resultados registados: repartição bloqueada",
+    "invalid_date": "Data inválida",
+    "day_split_locked": "Prova repartida por este dia: retirar a repartição",
     "day_split_round_started": "Ronda já iniciada: não muda de dia",
     "day_split_round_unknown": "Esta ronda não existe na fórmula",
     "bracket_exists": "Quadro já sorteado: poules bloqueadas",

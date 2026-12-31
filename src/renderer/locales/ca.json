@@ -5428,7 +5428,8 @@
     "qr_unknown": "QR no reconegut: no és un QR «Uneix-te a la sala»"
   },
   "apiError": {
-    "day_split_locked": "Hi ha resultats introduïts: repartiment bloquejat",
+    "invalid_date": "Data no vàlida",
+    "day_split_locked": "Prova repartida en aquesta jornada: elimineu el repartiment",
     "day_split_round_started": "Ronda ja començada: no canvia de dia",
     "day_split_round_unknown": "Aquesta ronda no existeix a la fórmula",
     "bracket_exists": "Quadre ja sorteig: poules bloquejades",

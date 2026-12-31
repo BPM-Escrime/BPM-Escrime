@@ -5428,7 +5428,8 @@
     "qr_unknown": "Unknown QR: not a “Join the hall” QR"
   },
   "apiError": {
-    "day_split_locked": "Results are entered: split is locked",
+    "invalid_date": "Invalid date",
+    "day_split_locked": "Event is split onto this day: remove the split first",
     "day_split_round_started": "Round already started: it cannot change day",
     "day_split_round_unknown": "This round does not exist in the formula",
     "bracket_exists": "Bracket already drawn: pools frozen",

@@ -5428,7 +5428,8 @@
     "qr_unknown": "Unbekannter QR: kein „Halle beitreten“-QR"
   },
   "apiError": {
-    "day_split_locked": "Ergebnisse erfasst: Aufteilung gesperrt",
+    "invalid_date": "Ungültiges Datum",
+    "day_split_locked": "Wettbewerb auf diesen Tag aufgeteilt: Aufteilung zuerst entfernen",
     "day_split_round_started": "Runde bereits begonnen: Tag nicht änderbar",
     "day_split_round_unknown": "Diese Runde gibt es im Modus nicht",
     "bracket_exists": "Baum bereits ausgelost: Pools gesperrt",

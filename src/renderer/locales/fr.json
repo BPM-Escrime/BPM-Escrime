@@ -5428,7 +5428,8 @@
     "qr_unknown": "QR non reconnu : ce n'est pas un QR « Rejoindre la salle »"
   },
   "apiError": {
-    "day_split_locked": "Des résultats sont saisis : répartition figée",
+    "invalid_date": "Date invalide",
+    "day_split_locked": "Épreuve répartie sur cette journée : retirer la répartition",
     "day_split_round_started": "Tour déjà commencé : il ne change pas de journée",
     "day_split_round_unknown": "Ce tour n’existe pas dans la formule",
     "bracket_exists": "Tableau déjà tiré : poules figées",

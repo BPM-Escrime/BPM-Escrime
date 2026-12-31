@@ -28,6 +28,7 @@ import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { EventDayRefereeAssign } from './EventDayRefereeAssign';
 import { EventDaySplitsPanel } from './EventDaySplitsPanel';
+import { eventDayErrorText } from './eventDayErrorText';
 import { EventArchiveExport } from './EventArchiveExport';
 import {
   DayRefereeBreaksPanel,
@@ -208,8 +209,12 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const saveDay = async () => {
     if (!selected || !edit.name.trim()) return;
     const { name, date, stripCount } = edit;
-    await api.update(selected.id, { name, date, stripCount });
-    setEditDraft(null);
+    try {
+      await api.update(selected.id, { name, date, stripCount });
+      setEditDraft(null);
+    } catch (error) {
+      setMessage(eventDayErrorText(error, t));
+    }
     await loadDays();
   };
 
@@ -220,15 +225,23 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
       confirmLabel: t('actions.delete'),
     });
     if (!ok) return;
-    await api.delete(selected.id);
-    selectDay(null);
+    try {
+      await api.delete(selected.id);
+      selectDay(null);
+    } catch (error) {
+      setMessage(eventDayErrorText(error, t));
+    }
     await loadDays();
   };
 
   const toggleCompetition = async (c: Competition, attach: boolean) => {
     if (!selected) return;
-    const r = await api.setCompetitionDay(c.id, attach ? selected.id : null);
-    if (attach) setMessage(syncMessage(r));
+    try {
+      const r = await api.setCompetitionDay(c.id, attach ? selected.id : null);
+      if (attach) setMessage(syncMessage(r));
+    } catch (error) {
+      setMessage(eventDayErrorText(error, t));
+    }
     await loadDays();
     await loadDay();
   };
