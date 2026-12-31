@@ -77,6 +77,8 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const [critText, setCritText] = useState<Record<string, string>>({});
   const [difficulty, setDifficulty] = useState<PhraseDifficulty>('simple');
   const [editing, setEditing] = useState<number | null>(null);
+  // Difficulté d'une phrase à grille en modification : locale jusqu'à la validation
+  const [editDifficulty, setEditDifficulty] = useState<PhraseDifficulty>();
   const [confirmMissing, setConfirmMissing] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [other, setOther] = useState('');
@@ -196,13 +198,11 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const [draft, setDraft] = useState<{ index: number; marks: Readonly<Record<string, Mark>> }>();
   const applyMarks = (marks: Readonly<Record<string, Mark>>) => {
     const ids = (grid ?? []).map(c => c.id);
-    const ph = patchPhraseMarks(
-      phrases,
-      current,
-      ids,
-      marks,
-      editing === null ? difficulty : undefined
-    );
+    const level = editing === null ? difficulty : editDifficulty;
+    // Phrase manquante sans note : seule la difficulté change, l'annotation reste
+    const ph = Object.keys(marks).length
+      ? patchPhraseMarks(phrases, current, ids, marks, level)
+      : patchPhrase(phrases, current, { difficulty: level });
     const was = editing;
     setDraft({ index: current, marks });
     setEditing(null);
@@ -213,6 +213,10 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const pickDifficulty = (d: PhraseDifficulty) => {
     if (editing === null) {
       setDifficulty(d);
+      return;
+    }
+    if (grid) {
+      setEditDifficulty(d);
       return;
     }
     void commit(patchPhrase(phrases, editing, { difficulty: d }), criteria);
@@ -227,7 +231,8 @@ const PhraseJudgeSheet: React.FC<Props> = ({
     void commit(phrases, { ...criteria, [c]: m });
   };
 
-  const shownDifficulty = editing !== null ? phrases[editing]?.difficulty : difficulty;
+  const shownDifficulty =
+    editing === null ? difficulty : (editDifficulty ?? phrases[editing]?.difficulty);
   const otherValue = toMark(other);
   const declared = declaredDifficultyOf(performance.declared, program, current);
 
@@ -273,6 +278,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
             initial={(draft?.index === current ? draft.marks : phrases[current]?.marks) ?? {}}
             editing={editing !== null}
             busy={busy.current}
+            difficultyOnly={!!phrases[current]?.missing && editDifficulty !== undefined}
             onSubmit={applyMarks}
           />
         ) : (
@@ -370,6 +376,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                     disabled={busy.current}
                     onClick={() => {
                       setDraft(undefined);
+                      setEditDifficulty(undefined);
                       setEditing(i);
                       setConfirmMissing(false);
                     }}

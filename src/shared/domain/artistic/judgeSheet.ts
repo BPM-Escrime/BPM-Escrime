@@ -1,6 +1,7 @@
 /**
  * BPM - Escrime - Feuille de juge : navigation de la saisie phrase par phrase (docs/adr/0088, #2312).
- * Fonctions pures : aucune note n'est calculée ici (le moteur rend N1, N2 et le total).
+ * Fonctions pures : seule la somme des critères d'une phrase est faite ici (`phraseTotalOf`) ;
+ * N1, N2 et le total viennent du moteur.
  * Une phrase non notée (`mark: null`) n'est jamais un zéro ; « manquante » = zéro décidé et annoté.
  * Licensed under GPL-3.0
  */

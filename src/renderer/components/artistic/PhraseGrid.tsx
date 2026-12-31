@@ -24,15 +24,26 @@ interface Props {
   /** Modification d'une phrase notée : envoi au bouton, jamais au premier choix */
   editing: boolean;
   busy: boolean;
+  /** Phrase manquante dont seule la difficulté change : validable sans note */
+  difficultyOnly?: boolean;
   onSubmit: (marks: Marks) => void;
 }
 
-const PhraseGrid: React.FC<Props> = ({ criteria, initial, editing, busy, onSubmit }) => {
+const PhraseGrid: React.FC<Props> = ({
+  criteria,
+  initial,
+  editing,
+  busy,
+  difficultyOnly,
+  onSubmit,
+}) => {
   const { t } = useTranslation();
   const [marks, setMarks] = useState<Marks>(initial);
   const ids = criteria.map(c => c.id);
   const total = phraseTotalOf(ids, marks);
   const max = criteria.reduce((n, c) => n + c.max, 0);
+
+  const ready = total !== null || (!!difficultyOnly && Object.keys(marks).length === 0);
 
   const pick = (id: string, points: number) => {
     const next = { ...marks, [id]: points };
@@ -74,7 +85,7 @@ const PhraseGrid: React.FC<Props> = ({ criteria, initial, editing, busy, onSubmi
         <output aria-live="polite">
           {t('artistic.mark')} : {total ?? '—'} /{max}
         </output>
-        <Button variant="primary" disabled={busy || total === null} onClick={() => onSubmit(marks)}>
+        <Button variant="primary" disabled={busy || !ready} onClick={() => onSubmit(marks)}>
           {t('artistic.mark_validate')}
         </Button>
       </div>

@@ -101,6 +101,49 @@ describe('phrase à trois notes', () => {
     });
   });
 
+  it('phrase modifiée : la difficulté reste locale, part au bouton avec les critères', () => {
+    ballot = {
+      ballotVersion: 1,
+      criteria: {},
+      phrases: [
+        {
+          phraseId: 'p1',
+          difficulty: 'simple',
+          mark: 7,
+          marks: { actions: 2, moves: 2, gesture: 3 },
+        },
+      ],
+    };
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.edit_phrase' }));
+    pick('actions', 'artistic.level_90 (3)');
+    const advanced = screen.getByRole('button', { name: /difficulty_advanced/ });
+    fireEvent.click(advanced);
+    expect(run).not.toHaveBeenCalled();
+    expect(advanced).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.mark_validate' }));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(sent().phrases[0]).toMatchObject({
+      difficulty: 'advanced',
+      mark: 8,
+      marks: { actions: 3, moves: 2, gesture: 3 },
+    });
+  });
+
+  it('phrase manquante modifiée : la difficulté part au bouton, elle reste manquante', () => {
+    ballot = {
+      ballotVersion: 1,
+      criteria: {},
+      phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: 0, missing: true }],
+    };
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.edit_phrase' }));
+    fireEvent.click(screen.getByRole('button', { name: /difficulty_advanced/ }));
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.mark_validate' }));
+    expect(sent().phrases[0]).toMatchObject({ difficulty: 'advanced', mark: 0, missing: true });
+  });
+
   it('envoi refusé : la phrase reste à noter, ses choix à l’écran', async () => {
     run.mockResolvedValue(null);
     setup();
