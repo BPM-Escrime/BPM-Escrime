@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 975 |
+| `src/shared/utils/` | 95 | 977 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 295 | 3093 |
+| `src/main/` | 296 | 3102 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 255 | 1745 |
+| `src/renderer/components/` | 256 | 1754 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 218 | 2673 |
+| `src/shared/domain/` | 219 | 2689 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1177** | **10449** |
+| **Total** | **1180** | **10485** |
 
-Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1149 fichiers, 10412 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1116,7 +1116,7 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 14 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1130,6 +1130,8 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
   - profil /20 (ADR-0124) : feuille classement réutilisée, technique et artistique
   - nom de fichier assaini
   - A12 : règlement personnalisé, nom, révision et libellés sur ses feuilles, échappés
+  - Chorégraphie r2 : N1 /20, N2 /10, pénalité de durée décidée au procès-verbal
+  - PV : les pénalités de durée décidées viennent après les incidents
   - officiel générique : nom sans révision ; profil publié : aucune ligne ajoutée
 
 </details>
@@ -4035,6 +4037,21 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/artisticChoreo.test.ts</code> — 9 tests</summary>
+
+- proposée à la création, barème de saisie rendu par le contrat
+- bulletins, durée, carton, délibération, feuilles, public, autre poste
+- pénalité à formule : écart exigé, second relevé remplaçant, zéro annule
+- écart relevé mais non décidé : absent du rapport et du procès-verbal
+- critère hors niveau ou absent : bulletin incomplet, clôture refusée
+- catégorie absente d’une copie du règlement : inscription refusée
+- import \`.chore\` : catégorie absente du règlement laissée vide, \`category\_unknown\`
+- copie personnalisée : libellé propre d’une pénalité à formule au rapport
+- profil publié : \`marks\` ignoré, décision du chronométrage inchangée
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 18 tests</summary>
 
 - son bulletin passe, au nom de son seul juge ; celui d’un autre est refusé
@@ -4082,7 +4099,7 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 - profil publié : le rapport ne porte aucun règlement
 - bulletin hors pas ou hors barème : incomplet, clôture refusée
 - A4 : \`run1\` et \`run2\` admis par le contrat, refusés hors Kata
-- A8 : Kata, Chorégraphie générique et leurs copies refusés, rien n’est écrit
+- A8 : Kata et sa copie refusés, rien n’est écrit
 - retrait des extrêmes refusé si le règlement ne le permet pas
 
 </details>
@@ -11227,12 +11244,13 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 19 tests</summary>
+<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 20 tests</summary>
 
 - **JudgeSheet**
   - 20 phrases notées à la suite, sans saisir de numéro ; la suivante s’affiche seule
   - difficulté choisie appliquée à la phrase notée
   - modifier la phrase 3 après la 12 : phrases 4–12 intactes, retour à la 13
+  - effacer une autre phrase ne ferme pas la modification en cours
   - changer la difficulté d’une phrase passée sans toucher à sa note
   - zéro saisi ≠ phrase manquante ≠ pas encore noté
   - phrase manquante : confirmation, zéro annoté, annulation sans envoi, retrait possible
@@ -11255,7 +11273,20 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/artistic/PhraseGrid.test.tsx</code> — 6 tests</summary>
+
+- **phrase à trois notes**
+  - rien n’est envoyé avant le dernier critère ; la phrase suivante arrive vide
+  - phrase modifiée : notes reprises, envoi au bouton seulement
+  - phrase modifiée : la difficulté reste locale, part au bouton avec les critères
+  - phrase manquante modifiée : la difficulté part au bouton, elle reste manquante
+  - envoi refusé : la phrase reste à noter, ses choix à l’écran
+  - règlement personnalisé : ses propres libellés
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/TimekeeperPanel.test.tsx</code> — 11 tests</summary>
 
 - **TimekeeperPanel : valeurs déclarées**
   - affiche la durée et l’opposition déclarées par la chorégraphie importée
@@ -11265,6 +11296,9 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
   - avant le début : seul « Début » est actif, le relevé ne porte aucun instant
   - en cours : opposition avec combattants, puis fin
   - proposition : décidée par decideArtisticPenalty avec son identifiant
+- **TimekeeperPanel : règlement générique**
+  - écart mesuré : la décision nomme le chronométreur retenu
+  - règlement sans borne : le chronomètre s’affiche
 - **TimekeeperPanel : corrections**
   - lit M:SS, centièmes et secondes ; refuse le reste
   - annule le dernier relevé ; la remise à zéro demande deux clics
@@ -15616,12 +15650,13 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 12 tests</summary>
+<summary><code>src/shared/domain/artistic/choreImport.test.ts</code> — 13 tests</summary>
 
 - **planChoreImport**
   - reprend titre, catégorie, valeurs déclarées et tireurs retrouvés par licence
   - licence inconnue : comptée, jamais devinée par le nom
   - titre de remplacement et titre absent
+  - catégorie absente du règlement de l’épreuve : laissée vide, avertissement (ADR-0088)
   - kata ou sans combattant : pas de catégorie, avertissement
   - durée illisible avec opposition lue : avertissement quand même
   - durées non déclarées : avertissement
@@ -15762,7 +15797,30 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/rules/officialRules.test.ts</code> — 11 tests</summary>
+<summary><code>src/shared/domain/artistic/rules/choreoRules.test.ts</code> — 13 tests</summary>
+
+- **Chorégraphie r2 : note**
+  - N1 = 2 × moyenne (somme des trois notes × coefficient), N2 = moyenne des critères
+  - note absente, hors niveau ou note de phrase seule : bulletin incomplet, jamais zéro
+  - phrase manquante : zéro compté au dénominateur
+  - extrêmes retirés dès quatre juges, sur la note combinée du juge
+  - égalité : sans pénalité, puis N1, puis N2, puis le jury
+  - plancher à zéro ; carton noir : éliminée ; public : ni note ni rang
+- **Chorégraphie r2 : pénalités à formule**
+  - le montant se recalcule de l’écart journalisé ; rapport : motif et couleur
+  - même décision reprise : remplacée ; 0 point sans motif : annulée
+- **chronométrage du règlement**
+  - bornes par catégorie, tranches entamées, aucune proposition dans les bornes
+  - respiration et combattants engagés : ceux du règlement
+  - copie sans formule : l’écart se voit, rien n’est proposé ; borne absente : aucun écart
+- **saisie d’une phrase à trois notes**
+  - note de la phrase : somme refaite par le moteur, jamais celle reçue
+  - feuille : total, modification, annulation, feuilles différentes
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/rules/officialRules.test.ts</code> — 13 tests</summary>
 
 - **officiels génériques (§ 3)**
   - trois identifiants nouveaux, valides, exportables, distincts des profils publiés
@@ -15770,7 +15828,9 @@ Unitaires : 1146 fichiers, 10376 tests. E2E : 31 fichiers, 73 tests (comptage st
   - valeurs sans article validé : listées, donc provisoires
   - valeurs de #3081 § 3.4
 - **règlement notable de bout en bout (§ 6)**
-  - seul le classique : ni Kata, ni Chorégraphie générique, ni leurs copies
+  - Chorégraphie r2, classique r2 et leurs copies ; ni le Kata ni sa copie
+  - copie Chorégraphie refusée dès qu’une règle dépasse la saisie
+  - barème Chorégraphie : trois critères par phrase, catégories, N1 /20 et N2 /10
   - copie classique refusée dès qu’une règle dépasse la saisie
   - libellés : traduits pour un officiel, propres au règlement pour une copie
 - **épreuve à règlement générique (§ 5)**
