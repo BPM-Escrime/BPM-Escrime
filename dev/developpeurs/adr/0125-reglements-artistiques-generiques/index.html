@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg">ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format <code>.choreg</code><a class="headerlink" href="#adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; le point marqué « suspendu » attend le lot qui livre son amendement) ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») <em>(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)</em> ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
 <li><strong>Date</strong> : 2026-12-31</li>
 <li><strong>Tickets</strong> : #3081 ; épique #2302 ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>, <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0089-import-chore-prestation-artistique/">ADR-0089</a></li>
 </ul>
@@ -3041,10 +3041,10 @@ le <strong>socle</strong> : règlement, stockage, échange, lecteur <code>.chore
 <li>Dernière migration : 72. #3081 ne cite aucun numéro.</li>
 </ul>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
-<p>On décide ici ce qui tient sous les ADR acceptées. Le point marqué <strong>(suspendu : An)</strong> n'est <strong>pas
-décidé</strong> : c'est une proposition, sans code tant que l'amendement <code>An</code> n'est pas accepté. La phrase
-en vigueur s'applique jusque-là. <em>(Amendé le 2026-12-31 : remplace « Un point marqué <strong>(suspendu : An)</strong> n'est <strong>pas
-décidé</strong> : c'est une proposition, sans code tant que l'amendement <code>An</code> n'est pas accepté. »)</em></p>
+<p>On décide ici ce qui tient sous les ADR acceptées, telles qu'amendées par les lots du socle.
+<em>(Amendé le 2026-12-31 : remplace « On décide ici ce qui tient sous les ADR acceptées. Le point marqué
+<strong>(suspendu : An)</strong> n'est <strong>pas décidé</strong> : c'est une proposition, sans code tant que l'amendement <code>An</code>
+n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
 <ol>
 <li><strong>Modèle.</strong> On décrit un règlement par un document <code>RulesProfile</code> (<code>schemaVersion: 1</code>) :
    identité, catégories (durées et opposition), unités notées, composantes et critères, jury,
@@ -3146,16 +3146,23 @@ décidé</strong> : c'est une proposition, sans code tant que l'amendement <code
    à résultat identique (tests existants inchangés). <code>choreFile.ts</code> reste le point d'entrée ;
    l'analyse XML et ses limites sont dans le module interne <code>choreXml.ts</code>, pour éviter un import
    circulaire.</li>
-<li><strong>Champs ajoutés au <code>.chore</code> (suspendu : A6)</strong>, facultatifs, en balises <code>Bpm…</code> (ADR-0027 § 5) :</li>
-<li><code>BpmDifficulte</code> et <code>BpmProgramme</code> (<code>technique</code> / <code>free</code>) sur la séquence. Sans
+<li><strong>Champs ajoutés au <code>.chore</code></strong>, facultatifs, en balises <code>Bpm…</code> (ADR-0027 § 5) <em>(Amendé le 2026-12-31 :
+   remplace « <strong>Champs ajoutés au <code>.chore</code> (suspendu : A6)</strong> »)</em> :</li>
+<li><code>BpmDifficulte</code> (<code>simple</code> / <code>compound</code> / <code>advanced</code>, comme <code>BpmNiveau</code>) et <code>BpmProgramme</code>
+     (<code>technique</code> / <code>free</code>) sur la séquence <em>(Amendé le 2026-12-31 : remplace « <code>BpmDifficulte</code> et
+     <code>BpmProgramme</code> (<code>technique</code> / <code>free</code>) sur la séquence. »)</em>. Sans
      <code>BpmDifficulte</code>, la difficulté est <strong>proposée</strong> par <code>phraseDifficulty</code> (<code>rules/index.ts:29</code>),
      jamais retenue sans confirmation.</li>
-<li><code>BpmForme</code> sur une séquence <code>cell</code>. L'ordre des formes est celui des séquences <code>cell</code> ; une
+<li><code>BpmForme</code> (<code>F1</code> à <code>F6</code>) sur une séquence <code>cell</code> <em>(Amendé le 2026-12-31 : remplace « <code>BpmForme</code> sur
+     une séquence <code>cell</code>. »)</em>. L'ordre des formes est celui des séquences <code>cell</code> ; une
      connexion déclarée est une séquence <code>connection</code> placée entre deux cellules. Pas de
      <code>&lt;PartitionKata&gt;</code> : elle dirait deux fois la même chose.</li>
 <li>Pas de <code>&lt;Discipline&gt;</code> : <code>BpmDiscipline</code> existe (<code>laserTechnical</code> = Kata). <code>Categorie</code> n'est
      pas relue : l'éditeur ASL-FFE y écrit déjà un libellé dérivé (<code>choreDocument.ts:63</code>, <code>:530</code>),
      les valeurs <code>solo</code> / <code>duo</code> de #3081 entreraient en conflit avec lui.</li>
+<li><em>(Amendé le 2026-12-31 : ajout)</em> L'éditeur de chorégraphie saisit ces trois champs. Une valeur
+     inconnue est ignorée à la lecture. L'import d'épreuve les garde comme valeurs déclarées
+     (ADR-0089 § 3 et § 5) : le Kata s'importe, il ne se note pas encore.</li>
 <li>
 <p><strong>Lots du socle</strong>, une PR chacun, sauf S3 et S4 livrés ensemble (une opération du contrat
     n'existe qu'avec son écran, ADR-0008) :</p>
@@ -3195,11 +3202,12 @@ décidé</strong> : c'est une proposition, sans code tant que l'amendement <code
 </tr>
 <tr>
 <td>S6</td>
-<td>Champs <code>.chore</code> (§ 9), import Kata</td>
+<td>Champs <code>.chore</code> (§ 9), import Kata, import de plusieurs fichiers</td>
 <td>S1, S5 ; A6</td>
 </tr>
 </tbody>
 </table>
+<p><em>(Amendé le 2026-12-31 : S6 remplace « Champs <code>.chore</code> (§ 9), import Kata »)</em></p>
 <p>S5 ne propose le Kata et la Chorégraphie générique à la création qu'une fois leur saisie livrée
 (hors socle). <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
 saisie livrée (hors socle). »)</em></p>
@@ -3212,8 +3220,8 @@ saisie livrée (hors socle). »)</em></p>
 <h2 id="écarts-entre-3081-et-les-adr-acceptées">Écarts entre #3081 et les ADR acceptées<a class="headerlink" href="#écarts-entre-3081-et-les-adr-acceptées" title="Permanent link">&para;</a></h2>
 <p>Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). <strong>A1, A2, A3, A9 et A11
 sont livrés par S2</strong> (ADR-0087, 0088 pour <code>missing</code>, 0090), <strong>A10 par S3</strong> (ADR-0087),
-<strong>A4, A5, A8 et A12 par S5</strong> (ADR-0088, 0007, 0092) : la colonne « Phrase en vigueur » cite pour eux le
-texte d'avant. <em>(Amendé le 2026-12-31 : remplace « <strong>A1, A2, A3, A9 et A11 sont livrés par S2</strong>
+<strong>A4, A5, A8 et A12 par S5</strong> (ADR-0088, 0007, 0092), <strong>A6 par S6</strong> (ADR-0089, 0027, 0088) : la colonne « Phrase en vigueur » cite pour eux le
+texte d'avant. <em>(Amendé le 2026-12-31 : ajout de A6)</em> <em>(Amendé le 2026-12-31 : remplace « <strong>A1, A2, A3, A9 et A11 sont livrés par S2</strong>
 (ADR-0087, 0088 pour <code>missing</code>, 0090), <strong>A10 par S3</strong> (ADR-0087) : la colonne « Phrase en vigueur » cite
 pour eux le texte d'avant. »)</em></p>
 <h3 id="à-amender-pour-le-socle">À amender pour le socle<a class="headerlink" href="#à-amender-pour-le-socle" title="Permanent link">&para;</a></h3>
@@ -3429,8 +3437,8 @@ pour eux le texte d'avant. »)</em></p>
 <p>Choix délégués à l'agent par l'utilisateur le 2026-12-31 (« je t autorise de faire les choix a ma
 place . valide les ADR et PR »). Chaque amendement retenu
 est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve par un test. La marque
-« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6). <em>(Amendé le 2026-12-31 : remplace « La marque
-« suspendu » tombe à ce moment. »)</em></p>
+« suspendu » tombe à ce moment ; il n'en reste aucune. <em>(Amendé le 2026-12-31 : remplace « La marque
+« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6). »)</em></p>
 <ul>
 <li><strong>A1, A2, A4, A5, A6, A8, A9, A10, A11</strong> : retenus.</li>
 <li><strong>A3</strong> : retenu, bonus et <code>excludeFromMean</code> dans un règlement personnalisé seulement.</li>

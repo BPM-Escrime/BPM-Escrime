@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0089--import-dun-fichier-chore-dans-une-prestation-artistique-lecteur-pur-valeurs-déclarées-aucun-nom-conservé">ADR-0089 — Import d'un fichier <code>.chore</code> dans une prestation artistique (lecteur pur, valeurs déclarées, aucun nom conservé)<a class="headerlink" href="#adr-0089--import-dun-fichier-chore-dans-une-prestation-artistique-lecteur-pur-valeurs-déclarées-aucun-nom-conservé" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite ») ; amendée le 2026-12-31 (A6 de l'<a href="../0125-reglements-artistiques-generiques/">ADR-0125</a>, lot S6 : Kata, difficulté et programme des phrases, import de plusieurs fichiers ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-04 #2307 (import) ; épique #2302 ; s'appuie sur <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a> (§ 1 et § 5, lecteur <code>.chore</code>), <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3060,8 +3060,10 @@ l'échangent en <code>.chore</code> (XML UTF-8, racine <code>ProjetChoregraphiqu
 tolérante ; format documenté par l'auteur, qui a donné son accord pour que BPM s'en inspire).
 Ressaisir titre, catégorie, nombre de phrases et durées à la table de marque est lent et source
 d'erreurs. ADR-0027 (Proposée) prévoit une bibliothèque de chorégraphies et un lecteur <code>.chore</code> ;
-la bibliothèque n'existe pas encore. Le fichier ne porte <strong>aucune</strong> difficulté de phrase, aucun
-score, et des durées en texte libre (<code>03m:45s</code>, <code>250s</code>).</p>
+la bibliothèque n'existe pas encore. Le fichier de cet éditeur ne porte <strong>aucune</strong> difficulté de phrase, aucun
+score, et des durées en texte libre (<code>03m:45s</code>, <code>250s</code>) ; BPM peut y ajouter la difficulté en balise
+<code>BpmDifficulte</code> (ADR-0125 § 9). <em>(Amendé le 2026-12-31 : remplace « Le fichier ne porte <strong>aucune</strong>
+difficulté de phrase, aucun score, et des durées en texte libre (<code>03m:45s</code>, <code>250s</code>). »)</em></p>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
 <ol>
 <li><strong>Lecteur pur</strong> <code>src/shared/domain/choreography/choreFile.ts</code> (ADR-0002, ADR-0027 § 1 et § 5) :
@@ -3072,20 +3074,36 @@ score, et des durées en texte libre (<code>03m:45s</code>, <code>250s</code>).<
    étendues) et des fichiers hors limites (4 Mo, profondeur 32, 200 000 éléments).</li>
 <li><strong>Catégorie</strong> : celle de l'éditeur, dérivée du nombre de combattants (1 : kata, 2 : duel,
    3 et plus : bataille, ou ensemble si <code>IsMouvementEnsemble</code>). Duel, bataille et ensemble donnent
-   la <code>category</code> de la prestation (ADR-0088) ; kata ou aucun combattant : prestation sans catégorie,
-   avec avertissement.</li>
+   la <code>category</code> de la prestation (ADR-0088) ; aucun combattant : prestation sans catégorie, avec
+   l'avertissement <code>category_unknown</code>. Est un <strong>Kata</strong> le fichier de discipline <code>laserTechnical</code>, ou
+   celui d'un seul combattant importé dans une épreuve de chorégraphie laser : prestation sans
+   catégorie, ordre des formes et connexions déclarés gardés (§ 5), avertissement <code>kata_not_scored</code>
+   tant que BPM ne note pas le Kata (ADR-0125 § 6). Un seul combattant dans une épreuve classique ou
+   de sabre laser artistique est un solo : sans catégorie, sans avertissement. <em>(Amendé le
+   2026-12-31 : remplace « kata ou aucun combattant : prestation sans catégorie, avec
+   avertissement. »)</em></li>
 <li><strong>Durées</strong> : <code>Duree</code> et <code>DureeOposition</code> (orthographe historique) sont lues en secondes ou
    <code>mm:ss</code> ; vide, nulle ou illisible = non déclarée. Elles sont des <strong>valeurs déclarées</strong>, jamais un
    relevé : elles n'entrent dans aucun calcul ni aucune pénalité (ADR-0087 : seules des décisions
-   validées modifient la note) ; elles s'affichent à côté des relevés des chronométreurs.</li>
+   validées modifient la note) ; elles s'affichent à côté des relevés des chronométreurs.
+   <em>(Amendé le 2026-12-31 : ajout)</em> La difficulté et le programme d'une phrase, l'ordre des formes et
+   les connexions d'un Kata sont aussi des valeurs déclarées, sous la même règle. La difficulté
+   déclarée s'affiche sur la feuille du juge, qui choisit la sienne : elle n'est jamais posée à sa
+   place. Une difficulté non écrite reste non déclarée : l'import ne la déduit pas.</li>
 <li><strong>Aucune donnée personnelle dans le journal</strong> (ADR-0007) : noms, prénoms, club et intrigue du
    fichier ne sont pas conservés. Les combattants ne servent qu'à retrouver les tireurs <strong>déjà
    inscrits</strong> dans l'épreuve par numéro de licence (espaces et casse ignorés) ; une licence inconnue
    est comptée, jamais devinée par le nom ni créée. Le journal reçoit les identifiants des tireurs
-   retrouvés et des nombres.</li>
+   retrouvés, des nombres, des codes de listes fermées et des booléens (§ 5). <em>(Amendé le 2026-12-31 :
+   remplace « Le journal reçoit les identifiants des tireurs retrouvés et des nombres. »)</em></li>
 <li><strong>Événement</strong> : <code>ArtisticPerformanceRegistered</code> porte en option <code>declared</code> (<code>durationMs</code>,
    <code>oppositionMs</code>, <code>phrases</code>, <code>fighters</code>) ; champ additif, <code>schemaVersion</code> reste 1 (ADR-0007) ;
    absent (journaux existants, prestation saisie à la main), il signifie : aucune valeur déclarée.
+   <em>(Amendé le 2026-12-31 : ajout)</em> <code>declared</code> porte aussi en option <code>phraseList</code> (par phrase d'armes :
+   <code>difficulty</code> <code>simple</code>, <code>complex</code> ou <code>advanced</code>, <code>program</code> <code>technique</code> ou <code>free</code>, <code>null</code> si non
+   écrit) et <code>cells</code> (par cellule : <code>form</code> <code>F1</code> à <code>F6</code> ou <code>null</code>, <code>connected</code> si une connexion la
+   sépare de la suivante) ; 200 éléments au plus chacun, codes de listes fermées, aucun texte libre ;
+   absents : le fichier n'en porte pas.
    Pas de nouvel événement, pas de migration.</li>
 <li><strong>Contrat</strong> (ADR-0008, ADR-0021, ADR-0022) : commande <code>importArtisticChoreography</code>
    (<code>competitionId</code>, <code>content</code> en base64, <code>title</code> optionnel, <code>dryRun</code>), outil MCP
@@ -3093,18 +3111,26 @@ score, et des durées en texte libre (<code>03m:45s</code>, <code>250s</code>).<
    Le contenu transite, jamais un chemin. Profil posé requis (<code>artistic_profile_not_set</code>) ; fichier
    illisible : <code>invalid_file</code> (catalogue existant). La commande rend le titre, la catégorie, les
    valeurs déclarées, les tireurs retrouvés et non retrouvés et des avertissements (<code>title_missing</code>,
-   <code>category_unknown</code>, <code>kata_unsupported</code>, <code>duration_missing</code>, <code>fighters_unmatched</code>,
-   <code>fighters_truncated</code>). Une prestation par fichier, numéro de passage à la suite.</li>
-<li><strong>Interface</strong> : bouton d'import (fichier choisi par <code>usePlatform()</code>, contenu envoyé au contrat) ;
-   les valeurs déclarées s'affichent dans le panneau du chronométrage. Aucune règle dans l'écran.</li>
+   <code>category_unknown</code>, <code>kata_not_scored</code>, <code>duration_missing</code>, <code>fighters_unmatched</code>,
+   <code>fighters_truncated</code>) <em>(Amendé le 2026-12-31 : remplace « <code>kata_unsupported</code> »)</em>. Une prestation par
+   fichier, numéro de passage à la suite. <em>(Amendé le 2026-12-31 : ajout)</em> Plusieurs fichiers : une
+   commande par fichier, dans l'ordre choisi ; un fichier refusé n'annule pas les autres.</li>
+<li><strong>Interface</strong> : bouton d'import (un ou plusieurs fichiers choisis par <code>usePlatform()</code>, contenu
+   envoyé au contrat ; pour plusieurs, un compte rendu par fichier) ; les durées déclarées s'affichent
+   dans le panneau du chronométrage, la difficulté sur la feuille du juge, les formes d'un Kata sur la
+   ligne de la prestation. Aucune règle dans l'écran. <em>(Amendé le 2026-12-31 : remplace « bouton
+   d'import (fichier choisi par <code>usePlatform()</code>, contenu envoyé au contrat) ; les valeurs déclarées
+   s'affichent dans le panneau du chronométrage. »)</em></li>
 <li><strong>Hors lot</strong> : bibliothèque et écriture de <code>.chore</code> (ADR-0027), vocabulaire <code>OptionsMouvements.csv</code>,
-   difficulté des phrases (saisie par le juge, absente du fichier), kata, import par lot de
-   plusieurs fichiers, comparaison automatique déclaré / relevé.</li>
+   notation du Kata, comparaison automatique déclaré / relevé. <em>(Amendé le 2026-12-31 : remplace
+   « difficulté des phrases (saisie par le juge, absente du fichier), kata, import par lot de
+   plusieurs fichiers, comparaison automatique déclaré / relevé. »)</em></li>
 </ol>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Aucune migration ; sauvegardes <code>.bpm</code> et journal existants inchangés.</li>
-<li>Coût : 1 opération, 1 champ d'événement optionnel, un lecteur pur réutilisable par ADR-0027.</li>
+<li>Coût : 1 opération, 1 champ d'événement optionnel (étendu par deux listes facultatives) <em>(Amendé le
+  2026-12-31 : remplace « 1 champ d'événement optionnel »)</em>, un lecteur pur réutilisable par ADR-0027.</li>
 <li>Limite : le lecteur ne valide pas le schéma <code>chore.xsd</code> ; la lecture tolérante accepte des
   fichiers partiels, signalés par des avertissements plutôt que refusés.</li>
 <li>Risque accepté : le texte libre des durées peut échapper au format reconnu ; la durée reste alors
