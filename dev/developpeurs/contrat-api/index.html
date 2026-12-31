@@ -3505,6 +3505,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Modèle de formule introuvable</td>
 </tr>
 <tr>
+<td><code>rules_profile_not_found</code></td>
+<td>not_found</td>
+<td>Règlement artistique introuvable</td>
+</tr>
+<tr>
 <td><code>event_day_not_found</code></td>
 <td>not_found</td>
 <td>Journée multi-épreuves introuvable</td>
@@ -4236,6 +4241,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td>Chorégraphies : <code>listChoreographies</code> … <code>exportChoreography</code> (<code>src/shared/api/contractChoreography.ts</code>)</td>
 <td>10 opérations — bibliothèque du poste (<a href="../adr/0027-choregraphies-document-bibliotheque/">ADR-0027</a>) : <code>listChoreographies</code>, <code>getChoreography</code>, <code>createChoreography</code>, <code>updateChoreography</code> (<code>expectedRevision</code>), <code>deleteChoreography</code>, <code>importChoreography</code>, <code>exportChoreography</code> (<code>.chore</code>, <code>.bpchoreo</code>, en contenu), vocabulaire du club ou du poste (<code>clubId</code> nul) <code>getChoreographyVocabulary</code>, <code>updateChoreographyVocabulary</code>, <code>importChoreographyVocabulary</code>. Droits <code>club:read</code> / <code>club:write</code>, sans journal ni outil MCP</td>
 <td>—</td>
+</tr>
+<tr>
+<td>Règlements artistiques : <code>listRulesProfiles</code> … <code>exportRulesProfile</code> (<code>src/shared/api/contractRules.ts</code>)</td>
+<td>7 opérations (<code>station:admin</code>, sans outil MCP) — bibliothèque du poste (<a href="../adr/0125-reglements-artistiques-generiques/">ADR-0125</a>) : <code>listRulesProfiles</code>, <code>getRulesProfile</code>, <code>duplicateRulesProfile</code>, <code>updateRulesProfile</code> (document entier, <code>expectedRevision</code> ; retirer une règle non confirmée : <code>station_refused</code>), <code>deleteRulesProfile</code>, <code>importRulesProfile</code>, <code>exportRulesProfile</code> (<code>.choreg</code>, 256 Ko au plus, en contenu ; fichier refusé : <code>invalid_file</code>) ; officiels en lecture seule (<code>station_refused</code>), inconnu : <code>rules_profile_not_found</code></td>
+<td></td>
 </tr>
 <tr>
 <td>Poste : <code>getStationSettings</code> … <code>listMcpLog</code> (<code>src/shared/api/contractStation.ts</code>)</td>

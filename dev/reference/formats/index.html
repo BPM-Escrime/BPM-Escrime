@@ -2702,6 +2702,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#choreg" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        .choreg
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3913,6 +3924,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#choreg" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        .choreg
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4576,6 +4598,15 @@
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>tables/&lt;table&gt;.json    lignes brutes de chaque table du club
 </code></pre></div>
 <p>Le contenu couvre la fiche du club, les membres (photos comprises), les séances, les présences, les combats, l'inventaire, les prêts et la bibliothèque d'exercices. Le fichier est refusé s'il n'est pas une sauvegarde de club ou s'il vient d'une version plus récente. Un club déjà présent n'est remplacé qu'après confirmation (<code>club_exists</code> sinon). L'import est tout ou rien.</p>
+<h3 id="choreg">.choreg<a class="headerlink" href="#choreg" title="Permanent link">&para;</a></h3>
+<p>Règlement artistique du poste (<a href="../../developpeurs/adr/0125-reglements-artistiques-generiques/">ADR-0125</a> § 7), JSON UTF-8, 256 Ko au plus :</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"bpm-choreg"</span><span class="p">,</span><span class="w"> </span><span class="nt">"schemaVersion"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"profile"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"schemaVersion"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"…"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>Version ou champ inconnu, invariant violé, fichier trop gros : <code>invalid_file</code>, rien n'est écrit.</li>
+<li>L'import crée toujours un règlement personnalisé, sous un nouvel identifiant. Les règles non confirmées du fichier sont gardées.</li>
+<li>Schéma : <code>src/shared/api/rulesProfileSchema.ts</code>. Les fichiers <code>.bpm</code> d'une épreuve ne contiennent pas ces règlements.</li>
+</ul>
 <h2 id="limites">Limites<a class="headerlink" href="#limites" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

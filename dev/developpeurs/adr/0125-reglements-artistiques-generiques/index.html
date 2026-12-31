@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg">ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format <code>.choreg</code><a class="headerlink" href="#adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Proposée</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; les points marqués « suspendu » attendent le lot qui livre leur amendement)</li>
 <li><strong>Date</strong> : 2026-12-31</li>
 <li><strong>Tickets</strong> : #3081 ; épique #2302 ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>, <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0089-import-chore-prestation-artistique/">ADR-0089</a></li>
 </ul>
@@ -3095,8 +3095,9 @@ en vigueur s'applique jusque-là.</p>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">);</span>
 </code></pre></div>
 <p>Elle ne contient que les règlements personnalisés. Ce n'est pas une donnée d'épreuve : pas de
-   journal (ADR-0022), et le nom évite <code>artistic_*</code> (ADR-0088). <strong>(suspendu : A10)</strong> Chaque enregistrement augmente
-   <code>revision</code>.</p>
+   journal (ADR-0022), et le nom évite <code>artistic_*</code> (ADR-0088). Chaque enregistrement augmente
+   <code>revision</code>, sous le même identifiant (ADR-0087). Comme les réglages du poste (ADR-0108), elle ne
+   sort pas avec le fichier d'une épreuve et l'ouverture d'un <code>.bpm</code> ne la modifie pas.</p>
 <ol>
 <li><strong>Gel dans l'épreuve (suspendu : A5).</strong> <code>setArtisticProfile</code> copie le règlement personnalisé entier dans
    <code>ArtisticProfileSet</code>, champ facultatif <code>rules</code> (<code>schemaVersion</code> 1 ; absent : profil du
@@ -3104,14 +3105,18 @@ en vigueur s'applique jusque-là.</p>
    Modifier ou supprimer un règlement de la bibliothèque ne change <strong>aucune</strong> épreuve ; pour le
    reprendre, on repose le profil, avant la première prestation seulement (ADR-0088).</li>
 <li><strong>Contrat</strong> (ADR-0008, <code>contractRules.ts</code>) : <code>getRulesProfile</code>, <code>duplicateRulesProfile</code>,
-   <code>updateRulesProfile</code> <strong>(suspendu : A10)</strong> (document entier, <code>expectedRevision</code>, ADR-0006), <code>deleteRulesProfile</code>,
+   <code>updateRulesProfile</code> (document entier, <code>expectedRevision</code>, ADR-0006), <code>deleteRulesProfile</code>,
    <code>importRulesProfile</code>, <code>exportRulesProfile</code> ; droit <code>station:admin</code> (ADR-0022), sans outil MCP
    dans ce socle. La bibliothèque se lit par <code>listRulesProfiles</code>, même droit ;
    <code>listArtisticProfiles</code> (<code>competition:read</code>) ne la rend pas. <strong>(suspendu : A8)</strong> la proposer,
-   avec les officiels génériques, dans la fenêtre de nouvelle épreuve. Écrire un officiel est refusé par le moteur.</li>
+   avec les officiels génériques, dans la fenêtre de nouvelle épreuve. Écrire un officiel est refusé par le moteur.
+   Une mise à jour qui retire une règle de <code>unconfirmedRules</code> est refusée (A7 refusé, ADR-0087).
+   <code>listRulesProfiles</code> rend d'abord les officiels au format générique (<code>builtin</code>, sans révision ;
+   aucun avant S5), pour pouvoir les dupliquer. Erreurs (ADR-0009) : <code>rules_profile_not_found</code>,
+   <code>station_refused</code>, <code>revision_conflict</code>, <code>invalid_file</code>.</li>
 <li><strong>Format <code>.choreg</code></strong> : JSON UTF-8 <code>{ "format": "bpm-choreg", "schemaVersion": 1, "profile": … }</code>,
    256 Ko au plus, en contenu et jamais en chemin (ADR-0021). Version inconnue, champ inconnu ou
-   invariant violé : <code>invalid_file</code>, rien n'est écrit. Un import crée toujours un règlement
+   invariant violé, fichier trop gros ou illisible : <code>invalid_file</code>, rien n'est écrit. Un import crée toujours un règlement
    personnalisé avec un nouvel identifiant : il n'écrase rien, ni officiel, ni copie locale.</li>
 <li><strong>Un seul lecteur <code>.chore</code>.</strong> L’import d’épreuve lit par <code>readChoreography</code>, projeté en <code>ChoreProject</code>,
    à résultat identique (tests existants inchangés). <code>choreFile.ts</code> reste le point d'entrée ;
@@ -3128,7 +3133,8 @@ en vigueur s'applique jusque-là.</p>
      pas relue : l'éditeur ASL-FFE y écrit déjà un libellé dérivé (<code>choreDocument.ts:63</code>, <code>:530</code>),
      les valeurs <code>solo</code> / <code>duo</code> de #3081 entreraient en conflit avec lui.</li>
 <li>
-<p><strong>Lots du socle</strong>, une PR chacun :</p>
+<p><strong>Lots du socle</strong>, une PR chacun, sauf S3 et S4 livrés ensemble (une opération du contrat
+    n'existe qu'avec son écran, ADR-0008) :</p>
 <table>
 <thead>
 <tr>
@@ -3179,7 +3185,7 @@ en vigueur s'applique jusque-là.</p>
 </ol>
 <h2 id="écarts-entre-3081-et-les-adr-acceptées">Écarts entre #3081 et les ADR acceptées<a class="headerlink" href="#écarts-entre-3081-et-les-adr-acceptées" title="Permanent link">&para;</a></h2>
 <p>Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). <strong>A1, A2, A3, A9 et A11
-sont livrés par S2</strong> (ADR-0087, 0088 pour <code>missing</code>, 0090) : la colonne « Phrase en vigueur » cite
+sont livrés par S2</strong> (ADR-0087, 0088 pour <code>missing</code>, 0090), <strong>A10 par S3</strong> (ADR-0087) : la colonne « Phrase en vigueur » cite
 pour eux le texte d'avant.</p>
 <h3 id="à-amender-pour-le-socle">À amender pour le socle<a class="headerlink" href="#à-amender-pour-le-socle" title="Permanent link">&para;</a></h3>
 <table>
@@ -3414,7 +3420,7 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 <li>Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, <code>RulesProfile</code> de
   l'autre. C'est le prix d'un recalcul identique des archives.</li>
 <li>Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
-  affichent son nom et sa révision <strong>(suspendu : A10)</strong>, jamais « Officiel ».</li>
+  affichent son nom et sa révision (lots S4 et S5), jamais « Officiel ».</li>
 <li>Avec A5, la sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par <code>.choreg</code>.</li>
 <li>Une version de BPM antérieure à S5 ne sait pas noter une épreuve à règlement personnalisé.</li>
 </ul>
