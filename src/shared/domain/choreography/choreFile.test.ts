@@ -9,6 +9,7 @@ import {
   parseChoreDuration,
   parseChoreFile,
   parseXmlTree,
+  readChoreography,
 } from './index';
 
 const fighter = (id: number, lic = '', extra = '') =>
@@ -150,5 +151,83 @@ describe('parseChoreFile', () => {
     expect(() => parseXmlTree('<a>' + 'x'.repeat(4 * 1024 * 1024) + '</a>')).toThrow(
       ChoreFormatError
     );
+  });
+});
+
+describe('parseChoreFile : projection du lecteur unique (docs/adr/0125 § 8)', () => {
+  const phrase = (numero: string | null, actions: number, body = '') =>
+    `<PhraseDArmes>${numero === null ? '' : `<Numero>${numero}</Numero>`}<ListeActions>` +
+    `${Array.from({ length: actions }, (_, i) => action(actions - i)).join('')}${body}</ListeActions></PhraseDArmes>`;
+
+  it('garde Numero : trous, doublons dans l’ordre du fichier, absent ou invalide = 0', () => {
+    const p = parseChoreFile(
+      file(
+        `<ChoregraphieSections>${phrase('7', 1)}${phrase('3', 2)}${phrase(null, 3)}` +
+          `${phrase('3', 4)}${phrase('abc', 0)}${phrase('-2', 1)}<Autre/></ChoregraphieSections>`
+      )
+    );
+    expect(p.phrases).toEqual([
+      { number: -2, actions: 1 },
+      { number: 0, actions: 3 },
+      { number: 0, actions: 0 },
+      { number: 3, actions: 2 },
+      { number: 3, actions: 4 },
+      { number: 7, actions: 1 },
+    ]);
+  });
+
+  it('compte les seules Action, mouvements en double ou sans combattant compris', () => {
+    const moves =
+      '<Action><Mouvements><Mouvement><CombattantID>0</CombattantID><BpmRole>x</BpmRole></Mouvement></Mouvements></Action>';
+    const p = parseChoreFile(
+      file(`<ChoregraphieSections>${phrase('1', 1, `${moves}<Autre/>`)}</ChoregraphieSections>`)
+    );
+    expect(p.phrases).toEqual([{ number: 1, actions: 2 }]);
+  });
+
+  it('combattants : ordre et doublons conservés, champs du projet seuls, assistants ignorés', () => {
+    const extra =
+      '<BpmDepart><X>1</X><Y>2</Y><Angle>3</Angle></BpmDepart><BpmApparence><Lumineuse>1</Lumineuse></BpmApparence>';
+    const p = parseChoreFile(
+      file(
+        `<ListeCombattants>${fighter(2, ' L ', extra)}<Autre/>${fighter(2)}<Combattant/></ListeCombattants>` +
+          `<ListeAssistants><Assistant><Nom>A</Nom><Role>arbitre</Role></Assistant></ListeAssistants>`
+      )
+    );
+    const base = { id: 2, lastName: 'N2', firstName: 'P2', captain: false };
+    expect(p.fighters).toStrictEqual([
+      { ...base, license: 'L' },
+      { ...base, license: '' },
+      { id: 0, lastName: '', firstName: '', license: '', captain: false },
+    ]);
+    expect(p.category).toBe('battle');
+  });
+
+  it('valeurs absentes : projet vide', () => {
+    expect(parseChoreFile('<ProjetChoregraphique/>')).toStrictEqual({
+      title: '',
+      club: '',
+      intrigue: '',
+      declaredDurationMs: null,
+      declaredOppositionMs: null,
+      ensemble: false,
+      category: 'none',
+      fighters: [],
+      phrases: [],
+    });
+  });
+
+  it.each([
+    ['<Autre/>', 'not_chore'],
+    ['<ProjetChoregraphique>', 'malformed'],
+    ['<!DOCTYPE x><ProjetChoregraphique/>', 'malformed'],
+    ['<ProjetChoregraphique>' + '<a>'.repeat(40), 'too_large'],
+    ['<ProjetChoregraphique>' + '<b/>'.repeat(200_001) + '</ProjetChoregraphique>', 'too_large'],
+    ['x'.repeat(4 * 1024 * 1024 + 1), 'too_large'],
+  ])('mêmes refus que le lecteur de la bibliothèque (cas %#)', (src, reason) => {
+    for (const read of [parseChoreFile, readChoreography]) {
+      expect(() => read(src)).toThrow(expect.objectContaining({ reason }));
+      expect(() => read(src)).toThrow(ChoreFormatError);
+    }
   });
 });
