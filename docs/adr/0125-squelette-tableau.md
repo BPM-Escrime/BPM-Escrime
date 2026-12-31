@@ -19,12 +19,13 @@
 
 ### 1. Seule la demande du DT est enregistrée
 
-- Commandes `createTableauSkeleton { competitionId }` et `deleteTableauSkeleton { competitionId }`,
-  droit `structure:write`, sans outil MCP dans ce lot (lot 5).
+- Commandes `createTableauSkeleton` et `deleteTableauSkeleton`
+  `{ competitionId, expectedRevision }`, droit `tableau:generate` (comme `generateTableau`), sans
+  outil MCP dans ce lot (lot 5).
 - Événements `TableauSkeletonCreated { size }` et `TableauSkeletonDeleted {}`, `schemaVersion` 1,
   rejouables ([ADR-0017](0017-projections-etat-epreuve.md)). Aucun nom, aucun rang.
 - L'état garde `tableauSkeleton: { size }`. Pas de migration : journal et `session_state`.
-- La taille est figée à la création. Pour en changer : supprimer puis recréer.
+- La taille est figée à la création. Pour en changer : relancer la création, qui la remplace.
 
 ### 2. Estimation et cases sont dérivées, par le moteur
 
@@ -40,7 +41,8 @@
 
 ### 3. Conditions et affichage
 
-- Création refusée : épreuve par équipes ou tableaux séparés (`unsupported_format`), formule sans
+- Création refusée : épreuve par équipes, tableaux séparés, entrées directes ou effectif cible
+  ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)) (`unsupported_format`), formule sans
   élimination directe (`invalid_settings`), tableau déjà construit (`bracket_exists`), aucun
   tireur pointé (`invalid_settings`). Une seconde création remplace la première.
 - Vue Tableau, sans tableau construit : bouton « Préparer le tableau », puis squelette marqué
