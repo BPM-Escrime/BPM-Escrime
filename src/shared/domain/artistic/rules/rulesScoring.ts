@@ -561,6 +561,13 @@ function standingOf(
   performanceId: string,
   score: RulesPerformanceScore
 ): PerformanceStanding {
+  // 0 au-delà du nombre d'occurrences permis, dans tous les modes (docs/adr/0090 § 4)
+  const deducted = Object.fromEntries(
+    score.deductions.map(d => [
+      d.decisionId,
+      d.appliesTo === 'combined' ? d.points / (rules.combination.finalDivisor ?? 1) : d.points,
+    ])
+  );
   if (rules.mode === 'choreo') {
     const { judges, dropped, meanTechnical } = programOf(rules, score.programs[0]);
     return {
@@ -576,6 +583,7 @@ function standingOf(
         penalty: score.penalty,
         final: score.final,
       },
+      deducted,
     };
   }
   const [technique, free] = score.programs.map(p => programOf(rules, p));
@@ -595,12 +603,7 @@ function standingOf(
       },
       run1: technique,
       run2: free,
-      deducted: Object.fromEntries(
-        score.deductions.map(d => [
-          d.decisionId,
-          d.appliesTo === 'combined' ? d.points / (rules.combination.finalDivisor ?? 1) : d.points,
-        ])
-      ),
+      deducted,
     };
   return {
     performanceId,
@@ -617,5 +620,6 @@ function standingOf(
     },
     technique,
     free,
+    deducted,
   };
 }

@@ -359,7 +359,7 @@ describe('épreuve à règlement générique (§ 5)', () => {
         authorityId: 'dt',
       }),
     ];
-    const s = standingsOf(
+    const [performance] = standingsOf(
       replay({ profileId: 'club', rules, rulesRevision: 1 }, [
         ...register('a', 1),
         ...ballots('a', 'j1', 9, 9),
@@ -368,7 +368,13 @@ describe('épreuve à règlement générique (§ 5)', () => {
         ...incident('salute', 'p2', 1),
         ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd', points: 0.25 }),
       ])
-    ).performances[0].score;
+    ).performances;
+    const s = performance.score;
+    // Au-delà du maximum : la ligne du rapport vaut 0 (docs/adr/0090 § 4)
+    expect(performance.deducted).toMatchObject({
+      'inc:free:p1:salute': 1,
+      'inc:free:p2:salute': 0,
+    });
     expect(s.penalty).toBeCloseTo(1.75, 9);
     expect(s.final).toBeCloseTo((s.meanTotal as number) - 1.75, 9);
   });
