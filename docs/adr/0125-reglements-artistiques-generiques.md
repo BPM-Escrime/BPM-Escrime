@@ -34,7 +34,9 @@ en vigueur s'applique jusque-là.
 1. **Modèle.** On décrit un règlement par un document `RulesProfile` (`schemaVersion: 1`) :
    identité, catégories, unités notées, composantes et critères, jury, combinaison, pénalités
    fixes, départage. **(suspendu : A1)** durées et opposition dans le document. **(suspendu : A2)**
-   formule `weightedSum`. **(suspendu : A3)** `bonuses[]`, `excludeFromMean`. Le catalogue des
+   formule `weightedSum`. **(suspendu : A3)** `bonuses[]`, `excludeFromMean`.
+   **(suspendu : A11)** composantes et critères libres : d'ici là le N2 laser reste la moyenne de cinq
+   critères sur 10. Les points des pénalités fixes suivent **A9**. Le catalogue des
    motifs de carton reste celui d'ADR-0090 § 4 ; **(suspendu : A9)** un catalogue par règlement. Types et invariants purs dans `src/shared/domain/artistic/rules/`
    (ADR-0002), schéma zod strict dans le contrat, validé par le moteur à chaque écriture.
    - On reprend les invariants croisés de #3081 § 3.5 (identifiants uniques, cohérence mode /
@@ -81,7 +83,7 @@ en vigueur s'applique jusque-là.
    Modifier ou supprimer un règlement de la bibliothèque ne change **aucune** épreuve ; pour le
    reprendre, on repose le profil, avant la première prestation seulement (ADR-0088).
 6. **Contrat** (ADR-0008, `contractRules.ts`) : `getRulesProfile`, `duplicateRulesProfile`,
-   `updateRulesProfile` (document entier, `expectedRevision`, ADR-0006), `deleteRulesProfile`,
+   `updateRulesProfile` **(suspendu : A10)** (document entier, `expectedRevision`, ADR-0006), `deleteRulesProfile`,
    `importRulesProfile`, `exportRulesProfile` ; droit `station:admin` (ADR-0022), sans outil MCP
    dans ce socle. La bibliothèque se lit par `listRulesProfiles`, même droit ;
    `listArtisticProfiles` (`competition:read`) ne la rend pas. **(suspendu : A8)** la proposer,
@@ -109,7 +111,7 @@ en vigueur s'applique jusque-là.
     | --- | ------------------------------------------------------------------------- | -------------------------------------- |
     | S1  | Lecteur `.chore` unique (§ 8)                                             | aucun                                  |
     | S2  | `RulesProfile`, invariants, moteur pur, test de non-régression (§ 1, § 2) | cette ADR ; A1, A2, A3, A9             |
-    | S3  | Migration, contrat, `.choreg` (§ 4, § 6, § 7)                             | S2                                     |
+    | S3  | Migration, contrat, `.choreg` (§ 4, § 6, § 7)                             | S2 ; A10                               |
     | S4  | Section « Règlements » de `SettingsModal`                                 | S3                                     |
     | S5  | Officiels génériques, gel dans l'épreuve, création d'épreuve (§ 3, § 5)   | S3 ; A4, A5, A7, A8 ; valeurs sourcées |
     | S6  | Champs `.chore` (§ 9), import Kata                                        | S1, S5 ; A6                            |
@@ -125,20 +127,22 @@ Aucune ADR n'est modifiée ici. Chaque amendement attend l'accord du mainteneur 
 
 ### À amender pour le socle
 
-| N°  | ADR                | Phrase en vigueur                                                                                                                                                                                                      | #3081                                           | Amendement proposé                                                                                             |
-| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| A1  | 0087               | « Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (`timingRulesOf`). »                                           | Durées et opposition dans le règlement          | Restreindre aux trois profils publiés ; `RulesProfile` porte ses durées                                        |
-| A2  | 0087               | « `laser_nfj_2n1_n2` (laser) et `classical_two_programs` (classique) sont des formules distinctes »                                                                                                                    | `weightedSum` générique                         | Ajouter `weighted_sum` ; la somme pondérée du laser y est une donnée                                           |
-| A3  | 0087               | « Bonification `B` : désactivée par le profil […] non appliquée tant qu'une source n'est pas documentée. » et « Une phrase notée zéro explicitement compte au dénominateur de N1. »                                    | `bonuses[]` et `excludeFromMean` dans une copie | Permettre les deux dans un règlement personnalisé seulement, ou les retirer du schéma                          |
-| A4  | 0088               | « programme valide pour la discipline (laser : `single` ; classique : `technique`, `free`) »                                                                                                                           | Kata `run1` / `run2`                            | Ajouter `run1`, `run2` pour le Kata                                                                            |
-| A5  | 0088, 0007         | « identifiants et valeurs métier, aucune donnée personnelle » ; « Sa charge utile porte des **identifiants seulement** »                                                                                               | Règlement personnalisé, avec libellés libres    | Autoriser le champ `rules` de `ArtisticProfileSet` ; libellés bornés, avertissement « pas de nom de personne » |
-| A6  | 0089 § 2, § 6, § 8 | « kata ou aucun combattant : prestation sans catégorie, avec avertissement » ; `kata_unsupported` ; « **Hors lot** : […] difficulté des phrases ([…] absente du fichier), kata, import par lot de plusieurs fichiers » | Kata, difficulté et lot importés                | Lever ces trois exclusions ; la règle des valeurs déclarées reste                                              |
+| N°  | ADR                           | Phrase en vigueur                                                                                                                                                                                                      | #3081                                           | Amendement proposé                                                                                             |
+| --- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| A1  | 0087                          | « Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (`timingRulesOf`). »                                           | Durées et opposition dans le règlement          | Restreindre aux trois profils publiés ; `RulesProfile` porte ses durées                                        |
+| A2  | 0087                          | « `laser_nfj_2n1_n2` (laser) et `classical_two_programs` (classique) sont des formules distinctes »                                                                                                                    | `weightedSum` générique                         | Ajouter `weighted_sum` ; la somme pondérée du laser y est une donnée                                           |
+| A3  | 0087                          | « Bonification `B` : désactivée par le profil […] non appliquée tant qu'une source n'est pas documentée. » et « Une phrase notée zéro explicitement compte au dénominateur de N1. »                                    | `bonuses[]` et `excludeFromMean` dans une copie | Permettre les deux dans un règlement personnalisé seulement, ou les retirer du schéma                          |
+| A4  | 0088                          | « programme valide pour la discipline (laser : `single` ; classique : `technique`, `free`) »                                                                                                                           | Kata `run1` / `run2`                            | Ajouter `run1`, `run2` pour le Kata                                                                            |
+| A5  | 0088, 0007                    | « identifiants et valeurs métier, aucune donnée personnelle » ; « Sa charge utile porte des **identifiants seulement** »                                                                                               | Règlement personnalisé, avec libellés libres    | Autoriser le champ `rules` de `ArtisticProfileSet` ; libellés bornés, avertissement « pas de nom de personne » |
+| A6  | 0089 § 2, § 6, § 8 ; 0027 § 1 | « kata ou aucun combattant : prestation sans catégorie, avec avertissement » ; `kata_unsupported` ; « **Hors lot** : […] difficulté des phrases ([…] absente du fichier), kata, import par lot de plusieurs fichiers » | Kata, difficulté et lot importés                | Lever ces trois exclusions ; la règle des valeurs déclarées reste                                              |
 
-| N°  | ADR      | Phrase en vigueur                                                                                                                       | #3081                                                                 | Amendement proposé                                                    |
-| --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| A7  | 0087     | « Un référent les lève par cas de référence (EA-01) »                                                                                   | Levée par édition d'une copie                                         | Permettre la levée dans un règlement personnalisé, ou refuser         |
-| A8  | 0088     | « la fenêtre de nouvelle épreuve propose le format (sportif, classique FFE v4.1, laser ASL-FFE 2026-2027, sabre laser artistique /20) » | Officiels génériques et bibliothèque proposés                         | Ouvrir la liste aux officiels et à la bibliothèque                    |
-| A9  | 0090 § 4 | « Catalogue des motifs : laser […] ; classique, seulement `other` […] » ; « Un motif hors catalogue est refusé »                        | Cartons propres à chaque règlement (Kata, copies, groupes classiques) | Le règlement porte son catalogue ; l'officiel classique garde `other` |
+| N°  | ADR      | Phrase en vigueur                                                                                                                       | #3081                                                                 | Amendement proposé                                                        |
+| --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| A7  | 0087     | « Un référent les lève par cas de référence (EA-01) »                                                                                   | Levée par édition d'une copie                                         | Permettre la levée dans un règlement personnalisé, ou refuser             |
+| A8  | 0088     | « la fenêtre de nouvelle épreuve propose le format (sportif, classique FFE v4.1, laser ASL-FFE 2026-2027, sabre laser artistique /20) » | Officiels génériques et bibliothèque proposés                         | Ouvrir la liste aux officiels et à la bibliothèque                        |
+| A9  | 0090 § 4 | « Catalogue des motifs : laser […] ; classique, seulement `other` […] » ; « Un motif hors catalogue est refusé »                        | Cartons propres à chaque règlement (Kata, copies, groupes classiques) | Le règlement porte son catalogue ; l'officiel classique garde `other`     |
+| A10 | 0087     | « Profil de notation = donnée immuable, identifiée et versionnée »                                                                      | Règlement personnalisé modifié sous le même identifiant               | Restreindre aux profils publiés ; une copie est versionnée par `revision` |
+| A11 | 0087     | « N2 laser = moyenne de cinq critères sur 10 […] »                                                                                      | Critères libres dans une copie et en Kata                             | Restreindre aux profils publiés et aux officiels Chorégraphie             |
 
 ### Écartés par cette ADR, sans amendement
 
@@ -165,7 +169,7 @@ Aucune ADR n'est modifiée ici. Chaque amendement attend l'accord du mainteneur 
 
 ## Points à trancher par le mainteneur
 
-- **Q1** — Accepte-t-on A1 à A9 ? Sans A1, A2 et A5, il n'y a pas de règlement personnalisable.
+- **Q1** — Accepte-t-on A1 à A11 ? Sans A1, A2, A5, A10 et A11, il n'y a pas de règlement personnalisable.
 - **Q2** — Que devient `laser-art-proposal-2026`, absent de #3081 ? Proposé : il reste proposé à la
   création, non duplicable (éléments annoncés hors du modèle générique).
 - **Q3** — Qui fournit et valide les valeurs du Livret 5 (Kata) ?
@@ -177,14 +181,13 @@ Aucune ADR n'est modifiée ici. Chaque amendement attend l'accord du mainteneur 
 
 ## Conséquences
 
-- `updateRulesProfile` change un règlement sous le même identifiant (`revision`) ; « donnée
-  immuable » (ADR-0087) ne vise que les profils publiés.
-- Une migration, un groupe de contrat, un champ d'événement facultatif, un format de fichier.
+- Une migration, un groupe de contrat, un format de fichier ; avec A5, un champ d'événement
+  facultatif.
 - Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, `RulesProfile` de
   l'autre. C'est le prix d'un recalcul identique des archives.
 - Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
   affichent son nom et sa révision, jamais « Officiel ».
-- La sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par `.choreg`.
+- Avec A5, la sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par `.choreg`.
 - Une version de BPM antérieure à S5 ne sait pas noter une épreuve à règlement personnalisé.
 
 ## Alternatives écartées
