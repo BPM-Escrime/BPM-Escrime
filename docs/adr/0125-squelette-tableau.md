@@ -1,8 +1,9 @@
 # ADR-0125 — Squelette du tableau préparé pendant les poules : un fait léger, des cases calculées
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-31, validée par le mainteneur avant le code)
 - **Date** : 2026-12-31
 - **Tickets** : #1966 (lot 2)
+- **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) (liste des commandes de structure)
 
 ## Contexte
 
