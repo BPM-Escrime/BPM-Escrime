@@ -147,6 +147,8 @@ describe('droits du contrat (ADR-0054)', () => {
         'clearTableau',
         'closePoolRound',
         'closeTableauStage',
+        'createTableauSkeleton',
+        'deleteTableauSkeleton',
         'endPoolWaves',
         'generateBarrage',
         'generatePools',
@@ -209,6 +211,8 @@ describe('droits du contrat (ADR-0054)', () => {
         'clearTableau',
         'closePoolRound',
         'closeTableauStage',
+        'createTableauSkeleton',
+        'deleteTableauSkeleton',
         'endPoolWaves',
         'generateBarrage',
         'generatePools',
@@ -320,6 +324,10 @@ describe('répartition des commandes de structure (ADR-0029)', () => {
     expect(operationPermissions(contract.generateTableau as never)).toEqual(['tableau:generate']);
     expect(operationPermissions(contract.skipPools as never)).toEqual(['pools:close']);
     expect(operationPermissions(contract.clearTableau as never)).toEqual(['tableau:clear']);
+    // Tableau provisoire : même droit que generateTableau (ADR-0126)
+    for (const op of [contract.createTableauSkeleton, contract.deleteTableauSkeleton]) {
+      expect(operationPermissions(op as never)).toEqual(['tableau:generate']);
+    }
   });
 
   it('toute commande de structure déclare seulement des permissions de structure', () => {

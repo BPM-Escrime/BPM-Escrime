@@ -6342,5 +6342,18 @@
     "stage_speed": "Velocità di riproduzione",
     "stage_loop": "In ciclo",
     "stage_fullscreen": "Schermo intero"
+  },
+  "tableauSkeleton": {
+    "prepare": "Prepara il tabellone",
+    "title": "Tabellone provvisorio",
+    "rank": "Posizione {{n}}",
+    "bye": "Esente",
+    "bye_possible": "Possibile esente",
+    "summary": "Tabellone da {{size}} · {{expected}} qualificati previsti (da {{min}} a {{max}})",
+    "uncertain": "Dimensione incerta: tabellone da {{small}} o da {{large}} secondo gli iscritti.",
+    "mismatch": "Gli effettivi previsti danno ora un tabellone da {{size}}.",
+    "print": "Stampa in bianco",
+    "update": "Ricalcola la dimensione",
+    "delete": "Rimuovi il tabellone provvisorio"
   }
 }

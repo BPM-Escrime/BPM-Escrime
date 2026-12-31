@@ -28,6 +28,7 @@ export type DivergenceKind =
   | 'pool_matches'
   | 'pool_result'
   | 'pools_skipped'
+  | 'tableau_skeleton'
   | 'tableau_missing'
   | 'tableau_unexpected'
   | 'tableau_slot'
@@ -108,6 +109,8 @@ export interface CompetitionStateView {
   poolHistory: Pool[][];
   currentPoolRound: number;
   skipPoolPhase?: boolean;
+  /** Tableau provisoire (docs/adr/0126) */
+  tableauSkeleton?: { size: number } | null;
   tableauMatches: TableauMatch[];
   consolationBrackets: ConsolationBracket[];
   /** Consolante du tableau unique (docs/adr/0078) */
@@ -257,6 +260,17 @@ export function compareWithState(
 
   if (facts.skippedPoolsFencerIds && !state.skipPoolPhase) {
     out.push({ kind: 'pools_skipped', id: 'pools', expected: true, actual: false });
+  }
+
+  // Tableau provisoire (docs/adr/0126) : comparé dès que le journal en parle
+  const skeleton = facts.tableauSkeleton;
+  if (skeleton !== undefined && skeleton?.size !== state.tableauSkeleton?.size) {
+    out.push({
+      kind: 'tableau_skeleton',
+      id: 'tableau',
+      expected: skeleton,
+      actual: state.tableauSkeleton ?? null,
+    });
   }
 
   for (const b of state.barrages ?? []) compareBarrage(facts, b, out);
@@ -570,6 +584,7 @@ export function stateView(
     poolHistory: list<Pool[]>(session.poolHistory),
     currentPoolRound: Number(session.currentPoolRound ?? 1),
     skipPoolPhase: session.skipPoolPhase === true,
+    tableauSkeleton: (session.tableauSkeleton as { size: number } | null | undefined) ?? null,
     tableauMatches: list<TableauMatch>(session.tableauMatches),
     consolationBrackets: list<ConsolationBracket>(session.consolationBrackets),
     plate: plateStateOf(session.plate),

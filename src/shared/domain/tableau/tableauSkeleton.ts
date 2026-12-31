@@ -70,8 +70,11 @@ export interface TableauSkeleton {
 }
 
 /** Squelette du tableau : taille (depuis la valeur attendue) et premier tour sans noms */
-export function buildTableauSkeleton(estimate: QualifiedEstimate): TableauSkeleton {
-  const size = calculateTableSize(Math.max(estimate.expected, 2));
+export function buildTableauSkeleton(
+  estimate: QualifiedEstimate,
+  /** Taille figée à la création (docs/adr/0126) ; absente : celle de l'estimation */
+  size: number = calculateTableSize(Math.max(estimate.expected, 2))
+): TableauSkeleton {
   const sizeIsCertain =
     calculateTableSize(Math.max(estimate.min, 2)) === calculateTableSize(Math.max(estimate.max, 2));
   const seeding = generateFIESeeding(size);
@@ -150,4 +153,44 @@ export function fillTableauSkeleton(
     options.thirdPlaceMatch ?? false
   );
   return { ok: true, matches };
+}
+
+/** Squelette tel que le moteur le sert (docs/adr/0126) : taille figée, estimation courante */
+export interface TableauSkeletonView extends TableauSkeleton {
+  /** Taille que donne l'estimation courante : différente de `size`, le DT est alerté */
+  expectedSize: number;
+}
+
+export interface FormulaEstimateInput {
+  /** Tireurs pointés, forfaits, abandons et exclus compris */
+  checkedIn: number;
+  withdrawn: number;
+  /** Règle de chaque tour de poules, dans l'ordre (absente : tous passent) */
+  rules: ReadonlyArray<AdvancementRule | undefined>;
+  /** Effectif réel, quand le dernier tour de poules est clos */
+  realCount?: number;
+}
+
+/** Estimation à travers les tours de poules (docs/adr/0126 §2) : marge basse 1, haute 2 */
+export function estimateFromRounds(input: FormulaEstimateInput): QualifiedEstimate {
+  let active = Math.max(0, input.checkedIn - input.withdrawn);
+  for (const rule of input.rules.slice(0, -1)) {
+    active = Math.min(active, getAdvancementCount(active, rule) ?? active);
+  }
+  const last = input.rules[input.rules.length - 1];
+  return estimateQualified({
+    checkedIn: active,
+    advancement: last,
+    absenceMargin: 1,
+    // Ex aequo à la barre : en plus du quota seulement quand ils sont tous retenus (ADR-0040)
+    tieMargin: (last?.ties ?? 'all') === 'all' ? 2 : 0,
+    realCount: input.realCount,
+  });
+}
+
+export function skeletonView(estimate: QualifiedEstimate, size: number): TableauSkeletonView {
+  return {
+    ...buildTableauSkeleton(estimate, size),
+    expectedSize: calculateTableSize(Math.max(estimate.expected, 2)),
+  };
 }

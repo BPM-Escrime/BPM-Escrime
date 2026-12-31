@@ -38,6 +38,11 @@ import { clearScore } from '../commands/scoreClear';
 import { assignMatches } from '../commands/assignments';
 import { refereeMatchesWithRoles, stateWithRoles } from '../commands/refereeAssignments';
 import { adjustRanking, clearTableau, skipPools } from '../commands/ranking';
+import {
+  createTableauSkeleton,
+  deleteTableauSkeleton,
+  tableauSkeletonOf,
+} from '../commands/tableauSkeleton';
 import { splitOffGroup } from '../commands/splitOff';
 import { splitCompetition } from '../commands/splitCompetition';
 import { generateBarrage } from '../commands/barrage';
@@ -158,6 +163,8 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   adjustRanking: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     adjustRanking(ctx, input),
   skipPools: (ctx, { expectedRevision: _r, commandId: _c, ...input }) => skipPools(ctx, input),
+  createTableauSkeleton: (ctx, { competitionId }) => createTableauSkeleton(ctx, { competitionId }),
+  deleteTableauSkeleton: (ctx, { competitionId }) => deleteTableauSkeleton(ctx, { competitionId }),
   clearTableau: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
     clearTableau(ctx, input),
   splitOffGroup: (ctx, { expectedRevision: _r, commandId: _c, ...input }) =>
@@ -337,7 +344,10 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
     const session = readSession(ctx, competitionId);
     const raw = competitionState(session, comp, teamsState(ctx, comp));
     // Arbitres avec leur rôle, lus dans la table (docs/adr/0084 §5)
-    const state = raw && !comp.isTeamEvent ? stateWithRoles(ctx, competitionId, raw) : raw;
+    const withRoles = raw && !comp.isTeamEvent ? stateWithRoles(ctx, competitionId, raw) : raw;
+    // Tableau provisoire : cases et estimation recalculées, jamais écrites (docs/adr/0126)
+    const skeleton = withRoles ? tableauSkeletonOf(ctx, comp, session) : null;
+    const state = skeleton && withRoles ? { ...withRoles, tableauSkeleton: skeleton } : withRoles;
     return {
       revision: ctx.db.eventLog.getRevision(competitionId),
       sessionRevision: typeof session.revision === 'number' ? session.revision : 0,

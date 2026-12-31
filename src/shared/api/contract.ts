@@ -211,6 +211,25 @@ const CategoryEnum = z.enum(Category);
 /** Réglages d'une épreuve (fusion de premier niveau) : clés et valeurs vérifiées */
 const SettingsPatch = CompetitionSettingsPatchSchema;
 
+const SkeletonSize = z.number().int();
+/** Tableau provisoire servi par le moteur (docs/adr/0126) */
+const TableauSkeletonSchema = z.strictObject({
+  size: SkeletonSize,
+  expectedSize: SkeletonSize,
+  sizeIsCertain: z.boolean(),
+  estimate: z.strictObject({ expected: SkeletonSize, min: SkeletonSize, max: SkeletonSize }),
+  slots: z.array(
+    z.strictObject({
+      matchId: z.string(),
+      position: z.number().int(),
+      seedA: z.number().int(),
+      seedB: z.number().int(),
+      byeIfQualifiedBelow: z.number().int(),
+      byePossible: z.boolean(),
+    })
+  ),
+});
+
 const CompetitionStateSchema = z.object({
   currentPhase: z.number().int(),
   pools: z.array(z.custom<Pool>()),
@@ -245,6 +264,8 @@ const CompetitionStateSchema = z.object({
    * ordre d'entrée tiré ; tableaux séparés : dans le tableau de chaque groupe
    */
   tableauDraw: z.custom<TableauDrawState>().optional(),
+  /** Tableau provisoire demandé par le DT, absent une fois le tableau construit (ADR-0126) */
+  tableauSkeleton: TableauSkeletonSchema.optional(),
   /** Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle */
   teams: TeamsStateSchema.nullable().optional(),
   poolPrepParams: z
@@ -626,6 +647,29 @@ export const contract = {
     output: z.object({ dryRun: z.boolean(), fencers: z.number().int(), revision: Revision }),
     permissions: ['pools:close'],
     mcp: { name: 'skip_pools', title: 'Passer les poules', destructive: true },
+  }),
+
+  createTableauSkeleton: command({
+    description:
+      'Prépare le tableau pendant les poules (docs/adr/0126) : taille figée d’après l’effectif estimé, rangs sans noms. Relancer remplace le précédent. Lu dans « tableauSkeleton » de getCompetitionState.',
+    input: z.object({
+      competitionId: CompetitionId,
+      expectedRevision: ExpectedRevision,
+      commandId: CommandId,
+    }),
+    output: z.object({ size: z.number().int(), revision: Revision }),
+    permissions: ['tableau:generate'],
+  }),
+
+  deleteTableauSkeleton: command({
+    description: 'Retire le tableau provisoire (docs/adr/0126).',
+    input: z.object({
+      competitionId: CompetitionId,
+      expectedRevision: ExpectedRevision,
+      commandId: CommandId,
+    }),
+    output: z.object({ deleted: z.boolean(), revision: Revision }),
+    permissions: ['tableau:generate'],
   }),
 
   clearTableau: command({

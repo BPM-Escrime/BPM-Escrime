@@ -6342,5 +6342,18 @@
     "stage_speed": "Velocidad de reproducción",
     "stage_loop": "En bucle",
     "stage_fullscreen": "Pantalla completa"
+  },
+  "tableauSkeleton": {
+    "prepare": "Preparar el cuadro",
+    "title": "Cuadro provisional",
+    "rank": "Puesto {{n}}",
+    "bye": "Exento",
+    "bye_possible": "Posible exento",
+    "summary": "Cuadro de {{size}} · {{expected}} clasificados previstos ({{min}} a {{max}})",
+    "uncertain": "Tamaño incierto: cuadro de {{small}} o de {{large}} según los efectivos.",
+    "mismatch": "Los efectivos previstos dan ahora un cuadro de {{size}}.",
+    "print": "Imprimir en blanco",
+    "update": "Recalcular el tamaño",
+    "delete": "Quitar el cuadro provisional"
   }
 }

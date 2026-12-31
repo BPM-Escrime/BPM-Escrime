@@ -51,6 +51,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   clearOrgNote: 'remote:admin',
   clearScore: 'score:write',
   clearTableau: 'structure:write',
+  createTableauSkeleton: 'structure:write',
+  deleteTableauSkeleton: 'structure:write',
   clearTeamArenaMatch: 'remote:admin',
   closeClubSession: 'club:write',
   closePoolRound: 'structure:write',

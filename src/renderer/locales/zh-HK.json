@@ -6342,5 +6342,18 @@
     "stage_speed": "播放速度",
     "stage_loop": "循環播放",
     "stage_fullscreen": "全螢幕"
+  },
+  "tableauSkeleton": {
+    "prepare": "準備淘汰賽表",
+    "title": "臨時淘汰賽表",
+    "rank": "第 {{n}} 名",
+    "bye": "輪空",
+    "bye_possible": "可能輪空",
+    "summary": "{{size}} 強表 · 預計 {{expected}} 人晉級（{{min}} 至 {{max}}）",
+    "uncertain": "大小未定：按人數為 {{small}} 或 {{large}} 強表。",
+    "mismatch": "按預計人數，現應為 {{size}} 強表。",
+    "print": "列印空白表",
+    "update": "重新計算大小",
+    "delete": "移除臨時淘汰賽表"
   }
 }

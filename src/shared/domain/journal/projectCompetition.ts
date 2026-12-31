@@ -161,6 +161,8 @@ export interface CompetitionFacts {
   rounds: RoundFact[];
   /** Tireurs de l'épreuve sans poules, dans l'ordre */
   skippedPoolsFencerIds: string[] | null;
+  /** Tableau provisoire demandé (docs/adr/0126) ; absent : jamais demandé */
+  tableauSkeleton?: { size: number } | null;
   tableau: TableauFact | null;
   /**
    * Tableaux séparés après les poules (docs/adr/0024) : tableau tiré de chaque groupe. Les
@@ -255,6 +257,9 @@ const PRELUDE_EVENTS: ReadonlySet<string> = new Set([
   JOURNAL_EVENT.stripStartChanged,
   JOURNAL_EVENT.stripAvailabilityChanged,
   JOURNAL_EVENT.documentPrinted,
+  // Tableau provisoire demandé dès le pointage (docs/adr/0126)
+  JOURNAL_EVENT.tableauSkeletonCreated,
+  JOURNAL_EVENT.tableauSkeletonDeleted,
   // Cartons des matchs individuels : la table match_cards fait foi (docs/adr/0104)
   JOURNAL_EVENT.matchCardGiven,
   JOURNAL_EVENT.matchCardCancelled,
@@ -528,6 +533,12 @@ export function projectCompetition(events: readonly ReplayEvent[]): CompetitionF
         }
         break;
       }
+      case JOURNAL_EVENT.tableauSkeletonCreated:
+        facts.tableauSkeleton = { size: event.payload.size };
+        break;
+      case JOURNAL_EVENT.tableauSkeletonDeleted:
+        facts.tableauSkeleton = null;
+        break;
       case JOURNAL_EVENT.tableauCleared:
         if (event.payload.group) {
           clearGroupResults(event.payload.group);
