@@ -62,6 +62,24 @@ describe('TableauSkeletonPanel', () => {
     expect(call).toHaveBeenCalledWith('deleteTableauSkeleton', { competitionId: 'c1' });
   });
 
+  it('exempts possibles, taille incertaine, recalcul sur demande', async () => {
+    query.mockResolvedValue({ state: { tableauSkeleton: view(21, 32) } });
+    mount();
+    await screen.findByTestId('tableau-skeleton');
+    expect(screen.getByRole('status').textContent).toBe('tableauSkeleton.uncertain');
+    const rows = screen.getAllByRole('listitem').map(li => li.textContent ?? '');
+    expect(rows.some(r => /tableauSkeleton\.bye_possible/.test(r))).toBe(true);
+    expect(rows.some(r => /tableauSkeleton\.bye(?!_)/.test(r))).toBe(true);
+    expect(screen.queryByText('tableauSkeleton.update')).toBeNull();
+  });
+
+  it('bouton de recalcul quand la taille attendue diffère', async () => {
+    query.mockResolvedValue({ state: { tableauSkeleton: view(16, 32) } });
+    mount();
+    fireEvent.click(await screen.findByText('tableauSkeleton.update'));
+    expect(call).toHaveBeenCalledWith('createTableauSkeleton', { competitionId: 'c1' });
+  });
+
   it('effectif qui ne tient plus dans la taille figée : alerte, rien n’est recalculé seul', async () => {
     query.mockResolvedValue({ state: { tableauSkeleton: view(16, 32) } });
     mount();

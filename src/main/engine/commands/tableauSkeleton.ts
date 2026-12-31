@@ -43,10 +43,14 @@ function assertSkeletonSupported(comp: Competition, session: Session): void {
     const q = p as { entries?: unknown[]; target?: number };
     return !!q.entries?.length || q.target !== undefined;
   });
-  if (comp.isTeamEvent || grouped || direct) {
+  // Vainqueurs de poule : l’effectif dépend du nombre de poules, inconnu au pointage
+  const winners =
+    effectiveSettings(comp).poolWinnersOnly ||
+    phases.some(p => p.kind === 'pool' && p.qualification.mode === 'pool_winner');
+  if (comp.isTeamEvent || grouped || direct || winners) {
     throw new CommandError(
       'unsupported_format',
-      'Pas de tableau provisoire : épreuve par équipes, tableaux séparés ou entrées directes'
+      'Pas de tableau provisoire pour ce format d’épreuve'
     );
   }
 }

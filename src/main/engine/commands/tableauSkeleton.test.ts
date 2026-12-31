@@ -38,15 +38,15 @@ const base = buildDefaultCompetitionSettings({
   category: Category.SENIOR,
 }) as CompetitionSettings;
 
-/** Formule par défaut, 80 % qualifiés au tour de poules */
-function competition(count = 34, team = false) {
+type Phase = Record<string, unknown> & { kind: string };
+
+/** Formule par défaut, 80 % qualifiés au tour de poules ; `edit` : phases modifiées */
+function competition(count = 34, team = false, edit: (p: Phase[]) => Phase[] = p => p) {
   const f = formulaOf({ weapon, category: Category.SENIOR, settings: base });
-  const formula = {
-    ...f,
-    phases: f.phases.map(p =>
-      p.kind === 'pool' ? { ...p, qualification: { mode: 'percentage', percentage: 80 } } : p
-    ),
-  } as typeof f;
+  const phases = (f.phases as unknown as Phase[]).map(p =>
+    p.kind === 'pool' ? { ...p, qualification: { mode: 'percentage', percentage: 80 } } : p
+  );
+  const formula = { ...f, phases: edit(phases) } as unknown as typeof f;
   const comp = db.createCompetition({
     title: 'Tableau provisoire',
     date: new Date('2026-12-31'),
@@ -118,6 +118,85 @@ d('tableau provisoire (ADR-0125)', () => {
     const report = await call('rebuildCompetitionState', { competitionId: id });
     expect(report.repaired.map((r: any) => r.kind)).toContain('tableau_skeleton');
     expect(readSession(ctx, id).tableauSkeleton).toEqual({ size: 32 });
+  });
+
+  it('rejeu de la suppression : le squelette revenu dans l’état est retiré', async () => {
+    const { id } = competition();
+    await call('createTableauSkeleton', { competitionId: id });
+    await call('deleteTableauSkeleton', { competitionId: id });
+    writeSession(ctx, id, { tableauSkeleton: { size: 32 } });
+    await call('rebuildCompetitionState', { competitionId: id });
+    expect(readSession(ctx, id).tableauSkeleton).toBeNull();
+  });
+
+  it('effectif qui dépasse la taille figée : taille gardée, taille attendue signalée', async () => {
+    const { id } = competition(20);
+    await call('createTableauSkeleton', { competitionId: id });
+    for (let i = 0; i < 24; i++) {
+      db.addFencer(id, {
+        lastName: `PLUS${i}`,
+        firstName: 'P',
+        gender: Gender.MALE,
+        status: FencerStatus.CHECKED_IN,
+      });
+    }
+    expect((await state(id)).tableauSkeleton).toMatchObject({ size: 16, expectedSize: 64 });
+  });
+
+  it('plusieurs tours enchaînés : 34, puis 80 %, puis 50 %', async () => {
+    const { id } = competition(34, false, phases => {
+      const at = phases.findIndex(p => p.kind === 'pool');
+      const second = { ...phases[at], qualification: { mode: 'percentage', percentage: 50 } };
+      return [...phases.slice(0, at + 1), second, ...phases.slice(at + 1)];
+    });
+    await call('createTableauSkeleton', { competitionId: id });
+    expect((await state(id)).tableauSkeleton.estimate.expected).toBe(14);
+  });
+
+  it('ex aequo départagés : pas de marge haute', async () => {
+    const { id } = competition(34, false, phases =>
+      phases.map(p =>
+        p.kind === 'pool'
+          ? { ...p, qualification: { mode: 'percentage', percentage: 80, ties: 'draw' } }
+          : p
+      )
+    );
+    await call('createTableauSkeleton', { competitionId: id });
+    expect((await state(id)).tableauSkeleton.estimate).toEqual({ expected: 27, min: 26, max: 27 });
+  });
+
+  it('dernier tour clos : effectif réel du classement, min = max', async () => {
+    const { id } = competition(10);
+    await call('createTableauSkeleton', { competitionId: id });
+    const overallRanking = db
+      .getFencersByCompetition(id)
+      .map((fencer, i) => ({ rank: i + 1, fencer }));
+    writeSession(ctx, id, { skipPoolPhase: true, overallRanking });
+    const { estimate } = (await state(id)).tableauSkeleton;
+    expect(estimate).toEqual({ expected: 8, min: 8, max: 8 });
+  });
+
+  it('refus : entrées directes, effectif cible, vainqueurs de poule, sans élimination', async () => {
+    const tableau = (patch: Record<string, unknown>) => (phases: Phase[]) =>
+      phases.map(p => (p.kind === 'tableau' ? { ...p, ...patch } : p));
+    const cases: Array<[(p: Phase[]) => Phase[], string]> = [
+      [tableau({ entries: [{ from: 'initial', count: 4 }] }), 'unsupported_format'],
+      [tableau({ target: 8 }), 'unsupported_format'],
+      [
+        phases =>
+          phases.map(p =>
+            p.kind === 'pool' ? { ...p, qualification: { mode: 'pool_winner' } } : p
+          ),
+        'unsupported_format',
+      ],
+      [phases => phases.filter(p => p.kind !== 'tableau'), 'invalid_settings'],
+    ];
+    for (const [edit, code] of cases) {
+      const { id } = competition(12, false, edit);
+      await expect(call('createTableauSkeleton', { competitionId: id })).rejects.toMatchObject({
+        code,
+      });
+    }
   });
 
   it('tableau construit : le squelette n’est plus servi, la création est refusée', async () => {

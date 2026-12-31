@@ -50,6 +50,7 @@ import CompetitionSecondaryModals from './competition/CompetitionSecondaryModals
 import type { AnalyticsTab } from './AnalyticsDashboard';
 import TableauPhase from './competition/TableauPhase';
 import TableauSkeletonPanel from './tableau/TableauSkeletonPanel';
+import { showsTableauSkeleton } from './tableau/showsTableauSkeleton';
 import type { CompetitionViewProps } from './competition/competitionViewTypes';
 import { useCompetitionPhaseFlow } from '../hooks/competitionView/useCompetitionPhaseFlow';
 import { useCompetitionSessionSync } from '../hooks/competitionView/useCompetitionSessionSync';
@@ -615,17 +616,19 @@ const CompetitionView: React.FC<CompetitionViewProps> = (props: CompetitionViewP
       {/* Content — keyed pour animation de transition */}
       <div key={currentPhase} className="phase-content" style={CV_STYLES.phaseContent}>
         {/* Tableau provisoire pendant les poules (docs/adr/0125) */}
-        {(currentPhase === 'checkin' || currentPhase === 'pools' || currentPhase === 'ranking') &&
-          hasDirectElimination &&
-          !isTeamEvent &&
-          !postPoolSplitCriteria &&
-          tableauMatches.length === 0 && (
-            <TableauSkeletonPanel
-              key={competition.id}
-              competitionId={competition.id}
-              competitionTitle={competition.title}
-            />
-          )}
+        {showsTableauSkeleton({
+          currentPhase,
+          hasDirectElimination,
+          isTeamEvent: !!isTeamEvent,
+          split: !!postPoolSplitCriteria,
+          tableauBuilt: tableauMatches.length > 0,
+        }) && (
+          <TableauSkeletonPanel
+            key={competition.id}
+            competitionId={competition.id}
+            competitionTitle={competition.title}
+          />
+        )}
         {currentPhase === 'checkin' && currentPoolRound > 1 && pools.length === 0 && (
           <div className="alert alert-info competition-view-1" role="status">
             {t('pools.round_checkin_banner', { n: currentPoolRound })}

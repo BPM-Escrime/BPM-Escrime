@@ -43,7 +43,8 @@
 ### 3. Conditions et affichage
 
 - Création refusée : épreuve par équipes, tableaux séparés, entrées directes ou effectif cible
-  ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)) (`unsupported_format`), formule sans
+  ([ADR-0048](0048-entrees-directes-tableau-preliminaire.md)), qualification des seuls vainqueurs
+  de poule (`pool_winner`) (`unsupported_format`), formule sans
   élimination directe (`invalid_settings`), tableau déjà construit (`bracket_exists`), aucun
   tireur pointé (`invalid_settings`). Une seconde création remplace la première.
 - Panneau « Tableau provisoire » aux écrans pointage, poules et classement, tant qu'aucun
