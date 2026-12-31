@@ -32,7 +32,7 @@
 
 - `getCompetitionState` rend `tableauSkeleton` : `size`, `estimate { expected, min, max }`,
   `sizeIsCertain`, `expectedSize`, `slots` (match `taille-position`, rangs, exempt possible).
-  Rien de cela n'est écrit ni journalisé.
+  Hormis `size`, lu de l'état (§1), rien de cela n'est écrit ni journalisé.
 - Estimation : pointés moins forfaits, abandons et exclus ; règles de qualification des tours de
   poules appliquées dans l'ordre. Marge basse 1, marge haute 2 (ex aequo à la barre ; 0 en haut
   si le réglage `ties` ne les retient pas tous, [ADR-0040](0040-ex-aequo-a-la-barre.md)).
