@@ -34,7 +34,7 @@ import {
   readInt,
   type ChoreCategory,
   type XmlElement,
-} from './choreFile';
+} from './choreXml';
 import {
   ATTACK_KINDS,
   AUDIENCE_SIDES,
@@ -351,10 +351,17 @@ function readGesture(el: XmlElement): DocumentGesture[] {
   ];
 }
 
-/** Texte .chore → document. Mêmes tolérances et mêmes refus que `parseChoreFile`. */
-export function readChoreography(source: string): Choreography {
+/**
+ * Document et `Numero` de chaque séquence, dans le même ordre : le document ne le garde pas
+ * (renuméroté à l'écriture), l'import d'épreuve le rend (docs/adr/0125 § 8).
+ */
+export function readNumberedChoreography(source: string): {
+  choreography: Choreography;
+  sequenceNumbers: number[];
+} {
   const root = parseXmlTree(source);
   if (root.name !== 'ProjetChoregraphique') throw new ChoreFormatError('not_chore');
+  const sections = sortedBy(listOf(root, 'ChoregraphieSections', 'PhraseDArmes'), 'Numero');
   const doc: Choreography = {
     schemaVersion: CHOREOGRAPHY_SCHEMA_VERSION,
     discipline:
@@ -390,9 +397,7 @@ export function readChoreography(source: string): Choreography {
         ...(position && { position }),
       };
     }),
-    sequences: sortedBy(listOf(root, 'ChoregraphieSections', 'PhraseDArmes'), 'Numero').map(
-      readSequence
-    ),
+    sequences: sections.map(readSequence),
   };
   const stage = readStage(child(root, 'BpmScene'));
   if (stage) doc.stage = stage;
@@ -402,7 +407,12 @@ export function readChoreography(source: string): Choreography {
   if (decor.length) doc.decor = decor;
   const gestures = listOf(root, 'BpmGestures', 'Geste').slice(0, MAX_GESTURES).flatMap(readGesture);
   if (gestures.length) doc.gestures = gestures;
-  return doc;
+  return { choreography: doc, sequenceNumbers: sections.map(s => readInt(textOf(s, 'Numero'))) };
+}
+
+/** Texte .chore → document. Mêmes tolérances et mêmes refus que `parseChoreFile`. */
+export function readChoreography(source: string): Choreography {
+  return readNumberedChoreography(source).choreography;
 }
 
 /** Arbre à écrire : texte (échappé à la sortie) ou liste d'enfants */
