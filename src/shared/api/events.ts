@@ -9,7 +9,12 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { ARTISTIC_EVENT, PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
+import {
+  ARTISTIC_EVENT,
+  ARTISTIC_PROGRAMS,
+  PERFORMANCE_STATUSES,
+} from '../domain/artistic/artisticState';
+import { RulesProfileSchema } from './rulesProfileSchema';
 
 const Id = z.string();
 /** Groupe d'un tableau séparé après les poules (aujourd'hui le sexe : « F », « M ») */
@@ -451,6 +456,9 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       profileId: z.string(),
       n3Enabled: z.boolean().optional(),
       dropExtremes: z.boolean().optional(),
+      /** Règlement personnalisé figé et sa révision (docs/adr/0125 § 5) ; absent : catalogue */
+      rules: RulesProfileSchema.optional(),
+      rulesRevision: z.number().int().min(1).optional(),
     })
   ),
   member(
@@ -501,7 +509,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     JOURNAL_EVENT.ballotSubmitted,
     z.object({
       performanceId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: z.enum(ARTISTIC_PROGRAMS),
       judgeId: Id,
       phrases: z.array(
         z.object({
@@ -519,7 +527,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     JOURNAL_EVENT.ballotClosed,
     z.object({
       performanceId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: z.enum(ARTISTIC_PROGRAMS),
       judgeId: Id,
       ballotVersion: z.number().int(),
     })
@@ -552,7 +560,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
     z.object({
       performanceId: Id,
       reportId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: z.enum(ARTISTIC_PROGRAMS),
       phraseId: Id.nullable(),
       elapsedMs: z.number().int().min(0).nullable(),
       color: z.enum(['yellow', 'red', 'black']),

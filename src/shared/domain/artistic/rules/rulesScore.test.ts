@@ -270,14 +270,19 @@ describe('Kata : cellules soustractives, note sur 100 ramenée sur 20', () => {
   const cells = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
   const each = <T>(v: T) => Object.fromEntries(cells.map(c => [c, v]));
   const clean = Array.from({ length: 6 }, () => ({}));
-  const ballot: RulesBallot = {
+  // Un bulletin par passage (docs/adr/0088, amendement A4)
+  const run1: RulesBallot = { judgeId: 'j1', program: 'run1', passes: each(clean) };
+  const run2: RulesBallot = {
     judgeId: 'j1',
-    passes: each(clean),
+    program: 'run2',
     cellCriteria: { engagement: each({ fluidity: 8, interpretation: 8, focus: 4 }) },
   };
 
   it('sans faute : 75 + 20 = 95 → 19 ; toujours provisoire', () => {
-    const s = scoreRulesPerformance(KATA, {}, [ballot]);
+    const s = scoreRulesPerformance(KATA, {}, [run1, run2]);
+    expect(s.programs.map(p => p.program)).toEqual(['run1', 'run2']);
+    expect(s.combined).toBeCloseTo(95, 9);
+    expect(scoreRulesPerformance(KATA, {}, [run1]).status).toBe('incomplete');
     expect(s.components.technical).toBeCloseTo(75, 9);
     expect(s.components.engagement).toBeCloseTo(20, 9);
     expect(s.final).toBeCloseTo(19, 9);
@@ -286,7 +291,7 @@ describe('Kata : cellules soustractives, note sur 100 ramenée sur 20', () => {
 
   it('fautes, passe manquée à zéro, plancher par cellule, passe non saisie incomplète', () => {
     const technical = (c1: RulesBallot['passes']) =>
-      scoreRulesPerformance(KATA, {}, [{ ...ballot, passes: { ...each(clean), ...c1 } }]);
+      scoreRulesPerformance(KATA, {}, [{ ...run1, passes: { ...each(clean), ...c1 } }, run2]);
     const faults = technical({ c1: [{ faults: { form: 1, posture: 2 } }, ...clean.slice(1)] });
     expect(faults.components.technical).toBeCloseTo(72.5, 9);
     const missed = technical({ c1: [{ missed: true }, ...clean.slice(1)] });
@@ -303,7 +308,7 @@ describe('Kata : cellules soustractives, note sur 100 ramenée sur 20', () => {
     const s = scoreRulesPerformance(
       KATA,
       {},
-      [ballot],
+      [run1, run2],
       [
         ...exits,
         { decisionId: 's', reason: 'salute_forgotten' },
@@ -363,6 +368,18 @@ describe('classement', () => {
     ]);
     expect(rows.map(r => r.id)).toEqual(['c', 'b', 'a']);
     expect(rows[2].tieBreak).toEqual({ kind: 'lowestPenaltyPoints' });
+  });
+});
+
+describe('règles non confirmées hors du calcul (docs/adr/0125 § 3)', () => {
+  it('effectifs et taille du jury ne rendent pas la note provisoire ; barème et plancher, si', () => {
+    const provisional = (unconfirmedRules: RulesProfile['unconfirmedRules']) =>
+      scoreRulesPerformance({ ...CHOREO, unconfirmedRules }, {}, [
+        choreo('j1', 8, phrase('p1', 'advanced', [3, 3, 4])),
+      ]).provisional;
+    expect(provisional(['category_limits', 'jury_size'])).toBe(false);
+    expect(provisional(['phrase_marks'])).toBe(true);
+    expect(provisional(['final_floor'])).toBe(true);
   });
 });
 

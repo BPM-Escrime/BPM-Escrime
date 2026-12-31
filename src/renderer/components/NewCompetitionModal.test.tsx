@@ -13,6 +13,7 @@ vi.mock('../hooks/useTranslation', () => ({ useTranslation: () => ({ t: (k: stri
 
 import NewCompetitionModal from './NewCompetitionModal';
 import { Category, Gender, Weapon } from '../../shared/types';
+import { fakeApiBridge } from '../testUtils/apiBridge';
 
 const setup = () => {
   const onCreate = vi.fn();
@@ -177,6 +178,42 @@ describe('NewCompetitionModal', () => {
     fireEvent.submit(container.querySelector('form')!);
     expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.LASER);
     expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'laser-art-proposal-2026' });
+  });
+
+  it('règlements génériques : officiel notable et personnalisés notables seulement (ADR-0125 § 6)', async () => {
+    const personal = (id: string, scorable: boolean) => ({
+      id,
+      name: id,
+      builtin: false,
+      scorable,
+      revision: 3,
+    });
+    (window as unknown as { electronAPI: unknown }).electronAPI = {
+      api: fakeApiBridge({
+        listArtisticProfiles: () => [
+          { id: 'laser-asl-ffe-2026-2027', label: 'Publié' },
+          { id: 'classical-ffe-v4.1-r2', label: 'Classique r2', criteria: [] },
+        ],
+        listRulesProfiles: () => [
+          { ...personal('kata-laser-2026-2027', false), builtin: true, revision: null },
+          { ...personal('classical-ffe-v4.1-r2', true), builtin: true, revision: null },
+          personal('club', true),
+          personal('mon-kata', false),
+        ],
+      }),
+    };
+    const { onCreate, container } = setup();
+    const own = await screen.findByRole('option', { name: /^club/ });
+    expect(own.textContent).not.toContain('official');
+    const values = [...container.querySelectorAll('#new-competition-artistic option')].map(
+      o => (o as HTMLOptionElement).value
+    );
+    expect(values.slice(4)).toEqual(['classical-ffe-v4.1-r2', 'club']);
+    fireEvent.change(screen.getByLabelText('artistic.format'), { target: { value: 'club' } });
+    fireEvent.submit(container.querySelector('form')!);
+    expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.CUSTOM);
+    expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'club' });
+    delete (window as unknown as { electronAPI?: unknown }).electronAPI;
   });
 
   it('format sportif (défaut) : aucun profil transmis', () => {

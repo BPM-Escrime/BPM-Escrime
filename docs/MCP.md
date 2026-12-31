@@ -832,7 +832,7 @@ Aucun argument.
 
 ### `list_artistic_profiles` — Profils de notation artistique
 
-*lecture.* Profils de notation artistique disponibles (classique FFE v4.1, laser ASL-FFE 2026-2027) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).
+*lecture.* Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).
 
 Aucun argument.
 
@@ -869,7 +869,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceId` | string | oui |  |
-| `program` | `single`, `technique`, `free` | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` | oui |  |
 | `judgeId` | string | oui |  |
 
 ### `get_artistic_jury_access_status` — État de l’accès des juges par code
@@ -1977,7 +1977,7 @@ Aucun argument.
 
 ### `set_artistic_profile` — Poser le profil de notation artistique
 
-*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
+*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, chorégraphie générique) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2040,7 +2040,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceId` | string | oui |  |
-| `program` | `single`, `technique`, `free` | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` | oui |  |
 | `judgeId` | string | oui |  |
 | `phrases` | object[] | oui |  |
 | `criteria` | object |  |  |
@@ -2113,7 +2113,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceId` | string | oui |  |
-| `program` | `single`, `technique`, `free` | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` | oui |  |
 | `judgeId` | string | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
@@ -2139,7 +2139,7 @@ Aucun argument.
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceId` | string | oui |  |
-| `program` | `single`, `technique`, `free` | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` | oui |  |
 | `phraseId` | string / null |  |  |
 | `elapsedMs` | integer |  |  |
 | `color` | `yellow`, `red`, `black` | oui |  |

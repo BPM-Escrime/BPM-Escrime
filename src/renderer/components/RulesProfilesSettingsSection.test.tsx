@@ -12,7 +12,7 @@ const showToast = vi.fn();
 vi.mock('./Toast', () => ({ useToast: () => ({ showToast }) }));
 import { ApiError } from '../../shared/api/client';
 import type { RulesProfile } from '../../shared/domain/artistic/rules';
-import { CHOREO } from '../../shared/domain/artistic/rules/rules.fixtures';
+import { CHOREO, CLASSICAL } from '../../shared/domain/artistic/rules/rules.fixtures';
 import type { RulesProfileRecord } from '../../shared/types/rulesProfile';
 import { fakePlatform } from '../../shared/platform/testing';
 import { PlatformProvider } from '../platform/PlatformContext';
@@ -45,7 +45,12 @@ const platform = fakePlatform({
 beforeEach(() => {
   current = [record()];
   calls = {
-    listRulesProfiles: vi.fn(() => current.map(({ document: _, ...summary }) => summary)),
+    listRulesProfiles: vi.fn(() =>
+      current.map(({ document, ...summary }) => ({
+        ...summary,
+        scorable: document.mode === 'classical',
+      }))
+    ),
     getRulesProfile: vi.fn(() => current[0]),
     duplicateRulesProfile: vi.fn(() => record({ id: 'r2' })),
     updateRulesProfile: vi.fn(() => record({ revision: 3 })),
@@ -77,7 +82,7 @@ describe('RulesProfilesSettingsSection', () => {
   it('liste vide : le dit, et l’import .choreg reste possible', async () => {
     current = [];
     renderSection();
-    expect(await screen.findByText(/Aucun règlement officiel n’est encore livré/)).toBeVisible();
+    expect(await screen.findByText(/Aucun règlement : importez/)).toBeVisible();
     click('Importer un règlement (.choreg)');
     await waitFor(() => expect(calls.importRulesProfile).toHaveBeenCalled());
     expect(calls.importRulesProfile.mock.calls[0][0]).toEqual({ content: 'AQ==' });
@@ -167,5 +172,18 @@ describe('RulesProfilesSettingsSection', () => {
     const item = await screen.findByRole('button', { name: /Open local/ });
     expect(item).toHaveTextContent(/Révision 2/);
     expect(item).not.toHaveTextContent(/Officiel/);
+  });
+
+  it('règlement non notable : dit qu’il n’est pas proposé à la création ; pas de nom de personne', async () => {
+    renderSection();
+    await open();
+    expect(await screen.findByText(/Pas encore proposé à la création/)).toBeVisible();
+    expect(screen.getByText(/N’écrivez aucun nom de personne/)).toBeVisible();
+    cleanup();
+    current = [record({ mode: 'classical', document: { ...CLASSICAL, id: 'r1' } })];
+    renderSection();
+    await open();
+    await screen.findByText(/N’écrivez aucun nom de personne/);
+    expect(screen.queryByText(/Pas encore proposé à la création/)).toBeNull();
   });
 });

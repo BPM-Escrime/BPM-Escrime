@@ -33,6 +33,8 @@ import {
   type JudgeBallot,
 } from './performanceScore';
 import { rankPerformances } from './ranking';
+import { rulesOf, rulesStandingsOf } from './rules/rulesScoring';
+import type { RulesProfile } from './rules/rulesProfile.types';
 import type { PerformanceScore } from './artistic.types';
 
 export const ARTISTIC_EVENT = {
@@ -53,7 +55,9 @@ export const ARTISTIC_EVENT = {
   elementsDeclared: 'ArtisticElementsDeclared',
 } as const;
 
-export type ArtisticProgram = 'single' | 'technique' | 'free';
+/** Laser : `single` ; classique : `technique`, `free` ; Kata : `run1`, `run2` (docs/adr/0088). */
+export const ARTISTIC_PROGRAMS = ['single', 'technique', 'free', 'run1', 'run2'] as const;
+export type ArtisticProgram = (typeof ARTISTIC_PROGRAMS)[number];
 
 export const PERFORMANCE_STATUSES = [
   'planned',
@@ -168,6 +172,9 @@ interface EventPayload {
   profileId: string;
   n3Enabled?: boolean;
   dropExtremes?: boolean;
+  /** Règlement personnalisé figé et sa révision (docs/adr/0125 § 5) */
+  rules?: RulesProfile;
+  rulesRevision?: number;
   judgeIds: string[];
   presidentId: string | null;
   /** Liens juge → compte (ADR-0097), facultatif en `schemaVersion` 1 */
@@ -222,7 +229,12 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
     const p = e.payload as unknown as EventPayload;
     switch (e.type) {
       case ARTISTIC_EVENT.profileSet:
-        profile = { profileId: p.profileId, n3Enabled: p.n3Enabled, dropExtremes: p.dropExtremes };
+        profile = {
+          profileId: p.profileId,
+          n3Enabled: p.n3Enabled,
+          dropExtremes: p.dropExtremes,
+          ...(p.rules ? { rules: p.rules, rulesRevision: p.rulesRevision } : {}),
+        };
         break;
       case ARTISTIC_EVENT.juryComposed:
         jury = {
@@ -437,16 +449,20 @@ const toJudgeBallot = (b: StoredBallot): JudgeBallot => ({
   criteria: b.criteria,
 });
 
+/** Prestations sorties : ni note, ni rang. */
+const LEFT = new Set<PerformanceStatus>(['withdrawn', 'excluded', 'cancelled']);
+
 /** Notes et classement de toutes les prestations ; vide tant que le profil n'est pas posé. */
 export function standingsOf(state: ArtisticState): ArtisticStandings {
   const config = state.profile;
-  const profile = config ? getArtisticProfile(config.profileId) : undefined;
+  const active = state.performances.filter(p => !LEFT.has(p.status));
+  const rules = config ? rulesOf(config) : undefined;
+  if (config && rules) return rulesStandingsOf(rules, config, active);
+  const profile = config && !config.rules ? getArtisticProfile(config.profileId) : undefined;
   if (!config || !profile) return { performances: [], ranking: [] };
   const out: PerformanceStanding[] = [];
   const items: Parameters<typeof rankPerformances>[1][number][] = [];
-  for (const perf of state.performances) {
-    if (perf.status === 'withdrawn' || perf.status === 'excluded' || perf.status === 'cancelled')
-      continue;
+  for (const perf of active) {
     const of = (program: ArtisticProgram) =>
       perf.ballots.filter(b => b.program === program).map(toJudgeBallot);
     let standing: PerformanceStanding;

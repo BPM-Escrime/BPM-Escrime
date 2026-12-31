@@ -62,6 +62,18 @@ describe('RulesProfileSchema', () => {
     expect(ok({ ...CHOREO, cards: [], formulaPenalties: [step] })).toBe(false);
     expect(ok({ ...CHOREO, name: ' ' })).toBe(false);
   });
+
+  it('textes bornés : libellés à 200 caractères, source à 500 (ADR-0007)', () => {
+    const [card, ...cards] = CHOREO.cards;
+    const labelled = (n: number) => [
+      { ...CHOREO, name: 'x'.repeat(n) },
+      { ...CHOREO, cards: [{ ...card, label: 'x'.repeat(n) }, ...cards] },
+    ];
+    for (const p of labelled(200)) expect(ok(p)).toBe(true);
+    for (const p of labelled(201)) expect(ok(p)).toBe(false);
+    expect(ok({ ...CHOREO, source: 'x'.repeat(500) })).toBe(true);
+    expect(ok({ ...CHOREO, source: 'x'.repeat(501) })).toBe(false);
+  });
 });
 
 describe('.choreg', () => {

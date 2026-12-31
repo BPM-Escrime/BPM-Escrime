@@ -136,4 +136,30 @@ describe('feuilles artistiques', () => {
   it('nom de fichier assaini', () => {
     expect(artisticFileName('ranking', report())).toMatch(/^Classement-artistique_.*\.pdf$/);
   });
+
+  it('A12 : règlement personnalisé, nom, révision et libellés sur ses feuilles, échappés', () => {
+    const rules = {
+      name: 'Open <b>club</b>',
+      revision: 3,
+      reasonLabels: { out_of_bounds: 'Sortie & retour' },
+    };
+    const reasonLabel = () => 'libellé traduit';
+    for (const k of ['order', 'ranking', 'detail', 'deliberation'] as const) {
+      const html = generateArtisticHTML(k, report({ rules }), { now, reasonLabel });
+      expect(html).toContain('Règlement : Open &lt;b&gt;club&lt;/b&gt; — révision 3');
+      expect(html).not.toContain('Officiel');
+    }
+    const minutes = generateArtisticHTML('deliberation', report({ rules }), { now, reasonLabel });
+    expect(minutes).toContain('<td>Sortie &amp; retour</td>');
+    expect(minutes).not.toContain('libellé traduit');
+  });
+
+  it('officiel générique : nom sans révision ; profil publié : aucune ligne ajoutée', () => {
+    const rules = { name: 'FFE v4.1', revision: null, reasonLabels: {} };
+    const html = generateArtisticHTML('ranking', report({ rules }), { now });
+    expect(html).toContain('Règlement : FFE v4.1</div>');
+    expect(generateArtisticHTML('ranking', report({ rules: null }), { now })).not.toContain(
+      'Règlement :'
+    );
+  });
 });

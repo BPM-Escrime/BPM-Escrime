@@ -24,6 +24,7 @@ import type {
   PhraseDifficulty,
   PhraseMark,
 } from '../../../shared/domain/artistic/artistic.types';
+import { fitsStep } from '../../../shared/domain/artistic/scoreMath';
 import { Button } from '../common/Button';
 import ElementsJudgeSheet from './ElementsJudgeSheet';
 
@@ -37,8 +38,8 @@ type Run = (
 const DIFFICULTIES: PhraseDifficulty[] = ['simple', 'complex', 'advanced'];
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
 const toMark = (v: string): Mark => (v.trim() === '' ? null : Number(v.replace(',', '.')));
-const inRange = (n: number | null, max: number) =>
-  n !== null && Number.isFinite(n) && n >= 0 && n <= max;
+const onScale = (n: number | null, scale: { max: number; step?: number }) =>
+  n !== null && Number.isFinite(n) && n >= 0 && n <= scale.max && fitsStep(n, scale.step);
 
 interface Props {
   competitionId: string;
@@ -111,10 +112,27 @@ const PhraseJudgeSheet: React.FC<Props> = ({
         ? performance.technique?.judges
         : performance.free?.judges;
   const mine = scores?.find(j => j.judgeId === judgeId);
+  // Règlement générique : barème par programme et par critère, libellés propres (ADR-0125)
+  const scale =
+    (program === 'single' ? undefined : profile.phraseMarks?.[program]) ??
+    ({ max: profile.phraseMax } as { max: number; step?: number });
   const marks = useMemo(
-    () => Array.from({ length: Math.floor(profile.phraseMax) + 1 }, (_, i) => i),
-    [profile.phraseMax]
+    () =>
+      Array.from({ length: Math.floor(scale.max) + 1 }, (_, i) => i).filter(m =>
+        fitsStep(m, scale.step)
+      ),
+    [scale.max, scale.step]
   );
+  const criterionScales =
+    profile.criteria ??
+    profile.artisticCriteria.map(id => ({
+      id,
+      label: undefined,
+      max: profile.artisticCriterionMax,
+      step: undefined,
+    }));
+  const difficultyLabel = (d: PhraseDifficulty) =>
+    profile.difficultyLabels?.[d] ?? t(`artistic.difficulty_${d}`);
 
   const commit = async (ph: PhraseMark[], cr: Record<string, Mark>) => {
     if (busy.current) return;
@@ -175,9 +193,9 @@ const PhraseJudgeSheet: React.FC<Props> = ({
     void commit(patchPhrase(phrases, editing, { difficulty: d }), criteria);
   };
 
-  const commitCriterion = (c: string) => {
+  const commitCriterion = (c: string, range: { max: number; step?: number }) => {
     const m = toMark(critText[c] ?? '');
-    if (m !== null && !inRange(m, profile.artisticCriterionMax)) {
+    if (m !== null && !onScale(m, range)) {
       setCritText({ ...critText, [c]: criteria[c] == null ? '' : String(criteria[c]) });
       return;
     }
@@ -208,7 +226,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
               aria-pressed={shownDifficulty === d}
               onClick={() => pickDifficulty(d)}
             >
-              {t(`artistic.difficulty_${d}`)} ×{profile.difficultyCoefficients[d]}
+              {difficultyLabel(d)} ×{profile.difficultyCoefficients[d]}
             </Button>
           ))}
         </div>
@@ -244,7 +262,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
             </div>
             <Button
               variant="primary"
-              disabled={busy.current || !inRange(otherValue, profile.phraseMax)}
+              disabled={busy.current || !onScale(otherValue, scale)}
               onClick={() => applyMark(otherValue as number)}
             >
               {t('artistic.mark_validate')}
@@ -289,7 +307,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
             {phrases.map((p, i) => (
               <tr key={p.phraseId} aria-current={i === current ? 'true' : undefined}>
                 <td className="artistic-num">{i + 1}</td>
-                <td>{t(`artistic.difficulty_${p.difficulty}`)}</td>
+                <td>{difficultyLabel(p.difficulty)}</td>
                 <td className="artistic-num">
                   {p.mark === null ? (
                     <span className="artistic-muted">{t('artistic.not_marked')}</span>
@@ -332,17 +350,17 @@ const PhraseJudgeSheet: React.FC<Props> = ({
       {showCriteria && (
         <fieldset className="artistic-criteria">
           <legend>{t('artistic.criteria')}</legend>
-          {profile.artisticCriteria.map(c => (
+          {criterionScales.map(({ id: c, label, ...range }) => (
             <label key={c} className="artistic-field">
               <span className="artistic-field-label">
-                {t(`artistic.criterion_${c}`)} /{profile.artisticCriterionMax}
+                {label ?? t(`artistic.criterion_${c}`)} /{range.max}
               </span>
               <input
                 inputMode="decimal"
                 value={critText[c] ?? ''}
                 onChange={e => setCritText({ ...critText, [c]: e.target.value })}
-                onBlur={() => commitCriterion(c)}
-                onKeyDown={e => e.key === 'Enter' && commitCriterion(c)}
+                onBlur={() => commitCriterion(c, range)}
+                onKeyDown={e => e.key === 'Enter' && commitCriterion(c, range)}
               />
             </label>
           ))}

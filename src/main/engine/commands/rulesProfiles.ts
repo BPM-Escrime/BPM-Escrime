@@ -9,6 +9,7 @@ import type { rulesOperations } from '../../../shared/api/contractRules';
 import { readChoreg, writeChoreg } from '../../../shared/api/rulesProfileSchema';
 import {
   isOfficialRulesId,
+  isScorableRules,
   liftedUnconfirmedRules,
   OFFICIAL_RULES_PROFILES,
   personalRulesCopy,
@@ -88,8 +89,8 @@ function fileName(name: string): string {
   return `${safe || 'reglement'}.choreg`;
 }
 
-function summary({ document: _, ...rest }: RulesProfileRecord): RulesProfileSummary {
-  return rest;
+function summary({ document, ...rest }: RulesProfileRecord): RulesProfileSummary {
+  return { ...rest, scorable: isScorableRules(document) };
 }
 
 export const rulesProfileHandlers: Handlers = {

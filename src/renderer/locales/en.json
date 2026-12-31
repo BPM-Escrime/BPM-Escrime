@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "No artistic scoring profile set for this event",
     "artistic_profile_locked": "Scoring profile locked: a performance is already registered",
     "artistic_config_refused": "Configuration refused by the profile (N3 or option not allowed)",
+    "artistic_rules_unsupported": "This rulebook cannot yet be scored end to end in BPM.",
     "artistic_performance_not_found": "Artistic performance not found",
     "artistic_program_invalid": "Programme not provided by the profile formula",
     "artistic_judge_not_in_jury": "Judge not in the jury (or jury not set)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Provisional result: unconfirmed rules.",
     "artistic_scope_published": "Published results",
     "artistic_scope_validated": "Validated results",
+    "artistic_rules": "Rulebook: {{name}}",
+    "artistic_rules_revision": "Rulebook: {{name}} — revision {{n}}",
     "choreo_imposed": "Set move"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Artistic and technical rulebooks",
     "hint": "Library of this station (Kata, Choreography, Artistic fencing). Share between stations with .choreg files.",
-    "empty": "No rulebook. No official rulebook is shipped yet: import a .choreg file.",
+    "empty": "No rulebook: import a .choreg file.",
     "official": "Official",
     "revision": "Revision {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Choreography",
     "mode_classical": "Artistic fencing",
     "read_only": "Official rulebook, read-only: duplicate it to edit.",
+    "not_scorable": "Not offered yet when creating an event: BPM cannot score it end to end.",
+    "no_person_name": "Do not write any person's name: the rulebook is copied into every event that uses it.",
     "unconfirmed": "Some rules are not confirmed: results are provisional.",
     "name": "Name",
     "season": "Season",

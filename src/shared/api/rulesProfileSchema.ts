@@ -5,7 +5,12 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { checkRulesProfile, type RulesProfile } from '../domain/artistic/rules';
+import { ARTISTIC_PROGRAMS } from '../domain/artistic/artisticState';
+import {
+  checkRulesProfile,
+  UNCONFIRMED_RULES_TOPICS,
+  type RulesProfile,
+} from '../domain/artistic/rules';
 import { CARD_COLORS } from '../domain/artistic/incidents';
 
 export const CHOREG_FORMAT = 'bpm-choreg';
@@ -22,7 +27,7 @@ const Ref = z.string().trim().max(500);
 const Points = z.number().min(0).max(10_000);
 const Count = z.number().int().min(1).max(1000);
 const Ms = z.number().int().min(0).max(86_400_000);
-const Program = z.enum(['single', 'technique', 'free']);
+const Program = z.enum(ARTISTIC_PROGRAMS);
 const AppliesTo = z.enum(['combined', 'final']);
 const Color = z.enum(CARD_COLORS);
 const list = <T extends z.ZodType>(item: T, max = 100) => z.array(item).max(max);
@@ -72,7 +77,7 @@ const MarkInput = z.discriminatedUnion('kind', [
 ]);
 
 const criteria = list(z.strictObject({ id: Key, label: Label, max: Points, input: MarkInput }));
-const component = { id: Key, label: Label, program: Program.optional(), weight: Points };
+const component = { id: Key, label: Label, program: Program, weight: Points };
 
 const Component = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -122,16 +127,7 @@ export const RulesProfileSchema: z.ZodType<RulesProfile> = z
     source: Ref,
     mode: z.enum(['kata', 'choreo', 'classical']),
     builtin: z.boolean(),
-    unconfirmedRules: list(
-      z.enum([
-        'extremes_removal',
-        'level_aggregation',
-        'free_criteria_scale',
-        'draft_proposal',
-        'timing_penalty_rounding',
-      ]),
-      20
-    ),
+    unconfirmedRules: list(z.enum(UNCONFIRMED_RULES_TOPICS), 20),
     categories: list(Category),
     units: Units,
     components: list(Component, 20),

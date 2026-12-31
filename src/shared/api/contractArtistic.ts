@@ -4,7 +4,8 @@
  * Licensed under GPL-3.0
  */
 import { z } from 'zod';
-import { PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
+import { TIE_REASONS } from '../domain/artistic/artistic.types';
+import { ARTISTIC_PROGRAMS, PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
 import {
   CommandId,
   CompetitionId,
@@ -19,9 +20,12 @@ import {
 } from './contractDef';
 
 const Status = z.enum(PERFORMANCE_STATUSES);
+const Program = z.enum(ARTISTIC_PROGRAMS);
 const Mark = z.number().min(0).max(100).nullable();
 const Write = { dryRun: DryRun, expectedRevision: ExpectedRevision, commandId: CommandId };
 const WriteOut = z.object({ dryRun: z.boolean(), revision: Revision });
+
+const MarkScale = { max: z.number(), step: z.number().optional() };
 
 const ProfileSchema = z.object({
   id: z.string(),
@@ -31,7 +35,7 @@ const ProfileSchema = z.object({
   label: z.string(),
   source: z.string(),
   allowsN3: z.boolean(),
-  programs: z.array(z.enum(['single', 'technique', 'free'])),
+  programs: z.array(Program),
   artisticCriteria: z.array(z.string()),
   /** Barème de la saisie : coefficient par difficulté, note maximale d'une phrase et d'un critère */
   difficultyCoefficients: z.object({
@@ -44,6 +48,16 @@ const ProfileSchema = z.object({
   criterionStep: z.number().optional(),
   technicalMax: z.number().optional(),
   unconfirmed: z.array(z.string()),
+  /** Règlement générique (ADR-0125) : barème des phrases par programme et de chaque critère */
+  phraseMarks: z.object({ technique: z.object(MarkScale), free: z.object(MarkScale) }).optional(),
+  criteria: z
+    .array(z.object({ id: z.string(), label: z.string().optional(), ...MarkScale }))
+    .optional(),
+  /** Règlement personnalisé seulement : libellés propres et révision figée dans l'épreuve */
+  difficultyLabels: z
+    .object({ simple: z.string(), complex: z.string(), advanced: z.string() })
+    .optional(),
+  revision: z.number().int().optional(),
 });
 
 const Category = z.enum(['duel', 'battle', 'ensemble']);
@@ -139,7 +153,7 @@ const PerformanceStateSchema = z.object({
   nextStatus: Status.nullable(),
   ballots: z.array(
     z.object({
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       judgeId: z.string(),
       ballotVersion: z.number().int(),
       /** Clôturé par le juge (cette version) */
@@ -186,7 +200,7 @@ const ReportRowSchema = z.object({
   juryRequired: z.boolean(),
   programs: z.array(
     z.object({
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       score: z.number().nullable(),
       dropped: z.array(z.string()),
       judges: z.array(
@@ -203,7 +217,7 @@ const ReportRowSchema = z.object({
   incidents: z.array(
     z.object({
       incidentId: z.string(),
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       phraseId: z.string().nullable(),
       reason: z.string(),
       color: z.string(),
@@ -229,6 +243,14 @@ export const artisticOperations = {
     output: z.object({
       competitionTitle: z.string(),
       profileId: z.string().nullable(),
+      /** Règlement générique : nom, révision et libellés de motifs s'il est personnalisé (ADR-0092) */
+      rules: z
+        .object({
+          name: z.string(),
+          revision: z.number().int().nullable(),
+          reasonLabels: z.record(z.string(), z.string()),
+        })
+        .nullable(),
       scope: z.enum(['validated', 'published']),
       provisional: z.boolean(),
       rows: z.array(ReportRowSchema),
@@ -250,7 +272,7 @@ export const artisticOperations = {
   }),
   listArtisticProfiles: query({
     description:
-      'Profils de notation artistique disponibles (classique FFE v4.1, laser ASL-FFE 2026-2027) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).',
+      'Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).',
     input: z.object({}),
     output: z.array(ProfileSchema),
     permissions: ['competition:read'],
@@ -266,6 +288,8 @@ export const artisticOperations = {
           profileId: z.string(),
           n3Enabled: z.boolean().optional(),
           dropExtremes: z.boolean().optional(),
+          /** Barème d'un règlement générique : l'épreuve n'a pas besoin de la bibliothèque */
+          definition: ProfileSchema.optional(),
         })
         .nullable(),
       jury: z
@@ -282,7 +306,7 @@ export const artisticOperations = {
           id: z.string(),
           rank: z.number().int(),
           final: z.number(),
-          tieReason: z.enum(['no_penalty', 'n1', 'n2', 'technical', 'jury']).optional(),
+          tieReason: z.enum(TIE_REASONS).optional(),
           juryRequired: z.boolean(),
         })
       ),
@@ -300,7 +324,7 @@ export const artisticOperations = {
   }),
   setArtisticProfile: command({
     description:
-      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
+      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, chorégraphie générique) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
     input: z.object({
       competitionId: CompetitionId,
       profileId: z.string().trim().min(1).max(100),
@@ -377,7 +401,7 @@ export const artisticOperations = {
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       judgeId: Id,
       phrases: z.array(PhraseSchema).max(500),
       criteria: z.record(z.string(), Mark).default({}),
@@ -510,7 +534,7 @@ export const artisticOperations = {
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       judgeId: Id,
       ...Write,
     }),
@@ -528,7 +552,7 @@ export const artisticOperations = {
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       judgeId: Id,
     }),
     output: z.object({
@@ -592,7 +616,7 @@ export const artisticOperations = {
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
-      program: z.enum(['single', 'technique', 'free']),
+      program: Program,
       phraseId: Id.nullable().optional(),
       elapsedMs: z.number().int().min(0).max(86_400_000).optional(),
       color: z.enum(['yellow', 'red', 'black']),
@@ -688,6 +712,8 @@ export const artisticOperations = {
           color: z.enum(['yellow', 'red', 'black']),
           points: z.number().nullable(),
           eliminates: z.boolean(),
+          /** Libellé d'un règlement personnalisé ; absent : libellé traduit */
+          label: z.string().optional(),
         })
       ),
       judges: z.array(
@@ -696,7 +722,7 @@ export const artisticOperations = {
           isPresident: z.boolean(),
           ballots: z.array(
             z.object({
-              program: z.enum(['single', 'technique', 'free']),
+              program: Program,
               closed: z.boolean(),
               ballotVersion: z.number().int(),
             })
@@ -704,7 +730,7 @@ export const artisticOperations = {
           scores: z
             .array(
               z.object({
-                program: z.enum(['single', 'technique', 'free']),
+                program: Program,
                 score: JudgeScoreSchema,
               })
             )
@@ -714,7 +740,7 @@ export const artisticOperations = {
       incidents: z.array(
         z.object({
           incidentId: z.string(),
-          program: z.enum(['single', 'technique', 'free']),
+          program: Program,
           phraseId: z.string().nullable(),
           reason: z.string(),
           color: z.enum(['yellow', 'red', 'black']),

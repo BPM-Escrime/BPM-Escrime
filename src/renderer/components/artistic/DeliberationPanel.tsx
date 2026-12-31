@@ -58,6 +58,9 @@ const DeliberationPanel: React.FC<{
   const open = d.open;
   const station = variant === 'station';
   const reasons = d.reasons.map(r => r.code);
+  // Règlement personnalisé : ses propres libellés (ADR-0125) ; sinon le catalogue traduit
+  const reasonLabel = (code: string) =>
+    d.reasons.find(r => r.code === code)?.label ?? t(`artistic.reason_${code}`);
   const parseTime = (v: string): number | null => {
     const m = /^(\d{1,3}):(\d{2})$/.exec(v.trim());
     return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 : null;
@@ -215,7 +218,7 @@ const DeliberationPanel: React.FC<{
             >
               {reasons.map(r => (
                 <option key={r} value={r}>
-                  {t(`artistic.reason_${r}`)}
+                  {reasonLabel(r)}
                 </option>
               ))}
             </select>
@@ -246,7 +249,7 @@ const DeliberationPanel: React.FC<{
               {d.incidents.map(i => (
                 <tr key={i.incidentId}>
                   <td>
-                    {t(`artistic.reason_${i.reason}`)}
+                    {reasonLabel(i.reason)}
                     {i.phraseId ? ` (${i.phraseId})` : ` (${t('artistic.report_phrase_off')})`}
                   </td>
                   <td>

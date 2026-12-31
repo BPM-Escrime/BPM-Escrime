@@ -364,3 +364,19 @@ describe('saisie distante (#2315)', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('règlement personnalisé (docs/adr/0125)', () => {
+  it('nom et révision figés avec l’épreuve, sans la bibliothèque, jamais « Officiel »', () => {
+    const value = stateOf();
+    const definition = { ...value.profiles[0], id: 'club', label: 'Open du club', revision: 3 };
+    useArtisticState.mockReturnValue({
+      ...value,
+      state: { ...value.state, profile: { profileId: 'club', definition } },
+    });
+    const { container } = render(<ArtisticView competition={competition} />);
+    const header = container.querySelector('.artistic-header-sub');
+    expect(header).toHaveTextContent(/^Open du club — /);
+    expect(header).toHaveTextContent(/3|rulesProfiles\.revision/);
+    expect(container).not.toHaveTextContent(/officiel|official/i);
+  });
+});

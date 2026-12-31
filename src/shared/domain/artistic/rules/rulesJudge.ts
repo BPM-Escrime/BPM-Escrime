@@ -5,7 +5,7 @@
  */
 
 import type { MarksResult } from '../judgeMarks';
-import { isValidMark, mean } from '../scoreMath';
+import { fitsStep, isValidMark, mean } from '../scoreMath';
 import { rawMaxOf } from './rulesInvariants';
 import type {
   AdditiveGridComponent,
@@ -18,8 +18,6 @@ import type {
   SubtractiveComponent,
 } from './rulesProfile.types';
 
-const EPS = 1e-9;
-
 function fitsInput(value: number, criterion: RulesCriterion): boolean {
   const input = criterion.input;
   switch (input.kind) {
@@ -27,10 +25,8 @@ function fitsInput(value: number, criterion: RulesCriterion): boolean {
       return true;
     case 'integer':
       return Number.isInteger(value);
-    case 'step': {
-      const steps = value / input.step;
-      return Math.abs(steps - Math.round(steps)) < EPS;
-    }
+    case 'step':
+      return fitsStep(value, input.step);
     case 'levels':
       return input.levels.some(l => l.points === value);
   }

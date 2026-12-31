@@ -9,9 +9,10 @@ import { contract, type OperationName } from '../../../shared/api/contract';
 import { rulesOperations } from '../../../shared/api/contractRules';
 import { writeChoreg } from '../../../shared/api/rulesProfileSchema';
 import {
+  CHOREO_LASER_2026_2027_R2,
   listArtisticProfiles,
   OFFICIAL_RULES_PROFILES,
-  type RulesProfile,
+  scorableOfficialRules,
 } from '../../../shared/domain/artistic';
 import { CHOREO, KATA } from '../../../shared/domain/artistic/rules/rules.fixtures';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
@@ -58,25 +59,19 @@ const b64 = (value: Uint8Array | string) => Buffer.from(value).toString('base64'
 const choreg = (profile: unknown) => ({
   content: b64(JSON.stringify({ format: 'bpm-choreg', schemaVersion: 1, profile })),
 });
-const OFFICIAL: RulesProfile = { ...CHOREO, id: 'choreo-official', builtin: true };
+const OFFICIAL = CHOREO_LASER_2026_2027_R2;
 
 d('bibliothèque du poste', () => {
   let db: DatabaseManager;
   let ctx: CommandContext;
   const emitChange = vi.fn();
-  // Officiels livrés par S5 : un officiel d'essai le temps du test
-  const officials = OFFICIAL_RULES_PROFILES as RulesProfile[];
   beforeEach(async () => {
     db = new DatabaseManager(':memory:');
     await db.open(':memory:');
     emitChange.mockClear();
     ctx = { db, emitChange };
-    officials.push(OFFICIAL);
   });
-  afterEach(() => {
-    officials.pop();
-    db.close();
-  });
+  afterEach(() => db.close());
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const op = (name: OperationName, input: Record<string, unknown> = {}) =>
     invoke(ctx, name, input) as Promise<any>;
@@ -87,16 +82,23 @@ d('bibliothèque du poste', () => {
     expect(copy).toMatchObject({ name: 'Club', builtin: false, revision: 1, mode: 'choreo' });
     expect(copy.id).not.toBe(OFFICIAL.id);
     expect(copy.document).toEqual({ ...OFFICIAL, id: copy.id, name: 'Club', builtin: false });
-    expect(copy.document.unconfirmedRules).toEqual(CHOREO.unconfirmedRules);
+    expect(copy.document.unconfirmedRules).toEqual(OFFICIAL.unconfirmedRules);
     const second = await op('duplicateRulesProfile', { profileId: copy.id });
     expect(second.id).not.toBe(copy.id);
-    expect(second.document.unconfirmedRules).toEqual(CHOREO.unconfirmedRules);
+    expect(second.document.unconfirmedRules).toEqual(OFFICIAL.unconfirmedRules);
   });
 
   it('liste : officiels puis personnalisés, sans document ; la table n’a que les personnalisés', async () => {
     const copy = await op('importRulesProfile', choreg(KATA));
     const list = await op('listRulesProfiles');
-    expect(list.map((p: { id: string }) => p.id)).toEqual([OFFICIAL.id, copy.id]);
+    expect(list.map((p: { id: string }) => p.id)).toEqual([
+      ...OFFICIAL_RULES_PROFILES.map(p => p.id),
+      copy.id,
+    ]);
+    // Notable de bout en bout : le classique seul (docs/adr/0125 § 6)
+    expect(
+      list.filter((p: { scorable: boolean }) => p.scorable).map((p: { id: string }) => p.id)
+    ).toEqual(['classical-ffe-v4.1-r2']);
     expect(list[0]).toMatchObject({ builtin: true, revision: null });
     for (const row of list) expect(row).not.toHaveProperty('document');
     expect(db.rulesProfiles.list().map(p => p.id)).toEqual([copy.id]);
@@ -106,7 +108,7 @@ d('bibliothèque du poste', () => {
     const copy = await op('importRulesProfile', choreg(CHOREO));
     const profiles = await op('listArtisticProfiles');
     expect(JSON.stringify(profiles)).not.toContain(copy.id);
-    expect(profiles).toHaveLength(listArtisticProfiles().length);
+    expect(profiles).toHaveLength(listArtisticProfiles().length + scorableOfficialRules().length);
   });
 
   it('A10 : chaque enregistrement augmente revision sous le même identifiant', async () => {

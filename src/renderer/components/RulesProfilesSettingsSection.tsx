@@ -174,6 +174,10 @@ export const RulesProfilesSettingsSection: React.FC = () => {
           {record.document.unconfirmedRules.length > 0 && (
             <p style={HINT}>{t('rulesProfiles.unconfirmed')}</p>
           )}
+          {profiles.some(p => p.id === record.id && !p.scorable) && (
+            <p style={HINT}>{t('rulesProfiles.not_scorable')}</p>
+          )}
+          {!readOnly && <p style={HINT}>{t('rulesProfiles.no_person_name')}</p>}
           {IDENTITY.map(key => (
             <label key={key} style={ROW}>
               <span>{t(`rulesProfiles.${key}`)}</span>

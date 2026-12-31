@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "No hi ha cap perfil de puntuació artística definit a la prova",
     "artistic_profile_locked": "Perfil de puntuació bloquejat: ja hi ha una prestació inscrita",
     "artistic_config_refused": "Configuració refusada pel perfil (N3 o opció no permesa)",
+    "artistic_rules_unsupported": "Aquest reglament encara no es pot puntuar de principi a fi a BPM.",
     "artistic_performance_not_found": "Prestació artística no trobada",
     "artistic_program_invalid": "Programa no previst per la fórmula del perfil",
     "artistic_judge_not_in_jury": "Jutge absent del jurat (o jurat no constituït)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Resultat provisional: regles per confirmar.",
     "artistic_scope_published": "Resultats publicats",
     "artistic_scope_validated": "Resultats validats",
+    "artistic_rules": "Reglament: {{name}}",
+    "artistic_rules_revision": "Reglament: {{name}} — revisió {{n}}",
     "choreo_imposed": "Obligat"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Reglaments artístics i tècnics",
     "hint": "Biblioteca d’aquest lloc (Kata, Coreografia, Esgrima artística). Intercanvi amb fitxers .choreg.",
-    "empty": "Cap reglament. Encara no s’inclou cap reglament oficial: importeu un fitxer .choreg.",
+    "empty": "Cap reglament: importeu un fitxer .choreg.",
     "official": "Oficial",
     "revision": "Revisió {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Coreografia",
     "mode_classical": "Esgrima artística",
     "read_only": "Reglament oficial només de lectura: dupliqueu-lo per modificar-lo.",
+    "not_scorable": "Encara no es proposa en crear una prova: BPM no el sap puntuar de principi a fi.",
+    "no_person_name": "No escriviu cap nom de persona: el reglament es copia a cada prova que l'utilitza.",
     "unconfirmed": "Algunes regles no estan confirmades: els resultats són provisionals.",
     "name": "Nom",
     "season": "Temporada",

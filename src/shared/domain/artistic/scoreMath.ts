@@ -12,6 +12,13 @@ export function isValidMark(value: number | null, max: number): value is number 
   return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= max;
 }
 
+/** Note multiple du pas ; pas absent : note libre. */
+export function fitsStep(value: number, step: number | undefined): boolean {
+  if (step === undefined) return true;
+  const steps = value / step;
+  return Math.abs(steps - Math.round(steps)) < 1e-9;
+}
+
 /** Écarte une plus haute et une plus basse note (indices, stable) ; rien sous `minCount`. */
 export function extremeIndexes(values: readonly number[], minCount: number): readonly number[] {
   if (values.length < Math.max(3, minCount)) return [];

@@ -76,6 +76,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `artistic_profile_not_set` | rule | Profil de notation artistique non posé dans l’épreuve |
 | `artistic_profile_locked` | conflict | Profil de notation figé : une prestation est déjà inscrite |
 | `artistic_config_refused` | rule | Configuration refusée par le profil (N3 ou option non permis) |
+| `artistic_rules_unsupported` | rule | Règlement non notable de bout en bout par BPM (Kata, chorégraphie générique…) |
 | `artistic_performance_not_found` | not_found | Prestation artistique introuvable |
 | `artistic_program_invalid` | rule | Programme non prévu par la formule du profil |
 | `artistic_judge_not_in_jury` | rule | Juge absent du jury composé |
