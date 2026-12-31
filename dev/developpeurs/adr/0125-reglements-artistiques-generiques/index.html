@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg">ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format <code>.choreg</code><a class="headerlink" href="#adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») <em>(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)</em> ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 6 et § 10 : la Chorégraphie générique se note de bout en bout ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») <em>(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)</em> ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 6 et § 10 : la Chorégraphie générique se note de bout en bout ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 1, § 3, § 6, § 7, § 9 et § 10 : le Kata se note de bout en bout, connexions déclarées comprises ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)</li>
 <li><strong>Date</strong> : 2026-12-31</li>
 <li><strong>Tickets</strong> : #3081 ; épique #2302 ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>, <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0089-import-chore-prestation-artistique/">ADR-0089</a></li>
 </ul>
@@ -3068,6 +3068,12 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
      passages. Chacun a ses durées, <code>null</code> quand la source n'en donne pas. <em>(Amendé le 2026-12-31 :
      remplace « <strong>(suspendu : A4)</strong> Passages du Kata (<code>run1</code>, <code>run2</code>) et leurs durées : d'ici là, un Kata
      n'en déclare aucun et se note en un seul bulletin par juge. »)</em></li>
+<li><em>(Amendé le 2026-12-31 : ajout)</em> Connexions du Kata : une grille par cellule peut porter <code>connection</code>
+     (niveaux en points, négatifs admis ; <code>notAssessed</code> : « non évalué » permis). Elle n'est notée
+     qu'après une cellule dont la connexion est déclarée. Chaque connexion déclarée ajoute son niveau le
+     plus haut au maximum de la grille, avant mise au poids (<code>scaleToWeight</code> obligatoire). « Non évalué »
+     est une réponse du juge, pas une saisie absente : ni ses points ni son maximum ne comptent (sinon
+     il vaudrait un zéro). Une connexion sans réponse laisse le bulletin incomplet.</li>
 <li>Le document est une <strong>donnée</strong> : formules, agrégations et effets sont choisis dans des listes
      fermées, codées et testées. Jamais d'expression saisie ni évaluée.</li>
 <li>Aucun mode n'offre N3 ; <code>2×N1 + N2</code> est refusé en classique (ADR-0087).</li>
@@ -3083,19 +3089,25 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
    lignes de la base : pas de synchronisation au démarrage, ni modification ni suppression possible.
    Une nouvelle saison ou une valeur corrigée = un nouvel identifiant ; les anciens restent.</li>
 <li>Identifiants nouveaux pour Kata, Chorégraphie et Classique au format générique :
-     <code>kata-laser-2026-2027</code>, <code>choreo-laser-2026-2027-r2</code>, <code>classical-ffe-v4.1-r2</code>. On ne réemploie
+     <code>kata-laser-2026-2027</code>, <code>kata-laser-2026-2027-r2</code> (le même avec les connexions),
+     <code>choreo-laser-2026-2027-r2</code>, <code>classical-ffe-v4.1-r2</code> <em>(Amendé le 2026-12-31 : ajout de
+     <code>kata-laser-2026-2027-r2</code>)</em>. On ne réemploie
      pas <code>classical-ffe-2024-v4.1</code> comme le propose #3081 : ses valeurs changeraient (§ Écarts).</li>
 <li>Un officiel n'est livré que si chaque valeur est rattachée à un article ou listée dans
      <code>unconfirmedRules</code>. Le Livret 5 (Kata) n'est cité nulle part dans le dépôt : le Kata est
      entièrement provisoire jusqu'à preuve.</li>
-<li><em>(Amendé le 2026-12-31 : ajout)</em> Les trois officiels sont dans <code>rules/officialRules.ts</code>. Valeurs de
+<li><em>(Amendé le 2026-12-31 : ajout)</em> Les quatre officiels sont dans <code>rules/officialRules.ts</code>
+     <em>(Amendé le 2026-12-31 : remplace « Les trois officiels »)</em>. Valeurs de
      #3081 § 3.4 sans article validé : la liste <code>unconfirmedRules</code> s'étend à <code>phrase_marks</code> (barème et
      pas des notes de phrase), <code>criteria_step</code> (notes N2 entières de la Chorégraphie), <code>final_floor</code> (plancher à zéro), <code>category_limits</code> (effectifs, durées,
      créneaux) et <code>jury_size</code>. Les deux derniers sont des repères, hors du calcul : ils ne rendent pas
      une note provisoire.</li>
-<li><em>(Amendé le 2026-12-31 : ajout)</em> Le critère facultatif « connexions » du Kata (2, 1, 0, sans objet
+<li>Le critère « connexions » du Kata (2, 1, 0, −1 ou non évalué) est facultatif dans #3081 :
+     <code>kata-laser-2026-2027</code> ne le porte pas et ne change pas ; <code>kata-laser-2026-2027-r2</code> est identique,
+     avec les connexions. L'organisateur choisit à la création. Les deux sont entièrement provisoires.
+     <em>(Amendé le 2026-12-31 : remplace « Le critère facultatif « connexions » du Kata (2, 1, 0, sans objet
      ou −1) n'a pas de place dans le modèle : ni valeur « sans objet », ni points négatifs. Il n'est pas
-     livré ; il viendra avec la saisie du Kata.</li>
+     livré ; il viendra avec la saisie du Kata. »)</em></li>
 <li><strong>Bibliothèque du poste.</strong> Table <code>rules_profiles</code>, prochaine migration libre au moment du lot
    (73 à ce jour) :</li>
 </ol>
@@ -3127,13 +3139,20 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
    épreuve la propose après les officiels génériques, et seulement les règlements <strong>notables de bout en
    bout</strong> par la saisie, la délibération et les feuilles existantes (<code>isScorableRules</code>, rendu par
    <code>listRulesProfiles</code> en <code>scorable</code>) ; les autres sont refusés par <code>setArtisticProfile</code>
-   (<code>artistic_rules_unsupported</code>). Aujourd'hui : <code>classical-ffe-v4.1-r2</code>, <code>choreo-laser-2026-2027-r2</code>
-   et leurs copies personnalisées, à trois difficultés, nombre de phrases libre, phrase manquante à
-   zéro, <code>other</code> ouvert, sans carton à formule, bonus ni diviseur, à deux décimales. Classique : une
+   (<code>artistic_rules_unsupported</code>). Aujourd'hui : les quatre officiels et leurs copies personnalisées,
+   avec <code>other</code> ouvert, sans carton à formule ni bonus, à deux décimales. Classique et Chorégraphie :
+   trois difficultés, nombre de phrases libre, phrase manquante à zéro, sans diviseur. Classique : une
    note par phrase, sans pénalité à formule. Chorégraphie : grille de phrase dont chaque critère a au
    plus 21 notes possibles (niveaux, entier ou pas), catégories parmi <code>duel</code>, <code>battle</code>, <code>ensemble</code>,
-   pénalités à formule admises. Le Kata attend sa saisie : il reste consultable, duplicable et
-   exportable. <em>(Amendé le 2026-12-31 : remplace « Aujourd'hui : <code>classical-ffe-v4.1-r2</code> et les
+   pénalités à formule admises. Kata : une technique soustractive et une seule grille par cellule, dont
+   chaque critère a au plus 21 notes possibles ; 20 cellules et 20 passes par cellule au plus ; aucune
+   borne de durée ni opposition, car le chronométrage par passage n'existe pas (les pénalités de durée
+   du document restent alors sans effet) ; diviseur admis. Les règlements refusés restent
+   consultables, duplicables et exportables. <em>(Amendé le 2026-12-31 : remplace « Aujourd'hui :
+   <code>classical-ffe-v4.1-r2</code>, <code>choreo-laser-2026-2027-r2</code> et leurs copies personnalisées, à trois
+   difficultés, nombre de phrases libre, phrase manquante à zéro, <code>other</code> ouvert, sans carton à formule,
+   bonus ni diviseur, à deux décimales. » et « Le Kata attend sa saisie : il reste consultable,
+   duplicable et exportable. »)</em> <em>(Amendé le 2026-12-31 : remplace « Aujourd'hui : <code>classical-ffe-v4.1-r2</code> et les
    règlements classiques personnalisés à une note par phrase, trois difficultés, sans formule ni bonus.
    Kata et Chorégraphie générique (trois notes par phrase, pénalités à formule) attendent leur saisie :
    ils restent consultables, duplicables et exportables ; la chorégraphie laser se note avec le profil
@@ -3148,7 +3167,9 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
 <li><strong>Format <code>.choreg</code></strong> : JSON UTF-8 <code>{ "format": "bpm-choreg", "schemaVersion": 1, "profile": … }</code>,
    256 Ko au plus, en contenu et jamais en chemin (ADR-0021). Version inconnue, champ inconnu ou
    invariant violé, fichier trop gros ou illisible : <code>invalid_file</code>, rien n'est écrit. Un import crée toujours un règlement
-   personnalisé avec un nouvel identifiant : il n'écrase rien, ni officiel, ni copie locale.</li>
+   personnalisé avec un nouvel identifiant : il n'écrase rien, ni officiel, ni copie locale.
+   <em>(Amendé le 2026-12-31 : ajout)</em> <code>connection</code> (§ 1) est facultatif, <code>schemaVersion</code> reste 1 : absent,
+   la grille n'a pas de connexion. Une version de BPM antérieure refuse un fichier qui le porte.</li>
 <li><strong>Un seul lecteur <code>.chore</code>.</strong> L’import d’épreuve lit par <code>readChoreography</code>, projeté en <code>ChoreProject</code>,
    à résultat identique (tests existants inchangés). <code>choreFile.ts</code> reste le point d'entrée ;
    l'analyse XML et ses limites sont dans le module interne <code>choreXml.ts</code>, pour éviter un import
@@ -3169,7 +3190,8 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
      les valeurs <code>solo</code> / <code>duo</code> de #3081 entreraient en conflit avec lui.</li>
 <li><em>(Amendé le 2026-12-31 : ajout)</em> L'éditeur de chorégraphie saisit ces trois champs. Une valeur
      inconnue est ignorée à la lecture. L'import d'épreuve les garde comme valeurs déclarées
-     (ADR-0089 § 3 et § 5) : le Kata s'importe, il ne se note pas encore.</li>
+     (ADR-0089 § 3 et § 5). Une connexion déclarée ouvre sa note à la feuille du juge (§ 1).
+     <em>(Amendé le 2026-12-31 : remplace « : le Kata s'importe, il ne se note pas encore. »)</em></li>
 <li>
 <p><strong>Lots du socle</strong>, une PR chacun, sauf S3 et S4 livrés ensemble (une opération du contrat
     n'existe qu'avec son écran, ADR-0008) :</p>
@@ -3215,8 +3237,9 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
 </tbody>
 </table>
 <p><em>(Amendé le 2026-12-31 : S6 remplace « Champs <code>.chore</code> (§ 9), import Kata »)</em></p>
-<p>S5 ne propose le Kata à la création qu'une fois sa saisie livrée (hors socle) ; celle de la
-Chorégraphie générique est livrée. <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata et la
+<p>Les saisies du Kata et de la Chorégraphie générique sont livrées : S5 les propose à la création.
+<em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa saisie livrée
+(hors socle) ; celle de la Chorégraphie générique est livrée. »)</em> <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata et la
 Chorégraphie générique à la création qu'une fois leur saisie livrée (hors socle). »)</em> <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
 saisie livrée (hors socle). »)</em></p>
 </li>
