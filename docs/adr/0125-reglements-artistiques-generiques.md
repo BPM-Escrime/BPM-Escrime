@@ -47,8 +47,8 @@ en vigueur s'applique jusque-là.
      fermées, codées et testées. Jamais d'expression saisie ni évaluée.
    - Aucun mode n'offre N3 ; `2×N1 + N2` est refusé en classique (ADR-0087).
    - Une règle sans source validée figure dans `unconfirmedRules` : résultat provisoire (ADR-0087).
-     Dupliquer ou importer un règlement garde cette liste ; un référent la lève par cas de référence
-     (ADR-0087). **(suspendu : A7)** levée par le seul choix de l'utilisateur.
+     Dupliquer ou importer un règlement garde cette liste ; seul un référent lève une règle, par cas
+     de référence (ADR-0087).
 2. **Épreuves existantes.** Les trois identifiants publiés gardent leurs constantes et leurs
    fonctions de calcul. Le nouveau moteur ne lit que `RulesProfile`. Un test rejoue des journaux
    d'aujourd'hui et compare note, rang et statut provisoire.
@@ -95,8 +95,9 @@ en vigueur s'applique jusque-là.
    invariant violé : `invalid_file`, rien n'est écrit. Un import crée toujours un règlement
    personnalisé avec un nouvel identifiant : il n'écrase rien, ni officiel, ni copie locale.
 8. **Un seul lecteur `.chore`.** L’import d’épreuve lit par `readChoreography`, projeté en `ChoreProject`,
-   à résultat identique (tests existants inchangés). `choreFile.ts` garde l'analyse XML et ses
-   limites.
+   à résultat identique (tests existants inchangés). `choreFile.ts` reste le point d'entrée ;
+   l'analyse XML et ses limites sont dans le module interne `choreXml.ts`, pour éviter un import
+   circulaire.
 9. **Champs ajoutés au `.chore` (suspendu : A6)**, facultatifs, en balises `Bpm…` (ADR-0027 § 5) :
    - `BpmDifficulte` et `BpmProgramme` (`technique` / `free`) sur la séquence. Sans
      `BpmDifficulte`, la difficulté est **proposée** par `phraseDifficulty` (`rules/index.ts:29`),
@@ -109,14 +110,14 @@ en vigueur s'applique jusque-là.
      les valeurs `solo` / `duo` de #3081 entreraient en conflit avec lui.
 10. **Lots du socle**, une PR chacun :
 
-    | Lot | Contenu                                                                   | Préalable                              |
-    | --- | ------------------------------------------------------------------------- | -------------------------------------- |
-    | S1  | Lecteur `.chore` unique (§ 8)                                             | aucun                                  |
-    | S2  | `RulesProfile`, invariants, moteur pur, test de non-régression (§ 1, § 2) | cette ADR ; A1, A2, A3, A9, A11        |
-    | S3  | Migration, contrat, `.choreg` (§ 4, § 6, § 7)                             | S2 ; A10                               |
-    | S4  | Section « Règlements » de `SettingsModal`                                 | S3                                     |
-    | S5  | Officiels génériques, gel dans l'épreuve, création d'épreuve (§ 3, § 5)   | S3 ; A4, A5, A7, A8 ; valeurs sourcées |
-    | S6  | Champs `.chore` (§ 9), import Kata                                        | S1, S5 ; A6                            |
+    | Lot | Contenu                                                                   | Préalable                               |
+    | --- | ------------------------------------------------------------------------- | --------------------------------------- |
+    | S1  | Lecteur `.chore` unique (§ 8)                                             | aucun                                   |
+    | S2  | `RulesProfile`, invariants, moteur pur, test de non-régression (§ 1, § 2) | cette ADR ; A1, A2, A3, A9, A11         |
+    | S3  | Migration, contrat, `.choreg` (§ 4, § 6, § 7)                             | S2 ; A10                                |
+    | S4  | Section « Règlements » de `SettingsModal`                                 | S3                                      |
+    | S5  | Officiels génériques, gel dans l'épreuve, création d'épreuve (§ 3, § 5)   | S3 ; A4, A5, A8, A12 ; valeurs sourcées |
+    | S6  | Champs `.chore` (§ 9), import Kata                                        | S1, S5 ; A6                             |
 
     S5 ne propose le Kata à la création qu'une fois sa saisie livrée (hors socle).
 
@@ -138,13 +139,14 @@ Aucune ADR n'est modifiée ici. Chaque amendement attend l'accord du mainteneur 
 | A5  | 0088, 0007                    | « identifiants et valeurs métier, aucune donnée personnelle » ; « Sa charge utile porte des **identifiants seulement** »                                                                                               | Règlement personnalisé, avec libellés libres    | Autoriser le champ `rules` de `ArtisticProfileSet` ; libellés bornés, avertissement « pas de nom de personne » |
 | A6  | 0089 § 2, § 6, § 8 ; 0027 § 1 | « kata ou aucun combattant : prestation sans catégorie, avec avertissement » ; `kata_unsupported` ; « **Hors lot** : […] difficulté des phrases ([…] absente du fichier), kata, import par lot de plusieurs fichiers » | Kata, difficulté et lot importés                | Lever ces trois exclusions ; la règle des valeurs déclarées reste                                              |
 
-| N°  | ADR      | Phrase en vigueur                                                                                                                       | #3081                                                                 | Amendement proposé                                                        |
-| --- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| A7  | 0087     | « Un référent les lève par cas de référence (EA-01) »                                                                                   | Levée par édition d'une copie                                         | Permettre la levée dans un règlement personnalisé, ou refuser             |
-| A8  | 0088     | « la fenêtre de nouvelle épreuve propose le format (sportif, classique FFE v4.1, laser ASL-FFE 2026-2027, sabre laser artistique /20) » | Officiels génériques et bibliothèque proposés                         | Ouvrir la liste aux officiels et à la bibliothèque                        |
-| A9  | 0090 § 4 | « Catalogue des motifs : laser […] ; classique, seulement `other` […] » ; « Un motif hors catalogue est refusé »                        | Cartons propres à chaque règlement (Kata, copies, groupes classiques) | Le règlement porte son catalogue ; l'officiel classique garde `other`     |
-| A10 | 0087     | « Profil de notation = donnée immuable, identifiée et versionnée »                                                                      | Règlement personnalisé modifié sous le même identifiant               | Restreindre aux profils publiés ; une copie est versionnée par `revision` |
-| A11 | 0087     | « N2 laser = moyenne de cinq critères sur 10 […] »                                                                                      | Critères libres dans une copie et en Kata                             | Restreindre aux profils publiés et aux officiels Chorégraphie             |
+| N°  | ADR           | Phrase en vigueur                                                                                                                                                                              | #3081                                                                 | Amendement proposé                                                        |
+| --- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| A7  | 0087          | « Un référent les lève par cas de référence (EA-01) »                                                                                                                                          | Levée par édition d'une copie                                         | Permettre la levée dans un règlement personnalisé, ou refuser             |
+| A8  | 0088          | « la fenêtre de nouvelle épreuve propose le format (sportif, classique FFE v4.1, laser ASL-FFE 2026-2027, sabre laser artistique /20) »                                                        | Officiels génériques et bibliothèque proposés                         | Ouvrir la liste aux officiels et à la bibliothèque                        |
+| A9  | 0090 § 4      | « Catalogue des motifs : laser […] ; classique, seulement `other` […] » ; « Un motif hors catalogue est refusé »                                                                               | Cartons propres à chaque règlement (Kata, copies, groupes classiques) | Le règlement porte son catalogue ; l'officiel classique garde `other`     |
+| A10 | 0087          | « Profil de notation = donnée immuable, identifiée et versionnée »                                                                                                                             | Règlement personnalisé modifié sous le même identifiant               | Restreindre aux profils publiés ; une copie est versionnée par `revision` |
+| A11 | 0087          | « N2 laser = moyenne de cinq critères sur 10 […] »                                                                                                                                             | Critères libres dans une copie et en Kata                             | Restreindre aux profils publiés et aux officiels Chorégraphie             |
+| A12 | 0092 § 2, § 5 | « Aucun texte libre : des identifiants et des codes du catalogue seulement » ; « Les libellés sont des clés `pdf.*` des dix langues ; le libellé d'un motif de carton est fourni par l'écran » | Libellés propres au règlement personnalisé                            | Admettre les libellés du règlement personnalisé sur ses feuilles (lot S5) |
 
 ### Écartés par cette ADR, sans amendement
 
@@ -194,7 +196,7 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 - Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, `RulesProfile` de
   l'autre. C'est le prix d'un recalcul identique des archives.
 - Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
-  affichent son nom et sa révision, jamais « Officiel ».
+  affichent son nom et sa révision **(suspendu : A10)**, jamais « Officiel ».
 - Avec A5, la sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par `.choreg`.
 - Une version de BPM antérieure à S5 ne sait pas noter une épreuve à règlement personnalisé.
 
