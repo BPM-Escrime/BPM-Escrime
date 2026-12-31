@@ -24,6 +24,7 @@ import { CardCorrectionSettingsSection } from './CardCorrectionSettingsSection';
 import { FormulaPreviewSettingsSection } from './FormulaPreviewSettingsSection';
 import { DeveloperModeSettingsSection } from './DeveloperModeSettingsSection';
 import { MatchDurationsSettingsSection } from './MatchDurationsSettingsSection';
+import { RulesProfilesSettingsSection } from './RulesProfilesSettingsSection';
 import { StationAccountsSettings, StationServerSettings } from './ClientServerSettingsSection';
 import {
   StationAuditSettings,
@@ -611,6 +612,8 @@ const SettingsModal: React.FC<SettingsModalProps> = (props: SettingsModalProps) 
         return <PrivacySettingsSection item={id} />;
       case 'venues':
         return <VenuesSettingsSection />;
+      case 'rules_profiles':
+        return <RulesProfilesSettingsSection />;
       case 'match_durations':
         return <MatchDurationsSettingsSection />;
       case 'salve_animation':

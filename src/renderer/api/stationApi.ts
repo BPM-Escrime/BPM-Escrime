@@ -19,6 +19,7 @@ import type { ProxySettingsDTO } from '../../shared/types/systemSettings';
 import type { CustomTheme } from '../../shared/types/remote';
 import type { DayRefereeInput, StripRule } from '../../shared/types/eventDay';
 import type { PrivacyPersonRef, PrivacySettings } from '../../shared/types/privacy';
+import type { RulesProfile } from '../../shared/domain/artistic/rules';
 import { weaponCode, type DurationKey } from '../../shared/domain/durations/matchDurations';
 import type {
   FormulaTemplateApplies,
@@ -70,6 +71,18 @@ export function createStationApi(client: BpmClient) {
       /** Langue ou thème changés hors de l'écran (agent) : à relire. Renvoie la désinscription. */
       onChanged: (callback: () => void) =>
         client.subscribe('onStationSettingsChanged', {}, () => callback()),
+    },
+    /** Règlements artistiques du poste (docs/adr/0125) ; `.choreg` en contenu base64 */
+    rules: {
+      list: () => q('listRulesProfiles', {}),
+      get: (profileId: string) => q('getRulesProfile', { profileId }),
+      duplicate: (profileId: string, name?: string) =>
+        c('duplicateRulesProfile', { profileId, name }),
+      update: (document: RulesProfile, expectedRevision: number) =>
+        c('updateRulesProfile', { document, expectedRevision }),
+      delete: (profileId: string) => c('deleteRulesProfile', { profileId }),
+      import: (content: string) => c('importRulesProfile', { content }),
+      export: (profileId: string) => c('exportRulesProfile', { profileId }),
     },
     /** Modèles de formule (docs/adr/0033) : fournis en lecture seule, personnels du poste */
     formulaTemplates: {

@@ -10,6 +10,7 @@ import {
   Network,
   Palette,
   PenLine,
+  Scale,
   Settings as SettingsIcon,
   ShieldCheck,
   Swords,
@@ -29,6 +30,7 @@ export type SettingsSectionId =
   | 'privacy'
   | 'club'
   | 'laser'
+  | 'rules'
   | 'venues'
   | 'client_server'
   | 'system';
@@ -65,6 +67,7 @@ export type SettingsItemId =
   | 'privacy_bpm'
   | 'venues'
   | 'match_durations'
+  | 'rules_profiles'
   | 'salve_animation'
   | 'birthday_cake'
   | 'day_alert'
@@ -237,6 +240,12 @@ export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
         ],
       },
     ],
+  },
+  {
+    id: 'rules',
+    icon: Scale,
+    labelKey: 'settings.section_rules',
+    items: [{ id: 'rules_profiles', keys: ['rulesProfiles.title', 'rulesProfiles.hint'] }],
   },
   {
     id: 'venues',
