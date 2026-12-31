@@ -160,7 +160,8 @@ publié (0087) ; changement de règlement après la première prestation et tabl
 - Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, `RulesProfile` de
   l'autre. C'est le prix d'un recalcul identique des archives.
 - Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
-  affichent son nom et sa révision, jamais « Officiel ».
+  affichent son nom et sa révision, jamais « Officiel ». La liste
+  `unconfirmedRules` d'un `.choreg` écrit hors de BPM n'est pas vérifiable : elle engage son auteur.
 - La sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par `.choreg`.
 - Kata, et tout résultat issu d'une règle de `unconfirmedRules`, restent provisoires : ni publiés comme
   officiels, ni levés par l'organisateur.
