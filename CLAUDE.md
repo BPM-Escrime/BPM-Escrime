@@ -49,12 +49,22 @@ Give answer. Stop.
 
 ## Routage des modèles – coût
 
-- Tâche à faible valeur → déléguer à `Agent` avec `model: "haiku"` (ou `subagent_type: "Explore"` pour la recherche en lecture seule) : grep/recherche de fichiers, listing, `check:i18n`, lint/format, traductions, doc mécanique, résumé de logs, vérif de présence d'un symbole
-- Implémentation courante, tests, refactor local, doc technique → `model: "sonnet"` (Sonnet 5.5, `claude-sonnet-5-5`)
-- Opus (`model: "opus"`, `claude-opus-5-5`) **uniquement** si nécessaire : décision d'architecture, bug multi-fichiers non trivial, sécurité (auth, CodeQL, sanitisation), protocole Cyrano/remote, migration DB, revue critique
-- Sous-agent : demander un résultat court (liste, verdict, chemins:lignes), pas le contenu brut
-- Ne pas déléguer ce qui exige un jugement fin ou une vérification que tu ne peux pas relire toi-même
-- Doc : Haiku 5.5 (`claude-haiku-5-5`) ou Sonnet 5.5 suffisent (beaucoup moins cher)
+Règle : le plus petit modèle qui réussit la tâche. Juger le niveau avant chaque tâche et à chaque changement d'étape. Ce routage vaut demande de déléguer.
+
+| Niveau | Modèle (`Agent`, `model:`) | Tâches |
+|---|---|---|
+| 0 | aucun agent, faire soi-même | lecture ciblée, 1–2 commandes, petite édition, réponse courte |
+| 1 | `haiku` (`subagent_type: "Explore"` pour chercher) | recherche large, listing, résumé de logs, `check:i18n`, lint/format, doc mécanique, présence d'un symbole |
+| 2 | `sonnet` | implémentation courante, tests, refactor local, traductions à rédiger, doc technique |
+| 3 | `opus` | architecture, ADR, bug multi-fichiers non trivial, sécurité (auth, CodeQL, sanitisation), protocoles Cyrano / OPP2 / remote, migration DB, revue critique |
+
+- Démarrer au niveau le plus bas plausible. Monter d'un cran après 2 échecs ou un résultat douteux ; redescendre dès l'étape délicate finie
+- Un agent part à froid : déléguer seulement si le volume (contexte, itérations) dépasse le coût du lancement
+- Toujours passer `model:` (sinon héritage du modèle de session), sauf agent qui le fixe déjà (`.claude/agents/`) et `fork`
+- Alias seulement (`haiku`, `sonnet`, `opus`), jamais de numéro de version
+- Le modèle de session ne se change pas soi-même. Écart net avec la tâche (trop fort ou trop faible) → proposer une fois `/model <alias>`, sans bloquer
+- Sous-agent : consigne autonome, résultat court (liste, verdict, chemins:lignes), pas le contenu brut
+- Ne pas déléguer un jugement fin ni une vérification impossible à relire
 
 ## Documentation des tests – règle absolue
 
