@@ -1,6 +1,6 @@
 # ADR-0027 — Une chorégraphie est un document versionné de la bibliothèque du poste, compatible `.chore`
 
-- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (modèle FFE d'escrime artistique : vocabulaire et feuille remise au jury, choisi par le mainteneur en session : « Tout ») ; amendée le 2026-12-30 (classeur `.xlsx` au modèle FFE en import et export, trois champs de mouvement, validé par le mainteneur en session : « Valide », gabarit : « Ton fichier en gabarit », quatre tireurs et plus : « Étendre les colonnes »)
+- **Statut** : Acceptée (2026-12-24, validée par le mainteneur en session : « Accepter + amender », « Fais les choix pour moi ») ; amendée le même jour (numéro de migration, épreuve artistique livrée par d'autres ADR ; vocabulaire du club : table, trois opérations, sauvegarde — choix délégué par le mainteneur en session, « Continue fais tes choix ») ; amendée le 2026-12-26 (gestes composés par le club, validé par le mainteneur en session : « Oui pour les club » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (outil sans club ni compétition et vocabulaire du poste, validé par le mainteneur en session, texte des gestes et de l'outil confirmé : « oui, je valide les deux points, pousse et réactive l'auto-merge » ; à effet avec le lot de #3033 qui le livre) ; amendée le 2026-12-26 (modèle FFE d'escrime artistique : vocabulaire et feuille remise au jury, choisi par le mainteneur en session : « Tout ») ; amendée le 2026-12-30 (classeur `.xlsx` au modèle FFE en import et export, trois champs de mouvement, validé par le mainteneur en session : « Valide », gabarit : « Ton fichier en gabarit », quatre tireurs et plus : « Étendre les colonnes ») ; amendée le 2026-12-31 (§ 1 : difficulté, programme et forme facultatifs sur une séquence ; à effet avec le lot S6, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081 ; choix et validation délégués à l'agent par l'utilisateur, en session : « je t autorise de faire les choix a ma place . valide les ADR et PR […] »)
 - **Date** : 2026-11-23
 - **Tickets** : #2164 (éditeur de chorégraphies, escrime artistique et sabre laser)
 
@@ -36,6 +36,7 @@ besoin de chercher une action précise dans la base.
    - sur chaque mouvement, facultatifs : offensive (`attack` / `feint`), position de parade (1 à 9)
      et sa hauteur (`high` / `low`) _(Amendé le 2026-12-30 : ajout)_ ;
    - temps facultatifs par séquence (début, fin, pause) ;
+   - par séquence, facultatifs : difficulté, programme (`technique` / `free`) et, pour une séquence `cell`, forme imposée ; écrits en `BpmDifficulte`, `BpmProgramme`, `BpmForme` (§ 5) _(Amendé le 2026-12-31 : ajout, [ADR-0125](0125-reglements-artistiques-generiques.md))_ ;
    - discipline (`artistic`, `laserTechnical`, `laserChoreography`), format (solo, duel,
      ensemble, bataille ; catégorie déduite du nombre de combattants, règle du `.chore`).
 2. **Document versionné** : le modèle est validé par un schéma zod du contrat
@@ -129,8 +130,7 @@ besoin de chercher une action précise dans la base.
   quatre tables et leurs jointures sans gain.
 - **Colonne JSON sur l'épreuve** (comme `arena_plan`) — la chorégraphie existe avant
   l'épreuve et sert à plusieurs ; elle appartient au club, pas à une épreuve.
-- **Format `.chore` seul, sans document BPM** — il ne porte ni imposé, ni difficulté, ni temps ;
-  l'étendre sans accord de son auteur casserait la compatibilité dans l'autre sens.
+- **Format `.chore` seul, sans document BPM** — il ne porte ni imposé, ni difficulté, ni temps, hors des balises `Bpm…` que l'éditeur ignore et perd (§ 5) ; étendre ses propres balises sans accord de son auteur casserait la compatibilité dans l'autre sens. _(Amendé le 2026-12-31 : remplace « il ne porte ni imposé, ni difficulté, ni temps ; l'étendre sans accord de son auteur casserait la compatibilité dans l'autre sens. »)_
 - **Intégrer l'éditeur viickel tel quel** (Python, Qt) — autre pile, pas de contrat, pas de
   tablettes ; on reprend son modèle et son format, pas son code.
 - **Contrôles bloquants** — une chorégraphie en cours d'écriture est toujours hors règlement.
