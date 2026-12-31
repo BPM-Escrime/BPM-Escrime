@@ -45,7 +45,7 @@ N3 (mouvements imposés notés) n'existe dans aucun des deux profils : il est re
    fichiers** : une prestation par fichier, un compte rendu par fichier. La difficulté d'une phrase,
    si l'éditeur de chorégraphie de BPM l'a écrite, s'affiche sur la feuille du juge ; le juge choisit
    toujours la sienne. Un **Kata** s'importe avec l'ordre de ses formes et ses connexions, sans
-   catégorie : BPM ne le note pas encore.
+   catégorie ; il se note dans une épreuve de Kata ([règlements génériques](#règlements-génériques-et-personnalisés)).
 4. **Faire passer.** L'état avance d'une étape à la fois : _Prévue → Appelée → Prête → En cours →
    Terminée → En délibération → Validée → Publiée_. _Interrompue_ puis reprise est possible en cours de
    prestation ; _Retirée_, _Exclue_ et _Annulée_ sortent la prestation tant qu'elle n'est pas publiée.
@@ -193,11 +193,11 @@ téléphone ne sont pas livrés.
 ## Règlements génériques et personnalisés
 
 _Paramètres → Règlements artistiques_ liste les officiels au format générique (Kata Laser 26-27,
-Chorégraphie Laser 26-27, Escrime Artistique FFE v4.1 r2), en lecture seule, et les règlements du poste.
+Kata Laser 26-27 avec connexions, Chorégraphie Laser 26-27, Escrime Artistique FFE v4.1 r2), en lecture seule, et les règlements du poste.
 Dupliquer un officiel donne une copie modifiable ; l'échange entre postes se fait par fichier `.choreg`.
 Aucun nom de personne dans un règlement : il est copié dans chaque épreuve qui l'utilise.
 
-À la création, le champ **Format de l'épreuve** propose la Chorégraphie Laser 26-27 r2, le
+À la création, le champ **Format de l'épreuve** propose les deux Kata, la Chorégraphie Laser 26-27 r2, le
 classique r2 et les règlements personnalisés que BPM sait noter de bout en bout. L'épreuve garde sa propre copie, avec le nom
 et la révision affichés à l'écran et sur les feuilles PDF : modifier ou supprimer le règlement ensuite n'y
 change rien.
@@ -209,8 +209,19 @@ d'opposition de la catégorie ; le montant vient de l'écart relevé, un second 
 premier. Barème sans article validé : les résultats restent provisoires, l'écran public n'affiche ni note
 ni rang. L'ancien _Sabre laser chorégraphié (ASL-FFE 2026-2027)_ reste disponible.
 
-**Pas encore proposé à la création** : le Kata (saisie des cellules et des passes non livrée). Le
-Livret 5 (Kata) n'est pas validé.
+**Kata Laser 26-27** : deux passages, une cellule à la fois, à enregistrer par _Valider la cellule_.
+
+- Passage 1 (technique, 75 points) : chaque passe est sans faute, fautive (chaque appui compte une
+  faute) ou manquée. _Passes restantes sans faute_ remplit le reste.
+- Passage 2 (engagement, 25 points) : trois critères par cellule. Avec le règlement _avec connexions_,
+  chaque connexion déclarée se note 2, 1, 0, −1 ou _Non évalué_ (ne compte pas).
+- La note sur 100 est ramenée sur 20. Pénalités et cartons s'affichent sur 20 : l'oubli de salut
+  (10 sur 100) y vaut 2.
+- L'ordre des formes et les connexions viennent du fichier `.chore`. Sans fichier, ou si une forme
+  manque ou se répète : ordre du règlement, aucune connexion à noter. Pas de saisie à la main.
+- Aucune durée connue : ni catégorie, ni chronométrage. Une copie avec une borne de durée est refusée.
+- Le Livret 5 n'est pas validé : résultats provisoires, l'écran public n'affiche ni note ni rang.
+
 Décision : [ADR-0125](../adr/0125-reglements-artistiques-generiques.md).
 
 ## Sabre laser artistique /20 (proposition 2026)

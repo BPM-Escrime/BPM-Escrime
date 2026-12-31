@@ -86,6 +86,44 @@ describe('feuilles artistiques', () => {
       expect(generateArtisticHTML(k, r, { now })).toContain('Résultat provisoire');
     expect(generateArtisticHTML('order', r, { now })).not.toContain('Résultat provisoire');
   });
+  it('Kata : un tableau par passage, nom traduit, note de l’autre passage en tiret', () => {
+    const judge = { judgeId: 'j1', status: 'complete' as const };
+    const kata = row({
+      programs: [
+        {
+          program: 'run1' as const,
+          score: 72.5,
+          dropped: [],
+          judges: [{ ...judge, n1: 72.5, n2: null, total: 72.5 }],
+        },
+        {
+          program: 'run2' as const,
+          score: 20,
+          dropped: [],
+          judges: [{ ...judge, n1: null, n2: 20, total: 20 }],
+        },
+      ],
+      incidents: [{ ...row().incidents[0], program: 'run1' as const, phraseId: 'c2' }],
+    });
+    const rules = {
+      name: 'Kata',
+      revision: null,
+      reasonLabels: {},
+      componentMax: { n1: 75, n2: 25 },
+    };
+    const data = report({ rows: [kata], rules } as never);
+    const programLabel = (p: string) => (p === 'run1' ? 'Technique <1>' : 'Engagement');
+    const detail = generateArtisticHTML('detail', data, { now, programLabel });
+    expect(detail).toContain('Technique &lt;1&gt; ·');
+    expect(detail).toContain('Engagement ·');
+    expect(detail).toContain('N1 /75');
+    expect(detail).toContain('N2 /25');
+    expect(detail).toMatch(/<td>72\.5<\/td><td>(—|–|-)<\/td>/);
+    expect(generateArtisticHTML('deliberation', data, { now, programLabel })).toContain(
+      '<td>Technique &lt;1&gt;</td>'
+    );
+    expect(generateArtisticHTML('detail', data, { now })).toContain('run1 ·');
+  });
   it('aucun arrondi caché : deux décimales à l’affichage, valeur du calcul intacte', () => {
     const html = generateArtisticHTML('ranking', report({ rows: [row({ final: 14.4567 })] }), {
       now,

@@ -37,12 +37,13 @@ import ArtisticRemote from './ArtisticRemote';
 import JudgeSheet from './JudgeSheet';
 import { profileOf } from './profileOf';
 import { formsText, useChoreImport } from './choreImport';
+import { programLabel } from './kataLabels';
 import ElementDeclaration from './ElementDeclaration';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
 
 type Performance = ArtisticStateDTO['performances'][number];
-type Program = 'single' | 'technique' | 'free';
+type Program = ArtisticProfileDTO['programs'][number];
 
 const toMark = (v: string): number | null => (v.trim() === '' ? null : Number(v.replace(',', '.')));
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
@@ -457,6 +458,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           program={chosenProgram}
           judges={judges}
           viewerJudgeId={judgeId || undefined}
+          cells={profile.kata?.cells}
           run={run as never}
         />
       )}
@@ -605,7 +607,10 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                   onClick={async () => {
                     const data = await reportData(scope);
                     if (!data) return;
-                    const opts = { reasonLabel: (c: string) => t(`artistic.reason_${c}`) };
+                    const opts = {
+                      reasonLabel: (c: string) => t(`artistic.reason_${c}`),
+                      programLabel: (p: string) => programLabel(t, p),
+                    };
                     await (action === 'print' ? printArtisticHTML : exportArtisticToPDF)(
                       sheet,
                       data,

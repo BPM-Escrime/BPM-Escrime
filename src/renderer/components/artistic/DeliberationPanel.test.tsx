@@ -174,4 +174,28 @@ describe('DeliberationPanel', () => {
     expect(screen.getByRole('option', { name: 'artistic.reason_other' })).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: /^Retard au salut/ })).toBeInTheDocument();
   });
+
+  it('Kata : la cellule choisie dans la liste part comme phrase, incidents nommés par cellule', () => {
+    delib = base({
+      formula: 'kata_two_runs',
+      incidents: [incident({ incidentId: 'i1', program: 'run1', phraseId: 'c2' })],
+    });
+    render(
+      <DeliberationPanel
+        competitionId="c1"
+        performance={{ performanceId: 'p1' } as never}
+        program="run1"
+        judges={['j1', 'j2', 'j3']}
+        cells={[{ id: 'c1' }, { id: 'c2' }]}
+        run={run as never}
+      />
+    );
+    expect(screen.queryByLabelText('artistic.report_phrase')).toBeNull();
+    fireEvent.change(screen.getByLabelText('artistic.element_cell'), { target: { value: 'c1' } });
+    fireEvent.submit(screen.getByRole('form'));
+    expect(last()[1]).toMatchObject({ program: 'run1', phraseId: 'c1' });
+    expect(
+      screen.getByText(/\(artistic\.program_run1, artistic\.cell:\{"n":2\} \(F2\)\)/)
+    ).toBeInTheDocument();
+  });
 });

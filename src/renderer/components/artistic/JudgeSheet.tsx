@@ -5,7 +5,7 @@
  * Aucune règle de calcul : le sous-total, la complétude et la note viennent du moteur.
  * Licensed under GPL-3.0
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '../../hooks/useTranslation';
 import {
   useArtisticBallot,
@@ -31,8 +31,10 @@ import { Button } from '../common/Button';
 import ElementsJudgeSheet from './ElementsJudgeSheet';
 import PhraseGrid from './PhraseGrid';
 
+const KataJudgeSheet = React.lazy(() => import('./KataJudgeSheet'));
+
 type Performance = ArtisticStateDTO['performances'][number];
-type Program = 'single' | 'technique' | 'free';
+type Program = ArtisticProfileDTO['programs'][number];
 type Run = (
   command: 'submitArtisticBallot' | 'closeArtisticBallot',
   input: Record<string, unknown>
@@ -110,16 +112,11 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const next = nextPhraseToMark(phrases);
   const current = editing ?? next;
   const showCriteria = program !== 'technique';
-  const scores =
-    program === 'single'
-      ? performance.score?.judges
-      : program === 'technique'
-        ? performance.technique?.judges
-        : performance.free?.judges;
+  const scores = program === 'single' ? performance.score?.judges : performance[program]?.judges;
   const mine = scores?.find(j => j.judgeId === judgeId);
   // Règlement générique : barème par programme et par critère, libellés propres (ADR-0125)
   const scale =
-    (program === 'single' ? undefined : profile.phraseMarks?.[program]) ??
+    (program === 'technique' || program === 'free' ? profile.phraseMarks?.[program] : undefined) ??
     ({ max: profile.phraseMax } as { max: number; step?: number });
   const marks = useMemo(
     () =>
@@ -466,12 +463,20 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   );
 };
 
-/** La formule du profil choisit la feuille (docs/adr/0124). */
-const JudgeSheet: React.FC<Props> = props =>
-  props.profile.scoreFormulaId === 'laser_elements_art20' ? (
+/** La formule du profil choisit la feuille (docs/adr/0124) ; un Kata a la sienne (docs/adr/0125). */
+const JudgeSheet: React.FC<Props> = props => {
+  const { profile, program } = props;
+  if (profile.kata && (program === 'run1' || program === 'run2'))
+    return (
+      <Suspense fallback={<div className="artistic-sheet" aria-busy="true" />}>
+        <KataJudgeSheet {...props} program={program} profile={{ ...profile, kata: profile.kata }} />
+      </Suspense>
+    );
+  return profile.scoreFormulaId === 'laser_elements_art20' ? (
     <ElementsJudgeSheet {...props} />
   ) : (
     <PhraseJudgeSheet {...props} />
   );
+};
 
 export default JudgeSheet;
