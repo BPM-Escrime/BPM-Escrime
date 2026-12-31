@@ -121,11 +121,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 47 | 412 |
-| `src/main/` | 291 | 3026 |
+| `src/database/` | 48 | 415 |
+| `src/main/` | 292 | 3050 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 71 | 391 |
-| `src/renderer/components/` | 251 | 1717 |
+| `src/renderer/hooks/` | 72 | 392 |
+| `src/renderer/components/` | 252 | 1719 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 61 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 8 | 45 |
-| `src/shared/domain/` | 212 | 2597 |
+| `src/shared/domain/` | 214 | 2603 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1159** | **10259** |
+| **Total** | **1165** | **10295** |
 
-Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1134 fichiers, 10222 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2452,7 +2452,7 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/database/eventArchive.test.ts</code> — 9 tests</summary>
+<summary><code>src/database/eventArchive.test.ts</code> — 11 tests</summary>
 
 - **archive d’un événement**
   - contient les journées choisies, leurs épreuves et leur salle, sans le reste du poste
@@ -2464,6 +2464,8 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
   - chorégraphies hors du fichier ; journée sans salle : la salle par défaut la suit
   - pointage des arbitres de journée repris tel quel
   - une transaction : une ouverture qui échoue ne laisse rien
+  - épreuve répartie (ADR-0119 §8) : toutes ses journées partent avec l’une d’elles
+  - répartition d’une épreuve du poste absente du fichier : gardée (ADR-0117 §4)
 
 </details>
 
@@ -2581,6 +2583,14 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 
 - **migration 70 : arbitres de la journée**
   - part de la version 69 : arbitre gardé, pointage et épreuves à NULL
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/daySplitsMigration.test.ts</code> — 1 test</summary>
+
+- **migration 72 : épreuve sur plusieurs journées**
+  - part de la version 71 : épreuve et première journée gardées, table vide
 
 </details>
 
@@ -4333,6 +4343,36 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/daySplits.test.ts</code> — 24 tests</summary>
+
+- §2, §3 : la journée suivante voit l’épreuve, la première reste la sienne
+- §4 : une planification par date, fin = celle de la dernière journée
+- §7 : refus (dates, formule, hors journée) et annulation
+- §9 : heure annoncée de chaque bloc, de la version de sa journée
+- §10 : la salle suit la journée du jour
+- §11 : journée d’une épreuve répartie ni supprimée, ni quittée, ni désordonnée
+- §5 : la fiche d’arbitre suit la date ; synchroniser d’avance n’y touche pas
+- §4 : retard compté sur la dernière journée ; §9 : version de la journée du jour
+- §9 : journée sans version, ses jalons sont inconnus
+- ADR-0070 §2 : heures des matchs de la journée du jour, sinon la première
+- §7 : un tour commencé ne change pas de journée
+- §5 : repli sur le nom, et pointage repris de la journée
+- §5 : même licence, nom différent
+- §5 : affectation commune sur la première journée seulement
+- §9 : pas « Bloquée » quand la suite est une journée ultérieure
+- §11 : une panne de piste de l’épreuve vaut pour toutes ses journées
+- §4 : vue Plan et pastille sur la dernière journée, première non publiée
+- §9 : qualifiés attendus, pas l’effectif ; un tour de poules à venir reste signalé
+- ADR-0079 §9 : le réseau suit la même réunion des journées
+- §4 : reprise sans heure, la fin reste à la date de la journée suivante
+- §9 : la veille, l’onglet de la journée suivante n’est pas « Bloquée » non plus
+- §3 : pistes en direct, seuls les tours de la journée sont proposés
+- ADR-0022 : la répartition n’écrit rien au journal
+- §3 : occupation des pistes, seuls les tours de la journée
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/dayTimeline.test.ts</code> — 25 tests</summary>
 
 - fin de chaque match : sa première saisie au journal ; sans saisie, épreuve écartée
@@ -5281,7 +5321,7 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 99 opérations (dont 2 de la journée, docs/adr/0112, 1 d’affectation commune, docs/adr/0114, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 101 opérations (dont 2 de la journée, docs/adr/0112, 1 d’affectation commune, docs/adr/0114, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079, et 2 d’épreuve sur plusieurs journées, docs/adr/0119), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -9438,6 +9478,14 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/hooks/useRelinkDayReferees.test.tsx</code> — 1 test</summary>
+
+- **relance des arbitres à l’ouverture d’une journée (ADR-0119 §5)**
+  - journée suivante le jour venu : synchronise ; sinon rien
+
+</details>
+
+<details>
 <summary><code>src/renderer/hooks/useRemoteNetworkSettings.test.tsx</code> — 3 tests</summary>
 
 - **useRemoteNetworkSettings**
@@ -9936,13 +9984,14 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/EventDayModal.test.tsx</code> — 15 tests</summary>
 
 - **EventDayModal**
   - arbitre fleuret, journée fleuret et épée : seules ses épreuves sont envoyées (#2497)
   - pointe un arbitre une fois et choisit ses épreuves ; refus affiché (#2497)
   - affiche la journée, ses épreuves et le statut commun des arbitres
   - fenêtre ouverte : arbitres et pistes relus toutes les 10 s, pas la journée (ADR-0121)
+  - épreuve répartie : détacher sa journée est refusé avec le texte traduit (ADR-0009)
   - rattache une épreuve et reporte les arbitres
   - ajoute un arbitre avec ses armes
   - nouvelle épreuve créée dans la journée (#2369) : bouton, puis rattachements relus
@@ -9961,6 +10010,14 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 
 - **EventDayRefereeAssign**
   - épreuves cochées, aperçu, puis affectation
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/EventDaySplitsPanel.test.tsx</code> — 1 test</summary>
+
+- **EventDaySplitsPanel**
+  - traduit le refus %s _(each)_
 
 </details>
 
@@ -16158,6 +16215,26 @@ Unitaires : 1128 fichiers, 10186 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **pinError**
   - poule : autant de pistes qu’elle en a, distinctes, dans la salle
   - tour : autant de pistes que le bloc ; bloc commencé refusé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayPlan/mergedSchedule.test.ts</code> — 1 test</summary>
+
+- **horaire annoncé d’une épreuve répartie (ADR-0119 §9)**
+  - chaque jalon vient de la journée qui le joue ; version de la journée du jour
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/dayTimeline/competitionDays.test.ts</code> — 5 tests</summary>
+
+- **épreuve sur plusieurs journées (ADR-0119)**
+  - §1 : roundSize ne lit que T\<puissance de 2\>
+  - §3 : chaque journée va de son from\_round à celui de la suivante
+  - §5 : journée du jour, sinon la première
+  - §7 : tour hors formule, dates non croissantes, tour commencé
+  - §7 : tableau arrêté et tours commencés
 
 </details>
 
