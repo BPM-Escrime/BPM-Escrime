@@ -267,6 +267,48 @@ d('Chorégraphie r2 de bout en bout', () => {
     await expect(register('battle')).resolves.toBeTruthy();
   });
 
+  it('import `.chore` : catégorie absente du règlement laissée vide, `category_unknown`', async () => {
+    const copy = (await invoke(ctx, 'duplicateRulesProfile', {
+      profileId: CHOREO.id,
+      name: 'Club',
+    } as never)) as any;
+    const document = {
+      ...copy.document,
+      categories: copy.document.categories.filter((c: any) => c.id !== 'battle'),
+    };
+    await invoke(ctx, 'updateRulesProfile', { document, expectedRevision: 1 } as never);
+    await op('setArtisticProfile', { profileId: copy.id });
+    const fighters = [1, 2, 3]
+      .map(n => `<Combattant><ID>${n}</ID><NumeroLicence>L${n}</NumeroLicence></Combattant>`)
+      .join('');
+    const content = Buffer.from(
+      '<ProjetChoregraphique><Titre>Mêlée</Titre><Duree>03m:00s</Duree>' +
+        `<ListeCombattants>${fighters}</ListeCombattants></ProjetChoregraphique>`
+    ).toString('base64');
+    const out = await op('importArtisticChoreography', { content });
+    expect(out.category).toBeNull();
+    expect(out.warnings).toContain('category_unknown');
+    expect((await stateScore()).category).toBeFalsy();
+    expect(journal().slice(-1)[0].payload).not.toHaveProperty('category');
+  });
+
+  it('copie personnalisée : libellé propre d’une pénalité à formule au rapport', async () => {
+    const copy = (await invoke(ctx, 'duplicateRulesProfile', {
+      profileId: CHOREO.id,
+      name: 'Club',
+    } as never)) as any;
+    const document = {
+      ...copy.document,
+      formulaPenalties: copy.document.formulaPenalties.map((p: any) =>
+        p.id === 'over_duration' ? { ...p, label: 'Trop long (club)' } : p
+      ),
+    };
+    await invoke(ctx, 'updateRulesProfile', { document, expectedRevision: 1 } as never);
+    await op('setArtisticProfile', { profileId: copy.id });
+    const report = await op('getArtisticReport', { scope: 'published' });
+    expect(report.rules.reasonLabels).toMatchObject({ over_duration: 'Trop long (club)' });
+  });
+
   it('profil publié : `marks` ignoré, décision du chronométrage inchangée', async () => {
     id = competition(ctx);
     await op('setArtisticProfile', { profileId: 'laser-asl-ffe-2026-2027' });

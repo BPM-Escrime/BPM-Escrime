@@ -183,6 +183,25 @@ describe('feuilles artistiques', () => {
     expect(generateArtisticHTML('ranking', report(), { now })).toContain('<th>N1</th><th>N2</th>');
   });
 
+  it('PV : les pénalités de durée décidées viennent après les incidents', () => {
+    const penalties = [
+      {
+        id: 'time:over_duration',
+        points: 2,
+        eliminated: false,
+        reason: 'over_duration',
+        color: 'red' as const,
+      },
+    ];
+    const html = generateArtisticHTML('deliberation', report({ rows: [row({ penalties })] }), {
+      now,
+      reasonLabel: c => `Motif ${c}`,
+    });
+    const incident = html.indexOf('Motif out_of_bounds');
+    expect(incident).toBeGreaterThan(-1);
+    expect(html.indexOf('Motif over_duration')).toBeGreaterThan(incident);
+  });
+
   it('officiel générique : nom sans révision ; profil publié : aucune ligne ajoutée', () => {
     const rules = { name: 'FFE v4.1', revision: null, reasonLabels: {} };
     const html = generateArtisticHTML('ranking', report({ rules }), { now });

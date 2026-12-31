@@ -89,8 +89,10 @@ finished → deliberating → validated → published` _(Amendé le 2026-12-17 :
   l'écran lit `getArtisticState` : profil présent, écran artistique (`ArtisticView`) à la place
   des phases sportives ; sinon écran sportif. L'écran reste un client du contrat : aucun calcul.
 - _(Ajouté le 2026-12-17, feuille de juge du poste, EA-09 #2312)_ **La feuille de juge** (`JudgeSheet`)
-  est un client du contrat : chaque clic de note envoie le bulletin entier par
-  `submitArtisticBallot` (enregistrement immédiat, remplacement versionné), la phrase suivante à
+  est un client du contrat : chaque note saisie envoie le bulletin entier par
+  `submitArtisticBallot` (à une note par phrase, au clic ; à grille de phrase, à la phrase, voir
+  plus bas) _(Amendé le 2026-12-31 : remplace « chaque clic de note envoie le bulletin entier par
+  `submitArtisticBallot` »)_ (enregistrement immédiat, remplacement versionné), la phrase suivante à
   noter est la première non notée (`nextPhraseToMark`, `src/shared/domain/artistic/judgeSheet.ts`,
   fonctions pures sans calcul de note) ; modifier une phrase passée ne touche pas aux autres ;
   règlement à grille de phrase : une rangée de boutons par critère, la phrase nouvelle part quand son
@@ -117,7 +119,7 @@ finished → deliberating → validated → published` _(Amendé le 2026-12-17 :
 - Aucune migration ; sauvegardes `.bpm` et journal existants suffisent.
 - Coût : 15 événements, 27 opérations _(Amendé le 2026-12-30 : remplace « 14 événements, 26 opérations »)_ _(Amendé le 2026-12-30 : remplace « 12 événements, 24 opérations »)_ _(Amendé le 2026-12-18 : remplace « 12 événements, 22 opérations »)_ _(Amendé le 2026-12-18 : remplace « 12 événements, 21 opérations »)_ _(Amendé le 2026-12-18 : remplace « 12 événements, 20 opérations »)_ _(Amendé le 2026-12-17 : remplace « 12 événements, 19 opérations »)_ _(Amendé le 2026-12-17 : remplace « 12 événements, 18 opérations »)_ _(Amendé le 2026-12-17 : remplace « 8 événements, 13 opérations »)_ _(Amendé le 2026-12-17 : remplace « 8 événements, 12 opérations »)_ _(Amendé le 2026-12-17 : remplace « 7 événements, 10 opérations »)_ _(Amendé le 2026-12-17 : remplace « 8 opérations »)_ _(Amendé le 2026-12-17 : remplace « 6 événements, 9 opérations »)_, un module de commandes, des erreurs au catalogue,
   `docs/API_CONTRACT.md` et `docs/MCP.md` régénérés.
-- Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par note (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre. Chaque envoi remplace le bulletin entier : « un bulletin = un fait » reste vrai, ce n'est pas un événement par note au sens des alternatives écartées.
+- Limite : toute lecture rejoue le journal de l'épreuve ; acceptable (centaines de bulletins). _(Amendé le 2026-12-17 : ajout)_ La feuille de juge écrit un `ArtisticBallotSubmitted` par envoi : une note, ou une phrase entière à grille de phrase _(Amendé le 2026-12-31 : remplace « La feuille de juge écrit un `ArtisticBallotSubmitted` par note »)_ (quelques dizaines par juge et par prestation) ; le volume du journal reste acceptable, un regroupement par lot d'envois serait une ADR propre. Chaque envoi remplace le bulletin entier : « un bulletin = un fait » reste vrai, ce n'est pas un événement par note au sens des alternatives écartées.
 
 ## Alternatives écartées
 
