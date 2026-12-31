@@ -55,7 +55,7 @@ import {
   type LabelledReason,
   type RulesScale,
 } from '../../../shared/domain/artistic';
-import { ChoreFormatError, parseChoreFile } from '../../../shared/domain/choreography';
+import { ChoreFormatError, readChoreFile } from '../../../shared/domain/choreography';
 import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
@@ -573,10 +573,10 @@ export function importArtisticChoreography(
 ): Out<'importArtisticChoreography'> {
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const state = stateOf(ctx, comp.id);
-  requireProfile(state);
-  let project;
+  const { profile } = requireProfile(state);
+  let file;
   try {
-    project = parseChoreFile(decodeChoreContent(input.content));
+    file = readChoreFile(decodeChoreContent(input.content));
   } catch (e) {
     if (e instanceof ChoreFormatError) {
       throw new CommandError('invalid_file', `Fichier .chore illisible (${e.reason})`);
@@ -584,9 +584,10 @@ export function importArtisticChoreography(
     throw e;
   }
   const plan = planChoreImport(
-    project,
+    file.project,
     ctx.db.getFencersByCompetition(comp.id).map(f => ({ id: f.id, license: f.license })),
-    input.title
+    input.title,
+    { document: file.document, discipline: profile.discipline }
   );
   const summary = {
     title: plan.title,

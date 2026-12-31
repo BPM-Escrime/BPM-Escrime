@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 import type { Mark, PhraseDifficulty, PhraseMark } from './artistic.types';
+import type { DeclaredChoreography } from './choreImport';
 
 export const phraseIdOf = (index: number): string => `p${index + 1}`;
 
@@ -12,6 +13,21 @@ export const phraseIdOf = (index: number): string => `p${index + 1}`;
 export function nextPhraseToMark(phrases: readonly PhraseMark[]): number {
   const i = phrases.findIndex(p => p.mark === null);
   return i === -1 ? phrases.length : i;
+}
+
+/**
+ * Difficulté déclarée par la chorégraphie pour la phrase `index` d'un programme : affichée au juge,
+ * jamais posée à sa place (docs/adr/0089 § 3). Une phrase sans programme vaut pour les deux.
+ */
+export function declaredDifficultyOf(
+  declared: DeclaredChoreography | null | undefined,
+  program: string,
+  index: number
+): PhraseDifficulty | null {
+  const list = declared?.phraseList?.filter(
+    p => program === 'single' || !p.program || p.program === program
+  );
+  return list?.[index]?.difficulty ?? null;
 }
 
 export interface PhrasePatch {

@@ -4,16 +4,28 @@
  * combattants ne servent qu'à retrouver les tireurs de l'épreuve par licence.
  * Licensed under GPL-3.0
  */
-import type { ChoreProject } from '../choreography';
-import type { PerformanceCategory } from './artistic.types';
+import type { Choreography, ChoreProject, KataForm, SequenceProgram } from '../choreography';
+import type { ArtisticDiscipline, PerformanceCategory, PhraseDifficulty } from './artistic.types';
 
 export type ChoreImportWarning =
   | 'title_missing'
   | 'category_unknown'
-  | 'kata_unsupported'
+  | 'kata_not_scored'
   | 'duration_missing'
   | 'fighters_unmatched'
   | 'fighters_truncated';
+
+/** Phrase d'armes déclarée ; null : non déclarée, jamais déduite à l'import */
+export interface DeclaredPhrase {
+  readonly difficulty: PhraseDifficulty | null;
+  readonly program: SequenceProgram | null;
+}
+
+/** Cellule de Kata déclarée ; `connected` : connexion déclarée avant la cellule suivante */
+export interface DeclaredCell {
+  readonly form: KataForm | null;
+  readonly connected: boolean;
+}
 
 /** Valeurs déclarées par la chorégraphie, comparées aux relevés des chronométreurs */
 export interface DeclaredChoreography {
@@ -21,6 +33,10 @@ export interface DeclaredChoreography {
   readonly oppositionMs: number | null;
   readonly phrases: number;
   readonly fighters: number;
+  /** Phrases dans l'ordre ; absent : ni difficulté ni programme dans le fichier */
+  readonly phraseList?: DeclaredPhrase[];
+  /** Cellules dans l'ordre des formes ; absent : aucune cellule dans le fichier */
+  readonly cells?: DeclaredCell[];
 }
 
 export interface ChoreImportPlan {
@@ -34,6 +50,38 @@ export interface ChoreImportPlan {
 
 export const MAX_PERFORMANCE_FENCERS = 50;
 export const UNTITLED_PERFORMANCE = 'Sans titre';
+/** Phrases et cellules gardées au journal (borne du document, ChoreographySchema) */
+export const MAX_DECLARED_SEQUENCES = 200;
+
+const DIFFICULTY_OF = { simple: 'simple', compound: 'complex', advanced: 'advanced' } as const;
+
+function declaredSequences(
+  sequences: Choreography['sequences']
+): Pick<DeclaredChoreography, 'phraseList' | 'cells'> {
+  const phraseList = sequences
+    .filter(s => s.type === 'phrase')
+    .slice(0, MAX_DECLARED_SEQUENCES)
+    .map(s => ({
+      difficulty: s.difficulty ? DIFFICULTY_OF[s.difficulty] : null,
+      program: s.program ?? null,
+    }));
+  const cells: DeclaredCell[] = [];
+  let connection = false;
+  for (const s of sequences) {
+    if (s.type === 'connection') connection = true;
+    if (s.type !== 'cell') continue;
+    if (cells.length === MAX_DECLARED_SEQUENCES) break;
+    // Une connexion ne compte qu'entre deux cellules
+    const last = cells.pop();
+    if (last) cells.push({ ...last, connected: connection });
+    cells.push({ form: s.form ?? null, connected: false });
+    connection = false;
+  }
+  return {
+    ...(phraseList.some(p => p.difficulty || p.program) ? { phraseList } : {}),
+    ...(cells.length > 0 ? { cells } : {}),
+  };
+}
 
 /** Licence comparable : sans espaces, majuscules */
 export const normalizeLicense = (raw: string | undefined): string =>
@@ -42,21 +90,31 @@ export const normalizeLicense = (raw: string | undefined): string =>
 export function planChoreImport(
   project: ChoreProject,
   fencers: ReadonlyArray<{ id: string; license?: string }>,
-  titleOverride?: string
+  titleOverride?: string,
+  /** Document du même fichier et discipline de l'épreuve */
+  context: {
+    readonly document?: Pick<Choreography, 'discipline' | 'sequences'>;
+    readonly discipline?: ArtisticDiscipline;
+  } = {}
 ): ChoreImportPlan {
   const warnings: ChoreImportWarning[] = [];
   const title = (titleOverride ?? '').trim() || project.title.trim();
   if (!title) warnings.push('title_missing');
 
+  // Un seul combattant : solo admis en classique et en sabre laser artistique, sinon un Kata
+  const kata =
+    context.document?.discipline === 'laserTechnical' ||
+    (project.category === 'kata' &&
+      (context.discipline ?? 'laser_choreography') === 'laser_choreography');
   let category: PerformanceCategory | null = null;
-  if (
+  if (kata) warnings.push('kata_not_scored');
+  else if (
     project.category === 'duel' ||
     project.category === 'battle' ||
     project.category === 'ensemble'
   ) {
     category = project.category;
-  } else if (project.category === 'kata') warnings.push('kata_unsupported');
-  else warnings.push('category_unknown');
+  } else if (project.category === 'none') warnings.push('category_unknown');
 
   if (project.declaredDurationMs == null) {
     warnings.push('duration_missing');
@@ -88,6 +146,7 @@ export function planChoreImport(
       oppositionMs: project.declaredOppositionMs,
       phrases: project.phrases.length,
       fighters: project.fighters.length,
+      ...declaredSequences(context.document?.sequences ?? []),
     },
     fencerIds: ids,
     unmatched,

@@ -42,7 +42,9 @@ import {
   MAX_LINE,
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
+  KATA_FORMS,
   MOVE_ROLES,
+  SEQUENCE_PROGRAMS,
   SEQUENCE_TYPES,
   STAGE_LIMITS,
   HEX_COLOR,
@@ -238,6 +240,12 @@ function readSequence(el: XmlElement): ChoreographySequence {
   if (startMs !== undefined) sequence.startMs = startMs;
   if (endMs !== undefined) sequence.endMs = endMs;
   if (pauseMs !== undefined) sequence.pauseMs = pauseMs;
+  const difficulty = oneOf(TECHNIQUE_LEVELS, textOf(el, 'BpmDifficulte'));
+  if (difficulty) sequence.difficulty = difficulty;
+  const program = oneOf(SEQUENCE_PROGRAMS, textOf(el, 'BpmProgramme'));
+  if (program) sequence.program = program;
+  const form = oneOf(KATA_FORMS, textOf(el, 'BpmForme'));
+  if (form && sequence.type === 'cell') sequence.form = form;
   return sequence;
 }
 
@@ -523,6 +531,9 @@ function sequenceNode(s: ChoreographySequence, index: number): Node {
       ...optional('BpmDebut', s.startMs),
       ...optional('BpmFin', s.endMs),
       ...optional('BpmPause', s.pauseMs),
+      ...optional('BpmDifficulte', s.difficulty),
+      ...optional('BpmProgramme', s.program),
+      ...optional('BpmForme', s.type === 'cell' ? s.form : undefined),
     ],
   ];
 }

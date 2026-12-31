@@ -316,3 +316,41 @@ describe('règlement personnalisé (docs/adr/0125 § 5)', () => {
     expect(sent().criteria).toEqual({ scenario: null, energy: 4 });
   });
 });
+
+describe('difficulté déclarée par la chorégraphie (docs/adr/0089 § 3)', () => {
+  const declared = {
+    phraseList: [
+      { difficulty: 'advanced', program: 'free' },
+      { difficulty: 'complex', program: null },
+    ],
+  };
+  const sheet = (program: 'single' | 'technique', extra: object) =>
+    render(
+      <JudgeSheet
+        competitionId="c1"
+        performance={{ ...(performance() as object), ...extra } as never}
+        judgeId="J1"
+        program={program}
+        profile={profile}
+        run={run as never}
+      />
+    );
+  const hint = (level: string) => `artistic.declared_difficulty:{"level":"artistic.${level}"}`;
+
+  it('affichée pour la phrase à noter, jamais posée à la place du juge', async () => {
+    sheet('single', { declared });
+    expect(screen.getByText(hint('difficulty_advanced'))).toBeInTheDocument();
+    mark(7);
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect(sent().phrases[0].difficulty).toBe('simple');
+    expect(await screen.findByText(hint('difficulty_complex'))).toBeInTheDocument();
+  });
+
+  it('phrases du programme affiché seulement ; rien sans déclaration', () => {
+    const { unmount } = sheet('technique', { declared });
+    expect(screen.getByText(hint('difficulty_complex'))).toBeInTheDocument();
+    unmount();
+    sheet('single', {});
+    expect(screen.queryByText(/declared_difficulty/)).toBeNull();
+  });
+});

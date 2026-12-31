@@ -1,6 +1,6 @@
 # ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format `.choreg`
 
-- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; le point marqué « suspendu » attend le lot qui livre son amendement) ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
+- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») _(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)_ ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
 - **Date** : 2026-12-31
 - **Tickets** : #3081 ; épique #2302 ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0089](0089-import-chore-prestation-artistique.md)
 
@@ -27,10 +27,10 @@ le **socle** : règlement, stockage, échange, lecteur `.chore`.
 
 ## Décision
 
-On décide ici ce qui tient sous les ADR acceptées. Le point marqué **(suspendu : An)** n'est **pas
-décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est pas accepté. La phrase
-en vigueur s'applique jusque-là. _(Amendé le 2026-12-31 : remplace « Un point marqué **(suspendu : An)** n'est **pas
-décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est pas accepté. »)_
+On décide ici ce qui tient sous les ADR acceptées, telles qu'amendées par les lots du socle.
+_(Amendé le 2026-12-31 : remplace « On décide ici ce qui tient sous les ADR acceptées. Le point marqué
+**(suspendu : An)** n'est **pas décidé** : c'est une proposition, sans code tant que l'amendement `An`
+n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)_
 
 1. **Modèle.** On décrit un règlement par un document `RulesProfile` (`schemaVersion: 1`) :
    identité, catégories (durées et opposition), unités notées, composantes et critères, jury,
@@ -134,16 +134,23 @@ décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est p
    à résultat identique (tests existants inchangés). `choreFile.ts` reste le point d'entrée ;
    l'analyse XML et ses limites sont dans le module interne `choreXml.ts`, pour éviter un import
    circulaire.
-9. **Champs ajoutés au `.chore` (suspendu : A6)**, facultatifs, en balises `Bpm…` (ADR-0027 § 5) :
-   - `BpmDifficulte` et `BpmProgramme` (`technique` / `free`) sur la séquence. Sans
+9. **Champs ajoutés au `.chore`**, facultatifs, en balises `Bpm…` (ADR-0027 § 5) _(Amendé le 2026-12-31 :
+   remplace « **Champs ajoutés au `.chore` (suspendu : A6)** »)_ :
+   - `BpmDifficulte` (`simple` / `compound` / `advanced`, comme `BpmNiveau`) et `BpmProgramme`
+     (`technique` / `free`) sur la séquence _(Amendé le 2026-12-31 : remplace « `BpmDifficulte` et
+     `BpmProgramme` (`technique` / `free`) sur la séquence. »)_. Sans
      `BpmDifficulte`, la difficulté est **proposée** par `phraseDifficulty` (`rules/index.ts:29`),
      jamais retenue sans confirmation.
-   - `BpmForme` sur une séquence `cell`. L'ordre des formes est celui des séquences `cell` ; une
+   - `BpmForme` (`F1` à `F6`) sur une séquence `cell` _(Amendé le 2026-12-31 : remplace « `BpmForme` sur
+     une séquence `cell`. »)_. L'ordre des formes est celui des séquences `cell` ; une
      connexion déclarée est une séquence `connection` placée entre deux cellules. Pas de
      `<PartitionKata>` : elle dirait deux fois la même chose.
    - Pas de `<Discipline>` : `BpmDiscipline` existe (`laserTechnical` = Kata). `Categorie` n'est
      pas relue : l'éditeur ASL-FFE y écrit déjà un libellé dérivé (`choreDocument.ts:63`, `:530`),
      les valeurs `solo` / `duo` de #3081 entreraient en conflit avec lui.
+   - _(Amendé le 2026-12-31 : ajout)_ L'éditeur de chorégraphie saisit ces trois champs. Une valeur
+     inconnue est ignorée à la lecture. L'import d'épreuve les garde comme valeurs déclarées
+     (ADR-0089 § 3 et § 5) : le Kata s'importe, il ne se note pas encore.
 10. **Lots du socle**, une PR chacun, sauf S3 et S4 livrés ensemble (une opération du contrat
     n'existe qu'avec son écran, ADR-0008) :
 
@@ -154,7 +161,9 @@ décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est p
     | S3  | Migration, contrat, `.choreg` (§ 4, § 6, § 7)                             | S2 ; A10                                |
     | S4  | Section « Règlements » de `SettingsModal`                                 | S3                                      |
     | S5  | Officiels génériques, gel dans l'épreuve, création d'épreuve (§ 3, § 5)   | S3 ; A4, A5, A8, A12 ; valeurs sourcées |
-    | S6  | Champs `.chore` (§ 9), import Kata                                        | S1, S5 ; A6                             |
+    | S6  | Champs `.chore` (§ 9), import Kata, import de plusieurs fichiers          | S1, S5 ; A6                             |
+
+    _(Amendé le 2026-12-31 : S6 remplace « Champs `.chore` (§ 9), import Kata »)_
 
     S5 ne propose le Kata et la Chorégraphie générique à la création qu'une fois leur saisie livrée
     (hors socle). _(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
@@ -167,8 +176,8 @@ décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est p
 
 Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). **A1, A2, A3, A9 et A11
 sont livrés par S2** (ADR-0087, 0088 pour `missing`, 0090), **A10 par S3** (ADR-0087),
-**A4, A5, A8 et A12 par S5** (ADR-0088, 0007, 0092) : la colonne « Phrase en vigueur » cite pour eux le
-texte d'avant. _(Amendé le 2026-12-31 : remplace « **A1, A2, A3, A9 et A11 sont livrés par S2**
+**A4, A5, A8 et A12 par S5** (ADR-0088, 0007, 0092), **A6 par S6** (ADR-0089, 0027, 0088) : la colonne « Phrase en vigueur » cite pour eux le
+texte d'avant. _(Amendé le 2026-12-31 : ajout de A6)_ _(Amendé le 2026-12-31 : remplace « **A1, A2, A3, A9 et A11 sont livrés par S2**
 (ADR-0087, 0088 pour `missing`, 0090), **A10 par S3** (ADR-0087) : la colonne « Phrase en vigueur » cite
 pour eux le texte d'avant. »)_
 
@@ -220,8 +229,8 @@ pour eux le texte d'avant. »)_
 Choix délégués à l'agent par l'utilisateur le 2026-12-31 (« je t autorise de faire les choix a ma
 place . valide les ADR et PR »). Chaque amendement retenu
 est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve par un test. La marque
-« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6). _(Amendé le 2026-12-31 : remplace « La marque
-« suspendu » tombe à ce moment. »)_
+« suspendu » tombe à ce moment ; il n'en reste aucune. _(Amendé le 2026-12-31 : remplace « La marque
+« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6). »)_
 
 - **A1, A2, A4, A5, A6, A8, A9, A10, A11** : retenus.
 - **A3** : retenu, bonus et `excludeFromMean` dans un règlement personnalisé seulement.

@@ -102,6 +102,15 @@ export async function openDataFile(
   return file ? { name: file.name, content: bytesToBase64(file.bytes) } : null;
 }
 
+/** Comme `openDataFile`, pour plusieurs fichiers ; null si annulé */
+export async function openDataFiles(
+  platform: PlatformServices,
+  options: { filters: FileFilter[]; title?: string }
+): Promise<{ name: string; content: string }[] | null> {
+  const files = await platform.openBinaryFiles(options);
+  return files?.map(f => ({ name: f.name, content: bytesToBase64(f.bytes) })) ?? null;
+}
+
 /** Filtres des dialogues des fichiers de données */
 export const DATA_FILE_FILTERS = {
   bpm: [{ name: 'BPM - Escrime', extensions: ['bpm'] }],

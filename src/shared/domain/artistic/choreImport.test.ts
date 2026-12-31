@@ -3,7 +3,7 @@
  * retrouvés par licence, avertissements.
  */
 import { describe, expect, it } from 'vitest';
-import type { ChoreProject } from '../choreography';
+import type { Choreography, ChoreographySequence, ChoreProject } from '../choreography';
 import { planChoreImport } from './choreImport';
 
 const project = (over: Partial<ChoreProject> = {}): ChoreProject => ({
@@ -54,11 +54,16 @@ describe('planChoreImport', () => {
   });
 
   it('kata ou sans combattant : pas de catégorie, avertissement', () => {
+    // docs/adr/0089 § 2 : un seul combattant, ou discipline Kata du document
     const kata = planChoreImport(project({ category: 'kata' }), known);
     expect(kata.category).toBeNull();
-    expect(kata.warnings).toContain('kata_unsupported');
+    expect(kata.warnings).toContain('kata_not_scored');
     const none = planChoreImport(project({ category: 'none', fighters: [] }), known);
     expect(none.warnings).toContain('category_unknown');
+    const technical = planChoreImport(project(), known, undefined, {
+      document: { discipline: 'laserTechnical', sequences: [] },
+    });
+    expect(technical).toMatchObject({ category: null, warnings: ['kata_not_scored'] });
   });
 
   it('durée illisible avec opposition lue : avertissement quand même', () => {
@@ -87,5 +92,90 @@ describe('planChoreImport', () => {
     const plan = planChoreImport(project({ fighters }), many);
     expect(plan.fencerIds).toHaveLength(50);
     expect(plan.warnings).toContain('fighters_truncated');
+  });
+});
+
+describe('difficulté, programme et Kata déclarés (docs/adr/0089 § 2, § 3, § 5)', () => {
+  const seq = (
+    type: ChoreographySequence['type'],
+    extra: Partial<ChoreographySequence> = {}
+  ): ChoreographySequence => ({ type, description: 'SECRET', actions: [], ...extra });
+
+  const declaredOf = (
+    sequences: ChoreographySequence[],
+    discipline: Choreography['discipline'] = 'laserChoreography'
+  ) =>
+    planChoreImport(project(), known, undefined, { document: { discipline, sequences } }).declared;
+
+  it('solo en classique ou en sabre laser artistique : ni catégorie, ni avertissement', () => {
+    const solo = project({ category: 'kata' });
+    for (const discipline of ['classical', 'laser_artistic'] as const)
+      expect(planChoreImport(solo, known, undefined, { discipline })).toMatchObject({
+        category: null,
+        warnings: [],
+      });
+    const document = { discipline: 'laserTechnical' as const, sequences: [] };
+    expect(
+      planChoreImport(solo, known, undefined, { document, discipline: 'classical' }).warnings
+    ).toEqual(['kata_not_scored']);
+  });
+
+  it('phrases : difficulté et programme écrits seulement, dans l’ordre', () => {
+    const declared = declaredOf([
+      seq('salute'),
+      seq('phrase', { difficulty: 'compound', program: 'technique' }),
+      seq('phrase', { difficulty: 'advanced' }),
+      seq('phrase'),
+    ]);
+    expect(declared.phraseList).toEqual([
+      { difficulty: 'complex', program: 'technique' },
+      { difficulty: 'advanced', program: null },
+      { difficulty: null, program: null },
+    ]);
+    expect(declared.cells).toBeUndefined();
+  });
+
+  it('difficulté non écrite : jamais déduite des niveaux à l’import', () => {
+    const move = {
+      fighterId: 1,
+      rightHand: { technique: '', zone: '', target: 0 },
+      leftHand: { technique: '', zone: '', target: 0 },
+      footwork: '',
+      force: '',
+      comment: '',
+      level: 'advanced' as const,
+    };
+    const actions = [1, 2, 3].map(() => ({ moves: [move] }));
+    const declared = declaredOf([seq('phrase', { actions })]);
+    expect(declared).not.toHaveProperty('phraseList');
+  });
+
+  it('Kata : ordre des formes, connexion entre deux cellules seulement', () => {
+    const declared = declaredOf(
+      [
+        seq('connection'),
+        seq('cell', { form: 'F2' }),
+        seq('connection'),
+        seq('cell', { form: 'F1' }),
+        seq('cell'),
+        seq('connection'),
+      ],
+      'laserTechnical'
+    );
+    expect(declared.cells).toEqual([
+      { form: 'F2', connected: true },
+      { form: 'F1', connected: false },
+      { form: null, connected: false },
+    ]);
+  });
+
+  it('bornes : 200 phrases et 200 cellules au plus', () => {
+    const many = [
+      ...Array.from({ length: 250 }, () => seq('phrase', { difficulty: 'simple' })),
+      ...Array.from({ length: 250 }, () => seq('cell', { form: 'F1' })),
+    ];
+    const declared = declaredOf(many);
+    expect(declared.phraseList).toHaveLength(200);
+    expect(declared.cells).toHaveLength(200);
   });
 });

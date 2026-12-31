@@ -13,6 +13,7 @@ import {
   DATA_FILE_FILTERS,
   createFilesApi,
   openDataFile,
+  openDataFiles,
   saveCompetitionFile,
   saveDataFile,
 } from './filesApi';
@@ -132,6 +133,21 @@ describe('enregistrer et ouvrir par la plateforme', () => {
     });
     const canceled = fakePlatform({ openBinaryFile: vi.fn(async () => null) });
     await expect(openDataFile(canceled, { filters: [] })).resolves.toBeNull();
+  });
+
+  it('openDataFiles : plusieurs contenus en base64 ; annulé → null', async () => {
+    const bytes = new Uint8Array([0, 1, 2]);
+    const platform = fakePlatform({
+      openBinaryFiles: vi.fn(async () => [
+        { name: 'a.chore', bytes },
+        { name: 'b.chore', bytes },
+      ]),
+    });
+    await expect(openDataFiles(platform, { filters: DATA_FILE_FILTERS.chore })).resolves.toEqual([
+      { name: 'a.chore', content: 'AAEC' },
+      { name: 'b.chore', content: 'AAEC' },
+    ]);
+    await expect(openDataFiles(fakePlatform(), { filters: [] })).resolves.toBeNull();
   });
 
   it('.choreg : enregistré et choisi par la plateforme, en contenu (docs/adr/0125 § 7)', async () => {

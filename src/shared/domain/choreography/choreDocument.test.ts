@@ -412,3 +412,54 @@ describe('réplique : balise et borne', () => {
     expect(read.sequences[0].actions[0].moves[0].speech).toHaveLength(500);
   });
 });
+
+describe('difficulté, programme et forme d’une séquence (docs/adr/0125 § 9)', () => {
+  const noted = doc({
+    discipline: 'artistic',
+    opposition: '01m:00s',
+    sequences: [
+      { type: 'phrase', description: '', actions: [], difficulty: 'compound', program: 'free' },
+      { type: 'cell', description: '', actions: [], form: 'F3' },
+      { type: 'connection', description: '', actions: [] },
+      { type: 'cell', description: '', actions: [], form: 'F1' },
+    ],
+  });
+
+  it('aller-retour en balises Bpm, sans PartitionKata ni Discipline', () => {
+    const xml = writeChoreFile(noted);
+    expect(xml).toContain('<BpmDifficulte>compound</BpmDifficulte>');
+    expect(xml).toContain('<BpmProgramme>free</BpmProgramme>');
+    expect(xml).toContain('<BpmForme>F3</BpmForme>');
+    expect(xml).not.toContain('PartitionKata');
+    expect(xml).not.toContain('<Discipline>');
+    expect(readChoreography(xml)).toEqual(noted);
+    expect(ChoreographySchema.parse(noted)).toEqual(noted);
+    expect(writeChoreFile(doc())).not.toMatch(/BpmDifficulte|BpmProgramme|BpmForme/);
+  });
+
+  it('valeur inconnue ignorée, forme lue et écrite sur une cellule seulement', () => {
+    const xml = writeChoreFile(noted)
+      .replace('>compound<', '>impossible<')
+      .replace('>free<', '>libre<')
+      .replace('>F3<', '>F9<')
+      .replace('<BpmType>connection</BpmType>', '<BpmType>salute</BpmType><BpmForme>F2</BpmForme>');
+    const { sequences } = readChoreography(xml);
+    expect(sequences[0]).toEqual({ type: 'phrase', description: '', actions: [] });
+    expect(sequences[1]).toEqual({ type: 'cell', description: '', actions: [] });
+    expect(sequences[2]).toEqual({ type: 'salute', description: '', actions: [] });
+    const form = { type: 'phrase' as const, description: '', actions: [], form: 'F2' as const };
+    expect(writeChoreFile(doc({ sequences: [form] }))).not.toContain('BpmForme');
+    for (const extra of [{ difficulty: 'complex' }, { program: 'single' }, { form: 'F7' }]) {
+      const bad = { ...noted, sequences: [{ ...noted.sequences[1], ...extra }] };
+      expect(ChoreographySchema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it('Categorie du fichier jamais relue', () => {
+    const xml = writeChoreFile(noted).replace(
+      /<Categorie>[^<]*<\/Categorie>/,
+      '<Categorie>solo</Categorie>'
+    );
+    expect(parseChoreFile(xml).category).toBe('duel');
+  });
+});

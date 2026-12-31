@@ -41,8 +41,11 @@ N3 (mouvements imposés notés) n'existe dans aucun des deux profils : il est re
 3. **Inscrire les prestations.** Section **Prestations** : titre ; en laser, catégorie (_Duel_,
    _Bataille_, _Ensemble_) pour activer le chronométrage. Le numéro de passage est attribué à la suite.
    Une chorégraphie `.chore` (Éditeur Chorégraphique ASL-FFE) peut être importée : titre, catégorie,
-   durées et nombre de phrases déclarés, tireurs retrouvés par licence. La difficulté des phrases n'est
-   **pas** dans le fichier : elle reste saisie par les juges.
+   durées et nombre de phrases déclarés, tireurs retrouvés par licence. On peut choisir **plusieurs
+   fichiers** : une prestation par fichier, un compte rendu par fichier. La difficulté d'une phrase,
+   si l'éditeur de chorégraphie de BPM l'a écrite, s'affiche sur la feuille du juge ; le juge choisit
+   toujours la sienne. Un **Kata** s'importe avec l'ordre de ses formes et ses connexions, sans
+   catégorie : BPM ne le note pas encore.
 4. **Faire passer.** L'état avance d'une étape à la fois : _Prévue → Appelée → Prête → En cours →
    Terminée → En délibération → Validée → Publiée_. _Interrompue_ puis reprise est possible en cours de
    prestation ; _Retirée_, _Exclue_ et _Annulée_ sortent la prestation tant qu'elle n'est pas publiée.

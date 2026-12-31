@@ -25,6 +25,14 @@ export type MoveRole = (typeof MOVE_ROLES)[number];
 export const TECHNIQUE_LEVELS = ['simple', 'compound', 'advanced'] as const;
 export type TechniqueLevel = (typeof TECHNIQUE_LEVELS)[number];
 
+/** Programme d'une phrase en escrime artistique classique (docs/adr/0125 § 9) */
+export const SEQUENCE_PROGRAMS = ['technique', 'free'] as const;
+export type SequenceProgram = (typeof SEQUENCE_PROGRAMS)[number];
+
+/** Formes d'une cellule de Kata : liste fermée, aucun texte libre au journal (docs/adr/0125 § 9) */
+export const KATA_FORMS = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6'] as const;
+export type KataForm = (typeof KATA_FORMS)[number];
+
 /** Colonnes « Offensive », « Position » et haute / basse du modèle FFE (docs/adr/0027 § 1) */
 export const ATTACK_KINDS = ['attack', 'feint'] as const;
 export type AttackKind = (typeof ATTACK_KINDS)[number];
@@ -161,6 +169,11 @@ export interface ChoreographySequence {
   startMs?: number;
   endMs?: number;
   pauseMs?: number;
+  /** Difficulté confirmée ; absente : seulement proposée (`phraseDifficulty`) */
+  difficulty?: TechniqueLevel;
+  program?: SequenceProgram;
+  /** Forme imposée, sur une cellule seulement */
+  form?: KataForm;
   actions: ChoreographyAction[];
 }
 

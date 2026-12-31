@@ -1037,6 +1037,70 @@ d('escrime artistique (docs/adr/0088)', () => {
       expect(journal).not.toContain('999999');
     });
 
+    it('Kata, difficulté, programme : déclarés dans l’état, sans note ; codes seuls au journal', async () => {
+      const id = await setup();
+      const seq = (n: number, tags: string) =>
+        `<PhraseDArmes><Numero>${n}</Numero><DescriptionSection>TEXTESECRET</DescriptionSection>${tags}</PhraseDArmes>`;
+      const kata = Buffer.from(
+        '<ProjetChoregraphique><Titre>Kata</Titre><BpmDiscipline>laserTechnical</BpmDiscipline>' +
+          `<ListeCombattants>${fighter(1, '123456')}</ListeCombattants><ChoregraphieSections>` +
+          seq(1, '<BpmDifficulte>compound</BpmDifficulte><BpmProgramme>free</BpmProgramme>') +
+          seq(2, '<BpmType>cell</BpmType><BpmForme>F2</BpmForme>') +
+          seq(3, '<BpmType>connection</BpmType>') +
+          seq(4, '<BpmType>cell</BpmType><BpmForme>F1</BpmForme>') +
+          '</ChoregraphieSections></ProjetChoregraphique>'
+      ).toString('base64');
+      const declared = {
+        durationMs: null,
+        oppositionMs: null,
+        phrases: 4,
+        fighters: 1,
+        phraseList: [{ difficulty: 'complex', program: 'free' }],
+        cells: [
+          { form: 'F2', connected: true },
+          { form: 'F1', connected: false },
+        ],
+      };
+      const out = await call('importArtisticChoreography', { competitionId: id, content: kata });
+      expect(out).toMatchObject({
+        category: null,
+        matchedFighters: 1,
+        warnings: ['kata_not_scored', 'duration_missing'],
+        declared,
+      });
+      const [p] = (await call('getArtisticState', { competitionId: id })).performances;
+      expect(p.declared).toEqual(declared);
+      expect(p.ballots).toEqual([]);
+      expect(p.score.final ?? null).toBeNull();
+      expect(JSON.stringify(db.eventLog.getSince(id))).not.toContain('SECRET');
+    });
+
+    it('solo dans une épreuve classique : inscrit sans avertissement de Kata', async () => {
+      const id = competition();
+      await call('setArtisticProfile', { competitionId: id, profileId: 'classical-ffe-2024-v4.1' });
+      const solo = Buffer.from(
+        '<ProjetChoregraphique><Titre>Solo</Titre><Duree>90s</Duree>' +
+          '<BpmDiscipline>artistic</BpmDiscipline>' +
+          `<ListeCombattants>${fighter(1, '1')}</ListeCombattants></ProjetChoregraphique>`
+      ).toString('base64');
+      const out = await call('importArtisticChoreography', { competitionId: id, content: solo });
+      expect(out).toMatchObject({ category: null, warnings: ['fighters_unmatched'] });
+    });
+
+    it('plusieurs fichiers : une prestation par fichier, à la suite ; un refus n’annule pas les autres', async () => {
+      const id = await setup();
+      const add = (content: string) =>
+        call('importArtisticChoreography', { competitionId: id, content });
+      await add(chore('', 'Un'));
+      await expect(add('PEF1dHJlLz4=')).rejects.toMatchObject({ code: 'invalid_file' });
+      await add(chore('', 'Deux'));
+      const s = await call('getArtisticState', { competitionId: id });
+      expect(s.performances.map((p: any) => [p.order, p.title])).toEqual([
+        [1, 'Un'],
+        [2, 'Deux'],
+      ]);
+    });
+
     it('simulation : rien n’est écrit ; titre de remplacement', async () => {
       const id = await setup();
       const dry = await call('importArtisticChoreography', {

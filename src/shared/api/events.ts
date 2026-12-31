@@ -14,6 +14,7 @@ import {
   ARTISTIC_PROGRAMS,
   PERFORMANCE_STATUSES,
 } from '../domain/artistic/artisticState';
+import { DeclaredChoreographySchema } from './declaredChoreographySchema';
 import { RulesProfileSchema } from './rulesProfileSchema';
 
 const Id = z.string();
@@ -470,14 +471,7 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       fencerIds: z.array(Id),
       category: z.enum(['duel', 'battle', 'ensemble']).optional(),
       /** Valeurs d'une chorégraphie importée ; absent : prestation saisie à la main */
-      declared: z
-        .object({
-          durationMs: z.number().int().nullable(),
-          oppositionMs: z.number().int().nullable(),
-          phrases: z.number().int(),
-          fighters: z.number().int(),
-        })
-        .optional(),
+      declared: DeclaredChoreographySchema.optional(),
     })
   ),
   member(
