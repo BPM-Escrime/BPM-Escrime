@@ -45,11 +45,11 @@ export const ERRORS = {
   ),
   artistic_config_refused: e(
     'rule',
-    'Configuration refusée par le profil (N3 ou option non permis)'
+    'Configuration refusée par le profil (N3, option ou catégorie non permis)'
   ),
   artistic_rules_unsupported: e(
     'rule',
-    'Règlement non notable de bout en bout par BPM (Kata, chorégraphie générique…)'
+    'Règlement non notable de bout en bout par BPM (Kata, copie qui dépasse la saisie…)'
   ),
   artistic_performance_not_found: e('not_found', 'Prestation artistique introuvable'),
   artistic_program_invalid: e('rule', 'Programme non prévu par la formule du profil'),

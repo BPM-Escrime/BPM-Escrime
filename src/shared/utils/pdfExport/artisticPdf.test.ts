@@ -154,6 +154,35 @@ describe('feuilles artistiques', () => {
     expect(minutes).not.toContain('libellé traduit');
   });
 
+  it('Chorégraphie r2 : N1 /20, N2 /10, pénalité de durée décidée au procès-verbal', () => {
+    const rules = {
+      name: 'Chorégraphie',
+      revision: null,
+      reasonLabels: {},
+      componentMax: { n1: 20, n2: 10 },
+    };
+    const penalties = [
+      {
+        id: 'time:over_duration',
+        points: 2,
+        eliminated: false,
+        reason: 'over_duration',
+        color: 'red' as const,
+      },
+      { id: 'pen_1', points: 4, eliminated: false },
+    ];
+    const data = report({ rules, rows: [row({ incidents: [], penalties })] });
+    const opts = { now, reasonLabel: (c: string) => `Motif ${c}` };
+    for (const k of ['ranking', 'detail'] as const) {
+      const html = generateArtisticHTML(k, data, opts);
+      expect(html).toContain('<th>N1 /20</th><th>N2 /10</th>');
+    }
+    const minutes = generateArtisticHTML('deliberation', data, opts);
+    expect(minutes).toMatch(/Motif over_duration<\/td><td>red<\/td>.*Retenu<\/td><td>2<\/td>/s);
+    expect(minutes.match(/Retenu/g)).toHaveLength(1);
+    expect(generateArtisticHTML('ranking', report(), { now })).toContain('<th>N1</th><th>N2</th>');
+  });
+
   it('officiel générique : nom sans révision ; profil publié : aucune ligne ajoutée', () => {
     const rules = { name: 'FFE v4.1', revision: null, reasonLabels: {} };
     const html = generateArtisticHTML('ranking', report({ rules }), { now });

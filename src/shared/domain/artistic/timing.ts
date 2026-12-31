@@ -98,8 +98,8 @@ function merge(intervals: Interval[]): Interval[] {
  */
 export function oppositionMs(
   marks: readonly TimeMark[],
-  timing: TimingRules,
-  category: CategoryTiming,
+  timing: Pick<TimingRules, 'breathingMs'>,
+  category: Pick<CategoryTiming, 'minFighters'>,
   now: number
 ): number {
   const start = marks.find(m => m.kind === 'performance_start')?.at;
@@ -145,6 +145,8 @@ export interface PenaltyProposal {
   readonly decisionId: string;
   readonly points: number;
   readonly violation: TimingViolation['kind'];
+  /** Règlement générique : écart mesuré, dont le moteur tire le montant (docs/adr/0125). */
+  readonly measure?: number;
 }
 
 export interface TimekeeperSheet {
@@ -163,6 +165,29 @@ export interface TimekeeperSheet {
   readonly proposals: readonly PenaltyProposal[];
 }
 
+/** Durée et opposition relevées ou saisies par un chronométreur, sans contrôle de règle. */
+export function measuredSheetOf(
+  timekeeperId: string,
+  marks: readonly TimeMark[],
+  rules: { readonly breathingMs: number; readonly minFighters: number },
+  now: number,
+  entry?: TimeEntry
+): Omit<TimekeeperSheet, 'violations' | 'proposals'> {
+  const duration = entry ? entry.durationMs : durationMs(marks, now);
+  const opposition = entry ? entry.oppositionMs : oppositionMs(marks, rules, rules, now);
+  return {
+    timekeeperId,
+    state: entry ? 'ended' : timekeeperStateOf(marks),
+    manual: entry !== undefined,
+    startedAt: marks.find(m => m.kind === 'performance_start')?.at ?? null,
+    endedAt: marks.find(m => m.kind === 'performance_end')?.at ?? null,
+    inOpposition: isInOpposition(marks),
+    durationMs: duration,
+    oppositionMs: opposition,
+    oppositionRatio: duration && duration > 0 ? opposition / duration : null,
+  };
+}
+
 /** Relevé d'un chronométreur, contrôles et propositions (sans effet sur la note). */
 export function sheetOf(
   timekeeperId: string,
@@ -173,10 +198,10 @@ export function sheetOf(
   entry?: TimeEntry
 ): TimekeeperSheet {
   const rules = timing.categories[category];
-  const state = entry ? 'ended' : timekeeperStateOf(marks);
-  const duration = entry ? entry.durationMs : durationMs(marks, now);
-  const opposition = entry ? entry.oppositionMs : oppositionMs(marks, timing, rules, now);
-  const ratio = duration && duration > 0 ? opposition / duration : null;
+  const { breathingMs } = timing;
+  const { minFighters } = rules;
+  const measured = measuredSheetOf(timekeeperId, marks, { breathingMs, minFighters }, now, entry);
+  const { state, durationMs: duration, oppositionMs: opposition } = measured;
   const violations: TimingViolation[] = [];
   const proposals: PenaltyProposal[] = [];
   if (state === 'ended' && duration !== null) {
@@ -203,19 +228,7 @@ export function sheetOf(
       proposals.push({ decisionId: `time:${v.kind}:${timekeeperId}`, points, violation: v.kind });
     }
   }
-  return {
-    timekeeperId,
-    state,
-    manual: entry !== undefined,
-    startedAt: marks.find(m => m.kind === 'performance_start')?.at ?? null,
-    endedAt: marks.find(m => m.kind === 'performance_end')?.at ?? null,
-    inOpposition: isInOpposition(marks),
-    durationMs: duration,
-    oppositionMs: opposition,
-    oppositionRatio: ratio,
-    violations,
-    proposals,
-  };
+  return { ...measured, violations, proposals };
 }
 
 /** Écart entre les relevés terminés de plusieurs chronométreurs, pour que le DT tranche. */

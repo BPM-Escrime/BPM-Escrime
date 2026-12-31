@@ -192,12 +192,24 @@ describe('NewCompetitionModal', () => {
       api: fakeApiBridge({
         listArtisticProfiles: () => [
           { id: 'laser-asl-ffe-2026-2027', label: 'Publié' },
-          { id: 'classical-ffe-v4.1-r2', label: 'Classique r2', criteria: [] },
+          {
+            id: 'choreo-laser-2026-2027-r2',
+            label: 'Chorégraphie r2',
+            criteria: [],
+            discipline: 'laser_choreography',
+          },
+          {
+            id: 'classical-ffe-v4.1-r2',
+            label: 'Classique r2',
+            criteria: [],
+            discipline: 'classical',
+          },
         ],
         listRulesProfiles: () => [
           { ...personal('kata-laser-2026-2027', false), builtin: true, revision: null },
           { ...personal('classical-ffe-v4.1-r2', true), builtin: true, revision: null },
-          personal('club', true),
+          { ...personal('club', true), mode: 'classical' },
+          { ...personal('ma-choreo', true), mode: 'choreo' },
           personal('mon-kata', false),
         ],
       }),
@@ -208,9 +220,22 @@ describe('NewCompetitionModal', () => {
     const values = [...container.querySelectorAll('#new-competition-artistic option')].map(
       o => (o as HTMLOptionElement).value
     );
-    expect(values.slice(4)).toEqual(['classical-ffe-v4.1-r2', 'club']);
-    fireEvent.change(screen.getByLabelText('artistic.format'), { target: { value: 'club' } });
-    fireEvent.submit(container.querySelector('form')!);
+    expect(values.slice(4)).toEqual([
+      'choreo-laser-2026-2027-r2',
+      'classical-ffe-v4.1-r2',
+      'club',
+      'ma-choreo',
+    ]);
+    const weaponOf = (value: string) => {
+      fireEvent.change(screen.getByLabelText('artistic.format'), { target: { value } });
+      fireEvent.submit(container.querySelector('form')!);
+      return onCreate.mock.calls.slice(-1)[0]![0].weapon;
+    };
+    // Chorégraphie générique : sabre laser, officielle ou personnalisée (ADR-0088)
+    expect(weaponOf('choreo-laser-2026-2027-r2')).toBe(Weapon.LASER);
+    expect(weaponOf('ma-choreo')).toBe(Weapon.LASER);
+    onCreate.mockClear();
+    expect(weaponOf('club')).toBe(Weapon.CUSTOM);
     expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.CUSTOM);
     expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'club' });
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;

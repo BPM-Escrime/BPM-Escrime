@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Puesta en peligro grave",
     "reason_safety_disqualification": "Descalificación (seguridad)",
     "reason_duration_off_light": "Desviación leve de duración",
-    "reason_duration_off": "Duración no respetada"
+    "reason_duration_off": "Duración no respetada",
+    "criterion_actions": "Acciones",
+    "criterion_moves": "Movimientos",
+    "criterion_gesture": "Gestualidad",
+    "reason_over_duration": "Duración excedida",
+    "reason_under_duration": "Duración insuficiente",
+    "reason_missing_opposition": "Oposición insuficiente"
   },
   "juryPage": {
     "title": "Introducción del jurado",

@@ -12,3 +12,4 @@ export * from './rulesRanking';
 export * from './officialRules';
 export * from './rulesLibrary';
 export * from './rulesScoring';
+export * from './rulesTiming';

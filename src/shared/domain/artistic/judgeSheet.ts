@@ -54,13 +54,15 @@ export function patchPhrase(
     difficulty: defaultDifficulty,
     mark: null,
   };
-  const { missing: wasMissing, ...plain } = base;
+  const { missing: wasMissing, marks, ...plain } = base;
   // Une nouvelle note remplace l'annotation « manquante » ; un changement de difficulté la garde.
   const missing = patch.missing ? true : patch.mark !== undefined ? false : !!wasMissing;
   const next: PhraseMark = {
     ...plain,
     ...(patch.difficulty ? { difficulty: patch.difficulty } : {}),
     ...(patch.mark !== undefined ? { mark: patch.mark } : {}),
+    // Une note remplacée (manquante, annulée) efface le détail par critère
+    ...(marks && patch.mark === undefined ? { marks } : {}),
     ...(missing ? { missing: true } : {}),
   };
   const out = [...phrases];
@@ -76,6 +78,44 @@ export const markMissing = (phrases: readonly PhraseMark[], index: number): Phra
 export const clearPhrase = (phrases: readonly PhraseMark[], index: number): PhraseMark[] =>
   patchPhrase(phrases, index, { mark: null });
 
+/** Somme des critères d'une phrase ; un critère non noté : phrase non notée, jamais zéro. */
+export function phraseTotalOf(
+  criterionIds: readonly string[],
+  marks: Readonly<Record<string, Mark>> | undefined
+): Mark {
+  let total = 0;
+  for (const id of criterionIds) {
+    const mark = marks?.[id] ?? null;
+    if (mark === null) return null;
+    total += mark;
+  }
+  return total;
+}
+
+/** Pose les notes par critère d'une phrase (règlement à grille de phrase, docs/adr/0125). */
+export function patchPhraseMarks(
+  phrases: readonly PhraseMark[],
+  index: number,
+  criterionIds: readonly string[],
+  marks: Readonly<Record<string, Mark>>,
+  difficulty?: PhraseDifficulty
+): PhraseMark[] {
+  const out = patchPhrase(phrases, index, {
+    mark: phraseTotalOf(criterionIds, marks),
+    ...(difficulty ? { difficulty } : {}),
+  });
+  out[index] = { ...out[index], marks: { ...marks } };
+  return out;
+}
+
+const sameMarks = (
+  a: Readonly<Record<string, Mark>> = {},
+  b: Readonly<Record<string, Mark>> = {}
+): boolean =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].every(
+    k => (a[k] ?? null) === (b[k] ?? null)
+  );
+
 /** Mêmes phrases, mêmes notes : renvoyer la feuille serait un doublon. */
 export function sameSheet(
   a: readonly PhraseMark[],
@@ -90,12 +130,11 @@ export function sameSheet(
       p.phraseId === q.phraseId &&
       p.difficulty === q.difficulty &&
       p.mark === q.mark &&
+      sameMarks(p.marks, q.marks) &&
       !!p.missing === !!q.missing
     );
   });
-  if (!same) return false;
-  const keys = new Set([...Object.keys(ca), ...Object.keys(cb)]);
-  return [...keys].every(k => (ca[k] ?? null) === (cb[k] ?? null));
+  return same && sameMarks(ca, cb);
 }
 
 /** Étapes où un juge note, de la plus prioritaire à la moins (vue du juge sur tablette, ADR-0097 § 7). */

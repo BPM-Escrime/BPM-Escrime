@@ -440,7 +440,9 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   value={artisticProfileId}
                   onChange={e => {
                     setArtisticProfileId(e.target.value);
-                    if (e.target.value.startsWith('laser-')) setWeapon(Weapon.LASER);
+                    const generic = artisticRules.find(r => r.id === e.target.value);
+                    if (generic?.laser || e.target.value.startsWith('laser-'))
+                      setWeapon(Weapon.LASER);
                     else if (e.target.value) setWeapon(Weapon.CUSTOM);
                   }}
                 >

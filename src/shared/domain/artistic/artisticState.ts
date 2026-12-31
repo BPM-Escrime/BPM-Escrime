@@ -191,6 +191,7 @@ interface EventPayload {
   decisionId: string;
   points: number;
   eliminated?: boolean;
+  measure?: number;
   status: PerformanceStatus;
   category?: PerformanceCategory;
   declared?: DeclaredChoreography;
@@ -343,7 +344,12 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           ...x,
           penalties: [
             ...x.penalties.filter(d => d.id !== p.decisionId),
-            { id: p.decisionId, points: p.points, eliminated: p.eliminated === true },
+            {
+              id: p.decisionId,
+              points: p.points,
+              eliminated: p.eliminated === true,
+              ...(p.measure === undefined ? {} : { reason: p.reason, measure: p.measure }),
+            },
           ],
         }));
         break;

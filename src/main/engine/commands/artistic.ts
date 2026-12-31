@@ -39,6 +39,11 @@ import {
   isScorableRules,
   rulesOf,
   rulesReasonsOf,
+  rulesReasonLabelsOf,
+  rulesSheetOf,
+  rulesTimingLimitsOf,
+  formulaReasonOf,
+  normalizePhrases,
   rulesScaleOf,
   scorableOfficialRules,
   checkElements,
@@ -54,6 +59,11 @@ import {
   type ArtisticState,
   type LabelledReason,
   type RulesScale,
+  type RulesProfile,
+  type PerformanceCategory,
+  type PerformanceState,
+  type TimekeeperSheet,
+  type TimingLimits,
 } from '../../../shared/domain/artistic';
 import { ChoreFormatError, readChoreFile } from '../../../shared/domain/choreography';
 import { exportFileName } from '../../../shared/utils/fileNames';
@@ -110,13 +120,18 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
   );
 }
 
-function requireProfile(state: ArtisticState) {
-  const config = state.profile;
+/** Règlement générique de l'épreuve ; null : profil publié ou aucun profil */
+function genericRulesOf({ profile: config }: ArtisticState) {
   const rules = config ? rulesOf(config) : undefined;
-  if (config && rules) {
-    const profile = rulesScaleOf(rules, config.rulesRevision);
-    return { profile, rules, reasons: rulesReasonsOf(rules) };
-  }
+  if (!config || !rules) return null;
+  const profile = rulesScaleOf(rules, config.rulesRevision);
+  return { profile, rules, reasons: rulesReasonsOf(rules) };
+}
+
+function requireProfile(state: ArtisticState) {
+  const generic = genericRulesOf(state);
+  if (generic) return generic;
+  const config = state.profile;
   const profile = config && !config.rules ? getArtisticProfile(config.profileId) : undefined;
   if (!profile) {
     throw new CommandError('artistic_profile_not_set', 'Profil de notation non posé');
@@ -165,10 +180,24 @@ function definitionOf(
     unconfirmed: [...p.unconfirmed],
     ...('criteria' in p
       ? {
-          phraseMarks: {
-            technique: { ...p.phraseMarks.technique },
-            free: { ...p.phraseMarks.free },
-          },
+          ...(p.phraseMarks
+            ? {
+                phraseMarks: {
+                  technique: { ...p.phraseMarks.technique },
+                  free: { ...p.phraseMarks.free },
+                },
+              }
+            : {}),
+          ...(p.phraseCriteria
+            ? {
+                phraseCriteria: p.phraseCriteria.map(c => ({
+                  ...c,
+                  choices: c.choices.map(x => ({ ...x })),
+                })),
+              }
+            : {}),
+          ...(p.categories ? { categories: p.categories.map(c => ({ ...c })) } : {}),
+          ...(p.componentMax ? { componentMax: { ...p.componentMax } } : {}),
           criteria: p.criteria.map(c => ({ ...c })),
           ...(p.difficultyLabels ? { difficultyLabels: { ...p.difficultyLabels } } : {}),
           ...(p.revision === undefined ? {} : { revision: p.revision }),
@@ -181,11 +210,6 @@ export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
   return [...listProfiles(), ...scorableOfficialRules().map(r => rulesScaleOf(r))].map(
     definitionOf
   );
-}
-
-/** Règlement générique de l'épreuve ; null : profil publié ou aucun profil */
-function genericRulesOf(state: ArtisticState) {
-  return state.profile && rulesOf(state.profile) ? requireProfile(state) : null;
 }
 
 type Visible = ReturnType<typeof visibleJudgeIds>;
@@ -252,10 +276,11 @@ export function getArtisticReport(
     profileId: report.profileId,
     rules: generic && {
       name: generic.profile.label,
-      revision: ('revision' in generic.profile ? generic.profile.revision : null) ?? null,
-      reasonLabels: Object.fromEntries(
-        generic.reasons.flatMap(r => (r.label ? [[r.code, r.label]] : []))
-      ),
+      revision: generic.profile.revision ?? null,
+      reasonLabels: { ...rulesReasonLabelsOf(generic.rules) },
+      ...(generic.profile.componentMax
+        ? { componentMax: { ...generic.profile.componentMax } }
+        : {}),
     },
     scope,
     provisional: report.provisional,
@@ -381,7 +406,7 @@ export function getArtisticState(
           ballotVersion: b.ballotVersion,
           closed: b.closed,
         })),
-        penalties: p.penalties.map(d => ({ ...d })),
+        penalties: p.penalties.map(({ id, points, eliminated }) => ({ id, points, eliminated })),
         score: s
           ? onlyVisible(
               {
@@ -544,7 +569,14 @@ export function registerArtisticPerformance(
 ): Out<'registerArtisticPerformance'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
-  requireProfile(state);
+  const { profile } = requireProfile(state);
+  const allowed = categoriesOf(profile);
+  if (input.category && allowed && !allowed.includes(input.category)) {
+    throw new CommandError(
+      'artistic_config_refused',
+      `Catégorie absente du règlement : ${input.category}`
+    );
+  }
   if (input.dryRun) return { dryRun: true, performanceId: null };
   const performanceId = `perf_${randomUUID()}`;
   recordEvents(ctx, id, [
@@ -561,6 +593,10 @@ export function registerArtisticPerformance(
   ]);
   return { dryRun: false, performanceId };
 }
+
+/** Catégories d'un règlement générique chronométré ; undefined : les trois du laser */
+const categoriesOf = (p: ArtisticProfile | RulesScale): PerformanceCategory[] | undefined =>
+  'categories' in p ? p.categories?.map(c => c.id) : undefined;
 
 /** Texte UTF-8 d'un contenu base64 (BOM conservé : le lecteur le retire) */
 function decodeChoreContent(content: string): string {
@@ -587,7 +623,11 @@ export function importArtisticChoreography(
     file.project,
     ctx.db.getFencersByCompetition(comp.id).map(f => ({ id: f.id, license: f.license })),
     input.title,
-    { document: file.document, discipline: profile.discipline }
+    {
+      document: file.document,
+      discipline: profile.discipline,
+      categories: categoriesOf(profile),
+    }
   );
   const summary = {
     title: plan.title,
@@ -665,7 +705,7 @@ export function submitArtisticBallot(
 ): Out<'submitArtisticBallot'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
-  const { profile } = requireProfile(state);
+  const { profile, rules } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
   if (!programsOf(profile.scoreFormulaId).includes(input.program)) {
@@ -690,7 +730,7 @@ export function submitArtisticBallot(
         performanceId: input.performanceId,
         program: input.program,
         judgeId: input.judgeId,
-        phrases: input.phrases,
+        phrases: normalizePhrases(rules, input.phrases),
         criteria: input.criteria,
         ballotVersion,
       },
@@ -699,17 +739,58 @@ export function submitArtisticBallot(
   return { dryRun: false, ballotVersion };
 }
 
-function requireTiming(state: ArtisticState, performanceId: string) {
-  const { profile } = requireProfile(state);
-  const perf = requirePerformance(state, performanceId);
-  const rules = timingRulesOf(profile.id);
-  if (!rules || !perf.category) {
-    throw new CommandError(
-      'artistic_timing_unavailable',
-      !rules ? 'Le profil n’a pas de chronométrage' : 'Prestation sans catégorie'
+/** Chronométrage de la prestation : table du profil publié, ou règlement générique (ADR-0125) */
+interface PerformanceTiming {
+  readonly limits: TimingLimits;
+  sheet(timekeeperId: string, now: number): TimekeeperSheet;
+}
+
+function timingOf(
+  { profile, rules }: { profile: { id: string }; rules: RulesProfile | null },
+  perf: PerformanceState
+): PerformanceTiming | null {
+  const { category } = perf;
+  if (!category) return null;
+  const facts = (keeper: string) => ({
+    marks: perf.timeMarks.filter(m => m.timekeeperId === keeper),
+    entry: perf.timeEntries.find(f => f.timekeeperId === keeper),
+  });
+  if (rules) {
+    // Le classique générique donne des durées indicatives, sans chronométrage
+    const limits = rules.mode === 'choreo' ? rulesTimingLimitsOf(rules, category) : null;
+    return (
+      limits && {
+        limits,
+        sheet: (keeper, now) => {
+          const { marks, entry } = facts(keeper);
+          return rulesSheetOf(rules, category, keeper, marks, now, entry);
+        },
+      }
     );
   }
-  return { perf, timing: rules, category: perf.category, profile };
+  const timing = timingRulesOf(profile.id);
+  return (
+    timing && {
+      limits: timing.categories[category],
+      sheet: (keeper, now) => {
+        const { marks, entry } = facts(keeper);
+        return sheetOf(keeper, marks, timing, category, now, entry);
+      },
+    }
+  );
+}
+
+function requireTiming(state: ArtisticState, performanceId: string) {
+  const profile = requireProfile(state);
+  const perf = requirePerformance(state, performanceId);
+  const timing = timingOf(profile, perf);
+  if (!timing) {
+    throw new CommandError(
+      'artistic_timing_unavailable',
+      perf.category ? 'Le profil n’a pas de chronométrage' : 'Prestation sans catégorie'
+    );
+  }
+  return { perf, timing };
 }
 
 export function markArtisticTime(
@@ -821,12 +902,12 @@ export function getArtisticTiming(
 ): Out<'getArtisticTiming'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
-  const { profile } = requireProfile(state);
+  const profile = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   const now = Date.now();
-  const timing = timingRulesOf(profile.id);
+  const timing = timingOf(profile, perf);
   const category = perf.category;
-  if (!timing || !category) {
+  if (!timing) {
     return {
       serverNow: now,
       category,
@@ -837,20 +918,11 @@ export function getArtisticTiming(
     };
   }
   const ids = [...new Set([...perf.timeMarks, ...perf.timeEntries].map(f => f.timekeeperId))];
-  const sheets = ids.map(t =>
-    sheetOf(
-      t,
-      perf.timeMarks.filter(m => m.timekeeperId === t),
-      timing,
-      category,
-      now,
-      perf.timeEntries.find(f => f.timekeeperId === t)
-    )
-  );
+  const sheets = ids.map(t => timing.sheet(t, now));
   return {
     serverNow: now,
     category,
-    limits: { ...timing.categories[category] },
+    limits: { ...timing.limits },
     timekeepers: sheets.map(s => ({
       ...s,
       violations: s.violations.map(v => ({ ...v })),
@@ -905,6 +977,38 @@ export function closeArtisticBallot(
   return { dryRun: false, ballotVersion: ballot.ballotVersion };
 }
 
+/**
+ * Pénalité de durée ou d'opposition d'un règlement générique : le moteur relit l'écart du
+ * chronométreur retenu et en tire le montant (docs/adr/0125 § 6, 0090 § 4) ; 0 point annule.
+ * null : décision ordinaire, au montant donné.
+ */
+function formulaDecisionOf(
+  state: ArtisticState,
+  input: Pick<
+    WriteIn<'decideArtisticPenalty'>,
+    'performanceId' | 'decisionId' | 'timekeeperId' | 'points'
+  >
+): { points: number; reason: string; measure: number } | null {
+  const { rules } = requireProfile(state);
+  if (!rules?.formulaPenalties.length || !input.decisionId?.startsWith('time:')) return null;
+  const reason = formulaReasonOf(rules, input.decisionId);
+  if (reason && input.points === 0) return null;
+  const { timing } = requireTiming(state, input.performanceId);
+  const proposal =
+    input.timekeeperId === undefined
+      ? undefined
+      : timing
+          .sheet(input.timekeeperId, Date.now())
+          .proposals.find(p => p.decisionId === input.decisionId);
+  if (!reason || proposal?.measure === undefined) {
+    throw new CommandError(
+      'artistic_penalty_reason_invalid',
+      `Aucun écart relevé pour ${input.decisionId}`
+    );
+  }
+  return { points: proposal.points, reason, measure: proposal.measure };
+}
+
 export function decideArtisticPenalty(
   ctx: CommandContext,
   input: WriteIn<'decideArtisticPenalty'>
@@ -919,6 +1023,7 @@ export function decideArtisticPenalty(
       'Identifiant réservé aux incidents (decideArtisticIncident)'
     );
   }
+  const formula = formulaDecisionOf(state, input);
   if (input.dryRun) return { dryRun: true, decisionId: input.decisionId ?? null };
   const decisionId = input.decisionId ?? `pen_${randomUUID()}`;
   recordEvents(ctx, id, [
@@ -928,7 +1033,8 @@ export function decideArtisticPenalty(
         performanceId: input.performanceId,
         decisionId,
         points: input.points,
-        eliminated: input.eliminated === true,
+        eliminated: formula === null && input.eliminated === true,
+        ...formula,
       },
     },
   ]);

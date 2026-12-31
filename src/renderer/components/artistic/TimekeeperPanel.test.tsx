@@ -144,6 +144,36 @@ describe('TimekeeperPanel', () => {
   });
 });
 
+describe('TimekeeperPanel : règlement générique', () => {
+  it('écart mesuré : la décision nomme le chronométreur retenu', () => {
+    timing = base([
+      keeper({
+        state: 'ended',
+        durationMs: 250000,
+        proposals: [
+          {
+            decisionId: 'time:over_duration',
+            points: 1,
+            violation: 'duration_long',
+            measure: 10000,
+          },
+        ],
+      }),
+    ]);
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /artistic\.time_decide/ }));
+    expect(sent()).toMatchObject({ decisionId: 'time:over_duration', timekeeperId: 'T1' });
+  });
+
+  it('règlement sans borne : le chronomètre s’affiche', () => {
+    timing = base([], {
+      limits: { minMs: null, maxMs: null, oppositionRatio: null, minFighters: 1 },
+    });
+    setup();
+    expect(document.body.textContent).not.toMatch(/NaN|null/);
+  });
+});
+
 describe('TimekeeperPanel : corrections', () => {
   beforeEach(() => run.mockClear());
 

@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Grave messa in pericolo",
     "reason_safety_disqualification": "Squalifica (sicurezza)",
     "reason_duration_off_light": "Lieve scostamento di durata",
-    "reason_duration_off": "Durata non rispettata"
+    "reason_duration_off": "Durata non rispettata",
+    "criterion_actions": "Azioni",
+    "criterion_moves": "Movimenti",
+    "criterion_gesture": "Gestualità",
+    "reason_over_duration": "Durata superata",
+    "reason_under_duration": "Durata insufficiente",
+    "reason_missing_opposition": "Opposizione insufficiente"
   },
   "juryPage": {
     "title": "Inserimento della giuria",

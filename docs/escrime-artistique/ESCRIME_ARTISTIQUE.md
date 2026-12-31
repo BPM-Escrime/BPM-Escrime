@@ -197,14 +197,20 @@ Chorégraphie Laser 26-27, Escrime Artistique FFE v4.1 r2), en lecture seule, et
 Dupliquer un officiel donne une copie modifiable ; l'échange entre postes se fait par fichier `.choreg`.
 Aucun nom de personne dans un règlement : il est copié dans chaque épreuve qui l'utilise.
 
-À la création, le champ **Format de l'épreuve** propose l'officiel classique r2 et les règlements
-classiques personnalisés que BPM sait noter de bout en bout. L'épreuve garde sa propre copie, avec le nom
+À la création, le champ **Format de l'épreuve** propose la Chorégraphie Laser 26-27 r2, le
+classique r2 et les règlements personnalisés que BPM sait noter de bout en bout. L'épreuve garde sa propre copie, avec le nom
 et la révision affichés à l'écran et sur les feuilles PDF : modifier ou supprimer le règlement ensuite n'y
 change rien.
 
-**Pas encore proposés à la création** : le Kata (saisie des cellules et des passes non livrée) et la
-Chorégraphie générique (trois notes par phrase et pénalités à formule). Pour une chorégraphie laser,
-utiliser _Sabre laser chorégraphié (ASL-FFE 2026-2027)_. Le Livret 5 (Kata) n'est pas validé.
+**Chorégraphie Laser 26-27 r2** : le juge choisit la difficulté de la phrase, puis un niveau (Faible,
+Correct, Bon) pour les actions, les mouvements et la gestuelle ; la phrase s'enregistre au troisième
+choix. N1 est sur 20, N2 (cinq critères) sur 10. Le chronométrage propose les pénalités de durée et
+d'opposition de la catégorie ; le montant vient de l'écart relevé, un second relevé retenu remplace le
+premier. Barème sans article validé : les résultats restent provisoires, l'écran public n'affiche ni note
+ni rang. L'ancien _Sabre laser chorégraphié (ASL-FFE 2026-2027)_ reste disponible.
+
+**Pas encore proposé à la création** : le Kata (saisie des cellules et des passes non livrée). Le
+Livret 5 (Kata) n'est pas validé.
 Décision : [ADR-0125](../adr/0125-reglements-artistiques-generiques.md).
 
 ## Sabre laser artistique /20 (proposition 2026)

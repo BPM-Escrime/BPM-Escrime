@@ -251,6 +251,8 @@ const TimekeeperPanel: React.FC<{
                           performanceId: performance.performanceId,
                           decisionId: p.decisionId,
                           points: p.points,
+                          // Règlement générique : le moteur relit l'écart de ce chronométreur
+                          ...(p.measure === undefined ? {} : { timekeeperId: k.timekeeperId }),
                         })
                       }
                     >

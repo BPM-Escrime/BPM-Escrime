@@ -8,7 +8,12 @@
 import type { ArtisticProgram } from '../artisticState';
 import { OTHER_REASON } from '../incidents';
 import { isTimingDecision } from '../timing';
-import type { RulesAppliesTo, RulesProfile, RulesSanction } from './rulesProfile.types';
+import type {
+  RulesAppliesTo,
+  RulesFormulaPenalty,
+  RulesProfile,
+  RulesSanction,
+} from './rulesProfile.types';
 
 export type RulesSanctionIssue =
   'reason_unknown' | 'points_required' | 'measure_required' | 'bonus_unknown';
@@ -103,18 +108,22 @@ export interface RulesTimingProposal {
   readonly points: number;
 }
 
-/** Écarts aux durées et à l'opposition du règlement : propositions, sans effet sur la note. */
-export function rulesTimingProposalsOf(
+interface MeasuredTimes {
+  readonly durationMs: number;
+  readonly oppositionMs: number;
+}
+
+/** Écarts au règlement (ms, ou part de la durée) ; zéro ou moins : dans les bornes. */
+export function rulesTimingGapsOf(
   profile: RulesProfile,
   categoryId: string,
   program: ArtisticProgram,
-  measured: { readonly durationMs: number; readonly oppositionMs: number }
-): RulesTimingProposal[] {
+  { durationMs, oppositionMs }: MeasuredTimes
+): Readonly<Record<RulesFormulaPenalty['measure'], number>> | null {
   const category = profile.categories.find(c => c.id === categoryId);
   const timing = category?.timings.find(t => t.program === program);
-  if (!category || !timing) return [];
-  const { durationMs, oppositionMs } = measured;
-  const gaps = {
+  if (!category || !timing) return null;
+  return {
     overDuration: timing.maxMs === null ? 0 : durationMs - timing.maxMs,
     underDuration: timing.minMs === null ? 0 : timing.minMs - durationMs,
     missingOpposition:
@@ -122,8 +131,22 @@ export function rulesTimingProposalsOf(
         ? 0
         : category.opposition.ratio - oppositionMs / durationMs,
   };
+}
+
+/** Écart réel : la tolérance absorbe la virgule flottante. */
+export const isTimingGap = (gap: number): boolean => gap > 1e-9;
+
+/** Écarts aux durées et à l'opposition du règlement : propositions, sans effet sur la note. */
+export function rulesTimingProposalsOf(
+  profile: RulesProfile,
+  categoryId: string,
+  program: ArtisticProgram,
+  measured: MeasuredTimes
+): RulesTimingProposal[] {
+  const gaps = rulesTimingGapsOf(profile, categoryId, program, measured);
+  if (!gaps) return [];
   return profile.formulaPenalties
-    .filter(f => gaps[f.measure] > 1e-9)
+    .filter(f => isTimingGap(gaps[f.measure]))
     .map(f => ({
       // un identifiant par programme : sinon le second remplacerait le premier
       decisionId: program === 'single' ? `time:${f.id}` : `time:${f.id}:${program}`,

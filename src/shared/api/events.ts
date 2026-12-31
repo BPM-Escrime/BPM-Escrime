@@ -510,6 +510,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
           phraseId: Id,
           difficulty: z.enum(['simple', 'complex', 'advanced']),
           mark: z.number().nullable(),
+          /** Note par critère (ADR-0125) ; absent : note unique */
+          marks: z.record(z.string(), z.number().nullable()).optional(),
           missing: z.boolean().optional(),
         })
       ),
@@ -600,6 +602,9 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       decisionId: Id,
       points: z.number(),
       eliminated: z.boolean(),
+      /** Pénalité à formule d'un règlement générique (ADR-0125) ; absents : montant décidé */
+      reason: z.string().optional(),
+      measure: z.number().min(0).optional(),
     })
   ),
   member(

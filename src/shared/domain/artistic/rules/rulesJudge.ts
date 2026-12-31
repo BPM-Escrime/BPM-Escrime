@@ -50,6 +50,16 @@ function sumCriteria(
   return total;
 }
 
+/** Note brute d'une phrase : somme de ses critères ; `null` si l'un manque ou sort du barème. */
+export function rawPhraseMark(
+  criteria: readonly RulesCriterion[],
+  marks: RulesMarks | undefined
+): number | null {
+  const missing: string[] = [];
+  const total = sumCriteria(criteria, marks, '', missing);
+  return missing.length === 0 ? total : null;
+}
+
 function scorePhrases(
   profile: RulesProfile,
   component: PerUnitGridComponent,

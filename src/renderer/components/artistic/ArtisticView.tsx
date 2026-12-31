@@ -7,7 +7,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { Competition } from '../../../shared/types';
 import { useTranslation } from '../../hooks/useTranslation';
-import { useArtisticState, type ArtisticStateDTO } from '../../hooks/useArtisticState';
+import {
+  useArtisticState,
+  type ArtisticProfileDTO,
+  type ArtisticStateDTO,
+} from '../../hooks/useArtisticState';
 import { Button } from '../common/Button';
 import { Icon } from '../common/Icon';
 import {
@@ -259,9 +263,9 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                 onChange={e => setCategory(e.target.value as typeof category)}
               >
                 <option value="">{t('artistic.category_none')}</option>
-                {(['duel', 'battle', 'ensemble'] as const).map(c => (
-                  <option key={c} value={c}>
-                    {t(`artistic.category_${c}`)}
+                {(profile.categories ?? CATEGORIES).map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.label ?? t(`artistic.category_${c.id}`)}
                   </option>
                 ))}
               </select>
@@ -631,6 +635,13 @@ const statusBadge = (status: string): string =>
         : ['withdrawn', 'excluded', 'cancelled'].includes(status)
           ? 'badge-danger'
           : 'artistic-badge-neutral';
+
+/** Catégories d'un profil publié ; un règlement générique donne les siennes */
+const CATEGORIES: NonNullable<ArtisticProfileDTO['categories']> = [
+  { id: 'duel' },
+  { id: 'battle' },
+  { id: 'ensemble' },
+];
 
 const SHEET_KINDS: readonly ArtisticSheetKind[] = ['order', 'ranking', 'detail', 'deliberation'];
 

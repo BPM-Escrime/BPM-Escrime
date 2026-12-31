@@ -53,6 +53,19 @@ describe('planChoreImport', () => {
     expect(plan.warnings).toContain('title_missing');
   });
 
+  it('catégorie absente du règlement de l’épreuve : laissée vide, avertissement (ADR-0088)', () => {
+    const context = (categories?: ('duel' | 'battle')[]) => ({
+      document: {} as never,
+      categories,
+    });
+    const plan = (c?: ('duel' | 'battle')[]) =>
+      planChoreImport(project({ category: 'duel' }), known, undefined, context(c));
+    expect(plan(['battle']).category).toBeNull();
+    expect(plan(['battle']).warnings).toContain('category_unknown');
+    expect(plan(['duel']).category).toBe('duel');
+    expect(plan().category).toBe('duel');
+  });
+
   it('kata ou sans combattant : pas de catégorie, avertissement', () => {
     // docs/adr/0089 § 2 : un seul combattant, ou discipline Kata du document
     const kata = planChoreImport(project({ category: 'kata' }), known);

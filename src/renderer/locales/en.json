@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Serious endangerment",
     "reason_safety_disqualification": "Disqualification (safety)",
     "reason_duration_off_light": "Slight duration deviation",
-    "reason_duration_off": "Duration not respected"
+    "reason_duration_off": "Duration not respected",
+    "criterion_actions": "Actions",
+    "criterion_moves": "Movements",
+    "criterion_gesture": "Gesture",
+    "reason_over_duration": "Time exceeded",
+    "reason_under_duration": "Performance too short",
+    "reason_missing_opposition": "Insufficient opposition"
   },
   "juryPage": {
     "title": "Jury scoring",

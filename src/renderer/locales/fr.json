@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Mise en danger grave",
     "reason_safety_disqualification": "Disqualification (sécurité)",
     "reason_duration_off_light": "Écart de durée léger",
-    "reason_duration_off": "Non-respect de la durée"
+    "reason_duration_off": "Non-respect de la durée",
+    "criterion_actions": "Actions",
+    "criterion_moves": "Mouvements",
+    "criterion_gesture": "Gestuelle",
+    "reason_over_duration": "Dépassement de durée",
+    "reason_under_duration": "Durée insuffisante",
+    "reason_missing_opposition": "Opposition manquante"
   },
   "juryPage": {
     "title": "Saisie du jury",

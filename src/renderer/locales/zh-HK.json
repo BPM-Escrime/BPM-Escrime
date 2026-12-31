@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "嚴重危及安全",
     "reason_safety_disqualification": "取消資格（安全）",
     "reason_duration_off_light": "時長輕微偏差",
-    "reason_duration_off": "未遵守時長"
+    "reason_duration_off": "未遵守時長",
+    "criterion_actions": "動作",
+    "criterion_moves": "移動",
+    "criterion_gesture": "肢體表現",
+    "reason_over_duration": "超時",
+    "reason_under_duration": "時間不足",
+    "reason_missing_opposition": "對抗時間不足"
   },
   "juryPage": {
     "title": "評判團輸入",

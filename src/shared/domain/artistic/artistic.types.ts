@@ -7,7 +7,9 @@
 import type { RulesProfile } from './rules/rulesProfile.types';
 
 export type ArtisticDiscipline = 'classical' | 'laser_choreography' | 'laser_artistic';
-export type ScoreFormulaId = 'classical_two_programs' | 'laser_nfj_2n1_n2' | 'laser_elements_art20';
+/** `weighted_sum` : somme pondérée d'un règlement générique (docs/adr/0087, 0125). */
+export type ScoreFormulaId =
+  'classical_two_programs' | 'laser_nfj_2n1_n2' | 'laser_elements_art20' | 'weighted_sum';
 export type PhraseDifficulty = 'simple' | 'complex' | 'advanced';
 
 /** Note saisie ; `null` = pas encore saisie (bulletin incomplet). */
@@ -17,6 +19,8 @@ export interface PhraseMark {
   readonly phraseId: string;
   readonly difficulty: PhraseDifficulty;
   readonly mark: Mark;
+  /** Note par critère d'un règlement à grille de phrase (docs/adr/0125) ; `mark` en est la somme. */
+  readonly marks?: Readonly<Record<string, Mark>>;
   /** Phrase non jouée, notée zéro par décision explicite du juge ; le calcul des profils publiés l'ignore. */
   readonly missing?: boolean;
 }
@@ -105,6 +109,9 @@ export interface PenaltyDecision {
   readonly id: string;
   readonly points: number;
   readonly eliminated?: boolean;
+  /** Pénalité à formule d'un règlement générique et écart mesuré : le montant s'en recalcule. */
+  readonly reason?: string;
+  readonly measure?: number;
 }
 
 export type BallotStatus = 'complete' | 'incomplete';

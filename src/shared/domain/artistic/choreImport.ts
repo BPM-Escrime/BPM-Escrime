@@ -95,6 +95,8 @@ export function planChoreImport(
   context: {
     readonly document?: Pick<Choreography, 'discipline' | 'sequences'>;
     readonly discipline?: ArtisticDiscipline;
+    /** Catégories du règlement de l'épreuve ; absent : toutes */
+    readonly categories?: readonly PerformanceCategory[];
   } = {}
 ): ChoreImportPlan {
   const warnings: ChoreImportWarning[] = [];
@@ -113,7 +115,8 @@ export function planChoreImport(
     project.category === 'battle' ||
     project.category === 'ensemble'
   ) {
-    category = project.category;
+    if (context.categories?.includes(project.category) === false) warnings.push('category_unknown');
+    else category = project.category;
   } else if (project.category === 'none') warnings.push('category_unknown');
 
   if (project.declaredDurationMs == null) {
