@@ -9,8 +9,6 @@ import type { z } from 'zod';
 import type { artisticOperations } from '../../../shared/api/contractArtistic';
 import {
   ARTISTIC_EVENT,
-  assertArtisticConfig,
-  ArtisticConfigError,
   canChangeStatus,
   judgeScoreOf,
   canMark,
@@ -37,15 +35,25 @@ import {
   nextStatusOf,
   nextOrderOf,
   getArtisticProfile,
+  getOfficialRules,
+  isScorableRules,
+  rulesOf,
+  rulesReasonsOf,
+  rulesScaleOf,
+  scorableOfficialRules,
   checkElements,
   canDeclareElements,
   listArtisticProfiles as listProfiles,
   programsOf,
   projectArtistic,
   standingsOf,
+  type ArtisticConfig,
+  type ArtisticProfile,
   type ArtisticReplayEvent,
   type ClassicalProgramResult,
   type ArtisticState,
+  type LabelledReason,
+  type RulesScale,
 } from '../../../shared/domain/artistic';
 import { ChoreFormatError, parseChoreFile } from '../../../shared/domain/choreography';
 import { exportFileName } from '../../../shared/utils/fileNames';
@@ -104,11 +112,17 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
 
 function requireProfile(state: ArtisticState) {
   const config = state.profile;
-  const profile = config ? getArtisticProfile(config.profileId) : undefined;
-  if (!config || !profile) {
+  const rules = config ? rulesOf(config) : undefined;
+  if (config && rules) {
+    const profile = rulesScaleOf(rules, config.rulesRevision);
+    return { profile, rules, reasons: rulesReasonsOf(rules) };
+  }
+  const profile = config && !config.rules ? getArtisticProfile(config.profileId) : undefined;
+  if (!profile) {
     throw new CommandError('artistic_profile_not_set', 'Profil de notation non posé');
   }
-  return { config, profile };
+  const reasons: readonly LabelledReason[] = penaltyReasonsOf(profile.scoreFormulaId);
+  return { profile, rules: null, reasons };
 }
 
 function requirePerformance(state: ArtisticState, performanceId: string) {
@@ -129,8 +143,11 @@ function requireOpen(status: string) {
   }
 }
 
-export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
-  return listProfiles().map(p => ({
+/** Barème de saisie rendu aux écrans : profil publié ou règlement générique (ADR-0125 § 5) */
+function definitionOf(
+  p: ArtisticProfile | RulesScale
+): NonNullable<Out<'listArtisticProfiles'>>[number] {
+  return {
     id: p.id,
     version: p.version,
     discipline: p.discipline,
@@ -146,7 +163,29 @@ export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
     ...(p.criterionStep === undefined ? {} : { criterionStep: p.criterionStep }),
     ...(p.technicalMax === undefined ? {} : { technicalMax: p.technicalMax }),
     unconfirmed: [...p.unconfirmed],
-  }));
+    ...('criteria' in p
+      ? {
+          phraseMarks: {
+            technique: { ...p.phraseMarks.technique },
+            free: { ...p.phraseMarks.free },
+          },
+          criteria: p.criteria.map(c => ({ ...c })),
+          ...(p.difficultyLabels ? { difficultyLabels: { ...p.difficultyLabels } } : {}),
+          ...(p.revision === undefined ? {} : { revision: p.revision }),
+        }
+      : {}),
+  };
+}
+
+export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
+  return [...listProfiles(), ...scorableOfficialRules().map(r => rulesScaleOf(r))].map(
+    definitionOf
+  );
+}
+
+/** Règlement générique de l'épreuve ; null : profil publié ou aucun profil */
+function genericRulesOf(state: ArtisticState) {
+  return state.profile && rulesOf(state.profile) ? requireProfile(state) : null;
 }
 
 type Visible = ReturnType<typeof visibleJudgeIds>;
@@ -196,17 +235,28 @@ function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: Resul
       .map(f => [f.id, `${f.firstName} ${f.lastName}`.trim()] as const)
   );
   const namesOf = (ids: readonly string[]) => ids.map(x => names.get(x) ?? x);
-  return { competition, scope, report, namesOf };
+  return { competition, scope, report, namesOf, generic: genericRulesOf(state) };
 }
 
 export function getArtisticReport(
   ctx: CommandContext,
   input: In<'getArtisticReport'>
 ): Out<'getArtisticReport'> {
-  const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
+  const { competition, scope, report, namesOf, generic } = reportOf(
+    ctx,
+    input.competitionId,
+    input.scope
+  );
   return {
     competitionTitle: competition.title,
     profileId: report.profileId,
+    rules: generic && {
+      name: generic.profile.label,
+      revision: ('revision' in generic.profile ? generic.profile.revision : null) ?? null,
+      reasonLabels: Object.fromEntries(
+        generic.reasons.flatMap(r => (r.label ? [[r.code, r.label]] : []))
+      ),
+    },
     scope,
     provisional: report.provisional,
     rows: report.rows.map(r => ({
@@ -282,6 +332,7 @@ export function getArtisticState(
   // Compte du réseau : tant que la prestation n'est pas validée, ni note finale ni moyenne (elles
   // laisseraient déduire la note d'un pair, ADR-0090 § 8) ; le classement ne compte que les
   // prestations validées ou publiées (ADR-0097 § 3)
+  const generic = genericRulesOf(state);
   const settled = (status: string) => status === 'validated' || status === 'published';
   const hideAggregates = (perfId: string) =>
     viewer.kind === 'account' &&
@@ -297,6 +348,7 @@ export function getArtisticState(
           profileId: state.profile.profileId,
           n3Enabled: state.profile.n3Enabled,
           dropExtremes: state.profile.dropExtremes,
+          ...(generic ? { definition: definitionOf(generic.profile) } : {}),
         }
       : null,
     jury: state.jury
@@ -409,30 +461,41 @@ export function getArtisticSeat(
   return { kind, judgeId, president: judgeId !== null && judgeId === state.jury?.presidentId };
 }
 
+/**
+ * Règlement générique à poser (ADR-0125 § 5) : un officiel est une constante du dépôt, désignée par
+ * son identifiant ; un règlement personnalisé est copié en entier, avec sa révision. Refusé si la
+ * saisie ne sait pas le noter de bout en bout.
+ */
+function frozenRulesOf(
+  ctx: CommandContext,
+  profileId: string
+): Pick<ArtisticConfig, 'rules' | 'rulesRevision'> {
+  const official = getOfficialRules(profileId);
+  const personal = official ? null : ctx.db.rulesProfiles.get(profileId);
+  const rules = official ?? personal?.document;
+  if (!rules) throw new CommandError('artistic_profile_unknown', `Profil inconnu : ${profileId}`);
+  if (!isScorableRules(rules)) {
+    throw new CommandError('artistic_rules_unsupported', `Règlement non notable : ${rules.name}`);
+  }
+  return personal ? { rules, rulesRevision: personal.revision ?? 1 } : {};
+}
+
 export function setArtisticProfile(
   ctx: CommandContext,
   input: WriteIn<'setArtisticProfile'>
 ): Out<'setArtisticProfile'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
-  const profile = getArtisticProfile(input.profileId);
-  if (!profile) {
-    throw new CommandError('artistic_profile_unknown', `Profil inconnu : ${input.profileId}`);
-  }
-  const config = {
+  const options = {
     profileId: input.profileId,
     n3Enabled: input.n3Enabled,
     dropExtremes: input.dropExtremes,
   };
-  try {
-    assertArtisticConfig(config, profile);
-    if (config.dropExtremes && !profile.extremesRemovalAllowed) {
-      throw new ArtisticConfigError('n3_not_allowed');
-    }
-  } catch (e) {
-    if (e instanceof ArtisticConfigError) {
-      throw new CommandError('artistic_config_refused', `Configuration refusée : ${e.issue}`);
-    }
-    throw e;
+  const published = getArtisticProfile(input.profileId);
+  const config = published ? options : { ...options, ...frozenRulesOf(ctx, input.profileId) };
+  const extremesAllowed =
+    published?.extremesRemovalAllowed ?? rulesOf(config)?.jury.extremesRemovalAllowed;
+  if ((config.n3Enabled && !published?.allowsN3) || (config.dropExtremes && !extremesAllowed)) {
+    throw new CommandError('artistic_config_refused', 'Configuration refusée par le profil');
   }
   const state = stateOf(ctx, id);
   if (state.performances.length > 0) {
@@ -878,13 +941,8 @@ function requireJuror(state: ArtisticState, judgeId: string) {
   }
 }
 
-function formulaOf(state: ArtisticState) {
-  return requireProfile(state).profile.scoreFormulaId;
-}
-
 function requireReason(state: ArtisticState, reason: string) {
-  const reasons = penaltyReasonsOf(formulaOf(state));
-  if (!reasons.some(r => r.code === reason)) {
+  if (!requireProfile(state).reasons.some(r => r.code === reason)) {
     throw new CommandError('artistic_penalty_reason_invalid', `Motif inconnu : ${reason}`);
   }
 }
@@ -993,7 +1051,7 @@ export function decideArtisticIncident(
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
   const authorityId = juryAuthority(ctx, state, input.authorityId);
-  const { profile } = requireProfile(state);
+  const { profile, reasons } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
   const incident = groupIncidents(perf.penaltyReports, rulingsMapOf(perf)).find(
@@ -1014,7 +1072,7 @@ export function decideArtisticIncident(
         'Seuil de juges non atteint pour accepter l’incident'
       );
     }
-    const proposed = proposedPenaltyOf(penaltyReasonsOf(profile.scoreFormulaId), incident);
+    const proposed = proposedPenaltyOf(reasons, incident);
     const ruled = rulingPenaltyOf(proposed, input);
     if (!ruled) {
       throw new CommandError(
@@ -1075,7 +1133,7 @@ export function getArtisticDeliberation(
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
   juryAuthority(ctx, state, '');
-  const { profile } = requireProfile(state);
+  const { profile, rules, reasons } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   const formula = profile.scoreFormulaId;
   const jury = state.jury?.judgeIds ?? [];
@@ -1100,7 +1158,6 @@ export function getArtisticDeliberation(
       ? viewerDone && who.judgeId !== null && who.judgeId === state.jury?.presidentId
       : viewerDone;
   const incidents = groupIncidents(perf.penaltyReports, rulingsMapOf(perf));
-  const reasons = penaltyReasonsOf(formula);
   return {
     performanceId: perf.performanceId,
     status: perf.status,
@@ -1144,7 +1201,10 @@ export function getArtisticDeliberation(
     }),
     counters: {
       reported: incidents.reduce((n, i) => n + i.reports.length, 0),
-      validatedPoints: penaltyTotalsOf(perf.penalties).points,
+      // Règlement générique : le calcul borne une pénalité au nombre d'occurrences permis
+      validatedPoints: rules
+        ? (standing?.score.penalty ?? 0)
+        : penaltyTotalsOf(perf.penalties).points,
       eliminated: penaltyTotalsOf(perf.penalties).eliminated,
       final: viewerDone ? (standing?.score.final ?? null) : null,
       provisional: standing?.score.provisional ?? false,

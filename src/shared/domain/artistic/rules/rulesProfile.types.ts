@@ -5,15 +5,30 @@
  * Licensed under GPL-3.0
  */
 
-import type { Mark, UnconfirmedRule } from '../artistic.types';
+import type { Mark } from '../artistic.types';
 import type { ArtisticProgram } from '../artisticState';
 import type { CardColor } from '../incidents';
 
-/** Kata : deux passages (lot S5) d'un individuel ; choreo : une prestation ; classical : deux programmes. */
+/** Kata : deux passages d'un individuel ; choreo : une prestation ; classical : deux programmes. */
 export type RulesMode = 'kata' | 'choreo' | 'classical';
 
-/** Point du règlement sans source validée : le résultat qui en dépend est provisoire (docs/adr/0087). */
-export type UnconfirmedRulesTopic = UnconfirmedRule | 'timing_penalty_rounding';
+/**
+ * Points du règlement sans source validée : le résultat qui en dépend est provisoire
+ * (docs/adr/0087). `phrase_marks` : barème et pas des notes de phrase ; `final_floor` : plancher à
+ * zéro ; `category_limits` (effectifs, durées, créneaux) et `jury_size` : repères, hors du calcul.
+ */
+export const UNCONFIRMED_RULES_TOPICS = [
+  'extremes_removal',
+  'level_aggregation',
+  'free_criteria_scale',
+  'draft_proposal',
+  'timing_penalty_rounding',
+  'phrase_marks',
+  'final_floor',
+  'category_limits',
+  'jury_size',
+] as const;
+export type UnconfirmedRulesTopic = (typeof UNCONFIRMED_RULES_TOPICS)[number];
 
 /** Durées d'un programme ; `null` : aucune borne. */
 export interface RulesTiming {
@@ -92,8 +107,7 @@ export interface RulesDeduction {
 interface ComponentBase {
   readonly id: string;
   readonly label: string;
-  /** Absent en Kata : ses passages attendent l'amendement A4 (docs/adr/0125). */
-  readonly program?: ArtisticProgram;
+  readonly program: ArtisticProgram;
   /** Maximum de la composante dans l'échelle combinée. */
   readonly weight: number;
 }

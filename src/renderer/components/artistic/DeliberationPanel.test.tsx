@@ -160,4 +160,18 @@ describe('DeliberationPanel', () => {
     expect(last()[0]).toBe('decideArtisticIncident');
     expect(last()[1]).toMatchObject({ accepted: true, authorityId: 'jury:j1' });
   });
+
+  it('règlement personnalisé : ses propres libellés de motif (ADR-0125)', () => {
+    delib = base({
+      reasons: [
+        { code: 'late', label: 'Retard au salut', color: 'yellow', points: 1, eliminates: false },
+        { code: 'other', color: 'yellow', points: null, eliminates: false },
+      ],
+      incidents: [incident({ reason: 'late' })],
+    });
+    setup();
+    expect(screen.getByRole('option', { name: 'Retard au salut' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'artistic.reason_other' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: /^Retard au salut/ })).toBeInTheDocument();
+  });
 });

@@ -32,6 +32,7 @@ import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, openDataFile, saveDataFile } from '../../api/filesApi';
 import ArtisticRemote from './ArtisticRemote';
 import JudgeSheet from './JudgeSheet';
+import { profileOf } from './profileOf';
 import ElementDeclaration from './ElementDeclaration';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
@@ -65,10 +66,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [sheet, setSheet] = useState<ArtisticSheetKind>('ranking');
   const [category, setCategory] = useState<'' | 'duel' | 'battle' | 'ensemble'>('');
 
-  const profile = useMemo(
-    () => profiles.find(p => p.id === state?.profile?.profileId),
-    [profiles, state]
-  );
+  const profile = useMemo(() => profileOf(state, profiles), [profiles, state]);
   if (!state || !profile) return <div className="artistic-view" aria-busy="true" />;
 
   const perfs = state.performances;
@@ -102,7 +100,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
       <header className="artistic-header">
         <div className="artistic-header-main">
           <h2>{competition.title}</h2>
-          <p className="artistic-header-sub">{profile.label}</p>
+          <p className="artistic-header-sub">
+            {profile.label}
+            {profile.revision !== undefined && (
+              <> — {t('rulesProfiles.revision', { n: profile.revision })}</>
+            )}
+          </p>
           {profile.unconfirmed.length > 0 && (
             <span className="badge badge-warning artistic-provisional">
               {t('artistic.provisional')}

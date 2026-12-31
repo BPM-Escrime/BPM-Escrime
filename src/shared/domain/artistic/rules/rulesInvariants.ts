@@ -48,10 +48,15 @@ const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 const positive = (n: number) => Number.isFinite(n) && n > 0;
 const count = (n: number) => Number.isInteger(n) && n >= 1;
 
-/** Programmes d'un mode. Kata : ses passages attendent l'amendement A4 (docs/adr/0125). */
-export function programsOfRules(profile: Pick<RulesProfile, 'mode'>): readonly ArtisticProgram[] {
-  return profile.mode === 'classical' ? ['technique', 'free'] : ['single'];
-}
+const PROGRAMS: Readonly<Record<RulesProfile['mode'], readonly ArtisticProgram[]>> = {
+  kata: ['run1', 'run2'],
+  choreo: ['single'],
+  classical: ['technique', 'free'],
+};
+
+/** Programmes d'un mode (docs/adr/0088). */
+export const programsOfRules = (profile: Pick<RulesProfile, 'mode'>): readonly ArtisticProgram[] =>
+  PROGRAMS[profile.mode];
 
 /** Somme des maximums de critères : la note brute maximale d'une phrase, cellule ou prestation. */
 export const rawMaxOf = (criteria: readonly RulesCriterion[]): number =>
@@ -86,7 +91,7 @@ function checkCategory(p: RulesProfile, c: RulesCategory, report: Report): void 
     (p.mode === 'choreo' && c.entity !== 'team')
   )
     report('entity_invalid', c.id);
-  const expected = p.mode === 'kata' ? [] : programsOfRules(p);
+  const expected = programsOfRules(p);
   const programs = c.timings.map(t => t.program);
   if (programs.length !== expected.length || !expected.every(x => programs.includes(x)))
     report('program_invalid', c.id);
@@ -117,8 +122,7 @@ function checkCriterion(c: RulesCriterion, report: Report): void {
 
 function checkComponent(p: RulesProfile, c: RulesComponent, report: Report): void {
   if (!positive(c.weight)) report('number_invalid', c.id);
-  if (p.mode === 'kata' ? c.program !== undefined : !programsOfRules(p).some(x => x === c.program))
-    report('program_invalid', c.id);
+  if (!programsOfRules(p).includes(c.program)) report('program_invalid', c.id);
   if (c.kind === 'subtractive') {
     if (c.deductions.some(d => !positive(d.points))) report('number_invalid', c.id);
     if (c.maxRepeatsPerPass !== null && !count(c.maxRepeatsPerPass)) report('number_invalid', c.id);
@@ -144,7 +148,9 @@ function componentsFit(p: RulesProfile): boolean {
     p.components.filter(c => c.kind === kind && (program === undefined || c.program === program))
       .length;
   const total = p.components.length;
-  if (p.mode === 'kata') return n('subtractive') === 1 && n('perUnitGrid') === 0;
+  // Passage 1 : la technique ; passage 2 : une ou plusieurs grilles
+  if (p.mode === 'kata')
+    return n('subtractive', 'run1') === 1 && total > 1 && n('additiveGrid', 'run2') === total - 1;
   if (p.mode === 'choreo') return total === 2 && n('perUnitGrid') === 1 && n('additiveGrid') === 1;
   return (
     total === 3 &&

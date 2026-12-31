@@ -9,4 +9,6 @@ export * from './rulesJudge';
 export * from './rulesSanctions';
 export * from './rulesScore';
 export * from './rulesRanking';
+export * from './officialRules';
 export * from './rulesLibrary';
+export * from './rulesScoring';

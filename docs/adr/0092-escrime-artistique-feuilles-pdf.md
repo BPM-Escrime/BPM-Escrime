@@ -1,6 +1,6 @@
 # ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0021](0021-services-plateforme.md), [ADR-0008](0008-nommage-contrat.md)
 
@@ -23,7 +23,10 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
 2. **Incidents** : chaque ligne porte les incidents **tranchés** (décision du jury : motif du
    catalogue, carton, temps, nombre de juges distincts, issue, points, élimination). Un signalement
    non tranché ou une proposition ne sort jamais d'un rapport (ADR-0090). Aucun texte libre : des
-   identifiants et des codes du catalogue seulement (`reason` et `color` sont validés contre le catalogue du profil à l'écriture du signalement, `artistic_penalty_reason_invalid` sinon ; le rapport ne les retranscrit pas autrement).
+   identifiants et des codes du catalogue seulement, sauf, pour un règlement générique, son nom, sa
+   révision et ses libellés de motif, rendus à part (`rules`, `null` pour un profil publié)
+   _(Amendé le 2026-12-31 : remplace « Aucun texte libre : des identifiants et des codes du catalogue
+   seulement »)_ (`reason` et `color` sont validés contre le catalogue du profil à l'écriture du signalement, `artistic_penalty_reason_invalid` sinon ; le rapport ne les retranscrit pas autrement).
 3. **Feuilles** : `src/shared/utils/pdfExport/artisticPdf.ts`, générateurs HTML purs, quatre sortes :
    `order` (ordre de passage, sans note), `ranking` (classement : N1, N2, moyenne, pénalités, note
    finale, départage, remarque), `detail` (notes de chaque juge par programme, note écartée et
@@ -34,8 +37,11 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    rapport est provisoire (règle non confirmée du profil, ADR-0087).
 5. **Sûreté** : toute donnée dynamique passe par `escapeHtml` ; aucun nettoyage par expression
    régulière. Le nom de fichier proposé passe par `exportFileName`. Les libellés sont des clés
-   `pdf.*` des dix langues ; le libellé d'un motif de carton est fourni par l'écran (clé
-   `artistic.reason_*`).
+   `pdf.*` des dix langues ; le libellé d'un motif de carton est celui du règlement
+   personnalisé de l'épreuve, sinon il est fourni par l'écran (clé `artistic.reason_*`). Chaque
+   feuille d'une épreuve à règlement générique porte le nom du règlement et, s'il est personnalisé,
+   sa révision, jamais « Officiel ». _(Amendé le 2026-12-31 : remplace « le libellé d'un motif de
+   carton est fourni par l'écran (clé `artistic.reason_*`). »)_
 6. **Interface** : choix de la feuille, boutons « Imprimer » (`platform.print`) et « Exporter en PDF »
    (`platform.exportPdf`) près du classement, mêmes portées que les fichiers.
 7. **Hors lot** : bulletins phrase par phrase, rapport d'assesseurs (chronométrage), rendu visuel

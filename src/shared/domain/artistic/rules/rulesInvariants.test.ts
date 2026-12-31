@@ -4,7 +4,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { checkRulesProfile, type RulesComponent, type RulesProfile } from './index';
+import {
+  checkRulesProfile,
+  programsOfRules,
+  type RulesComponent,
+  type RulesProfile,
+} from './index';
 import { CHOREO, CLASSICAL, KATA } from './rules.fixtures';
 
 const codes = (base: RulesProfile, patch: Partial<RulesProfile> = {}) =>
@@ -78,9 +83,17 @@ describe('checkRulesProfile', () => {
     expect(withDuel({ entity: 'individual' })).toEqual(['entity_invalid']);
   });
 
-  it('Kata : aucun passage tant que l’amendement A4 n’est pas livré', () => {
-    const components = KATA.components.map(c => ({ ...c, program: 'single' as const }));
-    expect(codes(KATA, { components })).toEqual(['program_invalid', 'program_invalid']);
+  it('A4 : Kata en deux passages, technique en `run1`, grilles en `run2`', () => {
+    expect(programsOfRules(KATA)).toEqual(['run1', 'run2']);
+    expect(programsOfRules(CHOREO)).toEqual(['single']);
+    expect(programsOfRules(CLASSICAL)).toEqual(['technique', 'free']);
+    const single = KATA.components.map(c => ({ ...c, program: 'single' as const }));
+    expect(codes(KATA, { components: single })).toContain('program_invalid');
+    const swapped = KATA.components.map(c => ({
+      ...c,
+      program: c.program === 'run1' ? ('run2' as const) : ('run1' as const),
+    }));
+    expect(codes(KATA, { components: swapped })).toEqual(['mode_components_mismatch']);
     const categories = [{ ...KATA.categories[0], timings: CHOREO.categories[0].timings }];
     expect(codes(KATA, { categories })).toEqual(['program_invalid']);
   });

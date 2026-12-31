@@ -4,6 +4,8 @@
  * Licensed under GPL-3.0
  */
 
+import type { RulesProfile } from './rules/rulesProfile.types';
+
 export type ArtisticDiscipline = 'classical' | 'laser_choreography' | 'laser_artistic';
 export type ScoreFormulaId = 'classical_two_programs' | 'laser_nfj_2n1_n2' | 'laser_elements_art20';
 export type PhraseDifficulty = 'simple' | 'complex' | 'advanced';
@@ -92,6 +94,10 @@ export interface ArtisticConfig {
   readonly profileId: string;
   readonly n3Enabled?: boolean;
   readonly dropExtremes?: boolean;
+  /** Règlement personnalisé figé dans l'épreuve ; absent : catalogue du dépôt (docs/adr/0125 § 5). */
+  readonly rules?: RulesProfile;
+  /** Révision de la bibliothèque au moment du gel. */
+  readonly rulesRevision?: number;
 }
 
 /** Décision validée du jury (jamais un signalement provisoire). */
@@ -126,7 +132,16 @@ export interface PerformanceScore {
   readonly final: number | null;
 }
 
-export type TieReason = 'no_penalty' | 'n1' | 'n2' | 'technical' | 'jury';
+export const TIE_REASONS = [
+  'no_penalty',
+  'lowest_penalty',
+  'n1',
+  'n2',
+  'technical',
+  'free_technical',
+  'jury',
+] as const;
+export type TieReason = (typeof TIE_REASONS)[number];
 
 export interface RankedPerformance {
   readonly id: string;

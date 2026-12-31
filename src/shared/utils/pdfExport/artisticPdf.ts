@@ -18,6 +18,12 @@ export interface ArtisticReportData {
   readonly competitionTitle: string;
   readonly scope: 'validated' | 'published';
   readonly provisional: boolean;
+  /** Règlement générique : nom, révision et libellés de motifs d'un règlement personnalisé */
+  readonly rules?: {
+    readonly name: string;
+    readonly revision: number | null;
+    readonly reasonLabels: Readonly<Record<string, string>>;
+  } | null;
   readonly rows: ReadonlyArray<ReportRow & { readonly participants: readonly string[] }>;
 }
 
@@ -136,7 +142,8 @@ function detailBlocks(report: ArtisticReportData): string {
 }
 
 function deliberationBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
-  const reason = opts.reasonLabel ?? ((c: string) => c);
+  const reason = (code: string) =>
+    report.rules?.reasonLabels[code] ?? opts.reasonLabel?.(code) ?? code;
   const rows = report.rows.filter(r => r.incidents.length > 0);
   if (rows.length === 0) {
     return `<p>${e(pdfT('artistic_no_incident', 'Aucun incident tranché.'))}</p>`;
@@ -172,6 +179,20 @@ function deliberationBlocks(report: ArtisticReportData, opts: ArtisticSheetOptio
           .join('')}</tbody></table></section>`
     )
     .join('');
+}
+
+/** Nom et révision du règlement, sur chaque feuille ; jamais « Officiel » pour un personnalisé. */
+function rulesLine(report: ArtisticReportData): string {
+  if (!report.rules) return '';
+  const { name, revision } = report.rules;
+  const text =
+    revision === null
+      ? pdfT('artistic_rules', 'Règlement : {{name}}', { name })
+      : pdfT('artistic_rules_revision', 'Règlement : {{name}} — révision {{n}}', {
+          name,
+          n: String(revision),
+        });
+  return `<div class="subtitle">${e(text)}</div>`;
 }
 
 export function generateArtisticHTML(
@@ -219,6 +240,7 @@ export function generateArtisticHTML(
     <div class="doc-header-left">
       <h1>${e(title)}</h1>
       <div class="subtitle">${e(report.competitionTitle)}${kind === 'order' ? '' : ` — ${e(scope)}`}</div>
+      ${rulesLine(report)}
     </div>
   </div>
   <div class="gold-bar"></div>

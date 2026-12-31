@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "Kein künstlerisches Wertungsprofil für diese Veranstaltung festgelegt",
     "artistic_profile_locked": "Wertungsprofil gesperrt: Es ist bereits eine Prestation eingetragen",
     "artistic_config_refused": "Konfiguration vom Profil abgelehnt (N3 oder Option nicht zulässig)",
+    "artistic_rules_unsupported": "Dieses Reglement kann in BPM noch nicht vollständig gewertet werden.",
     "artistic_performance_not_found": "Künstlerische Prestation nicht gefunden",
     "artistic_program_invalid": "Programm nicht von der Formel des Profils vorgesehen",
     "artistic_judge_not_in_jury": "Kampfrichter nicht in der Jury (oder Jury nicht besetzt)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Vorläufiges Ergebnis: Regeln nicht bestätigt.",
     "artistic_scope_published": "Veröffentlichte Ergebnisse",
     "artistic_scope_validated": "Validierte Ergebnisse",
+    "artistic_rules": "Reglement: {{name}}",
+    "artistic_rules_revision": "Reglement: {{name}} — Revision {{n}}",
     "choreo_imposed": "Pflicht"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Künstlerische und technische Reglements",
     "hint": "Bibliothek dieses Rechners (Kata, Choreografie, Künstlerisches Fechten). Austausch per .choreg-Datei.",
-    "empty": "Kein Reglement. Noch wird kein offizielles Reglement mitgeliefert: Importieren Sie eine .choreg-Datei.",
+    "empty": "Kein Reglement: Importieren Sie eine .choreg-Datei.",
     "official": "Offiziell",
     "revision": "Revision {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Choreografie",
     "mode_classical": "Künstlerisches Fechten",
     "read_only": "Offizielles Reglement, schreibgeschützt: zum Bearbeiten duplizieren.",
+    "not_scorable": "Beim Anlegen eines Wettbewerbs noch nicht angeboten: BPM kann es nicht vollständig werten.",
+    "no_person_name": "Keine Personennamen eintragen: Das Reglement wird in jeden Wettbewerb kopiert, der es verwendet.",
     "unconfirmed": "Einige Regeln sind nicht bestätigt: Ergebnisse sind vorläufig.",
     "name": "Bezeichnung",
     "season": "Saison",

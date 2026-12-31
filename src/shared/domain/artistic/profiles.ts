@@ -5,7 +5,7 @@
 
 import type { ArtisticConfig, ArtisticProfile, ScoreFormulaId } from './artistic.types';
 
-function deepFreeze<T extends object>(o: T): T {
+export function deepFreeze<T extends object>(o: T): T {
   for (const v of Object.values(o)) if (v && typeof v === 'object') deepFreeze(v);
   return Object.freeze(o);
 }

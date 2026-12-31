@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "比賽未設定藝術評分方案",
     "artistic_profile_locked": "評分方案已鎖定：已有表演登記",
     "artistic_config_refused": "方案拒絕此配置（N3 或選項不允許）",
+    "artistic_rules_unsupported": "BPM 尚未能完整評分此規例。",
     "artistic_performance_not_found": "找不到藝術表演",
     "artistic_program_invalid": "方案不包含此節目",
     "artistic_judge_not_in_jury": "裁判不在評判團內（或未組成評判團）",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "暫定結果：規則待確認。",
     "artistic_scope_published": "已發布結果",
     "artistic_scope_validated": "已驗證結果",
+    "artistic_rules": "規例：{{name}}",
+    "artistic_rules_revision": "規例：{{name}} — 第 {{n}} 版",
     "choreo_imposed": "指定"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "藝術及技術規例",
     "hint": "本工作站的規例庫（形、編排、藝術劍擊）。以 .choreg 檔案在工作站之間交換。",
-    "empty": "沒有規例。暫未附帶任何官方規例：請匯入 .choreg 檔案。",
+    "empty": "沒有規例：請匯入 .choreg 檔案。",
     "official": "官方",
     "revision": "第 {{n}} 版",
     "mode_kata": "形",
     "mode_choreo": "編排",
     "mode_classical": "藝術劍擊",
     "read_only": "官方規例只供閱讀：如需修改請先複製。",
+    "not_scorable": "建立賽事時暫不提供：BPM 尚未能完整評分此規例。",
+    "no_person_name": "請勿填寫任何人名：規例會複製到每個使用它的賽事中。",
     "unconfirmed": "部分規則尚未確認：成績屬暫定。",
     "name": "名稱",
     "season": "賽季",

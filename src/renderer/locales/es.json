@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "No hay perfil de puntuación artística establecido en la prueba",
     "artistic_profile_locked": "Perfil de puntuación bloqueado: ya hay una prestación inscrita",
     "artistic_config_refused": "Configuración rechazada por el perfil (N3 u opción no permitida)",
+    "artistic_rules_unsupported": "Este reglamento todavía no se puede puntuar de principio a fin en BPM.",
     "artistic_performance_not_found": "Prestación artística no encontrada",
     "artistic_program_invalid": "Programa no previsto por la fórmula del perfil",
     "artistic_judge_not_in_jury": "Juez ausente del jurado (o jurado no constituido)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Resultado provisional: reglas por confirmar.",
     "artistic_scope_published": "Resultados publicados",
     "artistic_scope_validated": "Resultados validados",
+    "artistic_rules": "Reglamento: {{name}}",
+    "artistic_rules_revision": "Reglamento: {{name}} — revisión {{n}}",
     "choreo_imposed": "Obligatorio"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Reglamentos artísticos y técnicos",
     "hint": "Biblioteca de este puesto (Kata, Coreografía, Esgrima artística). Intercambio mediante archivos .choreg.",
-    "empty": "Ningún reglamento. Aún no se incluye ningún reglamento oficial: importe un archivo .choreg.",
+    "empty": "Ningún reglamento: importe un archivo .choreg.",
     "official": "Oficial",
     "revision": "Revisión {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Coreografía",
     "mode_classical": "Esgrima artística",
     "read_only": "Reglamento oficial de solo lectura: duplíquelo para modificarlo.",
+    "not_scorable": "Aún no se propone al crear una prueba: BPM no sabe puntuarlo de principio a fin.",
+    "no_person_name": "No escriba ningún nombre de persona: el reglamento se copia en cada prueba que lo utiliza.",
     "unconfirmed": "Algunas reglas no están confirmadas: los resultados son provisionales.",
     "name": "Nombre",
     "season": "Temporada",

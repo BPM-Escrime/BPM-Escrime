@@ -11,11 +11,13 @@ export interface RulesProfileSummary {
   mode: RulesMode;
   /** Officiel livré avec BPM : ni modifiable ni supprimable, sans révision ni date */
   builtin: boolean;
+  /** L'application sait le noter de bout en bout : proposé à la création d'une épreuve */
+  scorable: boolean;
   revision: number | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
 
-export interface RulesProfileRecord extends RulesProfileSummary {
+export interface RulesProfileRecord extends Omit<RulesProfileSummary, 'scorable'> {
   document: RulesProfile;
 }

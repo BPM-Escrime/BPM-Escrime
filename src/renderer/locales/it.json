@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "Nessun profilo di punteggio artistico impostato per la gara",
     "artistic_profile_locked": "Profilo di punteggio bloccato: una prestazione è già iscritta",
     "artistic_config_refused": "Configurazione rifiutata dal profilo (N3 o opzione non consentita)",
+    "artistic_rules_unsupported": "Questo regolamento non può ancora essere valutato dall'inizio alla fine in BPM.",
     "artistic_performance_not_found": "Prestazione artistica non trovata",
     "artistic_program_invalid": "Programma non previsto dalla formula del profilo",
     "artistic_judge_not_in_jury": "Giudice non presente in giuria (o giuria non costituita)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Risultato provvisorio: regole da confermare.",
     "artistic_scope_published": "Risultati pubblicati",
     "artistic_scope_validated": "Risultati convalidati",
+    "artistic_rules": "Regolamento: {{name}}",
+    "artistic_rules_revision": "Regolamento: {{name}} — revisione {{n}}",
     "choreo_imposed": "Obbligato"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Regolamenti artistici e tecnici",
     "hint": "Libreria di questa postazione (Kata, Coreografia, Scherma artistica). Scambio tramite file .choreg.",
-    "empty": "Nessun regolamento. Non è ancora incluso alcun regolamento ufficiale: importare un file .choreg.",
+    "empty": "Nessun regolamento: importare un file .choreg.",
     "official": "Ufficiale",
     "revision": "Revisione {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Coreografia",
     "mode_classical": "Scherma artistica",
     "read_only": "Regolamento ufficiale in sola lettura: duplicarlo per modificarlo.",
+    "not_scorable": "Non ancora proposto alla creazione di una gara: BPM non sa valutarlo dall'inizio alla fine.",
+    "no_person_name": "Non scrivere nomi di persone: il regolamento viene copiato in ogni gara che lo utilizza.",
     "unconfirmed": "Alcune regole non sono confermate: i risultati sono provvisori.",
     "name": "Nome",
     "season": "Stagione",

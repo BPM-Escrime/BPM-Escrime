@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "Profil de notation artistique non posé dans l'épreuve",
     "artistic_profile_locked": "Profil de notation figé : une prestation est déjà inscrite",
     "artistic_config_refused": "Configuration refusée par le profil (N3 ou option non permis)",
+    "artistic_rules_unsupported": "Ce règlement ne peut pas encore être noté de bout en bout dans BPM.",
     "artistic_performance_not_found": "Prestation artistique introuvable",
     "artistic_program_invalid": "Programme non prévu par la formule du profil",
     "artistic_judge_not_in_jury": "Juge absent du jury (ou jury non composé)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Résultat provisoire : règles non confirmées.",
     "artistic_scope_published": "Résultats publiés",
     "artistic_scope_validated": "Résultats validés",
+    "artistic_rules": "Règlement : {{name}}",
+    "artistic_rules_revision": "Règlement : {{name}} — révision {{n}}",
     "choreo_imposed": "Imposé"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Règlements artistiques et techniques",
     "hint": "Bibliothèque de ce poste (Kata, Chorégraphie, Escrime artistique). Échange entre postes par fichier .choreg.",
-    "empty": "Aucun règlement. Aucun règlement officiel n’est encore livré : importez un fichier .choreg.",
+    "empty": "Aucun règlement : importez un fichier .choreg.",
     "official": "Officiel",
     "revision": "Révision {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Chorégraphie",
     "mode_classical": "Escrime artistique",
     "read_only": "Règlement officiel en lecture seule : dupliquez-le pour le modifier.",
+    "not_scorable": "Pas encore proposé à la création d’une épreuve : BPM ne sait pas le noter de bout en bout.",
+    "no_person_name": "N’écrivez aucun nom de personne : le règlement est copié dans chaque épreuve qui l’utilise.",
     "unconfirmed": "Certaines règles ne sont pas confirmées : les résultats sont provisoires.",
     "name": "Nom",
     "season": "Saison",

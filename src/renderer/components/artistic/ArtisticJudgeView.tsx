@@ -14,6 +14,7 @@ import { useArtisticSync, type ArtisticSyncState } from '../../hooks/useArtistic
 import { useTranslation } from '../../hooks/useTranslation';
 import { CompetitionViewSkeleton } from '../Skeleton';
 import JudgeSheet from './JudgeSheet';
+import { profileOf } from './profileOf';
 import DeliberationPanel from './DeliberationPanel';
 
 type Program = 'single' | 'technique' | 'free';
@@ -58,7 +59,7 @@ const ArtisticJudgeView: React.FC<Props> = ({
   }, [suggested, manual]);
 
   if (!state || !state.profile) return <CompetitionViewSkeleton />;
-  const profile = profiles.find(p => p.id === state.profile?.profileId);
+  const profile = profileOf(state, profiles);
   if (!profile) return <CompetitionViewSkeleton />;
   const chosen = perfs.find(p => p.performanceId === perfId);
   const chosenProgram = (program || profile.programs[0]) as Program;

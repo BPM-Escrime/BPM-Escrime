@@ -4,10 +4,8 @@
  */
 
 import { listArtisticProfiles } from '../profiles';
+import { OFFICIAL_RULES_PROFILES } from './officialRules';
 import type { RulesProfile, UnconfirmedRulesTopic } from './rulesProfile.types';
-
-/** Officiels au format générique : constantes figées du dépôt, livrées par le lot S5. */
-export const OFFICIAL_RULES_PROFILES: readonly RulesProfile[] = [];
 
 /** Identifiant d'un règlement livré avec BPM : officiel générique ou profil publié (docs/adr/0087). */
 export function isOfficialRulesId(id: string): boolean {

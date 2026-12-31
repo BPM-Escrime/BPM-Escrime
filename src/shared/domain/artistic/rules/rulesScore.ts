@@ -97,7 +97,7 @@ function scoreProgram(
   program: ArtisticProgram,
   ballots: readonly RulesBallot[]
 ): RulesProgramScore {
-  const components = profile.components.filter(c => (c.program ?? 'single') === program);
+  const components = profile.components.filter(c => c.program === program);
   const judges = ballots
     .filter(b => (b.program ?? 'single') === program)
     .map(b => scoreJudge(profile, components, b));
@@ -144,6 +144,7 @@ function isProvisional(
 ): boolean {
   if (TIMING_PENALTY_ROUNDING_UNCONFIRMED && deductions.some(d => d.timed)) return true;
   return profile.unconfirmedRules.some(topic => {
+    if (topic === 'category_limits' || topic === 'jury_size') return false;
     if (topic === 'extremes_removal') return dropped;
     if (topic === 'timing_penalty_rounding') return deductions.some(d => d.timed);
     return true;
@@ -164,7 +165,10 @@ export function scoreRulesPerformance(
   assertRulesProfile(profile);
   const programs = programsOfRules(profile).map(p => scoreProgram(profile, config, p, ballots));
   const scores = programs.map(p => p.score).filter((v): v is number => v !== null);
-  const combined = scores.length === programs.length ? mean(scores) : null;
+  // Deux programmes classiques : leur moyenne ; ailleurs (passages du Kata), la somme des poids
+  const average = profile.combination.formula === 'classicalTwoPrograms' ? programs.length : 1;
+  const combined =
+    scores.length === programs.length ? scores.reduce((a, b) => a + b, 0) / average : null;
   const deductions = rulesDeductionsOf(profile, sanctions);
   const sumOf = (appliesTo: RulesAppliesTo) =>
     deductions.filter(d => d.appliesTo === appliesTo).reduce((a, d) => a + d.points, 0);

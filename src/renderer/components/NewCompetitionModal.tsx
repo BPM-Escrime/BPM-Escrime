@@ -35,6 +35,7 @@ import {
 import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
 import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
 import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
+import { ArtisticRulesOptions, useCreationRules } from './artistic/ArtisticRulesOptions';
 import { isoDay, localToday } from '../../shared/utils/birthDate';
 
 interface NewCompetitionModalProps {
@@ -307,6 +308,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
 
   // Format artistique (docs/adr/0088) : profil de notation, vide = épreuve sportive
   const [artisticProfileId, setArtisticProfileId] = useState('');
+  const artisticRules = useCreationRules();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -446,6 +448,7 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   <option value="classical-ffe-2024-v4.1">{t('artistic.format_classical')}</option>
                   <option value="laser-asl-ffe-2026-2027">{t('artistic.format_laser')}</option>
                   <option value="laser-art-proposal-2026">{t('artistic.format_laser_art')}</option>
+                  <ArtisticRulesOptions rules={artisticRules} />
                 </select>
               </div>
 

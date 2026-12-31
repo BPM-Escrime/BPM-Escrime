@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "Nenhum perfil de pontuação artística definido na prova",
     "artistic_profile_locked": "Perfil de pontuação bloqueado: já há uma apresentação inscrita",
     "artistic_config_refused": "Configuração recusada pelo perfil (N3 ou opção não permitida)",
+    "artistic_rules_unsupported": "Este regulamento ainda não pode ser pontuado de ponta a ponta no BPM.",
     "artistic_performance_not_found": "Apresentação artística não encontrada",
     "artistic_program_invalid": "Programa não previsto pela fórmula do perfil",
     "artistic_judge_not_in_jury": "Juiz ausente do júri (ou júri não constituído)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Resultado provisório: regras por confirmar.",
     "artistic_scope_published": "Resultados publicados",
     "artistic_scope_validated": "Resultados validados",
+    "artistic_rules": "Regulamento: {{name}}",
+    "artistic_rules_revision": "Regulamento: {{name}} — revisão {{n}}",
     "choreo_imposed": "Obrigatório"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Regulamentos artísticos e técnicos",
     "hint": "Biblioteca deste posto (Kata, Coreografia, Esgrima artística). Partilha por ficheiros .choreg.",
-    "empty": "Nenhum regulamento. Ainda não é fornecido nenhum regulamento oficial: importe um ficheiro .choreg.",
+    "empty": "Nenhum regulamento: importe um ficheiro .choreg.",
     "official": "Oficial",
     "revision": "Revisão {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Coreografia",
     "mode_classical": "Esgrima artística",
     "read_only": "Regulamento oficial só de leitura: duplique-o para o modificar.",
+    "not_scorable": "Ainda não proposto ao criar uma prova: o BPM não sabe pontuá-lo de ponta a ponta.",
+    "no_person_name": "Não escreva nenhum nome de pessoa: o regulamento é copiado para cada prova que o utiliza.",
     "unconfirmed": "Algumas regras não estão confirmadas: os resultados são provisórios.",
     "name": "Nome",
     "season": "Época",

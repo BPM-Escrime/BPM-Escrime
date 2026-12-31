@@ -1124,6 +1124,7 @@
     "artistic_profile_not_set": "Profil skor artistek n'eo ket bet lakaet en the reizh",
     "artistic_profile_locked": "Profil skor serret: perfomañs zo enrollet dija",
     "artistic_config_refused": "Kefluniadur nac'het gant ar profil (N3 pe dibab ne vez ket aotreet)",
+    "artistic_rules_unsupported": "Ar reolennadur-mañ n'hall ket c'hoazh bezañ notennet penn-da-benn e BPM.",
     "artistic_performance_not_found": "Perfomañs artistek n'eo ket kavet",
     "artistic_program_invalid": "Programm ne vez ket kemeret e-kont gant formulenn ar profil",
     "artistic_judge_not_in_jury": "Varner ebet er jury (pe jury n'eo ket savet)",
@@ -1582,6 +1583,8 @@
     "artistic_provisional": "Disoc'h dibar: reolennoù da gadarnaat.",
     "artistic_scope_published": "Disoc'hoù embannet",
     "artistic_scope_validated": "Disoc'hoù validet",
+    "artistic_rules": "Reolennadur: {{name}}",
+    "artistic_rules_revision": "Reolennadur: {{name}} — adweladenn {{n}}",
     "choreo_imposed": "Ret"
   },
   "rsm": {
@@ -6363,13 +6366,15 @@
   "rulesProfiles": {
     "title": "Reolennoù arzel ha teknikel",
     "hint": "Levraoueg ar post-mañ (Kata, Koreografiezh, Skrim arzel). Eskemm gant restroù .choreg.",
-    "empty": "Reolenn ebet. N’eo ket pourchaset reolenn ofisiel ebet c’hoazh: enporzhiit ur restr .choreg.",
+    "empty": "Reolennadur ebet: enporzhiit ur restr .choreg.",
     "official": "Ofisiel",
     "revision": "Adweladenn {{n}}",
     "mode_kata": "Kata",
     "mode_choreo": "Koreografiezh",
     "mode_classical": "Skrim arzel",
     "read_only": "Reolenn ofisiel, lenn hepken: eilit anezhi evit he c’hemmañ.",
+    "not_scorable": "N'eo ket kinniget c'hoazh pa vez krouet un arnodenn: BPM n'hall ket e notenniñ penn-da-benn.",
+    "no_person_name": "Na skrivit anv den ebet: eilet e vez ar reolennadur e kement arnodenn a implij anezhañ.",
     "unconfirmed": "Reolennoù zo n’int ket kadarnaet: da c’hortoz emañ an disoc’hoù.",
     "name": "Anv",
     "season": "Koulzad",

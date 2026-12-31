@@ -257,7 +257,12 @@ export const KATA: RulesProfile = {
       entity: 'individual',
       minFighters: 1,
       maxFighters: 1,
-      timings: [],
+      timings: (['run1', 'run2'] as const).map(program => ({
+        program,
+        minMs: null,
+        maxMs: null,
+        slotMs: null,
+      })),
       opposition: null,
     },
   ],
@@ -274,6 +279,7 @@ export const KATA: RulesProfile = {
     {
       kind: 'subtractive',
       id: 'technical',
+      program: 'run1',
       label: 'Technique',
       weight: 75,
       maxRepeatsPerPass: null,
@@ -288,6 +294,7 @@ export const KATA: RulesProfile = {
     {
       kind: 'additiveGrid',
       id: 'engagement',
+      program: 'run2',
       label: 'Engagement',
       weight: 25,
       per: 'cell',

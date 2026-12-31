@@ -259,3 +259,60 @@ describe('JudgeSheet', () => {
     expect((run.mock.calls[0] as unknown as [string])[0]).toBe('submitArtisticBallot');
   });
 });
+
+describe('règlement personnalisé (docs/adr/0125 § 5)', () => {
+  const custom = {
+    id: 'club',
+    programs: ['technique', 'free'],
+    artisticCriteria: ['scenario', 'energy'],
+    difficultyCoefficients: { simple: 0.8, complex: 0.9, advanced: 1 },
+    difficultyLabels: { simple: 'Facile', complex: 'Moyenne', advanced: 'Haute' },
+    phraseMax: 10,
+    artisticCriterionMax: 10,
+    phraseMarks: { technique: { max: 10, step: 0.5 }, free: { max: 5, step: 1 } },
+    criteria: [
+      { id: 'scenario', label: 'Récit', max: 10 },
+      { id: 'energy', label: 'Énergie', max: 4, step: 1 },
+    ],
+  } as never;
+  const sheet = () =>
+    render(
+      <JudgeSheet
+        competitionId="c1"
+        performance={performance()}
+        judgeId="J1"
+        program="free"
+        profile={custom}
+        run={run as never}
+      />
+    );
+
+  it('libellés du règlement ; barème de phrase propre au programme', () => {
+    sheet();
+    expect(screen.getByRole('button', { name: 'Facile ×0.8' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Récit /10')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '5' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: '6' })).toBeNull();
+    const validate = screen.getByText('artistic.mark_validate').closest('button');
+    const other = screen.getByLabelText('artistic.mark_other');
+    fireEvent.change(other, { target: { value: '2,5' } });
+    expect(validate).toBeDisabled();
+    fireEvent.change(other, { target: { value: '3' } });
+    expect(validate).toBeEnabled();
+  });
+
+  it('critère hors de son barème ou de son pas : non envoyé', async () => {
+    sheet();
+    const energy = screen.getByLabelText('Énergie /4');
+    for (const value of ['5', '2,5']) {
+      fireEvent.change(energy, { target: { value } });
+      fireEvent.blur(energy);
+      expect(energy).toHaveValue('');
+    }
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.change(energy, { target: { value: '4' } });
+    fireEvent.blur(energy);
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect(sent().criteria).toEqual({ scenario: null, energy: 4 });
+  });
+});

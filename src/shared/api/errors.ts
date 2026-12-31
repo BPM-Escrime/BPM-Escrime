@@ -47,6 +47,10 @@ export const ERRORS = {
     'rule',
     'Configuration refusée par le profil (N3 ou option non permis)'
   ),
+  artistic_rules_unsupported: e(
+    'rule',
+    'Règlement non notable de bout en bout par BPM (Kata, chorégraphie générique…)'
+  ),
   artistic_performance_not_found: e('not_found', 'Prestation artistique introuvable'),
   artistic_program_invalid: e('rule', 'Programme non prévu par la formule du profil'),
   artistic_judge_not_in_jury: e('rule', 'Juge absent du jury composé'),
