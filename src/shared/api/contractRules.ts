@@ -10,8 +10,8 @@ import type { RulesProfileRecord, RulesProfileSummary } from '../types/rulesProf
 import type { DataFile } from '../types/dataFile';
 
 const ProfileId = Id.describe('Identifiant du règlement (listRulesProfiles)');
-/** Sans borne ici : le lecteur refuse au-delà de 256 Ko par `invalid_file`, pas `invalid_input` */
-const Content = z.string().describe('Contenu du fichier .choreg en base64');
+/** 100 Mio en base64 (docs/adr/0021) ; au-delà de 256 Ko le lecteur refuse par `invalid_file` */
+const Content = z.string().max(140_000_000).describe('Contenu du fichier .choreg en base64');
 
 export const rulesOperations = {
   listRulesProfiles: query({

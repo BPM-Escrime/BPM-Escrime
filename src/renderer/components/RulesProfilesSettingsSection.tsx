@@ -32,6 +32,7 @@ const ERRORS = [
   'revision_conflict',
   'station_refused',
 ];
+const SHARED_ERRORS = ['invalid_file', 'revision_conflict', 'station_refused'];
 const WRAP: React.CSSProperties = { flexWrap: 'wrap', gap: 8, marginBottom: 8 };
 const LIST: React.CSSProperties = { listStyle: 'none', padding: 0, margin: '0 0 8px' };
 const ROW: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 8 };
@@ -59,7 +60,9 @@ export const RulesProfilesSettingsSection: React.FC = () => {
     (e: unknown) => {
       const code = e instanceof ApiError && ERRORS.includes(e.code) ? e.code : 'generic';
       const detail = e instanceof ApiError && code !== 'generic' ? ` — ${e.message}` : '';
-      showToast(`${t(`rulesProfiles.error_${code}`)}${detail}`, 'error');
+      // codes `rule` et `conflict` : clés communes `apiError.<code>` (docs/adr/0009)
+      const key = SHARED_ERRORS.includes(code) ? `apiError.${code}` : `rulesProfiles.error_${code}`;
+      showToast(`${t(key)}${detail}`, 'error');
     },
     [showToast, t]
   );

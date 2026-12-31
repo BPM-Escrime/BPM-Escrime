@@ -120,7 +120,8 @@ en vigueur s'applique jusque-là.
    - Pas de `<Discipline>` : `BpmDiscipline` existe (`laserTechnical` = Kata). `Categorie` n'est
      pas relue : l'éditeur ASL-FFE y écrit déjà un libellé dérivé (`choreDocument.ts:63`, `:530`),
      les valeurs `solo` / `duo` de #3081 entreraient en conflit avec lui.
-10. **Lots du socle**, une PR chacun :
+10. **Lots du socle**, une PR chacun, sauf S3 et S4 livrés ensemble (une opération du contrat
+    n'existe qu'avec son écran, ADR-0008) :
 
     | Lot | Contenu                                                                   | Préalable                               |
     | --- | ------------------------------------------------------------------------- | --------------------------------------- |

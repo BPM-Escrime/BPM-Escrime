@@ -5463,7 +5463,10 @@
     "restore_busy": "Impossível agora: fechar a competição, parar o servidor remoto, desligar as outras sessões, aguardar o fim de uma atualização, cópia ou restauro e tentar de novo.",
     "upload_busy": "Outro envio de ficheiro está em curso: tentar novamente quando terminar.",
     "backup_no_space": "Espaço em disco insuficiente para copiar a base (ou medição indisponível). Liberte espaço e tente de novo.",
-    "backup_write_failed": "Não foi possível escrever a cópia. Nada foi guardado."
+    "backup_write_failed": "Não foi possível escrever a cópia. Nada foi guardado.",
+    "invalid_file": "Ficheiro recusado.",
+    "revision_conflict": "Regulamento alterado entretanto: selecione-o novamente.",
+    "station_refused": "Pedido recusado."
   },
   "firstSetup": {
     "title": "Primeiro arranque do servidor",
@@ -6415,11 +6418,8 @@
     "saved": "Regulamento guardado.",
     "imported": "Regulamento importado.",
     "invalid_number": "Valor ilegível: é esperado um número.",
-    "error_invalid_file": "Ficheiro recusado.",
     "error_invalid_input": "Valores recusados.",
     "error_rules_profile_not_found": "Regulamento não encontrado.",
-    "error_revision_conflict": "Regulamento alterado entretanto: selecione-o novamente.",
-    "error_station_refused": "Pedido recusado.",
     "error_generic": "Não foi possível concluir a operação."
   }
 }

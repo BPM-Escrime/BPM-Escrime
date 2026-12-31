@@ -5463,7 +5463,10 @@
     "restore_busy": "Impossible ara: tancar la competició, aturar el servidor remot, desconnectar les altres sessions, esperar el final d'una actualització, còpia o restauració i tornar-ho a provar.",
     "upload_busy": "Hi ha un altre enviament de fitxer en curs: torneu-ho a provar quan acabi.",
     "backup_no_space": "Espai de disc insuficient per copiar la base (o mesura no disponible). Allibereu espai i torneu-ho a provar.",
-    "backup_write_failed": "No s'ha pogut escriure la còpia. No s'ha conservat res."
+    "backup_write_failed": "No s'ha pogut escriure la còpia. No s'ha conservat res.",
+    "invalid_file": "Fitxer rebutjat.",
+    "revision_conflict": "El reglament ha canviat: torneu a seleccionar-lo.",
+    "station_refused": "Sol·licitud rebutjada."
   },
   "firstSetup": {
     "title": "Primer inici del servidor",
@@ -6415,11 +6418,8 @@
     "saved": "Reglament desat.",
     "imported": "Reglament importat.",
     "invalid_number": "Valor no vàlid: s’espera un nombre.",
-    "error_invalid_file": "Fitxer rebutjat.",
     "error_invalid_input": "Valors rebutjats.",
     "error_rules_profile_not_found": "Reglament no trobat.",
-    "error_revision_conflict": "El reglament ha canviat: torneu a seleccionar-lo.",
-    "error_station_refused": "Sol·licitud rebutjada.",
     "error_generic": "No s’ha pogut completar l’operació."
   }
 }

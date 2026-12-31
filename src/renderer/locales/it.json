@@ -5463,7 +5463,10 @@
     "restore_busy": "Impossibile ora: chiudere la gara, fermare il server remoto, disconnettere le altre sessioni, attendere la fine di un aggiornamento, copia o ripristino e riprovare.",
     "upload_busy": "Un altro invio di file è in corso: riprovare al termine.",
     "backup_no_space": "Spazio su disco insufficiente per copiare il database (o misura non disponibile). Liberare spazio e riprovare.",
-    "backup_write_failed": "Impossibile scrivere la copia. Nulla è stato conservato."
+    "backup_write_failed": "Impossibile scrivere la copia. Nulla è stato conservato.",
+    "invalid_file": "File rifiutato.",
+    "revision_conflict": "Regolamento modificato nel frattempo: selezionarlo di nuovo.",
+    "station_refused": "Richiesta rifiutata."
   },
   "firstSetup": {
     "title": "Primo avvio del server",
@@ -6415,11 +6418,8 @@
     "saved": "Regolamento salvato.",
     "imported": "Regolamento importato.",
     "invalid_number": "Valore non leggibile: è richiesto un numero.",
-    "error_invalid_file": "File rifiutato.",
     "error_invalid_input": "Valori rifiutati.",
     "error_rules_profile_not_found": "Regolamento non trovato.",
-    "error_revision_conflict": "Regolamento modificato nel frattempo: selezionarlo di nuovo.",
-    "error_station_refused": "Richiesta rifiutata.",
     "error_generic": "Operazione non riuscita."
   }
 }

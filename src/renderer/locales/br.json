@@ -5463,7 +5463,10 @@
     "restore_busy": "Dibosupl bremañ : serriñ ar gevezadenn, paouez ar servijer a-bell, digevreañ ar sesionoù all, gortoz echuiñ un hizivadur, kopiañ pe assav hag esaeañ en-dro.",
     "upload_busy": "Un all kaset restroù zo war-red: klaskit en-dro goude ma echuo.",
     "backup_no_space": "N'eus ket trawalc'h a blas war ar bladenn evit kopiañ an diaz (pe muzul dihegerz). Lakaat plas hag esaeañ en-dro.",
-    "backup_write_failed": "Dibosupl eo skrivañ ar c'hopi. Netra n'eo bet miret."
+    "backup_write_failed": "Dibosupl eo skrivañ ar c'hopi. Netra n'eo bet miret.",
+    "invalid_file": "Restr nac’het.",
+    "revision_conflict": "Kemmet eo bet ar reolenn: diuzit anezhi en-dro.",
+    "station_refused": "Goulenn nac’het."
   },
   "firstSetup": {
     "title": "Kregiñ kentañ ar servijer",
@@ -6415,11 +6418,8 @@
     "saved": "Reolenn enrollet.",
     "imported": "Reolenn enporzhiet.",
     "invalid_number": "Talvoud dilennus: un niver a c’hortozer.",
-    "error_invalid_file": "Restr nac’het.",
     "error_invalid_input": "Talvoudoù nac’het.",
     "error_rules_profile_not_found": "N’eo ket bet kavet ar reolenn.",
-    "error_revision_conflict": "Kemmet eo bet ar reolenn: diuzit anezhi en-dro.",
-    "error_station_refused": "Goulenn nac’het.",
     "error_generic": "N’eus ket bet tu ober an oberiadenn."
   }
 }

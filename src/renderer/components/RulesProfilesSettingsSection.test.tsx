@@ -161,4 +161,11 @@ describe('RulesProfilesSettingsSection', () => {
       )
     );
   });
+
+  it('personnalisé : nom et révision affichés, jamais « Officiel »', async () => {
+    renderSection();
+    const item = await screen.findByRole('button', { name: /Open local/ });
+    expect(item).toHaveTextContent(/Révision 2/);
+    expect(item).not.toHaveTextContent(/Officiel/);
+  });
 });

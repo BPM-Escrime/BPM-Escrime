@@ -5463,7 +5463,10 @@
     "restore_busy": "Im Moment nicht möglich: Turnier schließen, Fernserver stoppen, andere Sitzungen trennen, das Ende einer Aktualisierung, Sicherung oder Wiederherstellung abwarten und erneut versuchen.",
     "upload_busy": "Ein anderer Dateiupload läuft: nach dessen Ende erneut versuchen.",
     "backup_no_space": "Nicht genug Speicherplatz für die Sicherung der Datenbank (oder Messung nicht verfügbar). Platz schaffen und erneut versuchen.",
-    "backup_write_failed": "Die Sicherung konnte nicht geschrieben werden. Nichts wurde behalten."
+    "backup_write_failed": "Die Sicherung konnte nicht geschrieben werden. Nichts wurde behalten.",
+    "invalid_file": "Datei abgelehnt.",
+    "revision_conflict": "Reglement wurde inzwischen geändert: bitte erneut auswählen.",
+    "station_refused": "Anfrage abgelehnt."
   },
   "firstSetup": {
     "title": "Ersteinrichtung des Servers",
@@ -6415,11 +6418,8 @@
     "saved": "Reglement gespeichert.",
     "imported": "Reglement importiert.",
     "invalid_number": "Unlesbare Eingabe: Zahl erwartet.",
-    "error_invalid_file": "Datei abgelehnt.",
     "error_invalid_input": "Werte abgelehnt.",
     "error_rules_profile_not_found": "Reglement nicht gefunden.",
-    "error_revision_conflict": "Reglement wurde inzwischen geändert: bitte erneut auswählen.",
-    "error_station_refused": "Anfrage abgelehnt.",
     "error_generic": "Vorgang nicht möglich."
   }
 }

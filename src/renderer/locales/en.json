@@ -5463,7 +5463,10 @@
     "restore_busy": "Not possible right now: close the competition, stop the remote server, disconnect other sessions, wait for any update, backup or restore to finish, then retry.",
     "upload_busy": "Another file upload is in progress: try again when it ends.",
     "backup_no_space": "Not enough disk space to back up the database (or measure unavailable). Free some space and retry.",
-    "backup_write_failed": "Could not write the backup. Nothing was kept."
+    "backup_write_failed": "Could not write the backup. Nothing was kept.",
+    "invalid_file": "File rejected.",
+    "revision_conflict": "Rulebook changed meanwhile: select it again.",
+    "station_refused": "Request refused."
   },
   "firstSetup": {
     "title": "Server first start",
@@ -6415,11 +6418,8 @@
     "saved": "Rulebook saved.",
     "imported": "Rulebook imported.",
     "invalid_number": "Unreadable value: a number is expected.",
-    "error_invalid_file": "File rejected.",
     "error_invalid_input": "Values rejected.",
     "error_rules_profile_not_found": "Rulebook not found.",
-    "error_revision_conflict": "Rulebook changed meanwhile: select it again.",
-    "error_station_refused": "Request refused.",
     "error_generic": "Operation failed."
   }
 }
