@@ -15,7 +15,7 @@ export interface PhraseMark {
   readonly phraseId: string;
   readonly difficulty: PhraseDifficulty;
   readonly mark: Mark;
-  /** Phrase non jouée, notée zéro par décision explicite du juge : annotation, jamais un calcul. */
+  /** Phrase non jouée, notée zéro par décision explicite du juge ; le calcul des profils publiés l'ignore. */
   readonly missing?: boolean;
 }
 

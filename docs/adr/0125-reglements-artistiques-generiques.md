@@ -32,17 +32,24 @@ décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est p
 en vigueur s'applique jusque-là.
 
 1. **Modèle.** On décrit un règlement par un document `RulesProfile` (`schemaVersion: 1`) :
-   identité, catégories, unités notées, composantes et critères, jury, combinaison, pénalités
-   fixes, départage. **(suspendu : A1)** durées et opposition dans le document. **(suspendu : A2)**
-   formule `weightedSum`. **(suspendu : A3)** `bonuses[]`, `excludeFromMean`.
-   **(suspendu : A11)** composantes et critères libres : d'ici là le N2 laser reste la moyenne de cinq
-   critères sur 10. Les points des pénalités fixes suivent **A9**. Le catalogue des
-   motifs de carton reste celui d'ADR-0090 § 4 ; **(suspendu : A9)** un catalogue par règlement. Types et invariants purs dans `src/shared/domain/artistic/rules/`
-   (ADR-0002), schéma zod strict dans le contrat, validé par le moteur à chaque écriture.
-   - On reprend de #3081 § 3.5 les invariants qui ne dépendent d'aucun point suspendu
-     (identifiants uniques, somme des poids, départage terminé par la décision du jury). Ceux sur
-     les formules, les programmes, les durées, les bonus et les cartons suivent **(suspendu :
-     A1, A2, A3, A4, A9)**.
+   identité, catégories (durées et opposition), unités notées, composantes et critères, jury,
+   combinaison (`weightedSum` ou `classicalTwoPrograms`), catalogue de sanctions (pénalités fixes,
+   formules de durée et d'opposition, cartons, motif libre `other`), `bonuses[]`, départage. Types et
+   invariants purs dans `src/shared/domain/artistic/rules/` (ADR-0002), schéma zod strict dans le
+   contrat, validé par le moteur à chaque écriture (lot S3).
+   - Invariants repris de #3081 § 3.5 : identifiants uniques, familles de sanctions comprises, `other`
+     réservé ; unités, formule et composantes du mode ; somme des poids égale à l'échelle combinée
+     (Kata : poids technique égal à la somme des cellules) ; bornes de durée, créneau et combattants
+     engagés cohérents ; seul un carton noir élimine ; une formule citée par un carton existe, même
+     couleur et même échelle ; départage terminé par la décision du jury.
+   - **Officiel seulement** : ni bonus ni `excludeFromMean` ; en Chorégraphie, N2 = cinq critères sur
+     10 ; en Classique, motif `other` seul.
+   - La Chorégraphie a exactement deux composantes, une grille par phrase et une grille artistique :
+     une troisième rouvrirait N3. Libellés, critères et poids restent libres dans une copie.
+   - Durée et opposition : points par tranche **entamée** (#3081), arrondi non confirmé, donc note
+     provisoire dès qu'une telle pénalité est décidée (ADR-0087).
+   - **(suspendu : A4)** Passages du Kata (`run1`, `run2`) et leurs durées : d'ici là, un Kata n'en
+     déclare aucun et se note en un seul bulletin par juge.
    - Le document est une **donnée** : formules, agrégations et effets sont choisis dans des listes
      fermées, codées et testées. Jamais d'expression saisie ni évaluée.
    - Aucun mode n'offre N3 ; `2×N1 + N2` est refusé en classique (ADR-0087).
@@ -126,14 +133,16 @@ en vigueur s'applique jusque-là.
 
 ## Écarts entre #3081 et les ADR acceptées
 
-Aucune ADR n'est modifiée ici. Chaque amendement attend l'accord du mainteneur (ADR-0001).
+Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). **A1, A2, A3, A9 et A11
+sont livrés par S2** (ADR-0087, 0088 pour `missing`, 0090) : la colonne « Phrase en vigueur » cite
+pour eux le texte d'avant.
 
 ### À amender pour le socle
 
 | N°  | ADR                           | Phrase en vigueur                                                                                                                                                                                                      | #3081                                           | Amendement proposé                                                                                             |
 | --- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | A1  | 0087                          | « Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (`timingRulesOf`). »                                           | Durées et opposition dans le règlement          | Restreindre aux trois profils publiés ; `RulesProfile` porte ses durées                                        |
-| A2  | 0087                          | « `laser_nfj_2n1_n2` (laser) et `classical_two_programs` (classique) sont des formules distinctes »                                                                                                                    | `weightedSum` générique                         | Ajouter `weighted_sum` ; la somme pondérée du laser y est une donnée                                           |
+| A2  | 0087                          | « `laser_nfj_2n1_n2` (laser) et `classical_two_programs` (classique) sont des formules distinctes »                                                                                                                    | `weightedSum` générique                         | Ajouter `weightedSum` ; la somme pondérée du laser y est une donnée                                            |
 | A3  | 0087                          | « Bonification `B` : désactivée par le profil […] non appliquée tant qu'une source n'est pas documentée. » et « Une phrase notée zéro explicitement compte au dénominateur de N1. »                                    | `bonuses[]` et `excludeFromMean` dans une copie | Permettre les deux dans un règlement personnalisé seulement, ou les retirer du schéma                          |
 | A4  | 0088                          | « programme valide pour la discipline (laser : `single` ; classique : `technique`, `free`) »                                                                                                                           | Kata `run1` / `run2`                            | Ajouter `run1`, `run2` pour le Kata                                                                            |
 | A5  | 0088, 0007                    | « identifiants et valeurs métier, aucune donnée personnelle » ; « Sa charge utile porte des **identifiants seulement** »                                                                                               | Règlement personnalisé, avec libellés libres    | Autoriser le champ `rules` de `ArtisticProfileSet` ; libellés bornés, avertissement « pas de nom de personne » |
@@ -174,7 +183,7 @@ Aucune ADR n'est modifiée ici. Chaque amendement attend l'accord du mainteneur 
 ## Choix sur les points ouverts
 
 Choix délégués à l'agent par l'utilisateur le 2026-12-31 (« je t autorise de faire les choix a ma
-place . valide les ADR et PR »). Aucune ADR acceptée n'est modifiée ici : chaque amendement retenu
+place . valide les ADR et PR »). Chaque amendement retenu
 est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve par un test. La marque
 « suspendu » tombe à ce moment.
 
