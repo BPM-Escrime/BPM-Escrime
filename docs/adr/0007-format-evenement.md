@@ -1,10 +1,8 @@
 # ADR-0007 — Format d'événement du journal et migration 46
 
-- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10) ; amendée le 2026-12-18 (idempotence : refus `command_already_applied`, comportement du moteur depuis la migration 46 ; validée par le mainteneur : « Amende 0007 », réponse du 2026-12-18) ; amendée le 2026-12-31 (exception à « identifiants seulement » : copie d'un règlement artistique personnalisé, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081 ; choix et validation délégués à l'agent par l'utilisateur, en session : « je t autorise de faire les choix a ma place . valide les ADR et PR […] »)
+- **Statut** : Acceptée (principes, schéma et idempotence : 2026-11-20) ; amendée le 2026-11-30 (source `station`, poste distant connecté par un compte, [ADR-0029](0029-multi-poste-roles-bail.md), validé par le mainteneur) ; amendée le 2026-12-10 (champ facultatif rétrocompatible en `schemaVersion` 1 : règle écrite après les précédents de l'[ADR-0024](0024-tableaux-separes-equipes-moteur.md) et de l'[ADR-0028](0028-cartons-equipe-moteur.md), #2184 ; choix du mainteneur ; validé par le mainteneur le 2026-12-10) ; amendée le 2026-12-18 (idempotence : refus `command_already_applied`, comportement du moteur depuis la migration 46 ; validée par le mainteneur : « Amende 0007 », réponse du 2026-12-18)
 - **Date** : 2026-11-20
 - **Tickets** : #1980, #1981, #1982, #2023, #2184
-
-_(Amendé le 2026-12-31 : ajout)_ Les amendements du 2026-12-31 qui portent sur `RulesProfile` sont à effet avec le lot d'[ADR-0125](0125-reglements-artistiques-generiques.md) qui les livre ; d'ici là, la phrase remplacée s'applique.
 
 ## Contexte
 
@@ -36,7 +34,8 @@ Ce format présente cinq manques :
 
 - Un événement est un **fait accompli**, nommé au passé en PascalCase : `FencerCheckedIn`,
   `ScoreRecorded`, `PoolCompleted`.
-- Sa charge utile porte des **identifiants seulement**, jamais de nom ni de donnée personnelle (RGPD, #1882). Seule exception aux identifiants : le champ `rules` de `ArtisticProfileSet`, copie d'un règlement personnalisé (libellés bornés de règles, jamais de nom de personne). _(Amendé le 2026-12-31 : remplace « Sa charge utile porte des **identifiants seulement**, jamais de nom ni de donnée personnelle (RGPD, #1882). »)_
+- Sa charge utile porte des **identifiants seulement**, jamais de nom ni de donnée personnelle
+  (RGPD, #1882).
 - Les types et les charges sont **déclarés dans le contrat**, sous la forme d'une union zod
   discriminée sur `type`. Le moteur n'a pas de liste de chaînes à lui.
 - Chaque événement porte `event_id`, `command_id` et `schema_version`.
@@ -54,7 +53,7 @@ CREATE TABLE competition_events_v46 (
   command_id     TEXT NOT NULL,             -- commune aux événements d'une commande
   type           TEXT NOT NULL,             -- PascalCase, au passé
   schema_version INTEGER NOT NULL DEFAULT 1,-- version de la charge de CE type
-  payload        TEXT NOT NULL,             -- JSON, identifiants (exception : règlement)
+  payload        TEXT NOT NULL,             -- JSON, identifiants seulement
   author         TEXT,
   source         TEXT NOT NULL,             -- screen | mcp | tablet | cyrano | opp2 | engine | station
   at             TEXT NOT NULL,             -- ISO 8601 UTC
@@ -64,7 +63,7 @@ CREATE INDEX idx_competition_events_command ON competition_events_v46 (command_i
 ```
 
 _(Amendé le 2026-11-30 : commentaire de `source` complété par `station` ; remplace « -- screen |
-mcp | tablet | cyrano | opp2 | engine ».)_ _(Amendé le 2026-12-31 : commentaire de `payload` ; remplace « -- JSON, identifiants seulement ».)_
+mcp | tablet | cyrano | opp2 | engine ».)_
 
 Les lignes de la migration 45 sont recopiées ainsi :
 
@@ -79,21 +78,11 @@ Côté contrat, dans un nouveau fichier `src/shared/api/events.ts` importé par 
 
 ```ts
 export const JournalEvent = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('FencerCheckedIn'),
-    schemaVersion: z.literal(1),
-    payload: z.object({ fencerId: z.string() }),
-  }),
-  z.object({
-    type: z.literal('ScoreRecorded'),
-    schemaVersion: z.literal(1),
-    payload: z.object({
-      matchId: z.string(),
-      scoreA: z.number(),
-      scoreB: z.number(),
-      winnerId: z.string().nullable(),
-    }),
-  }),
+  z.object({ type: z.literal('FencerCheckedIn'), schemaVersion: z.literal(1),
+             payload: z.object({ fencerId: z.string() }) }),
+  z.object({ type: z.literal('ScoreRecorded'), schemaVersion: z.literal(1),
+             payload: z.object({ matchId: z.string(), scoreA: z.number(), scoreB: z.number(),
+                                 winnerId: z.string().nullable() }) }),
   // …un membre par type
 ]);
 ```
@@ -123,7 +112,7 @@ Chaque événement exposé par `getCompetitionEvents` / `getMatchHistory` porte 
 - `source` gagne `opp2` (#1960).
 - _(Ajouté le 2026-11-30, [ADR-0029](0029-multi-poste-roles-bail.md).)_ `source` gagne
   `station` : poste distant connecté par un compte du multi-poste ; `author` = `<id du
-compte>@<session>`, identifiants seulement.
+  compte>@<session>`, identifiants seulement.
 
 ## Conséquences
 
