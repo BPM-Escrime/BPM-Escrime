@@ -1,6 +1,6 @@
 # ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format `.choreg`
 
-- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; le point marqué « suspendu » attend le lot qui livre son amendement) ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
+- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; le point marqué « suspendu » attend le lot qui livre son amendement) ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
 - **Date** : 2026-12-31
 - **Tickets** : #3081 ; épique #2302 ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0089](0089-import-chore-prestation-artistique.md)
 
@@ -29,7 +29,8 @@ le **socle** : règlement, stockage, échange, lecteur `.chore`.
 
 On décide ici ce qui tient sous les ADR acceptées. Le point marqué **(suspendu : An)** n'est **pas
 décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est pas accepté. La phrase
-en vigueur s'applique jusque-là.
+en vigueur s'applique jusque-là. _(Amendé le 2026-12-31 : remplace « Un point marqué **(suspendu : An)** n'est **pas
+décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est pas accepté. »)_
 
 1. **Modèle.** On décrit un règlement par un document `RulesProfile` (`schemaVersion: 1`) :
    identité, catégories (durées et opposition), unités notées, composantes et critères, jury,
@@ -56,7 +57,9 @@ en vigueur s'applique jusque-là.
    - Le document est une **donnée** : formules, agrégations et effets sont choisis dans des listes
      fermées, codées et testées. Jamais d'expression saisie ni évaluée.
    - Aucun mode n'offre N3 ; `2×N1 + N2` est refusé en classique (ADR-0087).
-   - Une règle sans source validée figure dans `unconfirmedRules` : résultat provisoire (ADR-0087).
+   - Une règle sans source validée figure dans `unconfirmedRules` : résultat provisoire (ADR-0087),
+     sauf les repères hors calcul (`category_limits`, `jury_size`, § 3). _(Amendé le 2026-12-31 : remplace « Une règle sans
+     source validée figure dans `unconfirmedRules` : résultat provisoire (ADR-0087). »)_
      Dupliquer ou importer un règlement garde cette liste ; seul un référent lève une règle, par cas
      de référence (ADR-0087).
 2. **Épreuves existantes.** Les trois identifiants publiés gardent leurs constantes et leurs
@@ -120,7 +123,8 @@ en vigueur s'applique jusque-là.
    dans la fenêtre de nouvelle épreuve. »)_ Écrire un officiel est refusé par le moteur.
    Une mise à jour qui retire une règle de `unconfirmedRules` est refusée (A7 refusé, ADR-0087).
    `listRulesProfiles` rend d'abord les officiels au format générique (`builtin`, sans révision),
-   pour pouvoir les dupliquer. Erreurs (ADR-0009) : `rules_profile_not_found`,
+   pour pouvoir les dupliquer. _(Amendé le 2026-12-31 : remplace « `listRulesProfiles` rend d'abord les officiels au format
+   générique (`builtin`, sans révision ; aucun avant S5), pour pouvoir les dupliquer. »)_ Erreurs (ADR-0009) : `rules_profile_not_found`,
    `station_refused`, `revision_conflict`, `invalid_file`.
 7. **Format `.choreg`** : JSON UTF-8 `{ "format": "bpm-choreg", "schemaVersion": 1, "profile": … }`,
    256 Ko au plus, en contenu et jamais en chemin (ADR-0021). Version inconnue, champ inconnu ou
@@ -164,7 +168,9 @@ en vigueur s'applique jusque-là.
 Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). **A1, A2, A3, A9 et A11
 sont livrés par S2** (ADR-0087, 0088 pour `missing`, 0090), **A10 par S3** (ADR-0087),
 **A4, A5, A8 et A12 par S5** (ADR-0088, 0007, 0092) : la colonne « Phrase en vigueur » cite pour eux le
-texte d'avant.
+texte d'avant. _(Amendé le 2026-12-31 : remplace « **A1, A2, A3, A9 et A11 sont livrés par S2**
+(ADR-0087, 0088 pour `missing`, 0090), **A10 par S3** (ADR-0087) : la colonne « Phrase en vigueur » cite
+pour eux le texte d'avant. »)_
 
 ### À amender pour le socle
 
@@ -214,7 +220,8 @@ texte d'avant.
 Choix délégués à l'agent par l'utilisateur le 2026-12-31 (« je t autorise de faire les choix a ma
 place . valide les ADR et PR »). Chaque amendement retenu
 est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve par un test. La marque
-« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6).
+« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6). _(Amendé le 2026-12-31 : remplace « La marque
+« suspendu » tombe à ce moment. »)_
 
 - **A1, A2, A4, A5, A6, A8, A9, A10, A11** : retenus.
 - **A3** : retenu, bonus et `excludeFromMean` dans un règlement personnalisé seulement.
@@ -230,7 +237,8 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 ## Conséquences
 
 - Une migration, un groupe de contrat, un format de fichier ; avec A5, deux champs d'événement
-  facultatifs.
+  facultatifs. _(Amendé le 2026-12-31 : remplace « Une migration, un groupe de contrat, un format de fichier ; avec A5, un champ
+  d'événement facultatif. »)_
 - Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, `RulesProfile` de
   l'autre. C'est le prix d'un recalcul identique des archives.
 - Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles

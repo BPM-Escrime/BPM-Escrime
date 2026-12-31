@@ -57,7 +57,7 @@ CREATE TABLE competition_events_v46 (
   command_id     TEXT NOT NULL,             -- commune aux événements d'une commande
   type           TEXT NOT NULL,             -- PascalCase, au passé
   schema_version INTEGER NOT NULL DEFAULT 1,-- version de la charge de CE type
-  payload        TEXT NOT NULL,             -- JSON, identifiants seulement (exception : voir Principes)
+  payload        TEXT NOT NULL,             -- JSON, identifiants seulement (exception : voir Principes ; amendé le 2026-12-31 : remplace « JSON, identifiants seulement »)
   author         TEXT,
   source         TEXT NOT NULL,             -- screen | mcp | tablet | cyrano | opp2 | engine | station
   at             TEXT NOT NULL,             -- ISO 8601 UTC

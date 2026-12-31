@@ -230,6 +230,13 @@ d('règlement générique posé sur une épreuve', () => {
     expect(Buffer.from(file.content, 'base64').toString('utf8')).toContain(String(expected));
   });
 
+  it('profil publié : le rapport ne porte aucun règlement', async () => {
+    const id = competition();
+    await op('setArtisticProfile', { competitionId: id, profileId: 'classical-ffe-2024-v4.1' });
+    const sheet = await op('getArtisticReport', { competitionId: id, scope: 'published' });
+    expect(sheet.rules).toBeNull();
+  });
+
   it('bulletin hors pas ou hors barème : incomplet, clôture refusée', async () => {
     const id = competition();
     await op('setArtisticProfile', { competitionId: id, profileId: OFFICIAL.id });
