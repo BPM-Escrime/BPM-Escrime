@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 973 |
+| `src/shared/utils/` | 95 | 975 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 294 | 3080 |
+| `src/main/` | 295 | 3090 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 255 | 1734 |
+| `src/renderer/components/` | 255 | 1740 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 62 |
@@ -139,14 +139,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
-| `src/shared/api/` | 9 | 53 |
-| `src/shared/domain/` | 217 | 2653 |
+| `src/shared/api/` | 9 | 54 |
+| `src/shared/domain/` | 218 | 2665 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1175** | **10401** |
+| **Total** | **1177** | **10432** |
 
-Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1146 fichiers, 10359 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1116,7 +1116,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 12 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1129,6 +1129,8 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - PV vide : message
   - profil /20 (ADR-0124) : feuille classement réutilisée, technique et artistique
   - nom de fichier assaini
+  - A12 : règlement personnalisé, nom, révision et libellés sur ses feuilles, échappés
+  - officiel générique : nom sans révision ; profil publié : aucune ligne ajoutée
 
 </details>
 
@@ -4063,6 +4065,22 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 - même juge, deux tablettes : la seconde écriture est une version suivante, visible au journal
 - accès révoqué : un compte supprimé ne saisit plus, même lié à un juge
 - reprise : le journal exporté seul reconstitue notes et classement, sans la base
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticRules.test.ts</code> — 10 tests</summary>
+
+- A5 : règlement personnalisé copié en entier, avec sa révision ; officiel par identifiant
+- A5 : règlement modifié puis supprimé dans la bibliothèque, l’épreuve ne change pas
+- avant la première prestation, reposer le profil reprend la dernière révision
+- le journal seul rejoue l’épreuve sur un autre poste, sans la bibliothèque
+- bout en bout : bulletins, carton du règlement, délibération, rapport, fichier
+- profil publié : le rapport ne porte aucun règlement
+- bulletin hors pas ou hors barème : incomplet, clôture refusée
+- A4 : \`run1\` et \`run2\` admis par le contrat, refusés hors Kata
+- A8 : Kata, Chorégraphie générique et leurs copies refusés, rien n’est écrit
+- retrait des extrêmes refusé si le règlement ne le permet pas
 
 </details>
 
@@ -10229,7 +10247,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 12 tests</summary>
 
 - **NewCompetitionModal**
   - crée une compétition avec le titre saisi
@@ -10242,6 +10260,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - format artistique : profil transmis, arme laser ou à la carte (docs/adr/0088)
   - format classique : arme à la carte ; sportif : aucun profil transmis
   - format SL artistique /20 : arme laser, profil transmis (docs/adr/0124)
+  - règlements génériques : officiel notable et personnalisés notables seulement (ADR-0125 § 6)
   - format sportif (défaut) : aucun profil transmis
 
 </details>
@@ -10509,7 +10528,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/RulesProfilesSettingsSection.test.tsx</code> — 8 tests</summary>
+<summary><code>src/renderer/components/RulesProfilesSettingsSection.test.tsx</code> — 9 tests</summary>
 
 - **RulesProfilesSettingsSection**
   - liste vide : le dit, et l’import .choreg reste possible
@@ -10520,6 +10539,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - officiel : lecture seule, ni enregistrement ni suppression
   - import refusé : message traduit avec le détail du moteur
   - personnalisé : nom et révision affichés, jamais « Officiel »
+  - règlement non notable : dit qu’il n’est pas proposé à la création ; pas de nom de personne
 
 </details>
 
@@ -11135,7 +11155,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 17 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 18 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11162,11 +11182,13 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - toutes les clés utilisées par l’écran existent en français
 - **saisie distante (#2315)**
   - l’écran artistique porte le bouton « Saisie distante »
+- **règlement personnalisé (docs/adr/0125)**
+  - nom et révision figés avec l’épreuve, sans la bibliothèque, jamais « Officiel »
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 7 tests</summary>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 8 tests</summary>
 
 - **DeliberationPanel**
   - signale un carton par la commande, sans points
@@ -11176,6 +11198,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - seuil atteint : accepter et rejeter envoient une décision de l’autorité
   - prestation validée : plus de saisie, réouverture proposée
   - variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)
+  - règlement personnalisé : ses propres libellés de motif (ADR-0125)
 
 </details>
 
@@ -11199,7 +11222,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 15 tests</summary>
+<summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 17 tests</summary>
 
 - **JudgeSheet**
   - 20 phrases notées à la suite, sans saisir de numéro ; la suivante s’affiche seule
@@ -11217,6 +11240,9 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - clôture : impossible tant que le bulletin est incomplet
   - clôture : confirmation, commande, annulation sans envoi
   - bulletin clôturé : annoncé sans bouton ; une correction reste possible
+- **règlement personnalisé (docs/adr/0125 § 5)**
+  - libellés du règlement ; barème de phrase propre au programme
+  - critère hors de son barème ou de son pas : non envoyé
 
 </details>
 
@@ -15345,7 +15371,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/api/rulesProfileSchema.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/api/rulesProfileSchema.test.ts</code> — 9 tests</summary>
 
 - **RulesProfileSchema**
   - accepte les trois modes sans rien changer au document
@@ -15353,6 +15379,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - formules, agrégations et effets : listes fermées, jamais une expression
   - invariant violé : refusé, code et élément dans le message
   - identifiants utilisables comme clés, nombres bornés
+  - textes bornés : libellés à 200 caractères, source à 500 (ADR-0007)
 - **.choreg**
   - JSON UTF-8 { format, schemaVersion, profile }, relu à l’identique
   - 256 Ko au plus, à la lecture et à l’écriture
@@ -15719,6 +15746,26 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/artistic/rules/officialRules.test.ts</code> — 11 tests</summary>
+
+- **officiels génériques (§ 3)**
+  - trois identifiants nouveaux, valides, exportables, distincts des profils publiés
+  - constantes figées en profondeur
+  - valeurs sans article validé : listées, donc provisoires
+  - valeurs de #3081 § 3.4
+- **règlement notable de bout en bout (§ 6)**
+  - seul le classique : ni Kata, ni Chorégraphie générique, ni leurs copies
+  - copie classique refusée dès qu’une règle dépasse la saisie
+  - libellés : traduits pour un officiel, propres au règlement pour une copie
+- **épreuve à règlement générique (§ 5)**
+  - mêmes notes, juges et rangs que le classique publié sur les mêmes bulletins
+  - règlement figé : la note suit le document du journal, pas l’officiel
+  - cartons du règlement : montant du catalogue, pénalité fixe bornée, motif libre
+  - public : provisoire, ni note ni rang ; aucun nom de règlement ni libellé
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/artistic/rules/publishedProfiles.regression.test.ts</code> — 5 tests</summary>
 
 - **journaux des profils publiés rejoués à l’identique**
@@ -15741,7 +15788,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
   - classique : ni \`weightedSum\` ni 2×N1+N2, ni en somme ni par les poids
   - chorégraphie : deux composantes, aucune place pour N3
   - durées : bornes, créneau et combattants engagés cohérents ; programmes du mode
-  - Kata : aucun passage tant que l’amendement A4 n’est pas livré
+  - A4 : Kata en deux passages, technique en \`run1\`, grilles en \`run2\`
   - cartons : seul le noir élimine ; une formule existe, même couleur, même échelle
   - officiel : ni bonus, ni phrase retirée de la moyenne ; une copie les permet
   - officiel Chorégraphie : N2 = cinq critères sur 10 ; une copie choisit les siens
@@ -15754,7 +15801,7 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/rules/rulesScore.test.ts</code> — 25 tests</summary>
+<summary><code>src/shared/domain/artistic/rules/rulesScore.test.ts</code> — 26 tests</summary>
 
 - **chorégraphie : somme pondérée**
   - N1 = 2 × moyenne(note × coefficient) sur 20, N2 sur 10, total sur 30
@@ -15784,6 +15831,8 @@ Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **classement**
   - note, puis cascade du règlement, puis jury
   - Kata : moins de points de pénalité d’abord
+- **règles non confirmées hors du calcul (docs/adr/0125 § 3)**
+  - effectifs et taille du jury ne rendent pas la note provisoire ; barème et plancher, si
 - **durée trop courte**
   - propose par tranche entamée sous le minimum du règlement
 - **motif libre et pénalités de temps par programme**
