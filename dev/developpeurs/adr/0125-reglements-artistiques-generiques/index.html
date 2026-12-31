@@ -3061,8 +3061,8 @@ en vigueur s'applique jusque-là.</p>
      fermées, codées et testées. Jamais d'expression saisie ni évaluée.</li>
 <li>Aucun mode n'offre N3 ; <code>2×N1 + N2</code> est refusé en classique (ADR-0087).</li>
 <li>Une règle sans source validée figure dans <code>unconfirmedRules</code> : résultat provisoire (ADR-0087).
-     Dupliquer ou importer un règlement garde cette liste ; un référent la lève par cas de référence
-     (ADR-0087). <strong>(suspendu : A7)</strong> levée par le seul choix de l'utilisateur.</li>
+     Dupliquer ou importer un règlement garde cette liste ; seul un référent lève une règle, par cas
+     de référence (ADR-0087).</li>
 <li><strong>Épreuves existantes.</strong> Les trois identifiants publiés gardent leurs constantes et leurs
    fonctions de calcul. Le nouveau moteur ne lit que <code>RulesProfile</code>. Un test rejoue des journaux
    d'aujourd'hui et compare note, rang et statut provisoire.</li>
@@ -3107,8 +3107,9 @@ en vigueur s'applique jusque-là.</p>
    invariant violé : <code>invalid_file</code>, rien n'est écrit. Un import crée toujours un règlement
    personnalisé avec un nouvel identifiant : il n'écrase rien, ni officiel, ni copie locale.</li>
 <li><strong>Un seul lecteur <code>.chore</code>.</strong> L’import d’épreuve lit par <code>readChoreography</code>, projeté en <code>ChoreProject</code>,
-   à résultat identique (tests existants inchangés). <code>choreFile.ts</code> garde l'analyse XML et ses
-   limites.</li>
+   à résultat identique (tests existants inchangés). <code>choreFile.ts</code> reste le point d'entrée ;
+   l'analyse XML et ses limites sont dans le module interne <code>choreXml.ts</code>, pour éviter un import
+   circulaire.</li>
 <li><strong>Champs ajoutés au <code>.chore</code> (suspendu : A6)</strong>, facultatifs, en balises <code>Bpm…</code> (ADR-0027 § 5) :</li>
 <li><code>BpmDifficulte</code> et <code>BpmProgramme</code> (<code>technique</code> / <code>free</code>) sur la séquence. Sans
      <code>BpmDifficulte</code>, la difficulté est <strong>proposée</strong> par <code>phraseDifficulty</code> (<code>rules/index.ts:29</code>),
@@ -3153,7 +3154,7 @@ en vigueur s'applique jusque-là.</p>
 <tr>
 <td>S5</td>
 <td>Officiels génériques, gel dans l'épreuve, création d'épreuve (§ 3, § 5)</td>
-<td>S3 ; A4, A5, A7, A8 ; valeurs sourcées</td>
+<td>S3 ; A4, A5, A8, A12 ; valeurs sourcées</td>
 </tr>
 <tr>
 <td>S6</td>
@@ -3272,6 +3273,13 @@ en vigueur s'applique jusque-là.</p>
 <td>« N2 laser = moyenne de cinq critères sur 10 […] »</td>
 <td>Critères libres dans une copie et en Kata</td>
 <td>Restreindre aux profils publiés et aux officiels Chorégraphie</td>
+</tr>
+<tr>
+<td>A12</td>
+<td>0092 § 2, § 5</td>
+<td>« Aucun texte libre : des identifiants et des codes du catalogue seulement » ; « Les libellés sont des clés <code>pdf.*</code> des dix langues ; le libellé d'un motif de carton est fourni par l'écran »</td>
+<td>Libellés propres au règlement personnalisé</td>
+<td>Admettre les libellés du règlement personnalisé sur ses feuilles (lot S5)</td>
 </tr>
 </tbody>
 </table>
@@ -3397,7 +3405,7 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 <li>Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, <code>RulesProfile</code> de
   l'autre. C'est le prix d'un recalcul identique des archives.</li>
 <li>Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
-  affichent son nom et sa révision, jamais « Officiel ».</li>
+  affichent son nom et sa révision <strong>(suspendu : A10)</strong>, jamais « Officiel ».</li>
 <li>Avec A5, la sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par <code>.choreg</code>.</li>
 <li>Une version de BPM antérieure à S5 ne sait pas noter une épreuve à règlement personnalisé.</li>
 </ul>
