@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0089--import-dun-fichier-chore-dans-une-prestation-artistique-lecteur-pur-valeurs-déclarées-aucun-nom-conservé">ADR-0089 — Import d'un fichier <code>.chore</code> dans une prestation artistique (lecteur pur, valeurs déclarées, aucun nom conservé)<a class="headerlink" href="#adr-0089--import-dun-fichier-chore-dans-une-prestation-artistique-lecteur-pur-valeurs-déclarées-aucun-nom-conservé" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite ») ; amendée le 2026-12-31 (A6 de l'<a href="../0125-reglements-artistiques-generiques/">ADR-0125</a>, lot S6 : Kata, difficulté et programme des phrases, import de plusieurs fichiers ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite ») ; amendée le 2026-12-31 (A6 de l'<a href="../0125-reglements-artistiques-generiques/">ADR-0125</a>, lot S6 : Kata, difficulté et programme des phrases, import de plusieurs fichiers ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 : une catégorie absente du règlement de l'épreuve est laissée vide, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0125-reglements-artistiques-generiques/">ADR-0125</a> § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-04 #2307 (import) ; épique #2302 ; s'appuie sur <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a> (§ 1 et § 5, lecteur <code>.chore</code>), <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0007-format-evenement/">ADR-0007</a>, <a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3074,7 +3074,10 @@ difficulté de phrase, aucun score, et des durées en texte libre (<code>03m:45s
    étendues) et des fichiers hors limites (4 Mo, profondeur 32, 200 000 éléments).</li>
 <li><strong>Catégorie</strong> : celle de l'éditeur, dérivée du nombre de combattants (1 : kata, 2 : duel,
    3 et plus : bataille, ou ensemble si <code>IsMouvementEnsemble</code>). Duel, bataille et ensemble donnent
-   la <code>category</code> de la prestation (ADR-0088) ; aucun combattant : prestation sans catégorie, avec
+   la <code>category</code> de la prestation (ADR-0088) si le règlement de l'épreuve la porte ; absente du
+   règlement, elle est laissée vide, avec l'avertissement <code>category_unknown</code>. <em>(Amendé le 2026-12-31 :
+   remplace « Duel, bataille et ensemble donnent la <code>category</code> de la prestation (ADR-0088) »)</em>
+   Aucun combattant : prestation sans catégorie, avec
    l'avertissement <code>category_unknown</code>. Est un <strong>Kata</strong> le fichier de discipline <code>laserTechnical</code>, ou
    celui d'un seul combattant importé dans une épreuve de chorégraphie laser : prestation sans
    catégorie, ordre des formes et connexions déclarés gardés (§ 5), avertissement <code>kata_not_scored</code>

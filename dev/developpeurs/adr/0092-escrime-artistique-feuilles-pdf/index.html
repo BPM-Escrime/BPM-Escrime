@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0092--escrime-artistique--feuilles-imprimées-et-pdf-ordre-de-passage-classement-notes-détaillées-procès-verbal-des-cartons">ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)<a class="headerlink" href="#adr-0092--escrime-artistique--feuilles-imprimées-et-pdf-ordre-de-passage-classement-notes-détaillées-procès-verbal-des-cartons" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'<a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a> (§ 1 : <code>detail</code> d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, <a href="../0125-reglements-artistiques-generiques/">ADR-0125</a>, #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'<a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a> (§ 1 : <code>detail</code> d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, <a href="../0125-reglements-artistiques-generiques/">ADR-0125</a>, #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 et § 3 : pénalités de durée et d'opposition au procès-verbal, maximum de N1 et de N2, <a href="../0125-reglements-artistiques-generiques/">ADR-0125</a> § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0090-escrime-artistique-deliberation-cartons/">ADR-0090</a>, <a href="../0091-escrime-artistique-fichiers-resultats/">ADR-0091</a>, <a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0008-nommage-contrat/">ADR-0008</a></li>
 </ul>
@@ -3074,11 +3074,18 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    identifiants et des codes du catalogue seulement, sauf, pour un règlement générique, son nom, sa
    révision et ses libellés de motif, rendus à part (<code>rules</code>, <code>null</code> pour un profil publié)
    <em>(Amendé le 2026-12-31 : remplace « Aucun texte libre : des identifiants et des codes du catalogue
-   seulement »)</em> (<code>reason</code> et <code>color</code> sont validés contre le catalogue du profil à l'écriture du signalement, <code>artistic_penalty_reason_invalid</code> sinon ; le rapport ne les retranscrit pas autrement).</li>
+   seulement »)</em> (<code>reason</code> et <code>color</code> sont validés contre le catalogue du profil à l'écriture du signalement, <code>artistic_penalty_reason_invalid</code> sinon ; le rapport ne les retranscrit pas autrement).
+   Les pénalités de durée et d'opposition <strong>décidées</strong> d'un règlement générique portent leur motif et
+   leur couleur (<code>penalties</code>) et figurent au procès-verbal après les incidents ; un écart non décidé n'y
+   figure pas <em>(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)</em>.</li>
 <li><strong>Feuilles</strong> : <code>src/shared/utils/pdfExport/artisticPdf.ts</code>, générateurs HTML purs, quatre sortes :
    <code>order</code> (ordre de passage, sans note), <code>ranking</code> (classement : N1, N2, moyenne, pénalités, note
    finale, départage, remarque), <code>detail</code> (notes de chaque juge par programme, note écartée et
-   bulletin incomplet signalés), <code>deliberation</code> (procès-verbal : incidents tranchés par prestation).
+   bulletin incomplet signalés), <code>deliberation</code> (procès-verbal : incidents tranchés par prestation,
+   puis pénalités de durée et d'opposition décidées, § 2 <em>(Amendé le 2026-12-31 : remplace
+   « procès-verbal : incidents tranchés par prestation »)</em>).
+   Avec une somme pondérée générique, les colonnes N1 et N2 portent leur maximum (<code>N1 /20</code>, <code>N2 /10</code>)
+   <em>(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)</em>.
    Aucune règle ni calcul : mise en page de valeurs déjà calculées ; une note absente est un tiret,
    jamais zéro (ADR-0087), aucun arrondi caché hors affichage à deux décimales.</li>
 <li><strong>Résultat provisoire</strong> : une mention explicite figure sur toute feuille de notes dont le

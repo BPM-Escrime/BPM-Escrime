@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg">ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format <code>.choreg</code><a class="headerlink" href="#adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») <em>(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)</em> ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») <em>(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)</em> ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 6 et § 10 : la Chorégraphie générique se note de bout en bout ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)</li>
 <li><strong>Date</strong> : 2026-12-31</li>
 <li><strong>Tickets</strong> : #3081 ; épique #2302 ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>, <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0089-import-chore-prestation-artistique/">ADR-0089</a></li>
 </ul>
@@ -3127,10 +3127,17 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
    épreuve la propose après les officiels génériques, et seulement les règlements <strong>notables de bout en
    bout</strong> par la saisie, la délibération et les feuilles existantes (<code>isScorableRules</code>, rendu par
    <code>listRulesProfiles</code> en <code>scorable</code>) ; les autres sont refusés par <code>setArtisticProfile</code>
-   (<code>artistic_rules_unsupported</code>). Aujourd'hui : <code>classical-ffe-v4.1-r2</code> et les règlements classiques
-   personnalisés à une note par phrase, trois difficultés, sans formule ni bonus. Kata et Chorégraphie
-   générique (trois notes par phrase, pénalités à formule) attendent leur saisie : ils restent
-   consultables, duplicables et exportables ; la chorégraphie laser se note avec le profil publié.
+   (<code>artistic_rules_unsupported</code>). Aujourd'hui : <code>classical-ffe-v4.1-r2</code>, <code>choreo-laser-2026-2027-r2</code>
+   et leurs copies personnalisées, à trois difficultés, nombre de phrases libre, phrase manquante à
+   zéro, <code>other</code> ouvert, sans carton à formule, bonus ni diviseur, à deux décimales. Classique : une
+   note par phrase, sans pénalité à formule. Chorégraphie : grille de phrase dont chaque critère a au
+   plus 21 notes possibles (niveaux, entier ou pas), catégories parmi <code>duel</code>, <code>battle</code>, <code>ensemble</code>,
+   pénalités à formule admises. Le Kata attend sa saisie : il reste consultable, duplicable et
+   exportable. <em>(Amendé le 2026-12-31 : remplace « Aujourd'hui : <code>classical-ffe-v4.1-r2</code> et les
+   règlements classiques personnalisés à une note par phrase, trois difficultés, sans formule ni bonus.
+   Kata et Chorégraphie générique (trois notes par phrase, pénalités à formule) attendent leur saisie :
+   ils restent consultables, duplicables et exportables ; la chorégraphie laser se note avec le profil
+   publié. »)</em>
    <em>(Amendé le 2026-12-31 : remplace « <strong>(suspendu : A8)</strong> la proposer, avec les officiels génériques,
    dans la fenêtre de nouvelle épreuve. »)</em> Écrire un officiel est refusé par le moteur.
    Une mise à jour qui retire une règle de <code>unconfirmedRules</code> est refusée (A7 refusé, ADR-0087).
@@ -3208,8 +3215,9 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)</em></p>
 </tbody>
 </table>
 <p><em>(Amendé le 2026-12-31 : S6 remplace « Champs <code>.chore</code> (§ 9), import Kata »)</em></p>
-<p>S5 ne propose le Kata et la Chorégraphie générique à la création qu'une fois leur saisie livrée
-(hors socle). <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
+<p>S5 ne propose le Kata à la création qu'une fois sa saisie livrée (hors socle) ; celle de la
+Chorégraphie générique est livrée. <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata et la
+Chorégraphie générique à la création qu'une fois leur saisie livrée (hors socle). »)</em> <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
 saisie livrée (hors socle). »)</em></p>
 </li>
 <li>
