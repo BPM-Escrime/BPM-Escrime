@@ -20,12 +20,15 @@ import { weaponLabel } from '../../shared/utils/categoryLabel';
 import { canOfficiate, dayRefereeFullName } from '../../shared/utils/eventDay';
 import { competitionSelected } from '../../shared/domain/referees/dayAttendance';
 import { useTranslation } from '../hooks/useTranslation';
+import { useRelinkDayReferees } from '../hooks/useRelinkDayReferees';
 import { Modal } from './common/Modal';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
 import { formatAssignment } from './eventDayFormat';
 import { DayStripBoardPanel } from './DayStripBoardPanel';
 import { EventDayRefereeAssign } from './EventDayRefereeAssign';
+import { EventDaySplitsPanel } from './EventDaySplitsPanel';
+import { eventDayErrorText } from './eventDayErrorText';
 import { EventArchiveExport } from './EventArchiveExport';
 import {
   DayRefereeBreaksPanel,
@@ -109,6 +112,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const [message, setMessage] = useState('');
 
   const selected = days.find(d => d.id === selectedId) ?? null;
+  useRelinkDayReferees(selectedId);
   const edit =
     editDraft && editDraft.id === selected?.id
       ? editDraft
@@ -178,7 +182,8 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const dayName = useMemo(() => new Map(days.map(d => [d.id, d.name])), [days]);
   const dayOfCompetition = useMemo(() => {
     const m = new Map<string, string>();
-    for (const d of days) for (const c of d.competitionIds) m.set(c, d.id);
+    for (const d of days)
+      for (const c of d.competitionIds) if (!d.continuedIds?.includes(c)) m.set(c, d.id);
     return m;
   }, [days]);
 
@@ -204,8 +209,12 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const saveDay = async () => {
     if (!selected || !edit.name.trim()) return;
     const { name, date, stripCount } = edit;
-    await api.update(selected.id, { name, date, stripCount });
-    setEditDraft(null);
+    try {
+      await api.update(selected.id, { name, date, stripCount });
+      setEditDraft(null);
+    } catch (error) {
+      setMessage(eventDayErrorText(error, t));
+    }
     await loadDays();
   };
 
@@ -216,15 +225,23 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
       confirmLabel: t('actions.delete'),
     });
     if (!ok) return;
-    await api.delete(selected.id);
-    selectDay(null);
+    try {
+      await api.delete(selected.id);
+      selectDay(null);
+    } catch (error) {
+      setMessage(eventDayErrorText(error, t));
+    }
     await loadDays();
   };
 
   const toggleCompetition = async (c: Competition, attach: boolean) => {
     if (!selected) return;
-    const r = await api.setCompetitionDay(c.id, attach ? selected.id : null);
-    if (attach) setMessage(syncMessage(r));
+    try {
+      const r = await api.setCompetitionDay(c.id, attach ? selected.id : null);
+      if (attach) setMessage(syncMessage(r));
+    } catch (error) {
+      setMessage(eventDayErrorText(error, t));
+    }
     await loadDays();
     await loadDay();
   };
@@ -425,6 +442,14 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                 {competitions.map(c => {
                   const owner = dayOfCompetition.get(c.id);
                   const checked = owner === selected.id;
+                  // Suite d'une épreuve répartie : elle se règle depuis sa première journée
+                  if (selected.continuedIds?.includes(c.id))
+                    return (
+                      <li key={c.id}>
+                        <strong>{c.title}</strong> · {weaponLabel(c.weapon, t)} (
+                        {t('eventDay.split_continued', { name: dayName.get(owner ?? '') ?? '' })})
+                      </li>
+                    );
                   return (
                     <li key={c.id}>
                       <ToggleChip
@@ -444,6 +469,18 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                   );
                 })}
               </ul>
+
+              <EventDaySplitsPanel
+                key={`split-${selected.id}`}
+                day={selected}
+                days={days}
+                competitions={competitions.filter(
+                  c =>
+                    selected.competitionIds.includes(c.id) && !selected.continuedIds?.includes(c.id)
+                )}
+                onChanged={() => void loadDays()}
+                onError={setMessage}
+              />
 
               <div className="event-day-row">
                 <h3 className="event-day-h3-inline">
@@ -618,7 +655,12 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
                 <EventDayRefereeAssign
                   key={selected.id}
                   dayId={selected.id}
-                  competitions={competitions.filter(c => selected.competitionIds.includes(c.id))}
+                  // Épreuve continuée : affectation commune sur sa première journée seule (ADR-0119 §5)
+                  competitions={competitions.filter(
+                    c =>
+                      selected.competitionIds.includes(c.id) &&
+                      !selected.continuedIds?.includes(c.id)
+                  )}
                   onAssigned={() => void loadDay()}
                 />
               )}

@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Regroupement des compétitions de l'accueil par journée (#2699)
- * Une épreuve appartient à une journée au plus (competitions.event_day_id). Les groupes
+ * Une épreuve est listée sous une journée au plus (sa première, docs/adr/0119) (competitions.event_day_id). Les groupes
  * reprennent l'ordre du tri choisi à l'intérieur ; « Hors journée » en dernier.
  * Licensed under GPL-3.0
  */
@@ -16,7 +16,7 @@ export interface CompetitionGroup {
   competitions: Competition[];
 }
 
-type DayRef = Pick<EventDay, 'id' | 'name' | 'date' | 'competitionIds'>;
+type DayRef = Pick<EventDay, 'id' | 'name' | 'date' | 'competitionIds' | 'continuedIds'>;
 
 /** Au moins une journée contient une des épreuves affichées */
 export function canGroupByDay(competitions: Competition[], days: DayRef[]): boolean {
@@ -35,7 +35,9 @@ export function groupByDay(
   sort: CompetitionSort
 ): CompetitionGroup[] {
   const dayOf = new Map<string, DayRef>();
-  for (const d of days) for (const id of d.competitionIds) dayOf.set(id, d);
+  // Épreuve répartie (docs/adr/0119) : rangée sous sa première journée
+  for (const d of days)
+    for (const id of d.competitionIds) if (!d.continuedIds?.includes(id)) dayOf.set(id, d);
   const byDay = new Map<string, Competition[]>();
   const outside: Competition[] = [];
   for (const c of competitions) {

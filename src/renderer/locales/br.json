@@ -3484,6 +3484,13 @@
     "device": "Benveg al leurenn"
   },
   "eventDay": {
+    "split_title": "Amprouennoù war meur a zevezh",
+    "split_hint": "Dibab an droiad ma krogo en-dro an amprouenn d’un devezh war-lerc’h.",
+    "split_none": "Kendalc’h ebet",
+    "split_from": "Adalek taolenn {{size}}",
+    "split_final": "Adalek ar maen-gounid",
+    "split_time": "Adkregiñ da",
+    "split_continued": "Kendalc’h {{name}}",
     "button": "Devezhioù",
     "button_title": "Strollañ kenstrivadegoù ur memes sal : leurennoù ha barnerien rannet",
     "title": "Devezhioù lies-kenstrivadeg",
@@ -5421,6 +5428,10 @@
     "qr_unknown": "QR dianav : n'eo ket ur QR « Mont er sal »"
   },
   "apiError": {
+    "invalid_date": "Deiziad direizh",
+    "day_split_locked": "Rannet eo an amprouenn war an devezh-mañ : lamit ar rannañ",
+    "day_split_round_started": "Kroget eo an dro : ne cheñch ket a zevezh",
+    "day_split_round_unknown": "N’eus ket eus an dro-se er formulenn",
     "bracket_exists": "Tavolenn dija tennet: poulioù prennet",
     "pool_not_signed": "Ket eus sinadur ebet war al follenn-mañ",
     "pool_not_found": "Poulenn ne vez ket kavet",

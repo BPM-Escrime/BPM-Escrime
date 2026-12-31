@@ -3484,6 +3484,13 @@
     "device": "Aparelho de pista"
   },
   "eventDay": {
+    "split_title": "Provas em várias jornadas",
+    "split_hint": "Escolha a ronda com que a prova continua numa jornada posterior.",
+    "split_none": "Sem continuação",
+    "split_from": "A partir do quadro de {{size}}",
+    "split_final": "A partir da final",
+    "split_time": "Recomeça às",
+    "split_continued": "Continuação de {{name}}",
     "button": "Jornadas",
     "button_title": "Agrupar as provas de uma mesma sala: pistas e árbitros partilhados",
     "title": "Jornadas multiprova",
@@ -5421,6 +5428,10 @@
     "qr_unknown": "QR não reconhecido: não é um QR «Entrar na sala»"
   },
   "apiError": {
+    "invalid_date": "Data inválida",
+    "day_split_locked": "Prova repartida por este dia: retirar a repartição",
+    "day_split_round_started": "Ronda já iniciada: não muda de dia",
+    "day_split_round_unknown": "Esta ronda não existe na fórmula",
     "bracket_exists": "Quadro já sorteado: poules bloqueadas",
     "pool_not_signed": "Não há nenhuma assinatura nesta folha",
     "pool_not_found": "Poule não encontrada",

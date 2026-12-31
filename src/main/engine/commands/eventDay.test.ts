@@ -29,9 +29,11 @@ describe('opérations de la journée (#1714)', () => {
     getCompetitionWeapons: vi.fn(() => ({ c1: Weapon.FOIL, c2: Weapon.FOIL })),
     getCompetitionDayId: vi.fn(() => 'd1' as string | null),
     getLinks: vi.fn(() => ({ r1: 'dr1' })),
+    getCurrentDayId: vi.fn(() => 'd1' as string | null),
   };
 
-  const ctx = { db: { eventDays: repo } as unknown as DatabaseManager };
+  const daySplits = { list: () => [] };
+  const ctx = { db: { eventDays: repo, daySplits } as unknown as DatabaseManager };
   beforeEach(() => vi.clearAllMocks());
 
   const call = (op: OperationName, input: Record<string, unknown>) => invoke(ctx, op, input);
@@ -74,7 +76,7 @@ describe('opérations de la journée (#1714)', () => {
     expect(await call('listBusyElsewhere', { competitionId: 'c1' })).toEqual({
       r1: [assignment('c2', 'r2')],
     });
-    repo.getCompetitionDayId.mockReturnValueOnce(null);
+    repo.getCurrentDayId.mockReturnValueOnce(null);
     expect(await call('listBusyElsewhere', { competitionId: 'c1' })).toEqual({});
   });
 

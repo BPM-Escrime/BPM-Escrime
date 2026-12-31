@@ -9,6 +9,7 @@ import { FencerStatus } from '../../types';
 import type { DayLiveArena, DayUnavailability, StripRule } from '../../types/eventDay';
 import { intervalsOf, type Interval } from '../availability/availability';
 import { weaponCode, type DurationSources } from '../durations/matchDurations';
+import type { DaySegment } from './competitionDays';
 import { isPoolMatchSettled } from '../pools/poolCompletion';
 import { countRoundProgress, type TableauBoutLike } from '../tableau/tableauBouts';
 import {
@@ -103,6 +104,10 @@ export interface CompetitionFacts {
   finished: boolean;
   /** Pistes hors service pour l'épreuve (setStripAvailability, ADR-0015) */
   closedStrips?: number[];
+  /** Épreuve répartie (docs/adr/0119) : tours joués ce jour ; absent : toute l'épreuve */
+  segment?: DaySegment;
+  /** Épreuve répartie : qualifiés attendus au tableau, avant sa construction */
+  expectedQualifiers?: number;
 }
 
 export interface DayFacts {
@@ -151,7 +156,12 @@ export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
     scratchAt: c.scratchAt ?? now,
     order: c.order,
     // Tableau construit sans poules connues : le tour de poules est derrière
-    pools: c.pools && !(c.tableauFacts.length > 0 && poolSizes.length === 0),
+    pools:
+      c.pools &&
+      c.segment?.pools !== false &&
+      !(c.tableauFacts.length > 0 && poolSizes.length === 0),
+    ...(c.segment?.fromSize ? { tableauFrom: c.segment.fromSize } : {}),
+    ...(c.segment?.untilSize ? { tableauUntil: c.segment.untilSize } : {}),
     ...(poolSizes.length > 0 ? { poolSizes } : {}),
     ...(poolStrips.some(n => n > 1) ? { poolStrips } : {}),
     ...(c.stripsPerPool && c.stripsPerPool > 1 ? { stripsPerPool: c.stripsPerPool } : {}),
@@ -168,6 +178,18 @@ export function plannerEventOf(c: CompetitionFacts, now: number): PlannerEvent {
  * Blocs figés d'une épreuve (recalage en direct, ADR-0067 §3) : terminés dans le passé, commencés
  * de maintenant à maintenant + matchs restants × durée unitaire. Les blocs à venir restent libres.
  */
+/** Le tour qui suit les poules se joue-t-il une journée ultérieure ? (docs/adr/0119 §9) */
+export function nextRoundIsLater(
+  c: Pick<CompetitionFacts, 'segment' | 'fencers' | 'expectedQualifiers'> & {
+    tableauFacts?: TableauRoundFact[];
+  }
+): boolean {
+  const until = c.segment?.untilSize;
+  const qualifiers = qualifiersOf(c.tableauFacts ?? []) ?? c.expectedQualifiers ?? c.fencers;
+  const first = tableauRounds(qualifiers)[0]?.size;
+  return !!until && !!first && first <= until;
+}
+
 export function fixedBlocksOf(
   c: CompetitionFacts,
   event: PlannerEvent,
@@ -177,7 +199,8 @@ export function fixedBlocksOf(
 ): FixedBlock[] {
   const fixed: FixedBlock[] = [];
   const past = doneAt(c, now);
-  const sorted = [...c.poolFacts].sort((a, b) => a.number - b.number);
+  const sorted =
+    c.segment?.pools === false ? [] : [...c.poolFacts].sort((a, b) => a.number - b.number);
   const poolUnit = unitMs(event, 'pool', durations);
   sorted.forEach((p, i) => {
     const id = `${c.id}:pool:${i + 1}`;
@@ -514,7 +537,13 @@ export interface SignalInput {
   waitingMatches: Array<{ strip: number; since: number }>;
   /** Fin de la formule : pas de « suite non lancée » quand rien ne suit */
   formulaEnd?: FormulaEnd;
+  /** La suite est prévue une journée ultérieure (docs/adr/0119) */
+  nextLater?: boolean;
 }
+
+/** Aucun autre tour de poules à lancer : la suite est le tableau */
+const isLastPoolRound = ({ phase, formulaEnd }: SignalInput): boolean =>
+  phase.kind !== 'pools' || (phase.round ?? 1) >= (formulaEnd?.poolRounds ?? 1);
 
 /** Signaux de blocage qui durent depuis le seuil (ADR-0067 §4) ; pas de suite à lancer : pas de
  * `phase_settled` (amendement du 2026-12-13) */
@@ -525,6 +554,7 @@ export function blockSignals(input: SignalInput, now: number, thresholdMs: numbe
     input.lastActivityAt !== null &&
     isPhaseSettled(input.phase, input.matchesEntered, input.matchesTotal) &&
     !isLastPhaseSettled(input, input.formulaEnd) &&
+    !(input.nextLater && isLastPoolRound(input)) &&
     old(input.lastActivityAt)
   ) {
     out.push({ kind: 'phase_settled', since: input.lastActivityAt });

@@ -13,6 +13,7 @@
  * exportEncryptedBpm, openEncryptedBpm, cancelEncryptedBpm. Proxy réseau : pas d'identifiants dans l'adresse (refusés par le poste).
  * Licensed under GPL-3.0
  */
+import type { DaySplit } from '../types/eventDay';
 import { z } from 'zod';
 import { command, CompetitionId, Id, query, subscription } from './contractDef';
 import { StripDeviceSchema } from './contractDevices';
@@ -751,6 +752,35 @@ export const stationOperations = {
       title: 'Rattacher une épreuve à une journée',
       destructive: true,
     },
+    permissions: ['station:admin'],
+  }),
+  getCompetitionDaySplits: query({
+    description:
+      'Journées suivantes d’une épreuve répartie (docs/adr/0119) : journée, premier tour joué, heure de reprise. Vide : épreuve sur une seule journée.',
+    input: z.object({ competitionId: CompetitionId }),
+    output: z.custom<DaySplit[]>(),
+    permissions: ['station:admin'],
+  }),
+  setCompetitionDaySplits: command({
+    description:
+      'Répartit une épreuve sur plusieurs journées, coupée avant un tour de tableau : « splits » liste les journées suivantes (fromRound « T16 » : ce tour et les suivants s’y jouent). La première journée reste celle de l’épreuve ; liste vide : annule la répartition.',
+    input: z.object({
+      competitionId: CompetitionId,
+      splits: z
+        .array(
+          z.object({
+            eventDayId: DayId,
+            fromRound: z.string().regex(/^T\d{1,3}$/),
+            scratchAt: z
+              .string()
+              .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+              .nullable()
+              .default(null),
+          })
+        )
+        .max(8),
+    }),
+    output: z.custom<DaySplit[]>(),
     permissions: ['station:admin'],
   }),
   getEventDayOverview: query({

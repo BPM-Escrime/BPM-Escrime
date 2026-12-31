@@ -3484,6 +3484,13 @@
     "device": "Aparell de pista"
   },
   "eventDay": {
+    "split_title": "Proves en diverses jornades",
+    "split_hint": "Trieu la ronda amb què la prova continua en una jornada posterior.",
+    "split_none": "Sense continuació",
+    "split_from": "A partir del quadre de {{size}}",
+    "split_final": "A partir de la final",
+    "split_time": "Represa a les",
+    "split_continued": "Continuació de {{name}}",
     "button": "Jornades",
     "button_title": "Agrupar les proves d'una mateixa sala: pistes i àrbitres compartits",
     "title": "Jornades multiprova",
@@ -5421,6 +5428,10 @@
     "qr_unknown": "QR no reconegut: no és un QR «Uneix-te a la sala»"
   },
   "apiError": {
+    "invalid_date": "Data no vàlida",
+    "day_split_locked": "Prova repartida en aquesta jornada: elimineu el repartiment",
+    "day_split_round_started": "Ronda ja començada: no canvia de dia",
+    "day_split_round_unknown": "Aquesta ronda no existeix a la fórmula",
     "bracket_exists": "Quadre ja sorteig: poules bloquejades",
     "pool_not_signed": "No hi ha cap signatura en aquesta fulla",
     "pool_not_found": "Poule no trobada",

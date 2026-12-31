@@ -45,6 +45,57 @@ export function announcedScheduleOf(
 }
 
 /**
+ * Épreuve répartie (docs/adr/0119 §9) : réunion des horaires de ses journées, chaque bloc pris
+ * dans la version publiée de la journée qui le joue. Numéro et instant de version : ceux de la
+ * journée du jour (à défaut de version ce jour-là, la dernière publiée). `days` dans l'ordre des
+ * dates.
+ */
+export function mergedSchedule(
+  days: ReadonlyArray<{
+    schedule: AnnouncedSchedule | null;
+    plays: (kind: 'pool' | 'tableau', index: number) => boolean;
+    current: boolean;
+  }>
+): AnnouncedSchedule | null {
+  const published = days.filter(d => d.schedule);
+  if (published.length === 0) return null;
+  const ref = (published.find(d => d.current) ?? published[published.length - 1]).schedule!;
+  const playedBy = (d: (typeof days)[number]) =>
+    (d.schedule?.blocks ?? []).filter(b => d.plays(b.kind, b.index));
+  // Début et fin des poules : la première journée ; fin : la dernière. Sans version : inconnu.
+  const first = days[0].schedule;
+  const poolEnds = playedBy(days[0])
+    .filter(b => b.kind === 'pool')
+    .map(b => b.end)
+    .sort();
+  let tableauStart: string | null = null;
+  for (const d of days) {
+    const rounds = playedBy(d).filter(b => b.kind === 'tableau');
+    tableauStart = rounds[0]?.start ?? null;
+    // Journée sans version : on ne sait pas si le tableau y commence
+    if (tableauStart !== null || !d.schedule) break;
+  }
+  const final = days.find(d => d.plays('tableau', 2));
+  const event = {
+    start: first?.event?.start ?? null,
+    poolsEnd: poolEnds[poolEnds.length - 1] ?? null,
+    tableauStart,
+    finalAt:
+      (final && playedBy(final).find(b => b.kind === 'tableau' && b.index === 2)?.start) || null,
+    end: days[days.length - 1].schedule?.event?.end ?? null,
+  };
+  return {
+    competitionId: ref.competitionId,
+    version: ref.version,
+    publishedAt: ref.publishedAt,
+    blocks: published
+      .flatMap(playedBy)
+      .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)),
+    event: event as AnnouncedSchedule['event'],
+  };
+}
+
+/**
  * Bloc annoncé d'une poule : le planificateur numérote les poules par rang de numéro
  * (`<épreuve>:pool:<rang>`, comme blockMatchIdsOf) ; `poolNumbers` : numéros des poules du tour.
  */

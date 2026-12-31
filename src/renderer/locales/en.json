@@ -3484,6 +3484,13 @@
     "device": "Piste device"
   },
   "eventDay": {
+    "split_title": "Competitions over several days",
+    "split_hint": "Choose the round with which the competition resumes on a later day.",
+    "split_none": "Not continued",
+    "split_from": "From the table of {{size}}",
+    "split_final": "From the final",
+    "split_time": "Resumes at",
+    "split_continued": "Continued from {{name}}",
     "button": "Event days",
     "button_title": "Group the events of one venue: shared strips and referees",
     "title": "Multi-event days",
@@ -5421,6 +5428,10 @@
     "qr_unknown": "Unknown QR: not a “Join the hall” QR"
   },
   "apiError": {
+    "invalid_date": "Invalid date",
+    "day_split_locked": "Event is split onto this day: remove the split first",
+    "day_split_round_started": "Round already started: it cannot change day",
+    "day_split_round_unknown": "This round does not exist in the formula",
     "bracket_exists": "Bracket already drawn: pools frozen",
     "pool_not_signed": "No signature on this pool sheet",
     "pool_not_found": "Pool not found",

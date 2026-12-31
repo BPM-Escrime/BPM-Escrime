@@ -140,6 +140,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getDtViewStatus: 'competition:read',
   getEncryptedCompetitionFile: 'station:admin',
   getEventDayOverview: 'station:admin',
+  getCompetitionDaySplits: 'station:admin',
+  setCompetitionDaySplits: 'station:admin',
   getFencerHistory: 'competition:read',
   getFencerPhotosArchive: 'station:admin',
   getFencerStats: 'competition:read',

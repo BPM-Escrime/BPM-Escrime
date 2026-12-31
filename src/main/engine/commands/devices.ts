@@ -56,7 +56,7 @@ export function resolveCompetitionVenue(
   competitionId: string
 ): { venue: Venue; source: CompetitionStripDevices['source'] } | null {
   const settings = ctx.db.settings;
-  const dayId = ctx.db.eventDays.getCompetitionDayId(competitionId);
+  const dayId = ctx.db.eventDays.getCurrentDayId(competitionId);
   const resolved = resolveVenue(
     {
       competitionVenueId: settings.getCompetitionVenueId(competitionId),

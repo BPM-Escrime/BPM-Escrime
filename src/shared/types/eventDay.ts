@@ -17,6 +17,8 @@ export interface EventDay {
   venueId?: string | null;
   /** Épreuves rattachées */
   competitionIds: string[];
+  /** Parmi elles, les épreuves réparties commencées une journée précédente (docs/adr/0119) */
+  continuedIds?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -502,4 +504,11 @@ export interface EventDayRefereesResult {
   }>;
   /** Épreuves cochées sans poules ou sans arbitre pointé */
   skipped: Array<{ competitionId: string; reason: string }>;
+}
+
+/** Journée suivante d'une épreuve : premier tour joué, heure de reprise (HH:MM) au plus tôt */
+export interface DaySplit {
+  eventDayId: string;
+  fromRound: string;
+  scratchAt: string | null;
 }

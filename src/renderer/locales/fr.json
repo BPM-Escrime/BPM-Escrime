@@ -3484,6 +3484,13 @@
     "device": "Appareil de piste"
   },
   "eventDay": {
+    "split_title": "Épreuves sur plusieurs journées",
+    "split_hint": "Choisir le tour par lequel l’épreuve reprend une journée suivante.",
+    "split_none": "Pas de suite",
+    "split_from": "À partir du tableau de {{size}}",
+    "split_final": "À partir de la finale",
+    "split_time": "Reprise à",
+    "split_continued": "Suite de {{name}}",
     "button": "Journées",
     "button_title": "Regrouper les épreuves d'une même salle : pistes et arbitres partagés",
     "title": "Journées multi-épreuves",
@@ -5421,6 +5428,10 @@
     "qr_unknown": "QR non reconnu : ce n'est pas un QR « Rejoindre la salle »"
   },
   "apiError": {
+    "invalid_date": "Date invalide",
+    "day_split_locked": "Épreuve répartie sur cette journée : retirer la répartition",
+    "day_split_round_started": "Tour déjà commencé : il ne change pas de journée",
+    "day_split_round_unknown": "Ce tour n’existe pas dans la formule",
     "bracket_exists": "Tableau déjà tiré : poules figées",
     "pool_not_signed": "Aucune signature sur cette feuille de poule",
     "pool_not_found": "Poule introuvable",

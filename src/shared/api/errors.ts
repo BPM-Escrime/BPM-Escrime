@@ -143,6 +143,9 @@ export const ERRORS = {
   club_exists: e('conflict', 'Club de la sauvegarde déjà présent sur le poste'),
   day_plan_stale: e('conflict', 'Plan de la journée publié entre-temps : relire puis publier'),
   day_plan_block_started: e('conflict', 'Bloc du plan déjà commencé : il ne se déplace plus'),
+  day_split_locked: e('conflict', 'Épreuve répartie sur cette journée : retirer la répartition'),
+  day_split_round_started: e('conflict', 'Tour déjà commencé : il ne change pas de journée'),
+  day_split_round_unknown: e('rule', 'Tour de tableau inconnu dans la formule'),
   license_ambiguous: e('conflict', 'Plusieurs tireurs de l’épreuve portent cette licence'),
   fencer_status_locked: e(
     'conflict',

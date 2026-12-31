@@ -98,6 +98,8 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
   ['eventDay.delete', () => api.eventDay.delete('d1')],
   ['eventDay.setCompetitionDay', () => api.eventDay.setCompetitionDay('c1', 'd1')],
   ['eventDay.setCompetitionDay (détacher)', () => api.eventDay.setCompetitionDay('c1', null)],
+  ['eventDay.getDaySplits', () => api.eventDay.getDaySplits('c1')],
+  ['eventDay.setDaySplits', () => api.eventDay.setDaySplits('c1', [])],
   ['eventDay.listReferees', () => api.eventDay.listReferees('d1')],
   [
     'eventDay.createReferee',

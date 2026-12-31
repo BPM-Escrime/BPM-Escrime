@@ -12,6 +12,10 @@ import { MCP_CLUB_READ_TOOLS, MCP_CLUB_TOOLS } from './mcpClubTools';
 /** Sans outil, avec le motif */
 const EXCLUDED: Record<string, OperationName[]> = {
   'ADR-0122, 0100 : la pondération du classement du club reste à l’écran': ['updateClubDetails'],
+  'ADR-0022, 0119 : droit station:*, aucune ADR ne l’expose à l’agent': [
+    'getCompetitionDaySplits',
+    'setCompetitionDaySplits',
+  ],
   'Comptes et droits : jamais en outil MCP (wsLocalRefusal.test.ts)': [
     'createRole',
     'deleteRole',

@@ -61,6 +61,10 @@ export interface PlannerEvent {
   /** Qualifiés pour le tableau ; défaut : tout l'effectif */
   qualifiers?: number;
   tableauMaxScore?: number;
+  /** Épreuve répartie (docs/adr/0119) : premier tour de tableau joué ce jour, celui inclus */
+  tableauFrom?: number;
+  /** Épreuve répartie : tour de la journée suivante et au-delà, exclu */
+  tableauUntil?: number;
   /** Pistes au plus par tour de tableau */
   tableauMaxStrips?: number;
   /** Durées réelles déjà mesurées (ms), les plus récentes en dernier */
@@ -237,6 +241,7 @@ function roundsOf(e: PlannerEvent): Round[] {
   }
   if (e.tableau !== false) {
     for (const r of tableauRounds(e.qualifiers ?? e.fencers)) {
+      if (r.size > (e.tableauFrom ?? Infinity) || r.size <= (e.tableauUntil ?? 0)) continue;
       rounds.push({
         kind: 'tableau',
         tableauSize: r.size,

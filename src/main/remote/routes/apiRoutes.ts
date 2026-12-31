@@ -373,7 +373,7 @@ export function registerApiRoutes(ctx: ApiRouteContext): void {
   ctx.app.get('/api/journee-status', (req, res) => {
     try {
       const competitionId = ctx.session?.competitionId;
-      const dayId = competitionId ? ctx.db.eventDays.getCompetitionDayId(competitionId) : null;
+      const dayId = competitionId ? ctx.db.eventDays.getCurrentDayId(competitionId) : null;
       if (!dayId) {
         return res.json({ day: null, strips: [], competitions: [] });
       }

@@ -11,6 +11,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 vi.mock('../hooks/useTranslation', () => import('../testUtils/i18nMock'));
 import { EventDayModal } from './EventDayModal';
 import { stationElectron } from '../testUtils/stationBridge';
+import { ApiError } from '../../shared/api/client';
 import { Weapon, type Competition } from '../../shared/types';
 
 const day = {
@@ -145,6 +146,16 @@ describe('EventDayModal', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('épreuve répartie : détacher sa journée est refusé avec le texte traduit (ADR-0009)', async () => {
+    api.setCompetitionDay.mockRejectedValue(new ApiError('day_split_locked', 'brut'));
+    render(<EventDayModal competitions={competitions} onClose={vi.fn()} />);
+    await screen.findByText('Anne Martin');
+    fireEvent.click(screen.getByRole('button', { name: /M15 Fleuret ·/ }));
+    expect(
+      await screen.findByText('Épreuve répartie sur cette journée : retirer la répartition')
+    ).toBeInTheDocument();
   });
 
   it('rattache une épreuve et reporte les arbitres', async () => {

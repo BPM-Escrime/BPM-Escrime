@@ -10,6 +10,7 @@
  * chiffrées (window.electronAPI.privacy, ADR-0021).
  * Licensed under GPL-3.0
  */
+import type { DaySplit } from '../../shared/types/eventDay';
 import { useMemo } from 'react';
 import type { BpmClient } from '../../shared/api/client';
 import type { Input } from '../../shared/api/contract';
@@ -119,6 +120,9 @@ export function createStationApi(client: BpmClient) {
       delete: (dayId: string) => c('deleteEventDay', { dayId }),
       setCompetitionDay: (competitionId: string, dayId: string | null) =>
         c('assignCompetitionToDay', { competitionId, dayId }),
+      getDaySplits: (competitionId: string) => q('getCompetitionDaySplits', { competitionId }),
+      setDaySplits: (competitionId: string, splits: DaySplit[]) =>
+        c('setCompetitionDaySplits', { competitionId, splits }),
       listReferees: (dayId: string) => q('listEventDayReferees', { dayId }),
       createReferee: (dayId: string, details: DayRefereeInput) =>
         c('registerEventDayReferee', { dayId, details }),

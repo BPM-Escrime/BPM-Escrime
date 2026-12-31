@@ -3484,6 +3484,13 @@
     "device": "Apparecchio di pedana"
   },
   "eventDay": {
+    "split_title": "Gare su più giornate",
+    "split_hint": "Scegliere il turno con cui la gara riprende in una giornata successiva.",
+    "split_none": "Nessun seguito",
+    "split_from": "Dal tabellone da {{size}}",
+    "split_final": "Dalla finale",
+    "split_time": "Ripresa alle",
+    "split_continued": "Seguito di {{name}}",
     "button": "Giornate",
     "button_title": "Raggruppare le gare di una stessa sala: pedane e arbitri condivisi",
     "title": "Giornate multigara",
@@ -5421,6 +5428,10 @@
     "qr_unknown": "QR non riconosciuto: non è un QR «Entra in sala»"
   },
   "apiError": {
+    "invalid_date": "Data non valida",
+    "day_split_locked": "Gara ripartita su questa giornata: rimuovere la ripartizione",
+    "day_split_round_started": "Turno già iniziato: non cambia giornata",
+    "day_split_round_unknown": "Questo turno non esiste nella formula",
     "bracket_exists": "Tabellone già sorteggiato: gironi bloccati",
     "pool_not_signed": "Nessuna firma su questo foglio",
     "pool_not_found": "Girone non trovato",

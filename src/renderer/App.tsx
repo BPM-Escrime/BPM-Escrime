@@ -72,6 +72,7 @@ import { DetachedBar } from './components/app/DetachedBar';
 import { useCompetitionWindows } from './hooks/useCompetitionWindows';
 import { detachedCompetitionId, detachedDayId } from '@shared/utils/detachedCompetition';
 import { useDayRoomTab } from './hooks/useDayRoomTab';
+import { useRelinkDayReferees } from './hooks/useRelinkDayReferees';
 
 /** Fenêtre de compétition détachée (multi-écrans) : épreuve affichée ; null pour la principale */
 const DETACHED_ID = detachedCompetitionId(window.location.href);
@@ -272,6 +273,8 @@ const AppContent: React.FC<AppContentProps> = ({ detachedId }) => {
     openCompetition: id => void openCompetitionById(id),
     onError: key => showToast(t(key), 'error'),
   });
+  // Journée suivante d'une épreuve répartie : arbitres reliés à l'ouverture (docs/adr/0119 §5)
+  useRelinkDayReferees(view === 'day' ? (dayRoom.dayTab?.id ?? null) : null);
 
   // Commandes « / » de la palette (docs/COMMANDES.md)
   const handleRunCommand = useCallback(

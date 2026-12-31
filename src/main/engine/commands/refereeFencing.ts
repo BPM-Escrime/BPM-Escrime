@@ -25,7 +25,7 @@ export function refereeAbsencesWithFencing(
 ): Record<string, DayUnavailability[]> {
   const out = refereeAbsences(ctx.db, competitionId);
   const fencing = refereeFencingOf(ctx, competitionId, now);
-  const dayId = ctx.db.eventDays.getCompetitionDayId(competitionId) ?? '';
+  const dayId = ctx.db.eventDays.getCurrentDayId(competitionId) ?? '';
   for (const [refereeId, list] of Object.entries(fencing)) {
     const windows = poolFencing(list).map((f): DayUnavailability => ({
       id: `fencing:${f.blockId}`,

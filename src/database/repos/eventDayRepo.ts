@@ -1,3 +1,10 @@
+import { DAY_COMPETITIONS, DaySplitRepo, localToday } from './daySplitRepo';
+import {
+  currentDayId,
+  daySegment,
+  playsRound,
+  type DaySegment,
+} from '../../shared/domain/dayTimeline/competitionDays';
 import { checkInStatus, competitionSelected } from '../../shared/domain/referees/dayAttendance';
 import { v4 as uuidv4 } from 'uuid';
 import type { Weapon } from '../../shared/types';
@@ -115,8 +122,9 @@ export class EventDayRepo {
   public listDays(): EventDay[] {
     if (!this.sql.db) return [];
     const days = this.sql.queryAll<DayRow>('SELECT * FROM event_days ORDER BY date DESC, name ASC');
-    const links = this.sql.queryAll<{ id: string; event_day_id: string }>(
-      'SELECT id, event_day_id FROM competitions WHERE event_day_id IS NOT NULL'
+    const links = this.sql.queryAll<{ id: string; event_day_id: string; continued: number }>(
+      `SELECT id, event_day_id, 0 AS continued FROM competitions WHERE event_day_id IS NOT NULL
+       UNION ALL SELECT competition_id, event_day_id, 1 FROM competition_day_splits`
     );
     return days.map(d => ({
       id: d.id,
@@ -125,6 +133,9 @@ export class EventDayRepo {
       stripCount: d.strip_count ?? 0,
       venueId: d.venue_id ?? null,
       competitionIds: links.filter(l => l.event_day_id === d.id).map(l => l.id),
+      ...(links.some(l => l.event_day_id === d.id && l.continued)
+        ? { continuedIds: links.filter(l => l.event_day_id === d.id && l.continued).map(l => l.id) }
+        : {}),
       createdAt: d.created_at,
       updatedAt: d.updated_at,
     }));
@@ -233,6 +244,13 @@ export class EventDayRepo {
       [competitionId]
     );
     return row?.event_day_id ?? null;
+  }
+
+  /** Journée du jour de l'épreuve, sinon la première ; null hors journée (docs/adr/0119) */
+  public getCurrentDayId(competitionId: string, today: string = localToday()): string | null {
+    const first = this.getCompetitionDayId(competitionId);
+    if (!first || !this.sql.db) return first;
+    return currentDayId(first, new DaySplitRepo(this.sql).days(competitionId), today);
   }
 
   // ─── Arbitres de la journée ──────────────────────────────────────────────────
@@ -373,22 +391,37 @@ export class EventDayRepo {
    */
   public importCompetitionReferees(dayId: string): DaySyncResult {
     if (!this.sql.db) throw new Error('Database not open');
-    const rows = this.sql.queryAll<CompetitionRefereeRow & { weapon: string }>(
-      `SELECT r.id, r.name, r.club, r.license, r.category, r.day_referee_id, c.weapon
+    const rows = this.sql.queryAll<
+      CompetitionRefereeRow & { weapon: string; competition_id: string }
+    >(
+      `SELECT r.id, r.name, r.club, r.license, r.category, r.day_referee_id, r.competition_id,
+              c.weapon
          FROM referees r JOIN competitions c ON c.id = r.competition_id
-        WHERE c.event_day_id = ? ORDER BY c.date, c.title, r.ref`,
-      [dayId]
+        WHERE c.id IN ${DAY_COMPETITIONS} ORDER BY c.date, c.title, r.ref`,
+      [dayId, dayId]
     );
+    // Épreuve répartie : la fiche n'est reliée qu'à la journée du jour (docs/adr/0119 §5)
+    const linkable = new Map<string, boolean>();
+    const mayLink = (competitionId: string) => {
+      let ok = linkable.get(competitionId);
+      if (ok === undefined)
+        linkable.set(competitionId, (ok = this.getCurrentDayId(competitionId) === dayId));
+      return ok;
+    };
     const dayRefs = this.listReferees(dayId);
     const byId = new Map(dayRefs.map(r => [r.id, r]));
     const byKey = new Map(dayRefs.map(r => [refereeNameKey(dayRefereeFullName(r)), r]));
+    const byLicense = new Map(dayRefs.flatMap(r => (r.license ? [[r.license, r] as const] : [])));
     const groups = new Map<
       string,
       { dayRef?: DayReferee; rows: typeof rows; weapons: Set<Weapon> }
     >();
     for (const row of rows) {
       const key = refereeNameKey(row.name ?? '');
-      const dayRef = (row.day_referee_id && byId.get(row.day_referee_id)) || byKey.get(key);
+      const dayRef =
+        (row.day_referee_id && byId.get(row.day_referee_id)) ||
+        (row.license ? byLicense.get(row.license) : undefined) ||
+        byKey.get(key);
       if (!dayRef && !key) continue;
       const gk = dayRef ? dayRef.id : `name:${key}`;
       const g = groups.get(gk) ?? { dayRef, rows: [], weapons: new Set<Weapon>() };
@@ -435,7 +468,7 @@ export class EventDayRepo {
         const target = dayRef.id;
         const now = new Date().toISOString();
         for (const r of g.rows) {
-          if (r.day_referee_id === target) continue;
+          if (r.day_referee_id === target || !mayLink(r.competition_id)) continue;
           this.sql.run('UPDATE referees SET day_referee_id = ?, updated_at = ? WHERE id = ?', [
             target,
             now,
@@ -461,9 +494,17 @@ export class EventDayRepo {
       [competitionId]
     );
     if (!comp?.event_day_id) return { added: 0, updated: 0 };
+    // Épreuve répartie : la fiche suit la journée du jour (docs/adr/0119 §5)
+    const splits = new DaySplitRepo(this.sql);
+    const dayId = this.getCurrentDayId(competitionId) ?? comp.event_day_id;
+    const otherDays = splits.days(competitionId).filter(d => d.eventDayId !== dayId);
     const weapon = comp.weapon as Weapon;
-    const dayRefs = this.listReferees(comp.event_day_id).filter(
+    const dayRefs = this.listReferees(dayId).filter(
       r => canOfficiate(r, weapon) && competitionSelected(r, competitionId)
+    );
+    // Arbitres des autres journées de l'épreuve : leur fiche se reprend (licence, sinon nom)
+    const elsewhere = new Map(
+      otherDays.flatMap(d => this.listReferees(d.eventDayId)).map(r => [r.id, r])
     );
     return this.sql.transaction(() => {
       const existing = this.sql.queryAll<CompetitionRefereeRow>(
@@ -477,9 +518,18 @@ export class EventDayRepo {
         const name = dayRefereeFullName(dr);
         const values = [name, dr.club ?? null, dr.license ?? null, dr.category ?? null];
         let target = existing.find(r => r.day_referee_id === dr.id);
+        const linkedElsewhere = (r: CompetitionRefereeRow) =>
+          !!r.day_referee_id && elsewhere.has(r.day_referee_id);
+        if (!target && dr.license) {
+          target = existing.find(
+            r => linkedElsewhere(r) && elsewhere.get(r.day_referee_id!)?.license === dr.license
+          );
+        }
         if (!target) {
           target = existing.find(
-            r => !r.day_referee_id && String(r.name ?? '').toLowerCase() === name.toLowerCase()
+            r =>
+              (!r.day_referee_id || linkedElsewhere(r)) &&
+              String(r.name ?? '').toLowerCase() === name.toLowerCase()
           );
         }
         if (target) {
@@ -544,9 +594,9 @@ export class EventDayRepo {
           [scope.competitionId]
         )
       : this.sql.queryAll<{ id: string; day_referee_id: string }>(
-          `SELECT r.id, r.day_referee_id FROM referees r JOIN competitions c ON c.id = r.competition_id
-           WHERE c.event_day_id = ? AND r.day_referee_id IS NOT NULL`,
-          [scope.dayId]
+          `SELECT r.id, r.day_referee_id FROM referees r
+           WHERE r.competition_id IN ${DAY_COMPETITIONS} AND r.day_referee_id IS NOT NULL`,
+          [scope.dayId, scope.dayId]
         );
     return Object.fromEntries(rows.map(r => [r.id, r.day_referee_id]));
   }
@@ -561,8 +611,8 @@ export class EventDayRepo {
        FROM pools p
        JOIN phases ph ON ph.id = p.phase_id
        JOIN competitions c ON c.id = ph.competition_id
-       WHERE c.event_day_id = ? AND COALESCE(p.is_complete, 0) = 0`,
-      [dayId]
+       WHERE c.id IN ${DAY_COMPETITIONS} AND COALESCE(p.is_complete, 0) = 0`,
+      [dayId, dayId]
     );
     // Poule dédoublée : piste de chaque arbitre, lue sur ses matchs (docs/adr/0074 §3, §5)
     const seriesStrip = new Map<string, number>();
@@ -572,10 +622,10 @@ export class EventDayRepo {
        JOIN pools p ON p.id = m.pool_id
        JOIN phases ph ON ph.id = p.phase_id
        JOIN competitions c ON c.id = ph.competition_id
-       WHERE c.event_day_id = ? AND COALESCE(p.is_complete, 0) = 0
+       WHERE c.id IN ${DAY_COMPETITIONS} AND COALESCE(p.is_complete, 0) = 0
          AND m.strip IS NOT NULL AND m.referee_id IS NOT NULL
        GROUP BY m.pool_id, m.referee_id`,
-      [dayId]
+      [dayId, dayId]
     ))
       seriesStrip.set(`${row.pool_id}:${row.referee_id}`, row.strip);
     // Arbitres de la poule, tous rôles (docs/adr/0084 : un arbitre posé occupe le créneau)
@@ -609,14 +659,14 @@ export class EventDayRepo {
     const matches = this.sql.queryAll<MatchOccupationRow>(
       `SELECT m.number, m.strip, m.referee_id, c.id AS competition_id, c.title
        ${inProgress}
-       WHERE c.event_day_id = ? AND m.pool_id IS NULL AND m.status = 'in_progress'
+       WHERE c.id IN ${DAY_COMPETITIONS} AND m.pool_id IS NULL AND m.status = 'in_progress'
          AND m.referee_id IS NOT NULL
        UNION ALL
        SELECT m.number, m.strip, a.referee_id, c.id, c.title
        ${inProgress}
        JOIN referee_assignments a ON a.target_kind = 'match' AND a.target_id = m.id AND a.role <> 'P'
-       WHERE c.event_day_id = ? AND m.pool_id IS NULL AND m.status = 'in_progress'`,
-      [dayId, dayId]
+       WHERE c.id IN ${DAY_COMPETITIONS} AND m.pool_id IS NULL AND m.status = 'in_progress'`,
+      [dayId, dayId, dayId, dayId]
     );
     for (const m of matches) {
       const dayRefereeId = links[m.referee_id];
@@ -638,8 +688,8 @@ export class EventDayRepo {
   public getCompetitionWeapons(dayId: string): Record<string, Weapon> {
     if (!this.sql.db) return {};
     const rows = this.sql.queryAll<{ id: string; weapon: string }>(
-      'SELECT id, weapon FROM competitions WHERE event_day_id = ?',
-      [dayId]
+      `SELECT id, weapon FROM competitions WHERE id IN ${DAY_COMPETITIONS}`,
+      [dayId, dayId]
     );
     return Object.fromEntries(rows.map(r => [r.id, r.weapon as Weapon]));
   }
@@ -656,6 +706,18 @@ export class EventDayRepo {
     const stripCount = day.stripCount;
 
     const occupied = new Map<number, DayStripStatus>();
+    // Épreuve répartie : seuls les tours de la journée occupent ses pistes (ADR-0119 §3)
+    const segments = new Map<string, DaySegment | null>();
+    const segmentOf = (competitionId: string): DaySegment | null => {
+      if (!segments.has(competitionId)) {
+        const repo = new DaySplitRepo(this.sql);
+        const splits = repo.list(competitionId);
+        const first = this.getCompetitionDayId(competitionId) ?? dayId;
+        segments.set(competitionId, splits.length ? daySegment(first, splits, dayId) : null);
+      }
+      return segments.get(competitionId) ?? null;
+    };
+    const poolsPlayed = (competitionId: string) => segmentOf(competitionId)?.pools !== false;
 
     const pools = this.sql.queryAll<{
       strip: number;
@@ -667,8 +729,8 @@ export class EventDayRepo {
        FROM pools p
        JOIN phases ph ON ph.id = p.phase_id
        JOIN competitions c ON c.id = ph.competition_id
-       WHERE c.event_day_id = ? AND p.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
-      [dayId]
+       WHERE c.id IN ${DAY_COMPETITIONS} AND p.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
+      [dayId, dayId]
     );
     // Poule dédoublée : chacune de ses pistes, lue sur ses matchs (docs/adr/0074 §3)
     const splitStrips = this.sql.queryAll<{
@@ -682,11 +744,11 @@ export class EventDayRepo {
        JOIN pools p ON p.id = m.pool_id
        JOIN phases ph ON ph.id = p.phase_id
        JOIN competitions c ON c.id = ph.competition_id
-       WHERE c.event_day_id = ? AND m.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
-      [dayId]
+       WHERE c.id IN ${DAY_COMPETITIONS} AND m.strip IS NOT NULL AND COALESCE(p.is_complete, 0) = 0`,
+      [dayId, dayId]
     );
     for (const p of [...pools, ...splitStrips]) {
-      if (!occupied.has(p.strip)) {
+      if (!occupied.has(p.strip) && poolsPlayed(p.competition_id)) {
         occupied.set(p.strip, {
           strip: p.strip,
           free: false,
@@ -703,17 +765,22 @@ export class EventDayRepo {
       number: number;
       competition_id: string;
       title: string;
+      round: number | null;
     }>(
-      `SELECT m.strip, m.number, c.id AS competition_id, c.title
+      `SELECT m.strip, m.number, m.round, c.id AS competition_id, c.title
        FROM matches m
        JOIN fencers f ON f.id = m.fencer_a_id
        JOIN competitions c ON c.id = f.competition_id
-       WHERE c.event_day_id = ? AND m.pool_id IS NULL AND m.strip IS NOT NULL
+       WHERE c.id IN ${DAY_COMPETITIONS} AND m.pool_id IS NULL AND m.strip IS NOT NULL
          AND m.status = 'in_progress'`,
-      [dayId]
+      [dayId, dayId]
     );
     for (const m of matches) {
-      if (!occupied.has(m.strip)) {
+      // Petite finale (tour 3) : jouée avec la finale
+      const segment = segmentOf(m.competition_id);
+      const played =
+        !segment || m.round == null || playsRound(segment, m.round === 3 ? 2 : m.round);
+      if (!occupied.has(m.strip) && played) {
         occupied.set(m.strip, {
           strip: m.strip,
           free: false,
