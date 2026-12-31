@@ -1,6 +1,8 @@
 # ADR-0125 — Squelette du tableau préparé pendant les poules : un fait léger, des cases calculées
 
-- **Statut** : Acceptée (2026-12-31, validée par le mainteneur avant le code)
+- **Statut** : Acceptée (2026-12-31, validée par le mainteneur avant le code). §3 précisé avant fusion (panneau aux
+  écrans pointage, poules et classement ; refus de `pool_winner`), choix délégués par le mainteneur
+  le 2026-12-31
 - **Date** : 2026-12-31
 - **Tickets** : #1966 (lot 2)
 - **Amende** : [ADR-0029](0029-multi-poste-roles-bail.md) (liste des commandes de structure)

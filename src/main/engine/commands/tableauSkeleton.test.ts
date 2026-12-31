@@ -199,6 +199,55 @@ d('tableau provisoire (ADR-0125)', () => {
     }
   });
 
+  it('non pointés exclus de l’estimation', async () => {
+    const { id } = competition(10);
+    for (let i = 0; i < 20; i++) {
+      db.addFencer(id, {
+        lastName: `ABSENT${i}`,
+        firstName: 'P',
+        gender: Gender.MALE,
+        status: FencerStatus.NOT_CHECKED_IN,
+      });
+    }
+    await call('createTableauSkeleton', { competitionId: id });
+    expect((await state(id)).tableauSkeleton.estimate.expected).toBe(8);
+  });
+
+  it('dernière poule close : effectif réel ; poule en cours : fourchette', async () => {
+    const { id } = competition(6);
+    await call('createTableauSkeleton', { competitionId: id });
+    const ids = db.getFencersByCompetition(id).map(f => f.id);
+    const groups = [ids.slice(0, 3), ids.slice(3)];
+    const composition = groups.map((g, p) => ({
+      poolId: `${id}-p${p + 1}`,
+      number: p + 1,
+      fencerIds: g,
+      matches: [
+        [g[0], g[1]],
+        [g[0], g[2]],
+        [g[1], g[2]],
+      ].map(([a, b], m) => ({ matchId: `${id}-p${p + 1}-m${m}`, fencerAId: a, fencerBId: b })),
+    }));
+    await call('generatePools', { competitionId: id, composition });
+    const bouts = composition.flatMap(p => p.matches);
+    const play = (matchId: string) =>
+      call('recordScore', { competitionId: id, matchId, scoreA: 5, scoreB: 1 });
+    for (const m of bouts.slice(1)) await play(m.matchId);
+    const open = (await state(id)).tableauSkeleton.estimate;
+    expect(open.min).toBeLessThan(open.max);
+    await play(bouts[0].matchId);
+    const closed = (await state(id)).tableauSkeleton.estimate;
+    expect([closed.min, closed.max]).toEqual([closed.expected, closed.expected]);
+  });
+
+  it('demandé avant les poules : le journal reste complet (ADR-0017)', async () => {
+    const { id } = competition(6);
+    await call('createTableauSkeleton', { competitionId: id });
+    await call('skipPools', { competitionId: id });
+    const report = await call('rebuildCompetitionState', { competitionId: id, dryRun: true });
+    expect(report.complete).toBe(true);
+  });
+
   it('tableau construit : le squelette n’est plus servi, la création est refusée', async () => {
     const { id } = competition();
     await call('createTableauSkeleton', { competitionId: id });

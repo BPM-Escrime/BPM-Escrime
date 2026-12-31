@@ -257,6 +257,9 @@ const PRELUDE_EVENTS: ReadonlySet<string> = new Set([
   JOURNAL_EVENT.stripStartChanged,
   JOURNAL_EVENT.stripAvailabilityChanged,
   JOURNAL_EVENT.documentPrinted,
+  // Tableau provisoire demandé dès le pointage (docs/adr/0125)
+  JOURNAL_EVENT.tableauSkeletonCreated,
+  JOURNAL_EVENT.tableauSkeletonDeleted,
   // Cartons des matchs individuels : la table match_cards fait foi (docs/adr/0104)
   JOURNAL_EVENT.matchCardGiven,
   JOURNAL_EVENT.matchCardCancelled,

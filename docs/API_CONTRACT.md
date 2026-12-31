@@ -692,7 +692,7 @@ lot N). Rejeu par format (deux groupes, épreuve séparée, relais FIE, arène S
 **Étape 5 commencée** : `projectCompetition(events)` (`src/shared/domain/journal`) rejoue le
 journal et rend les faits rejouables : statuts des tireurs nommés par le journal, tours de poules
 (composition, ordre des matchs, résultats, clôture), tableau tiré et décisions du tableau principal
-et des tableaux de classement, vague des rapières. Les dérivés (classements, tableaux de
+et des tableaux de classement, vague des rapières, taille du tableau provisoire ([ADR-0125](adr/0125-squelette-tableau.md)). Les dérivés (classements, tableaux de
 classement, classement final) n'y sont pas. `compareWithState` liste les écarts entre ces faits et
 l'état tenu par le moteur (identifiants et nombres seulement). Un journal est **complet** s'il
 commence, après l'appel, par `PoolsGenerated`, `PoolsSkipped`, `SplitRankingImported` (épreuve
@@ -713,7 +713,8 @@ aligné sur le journal pour les faits rejouables, et seulement eux :
 - scores de poule du tour courant, classements de poule et classement général recalculés ;
 - décisions du tableau principal et des tableaux de classement, propagation et classement final
   recalculés ;
-- vague et arrêt des rapières.
+- vague et arrêt des rapières ;
+- taille du tableau provisoire.
 
 Restent dans `remaining`, sans correction : les écarts de structure (poules, tours, placement du
 tableau, épreuve sans poules), les tours archivés, les abandons, forfaits et exclusions de poule

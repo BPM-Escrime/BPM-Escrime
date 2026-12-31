@@ -77,7 +77,6 @@ import type { BarrageState } from '../domain/ranking/barrage';
 import type { RapieresLegacyState, RapieresSession } from '../domain/rapieres/rapieres.types';
 import type { GroupTableau } from '../domain/ranking/splitGroups';
 import type { TableauDrawState } from '../domain/tableau/tableauDraw';
-import type { TableauSkeletonView } from '../domain/tableau/tableauSkeleton';
 
 export type {
   ApiContract,
@@ -212,6 +211,25 @@ const CategoryEnum = z.enum(Category);
 /** Réglages d'une épreuve (fusion de premier niveau) : clés et valeurs vérifiées */
 const SettingsPatch = CompetitionSettingsPatchSchema;
 
+const SkeletonSize = z.number().int();
+/** Tableau provisoire servi par le moteur (docs/adr/0125) */
+const TableauSkeletonSchema = z.strictObject({
+  size: SkeletonSize,
+  expectedSize: SkeletonSize,
+  sizeIsCertain: z.boolean(),
+  estimate: z.strictObject({ expected: SkeletonSize, min: SkeletonSize, max: SkeletonSize }),
+  slots: z.array(
+    z.strictObject({
+      matchId: z.string(),
+      position: z.number().int(),
+      seedA: z.number().int(),
+      seedB: z.number().int(),
+      byeIfQualifiedBelow: z.number().int(),
+      byePossible: z.boolean(),
+    })
+  ),
+});
+
 const CompetitionStateSchema = z.object({
   currentPhase: z.number().int(),
   pools: z.array(z.custom<Pool>()),
@@ -247,7 +265,7 @@ const CompetitionStateSchema = z.object({
    */
   tableauDraw: z.custom<TableauDrawState>().optional(),
   /** Tableau provisoire demandé par le DT, absent une fois le tableau construit (ADR-0125) */
-  tableauSkeleton: z.custom<TableauSkeletonView>().optional(),
+  tableauSkeleton: TableauSkeletonSchema.optional(),
   /** Épreuve par équipes (docs/adr/0024) : équipes, rencontres, relais ; null : individuelle */
   teams: TeamsStateSchema.nullable().optional(),
   poolPrepParams: z
