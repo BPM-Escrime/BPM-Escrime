@@ -92,6 +92,15 @@ const Component = z.discriminatedUnion('kind', [
     per: z.enum(['performance', 'cell']),
     normalization: z.enum(['scaleToWeight', 'none']),
     criteria,
+    connection: z
+      .strictObject({
+        label: Label,
+        levels: list(
+          z.strictObject({ label: Label, points: z.number().min(-10_000).max(10_000) })
+        ).min(1),
+        notAssessed: z.boolean(),
+      })
+      .optional(),
   }),
   z.strictObject({ ...component, kind: z.literal('perUnitGrid'), criteria }),
 ]);

@@ -9,7 +9,7 @@
 import React, { useEffect, useState } from 'react';
 import type { Competition } from '../../../shared/types';
 import { performanceToJudge } from '../../../shared/domain/artistic/judgeSheet';
-import { useArtisticState } from '../../hooks/useArtisticState';
+import { useArtisticState, type ArtisticProfileDTO } from '../../hooks/useArtisticState';
 import { useArtisticSync, type ArtisticSyncState } from '../../hooks/useArtisticSync';
 import { useTranslation } from '../../hooks/useTranslation';
 import { CompetitionViewSkeleton } from '../Skeleton';
@@ -17,7 +17,7 @@ import JudgeSheet from './JudgeSheet';
 import { profileOf } from './profileOf';
 import DeliberationPanel from './DeliberationPanel';
 
-type Program = 'single' | 'technique' | 'free';
+type Program = ArtisticProfileDTO['programs'][number];
 
 const SYNC_BADGE: Record<ArtisticSyncState, string> = {
   synced: 'badge-success',
@@ -150,6 +150,7 @@ const ArtisticJudgeView: React.FC<Props> = ({
           judges={[judgeId]}
           authorityId={`jury:${judgeId}`}
           variant="president"
+          cells={profile.kata?.cells}
           run={sync.run as never}
         />
       )}

@@ -32,6 +32,8 @@ export interface ArtisticReportData {
 export interface ArtisticSheetOptions {
   /** Libellé d'un motif du catalogue des cartons (langue de l'interface) */
   readonly reasonLabel?: (code: string) => string;
+  /** Nom d'un programme (langue de l'interface) ; absent : son code */
+  readonly programLabel?: (program: string) => string;
   /** Date injectée (testable) */
   readonly now?: Date;
 }
@@ -110,15 +112,15 @@ function rankingTable(report: ArtisticReportData): string {
     .join('')}</tbody></table>`;
 }
 
-function detailBlocks(report: ArtisticReportData): string {
+function detailBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
   return report.rows
     .map(r => {
       const programs = r.programs
         .map(
           g =>
-            `<table class="art"><caption>${e(r.title)} — ${e(g.program)} · ${e(
-              pdfT('artistic_col_mean', 'Moyenne')
-            )} ${e(fmt(g.score))}</caption><thead>${th(
+            `<table class="art"><caption>${e(r.title)} — ${e(
+              opts.programLabel?.(g.program) ?? g.program
+            )} · ${e(pdfT('artistic_col_mean', 'Moyenne'))} ${e(fmt(g.score))}</caption><thead>${th(
               pdfT('artistic_col_judge', 'Juge'),
               ...noteHeads(report),
               pdfT('artistic_col_total', 'Total'),
@@ -170,7 +172,7 @@ function deliberationBlocks(report: ArtisticReportData, opts: ArtisticSheetOptio
         )}</thead><tbody>${r.incidents
           .map(
             i =>
-              `<tr>${td(i.program)}${td(reason(i.reason))}${td(i.color)}${td(
+              `<tr>${td(opts.programLabel?.(i.program) ?? i.program)}${td(reason(i.reason))}${td(i.color)}${td(
                 i.elapsedMs === null
                   ? '—'
                   : `${Math.floor(i.elapsedMs / 60000)}:${String(
@@ -233,7 +235,7 @@ export function generateArtisticHTML(
       : kind === 'ranking'
         ? rankingTable(report)
         : kind === 'detail'
-          ? detailBlocks(report)
+          ? detailBlocks(report, opts)
           : deliberationBlocks(report, opts);
   return `<!DOCTYPE html>
 <html lang="${pdfLang()}">

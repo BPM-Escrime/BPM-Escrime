@@ -9,14 +9,18 @@ import type { PerformanceState, PerformanceStanding, StoredBallot } from '../art
 import type {
   ArtisticConfig,
   ArtisticProfile,
+  CellMark,
   JudgeScore,
+  Mark,
   PerformanceCategory,
   PhraseDifficulty,
   PhraseMark,
   RankedPerformance,
   TieReason,
 } from '../artistic.types';
+import type { DeclaredChoreography } from '../choreImport';
 import { groupIncidents, OTHER_REASON, type PenaltyReason } from '../incidents';
+import { kataOrderOf, normalizeCellMarks, normalizePasses } from '../kataSheet';
 import { rawPhraseMark } from './rulesJudge';
 import { getOfficialRules, OFFICIAL_RULES_PROFILES } from './officialRules';
 import { rawMaxOf } from './rulesInvariants';
@@ -28,12 +32,14 @@ import {
 } from './rulesScore';
 import type {
   AdditiveGridComponent,
+  RulesAppliesTo,
   PerUnitGridComponent,
   RulesBallot,
   RulesCriterion,
   RulesProfile,
   RulesSanction,
   RulesTieBreak,
+  SubtractiveComponent,
   UnconfirmedRulesTopic,
 } from './rulesProfile.types';
 
@@ -45,6 +51,11 @@ const phraseGrids = (rules: RulesProfile) =>
   rules.components.filter((c): c is PerUnitGridComponent => c.kind === 'perUnitGrid');
 const artisticGrid = (rules: RulesProfile) =>
   rules.components.find((c): c is AdditiveGridComponent => c.kind === 'additiveGrid');
+
+const passesOf = (rules: RulesProfile) =>
+  rules.components.find((c): c is SubtractiveComponent => c.kind === 'subtractive');
+const cellsOf = (rules: RulesProfile) =>
+  rules.units.kind === 'fixedCells' ? rules.units.cells : [];
 
 const classesOf = (rules: RulesProfile) =>
   rules.units.kind === 'declaredPhrases' ? rules.units.classes : [];
@@ -59,6 +70,8 @@ const CATEGORIES: readonly string[] = [
 ] satisfies PerformanceCategory[];
 /** Au-delà, un critère de phrase ne tient plus en une rangée de boutons. */
 const MAX_CHOICES = 21;
+/** Bornes de la feuille d'un Kata : cellules, et passes par cellule. */
+const MAX_CELLS = 20;
 
 export interface MarkChoice {
   readonly points: number;
@@ -77,47 +90,71 @@ export function markChoicesOf({ input, max }: RulesCriterion): readonly MarkChoi
   return Array.from({ length: count }, (_, i) => ({ points: Number((i * step).toFixed(9)) }));
 }
 
-/** Ce que chaque mode ajoute : note unique par phrase, ou grille de phrase et catégories. */
-function isModeScorable(rules: RulesProfile): boolean {
-  if (rules.mode === 'classical')
-    return (
-      phraseGrids(rules).every(c => c.criteria.length === 1 && enterable(c.criteria[0])) &&
-      rules.formulaPenalties.length === 0
-    );
-  if (rules.mode === 'choreo')
-    return (
-      phraseGrids(rules).every(c => c.criteria.every(x => markChoicesOf(x) !== null)) &&
-      rules.categories.every(c => CATEGORIES.includes(c.id))
-    );
-  return false;
+/** Une grille par cellule, notes en nombre fini, aucun chronométrage par passage à perdre. */
+function isKataScorable(rules: RulesProfile): boolean {
+  const cells = cellsOf(rules);
+  const grid = artisticGrid(rules);
+  return (
+    cells.length > 0 &&
+    cells.length <= MAX_CELLS &&
+    cells.every(c => c.passCount <= MAX_CELLS) &&
+    passesOf(rules) !== undefined &&
+    rules.components.length === 2 &&
+    grid?.per === 'cell' &&
+    grid.criteria.every(c => markChoicesOf(c) !== null) &&
+    (grid.connection?.levels.length ?? 0) <= MAX_CHOICES &&
+    rules.categories.every(
+      c => c.opposition === null && c.timings.every(t => t.minMs === null && t.maxMs === null)
+    )
+  );
 }
 
-/**
- * La saisie, la délibération et les feuilles existantes savent-elles noter ce règlement sans rien
- * perdre ? Aujourd'hui : classique à une note par phrase, sans pénalité à formule ; chorégraphie à
- * grille de phrase (niveaux ou notes en nombre fini), catégories connues, pénalités à formule
- * décidées depuis le chronométrage. Les deux : trois difficultés, phrase manquante à zéro, nombre de
- * phrases libre, ni carton à formule, ni bonus, ni diviseur, deux décimales. Pas encore de Kata.
- */
-export function isScorableRules(rules: RulesProfile): boolean {
+/** Trois difficultés, nombre de phrases libre, phrase manquante à zéro, critères par prestation. */
+function arePhrasesScorable(rules: RulesProfile): boolean {
   const grid = artisticGrid(rules);
   const classes = classesOf(rules);
   return (
-    isModeScorable(rules) &&
     rules.units.kind === 'declaredPhrases' &&
     classes.length === DIFFICULTIES.length &&
     DIFFICULTIES.every(d => classes.some(c => c.id === d)) &&
     rules.units.minPhrases === null &&
     rules.units.maxPhrases === null &&
     rules.units.missedPhrase === 'scoreZero' &&
-    grid !== undefined &&
-    grid.per === 'performance' &&
+    grid?.per === 'performance' &&
     grid.criteria.every(enterable) &&
     rules.jury.extremesStage === 'onCombined' &&
+    rules.combination.finalDivisor === null
+  );
+}
+
+/** Ce que chaque mode ajoute : cellules, note unique par phrase, ou grille de phrase et catégories. */
+function isModeScorable(rules: RulesProfile): boolean {
+  if (rules.mode === 'kata') return isKataScorable(rules);
+  if (!arePhrasesScorable(rules)) return false;
+  if (rules.mode === 'classical')
+    return (
+      phraseGrids(rules).every(c => c.criteria.length === 1 && enterable(c.criteria[0])) &&
+      rules.formulaPenalties.length === 0
+    );
+  return (
+    phraseGrids(rules).every(c => c.criteria.every(x => markChoicesOf(x) !== null)) &&
+    rules.categories.every(c => CATEGORIES.includes(c.id))
+  );
+}
+
+/**
+ * La saisie, la délibération et les feuilles existantes savent-elles noter ce règlement sans rien
+ * perdre ? Aujourd'hui : classique à une note par phrase, sans pénalité à formule ; chorégraphie à
+ * grille de phrase (niveaux ou notes en nombre fini), catégories connues, pénalités à formule
+ * décidées depuis le chronométrage ; Kata à une grille par cellule, sans borne de durée. Tous : ni
+ * carton à formule, ni bonus, motif libre ouvert, deux décimales.
+ */
+export function isScorableRules(rules: RulesProfile): boolean {
+  return (
+    isModeScorable(rules) &&
     !rules.cards.some(c => c.enabled && c.effect.kind === 'formula') &&
     rules.bonuses.length === 0 &&
     rules.allowOtherReason &&
-    rules.combination.finalDivisor === null &&
     rules.combination.displayDecimals === 2
   );
 }
@@ -151,6 +188,27 @@ export interface PhraseCriterionScale {
   readonly choices: readonly MarkChoice[];
 }
 
+/** Kata : cellules, fautes du passage 1, critères et connexion du passage 2. */
+export interface KataScale {
+  readonly cells: readonly {
+    readonly id: string;
+    readonly label?: string;
+    readonly passCount: number;
+    readonly points: number;
+  }[];
+  readonly deductions: readonly {
+    readonly id: string;
+    readonly label?: string;
+    readonly points: number;
+  }[];
+  readonly maxRepeatsPerPass: number | null;
+  readonly criteria: readonly PhraseCriterionScale[];
+  readonly connection: {
+    readonly choices: readonly MarkChoice[];
+    readonly notAssessed: boolean;
+  } | null;
+}
+
 /** Barème d'un règlement générique, à la forme d'un profil publié. */
 export interface RulesScale extends Omit<ArtisticProfile, 'unconfirmed' | 'tieBreakers'> {
   readonly unconfirmed: readonly UnconfirmedRulesTopic[];
@@ -158,9 +216,10 @@ export interface RulesScale extends Omit<ArtisticProfile, 'unconfirmed' | 'tieBr
   readonly phraseMarks?: { readonly technique: MarkScale; readonly free: MarkScale };
   /** Chorégraphie : critères notés pour chaque phrase, avec leurs notes possibles. */
   readonly phraseCriteria?: readonly PhraseCriterionScale[];
-  /** Chorégraphie : catégories chronométrées du règlement. */
+  readonly kata?: KataScale;
+  /** Chorégraphie : catégories chronométrées du règlement ; Kata : aucune. */
   readonly categories?: readonly { readonly id: PerformanceCategory; readonly label?: string }[];
-  /** Chorégraphie : maximum de N1 et de N2 dans la note combinée. */
+  /** Chorégraphie et Kata : maximum de N1 et de N2 dans la note combinée. */
   readonly componentMax?: { readonly n1: number; readonly n2: number };
   readonly criteria: readonly CriterionScale[];
   /** Règlement personnalisé seulement : libellés des classes de phrases et révision figée. */
@@ -189,27 +248,65 @@ function classicalScaleOf(rules: RulesProfile) {
   };
 }
 
+/** Critères et leurs notes possibles ; libellés d'un règlement personnalisé seulement. */
+const choiceScalesOf = (criteria: readonly RulesCriterion[], own: boolean) =>
+  criteria.map(c => ({
+    id: c.id,
+    max: c.max,
+    ...(own ? { label: c.label } : {}),
+    choices: markChoicesOf(c)!.map(({ points, label }) => ({
+      points,
+      ...(own && label ? { label } : {}),
+    })),
+  }));
+
+function kataScaleOf(rules: RulesProfile, own: boolean) {
+  const technical = passesOf(rules)!;
+  const grid = artisticGrid(rules)!;
+  const named = <T extends { label: string }>({ label, ...x }: T) => ({
+    ...x,
+    ...(own ? { label } : {}),
+  });
+  return {
+    discipline: 'laser_kata' as const,
+    scoreFormulaId: 'kata_two_runs' as const,
+    difficultyCoefficients: { simple: 1, complex: 1, advanced: 1 },
+    phraseMax: 0,
+    kata: {
+      cells: cellsOf(rules).map(named),
+      deductions: technical.deductions.map(named),
+      maxRepeatsPerPass: technical.maxRepeatsPerPass,
+      criteria: choiceScalesOf(grid.criteria, own),
+      connection: grid.connection
+        ? {
+            choices: grid.connection.levels.map(named),
+            notAssessed: grid.connection.notAssessed,
+          }
+        : null,
+    },
+    categories: [],
+    componentMax: { n1: technical.weight, n2: grid.weight },
+  };
+}
+
 function choreoScaleOf(rules: RulesProfile, own: boolean) {
   const [phrases] = phraseGrids(rules);
   return {
     discipline: 'laser_choreography' as const,
     scoreFormulaId: 'weighted_sum' as const,
     phraseMax: rawMaxOf(phrases.criteria),
-    phraseCriteria: phrases.criteria.map(c => ({
-      id: c.id,
-      max: c.max,
-      ...(own ? { label: c.label } : {}),
-      choices: markChoicesOf(c)!.map(({ points, label }) => ({
-        points,
-        ...(own && label ? { label } : {}),
-      })),
-    })),
+    phraseCriteria: choiceScalesOf(phrases.criteria, own),
     categories: rules.categories.map(c => ({
       id: c.id as PerformanceCategory,
       ...(own ? { label: c.label } : {}),
     })),
     componentMax: { n1: phrases.weight, n2: artisticGrid(rules)!.weight },
   };
+}
+
+function modeScaleOf(rules: RulesProfile, own: boolean) {
+  if (rules.mode === 'kata') return kataScaleOf(rules, own);
+  return rules.mode === 'choreo' ? choreoScaleOf(rules, own) : classicalScaleOf(rules);
 }
 
 export function rulesScaleOf(rules: RulesProfile, revision?: number): RulesScale {
@@ -228,13 +325,15 @@ export function rulesScaleOf(rules: RulesProfile, revision?: number): RulesScale
     extremesRemovalAllowed: rules.jury.extremesRemovalAllowed,
     minJudgesForExtremes: rules.jury.minJudgesForExtremes,
     unconfirmed: rules.unconfirmedRules,
-    ...(rules.mode === 'choreo' ? choreoScaleOf(rules, own) : classicalScaleOf(rules)),
+    ...modeScaleOf(rules, own),
     criteria: criteria.map(c => ({
       id: c.id,
       ...scaleOf(c),
       ...(own ? { label: c.label } : {}),
     })),
-    ...(own ? { difficultyLabels: byDifficulty(rules, c => c.label) } : {}),
+    ...(own && rules.mode !== 'kata'
+      ? { difficultyLabels: byDifficulty(rules, c => c.label) }
+      : {}),
     ...(own && revision !== undefined ? { revision } : {}),
   };
 }
@@ -255,15 +354,20 @@ export const rulesReasonLabelsOf = (rules: RulesProfile): Readonly<Record<string
         ])
   );
 
-/** Motifs ouverts par le règlement : pénalités fixes, cartons actifs, motif libre. */
+/**
+ * Motifs ouverts par le règlement : pénalités fixes, cartons actifs, motif libre. Points sur
+ * l'échelle de la note finale (docs/adr/0090 § 4) : 10 sur 100 font 2 sur 20.
+ */
 export function rulesReasonsOf(rules: RulesProfile): LabelledReason[] {
+  const onFinal = (points: number, appliesTo: RulesAppliesTo) =>
+    points / (appliesTo === 'combined' ? (rules.combination.finalDivisor ?? 1) : 1);
   const labelOf = (label: string) => (rules.builtin ? {} : { label });
   return [
     ...rules.fixedPenalties.map(p => ({
       code: p.id,
       ...labelOf(p.label),
       color: 'yellow' as const,
-      points: p.points,
+      points: onFinal(p.points, p.appliesTo),
       eliminates: false,
     })),
     ...rules.cards.flatMap(c =>
@@ -274,7 +378,7 @@ export function rulesReasonsOf(rules: RulesProfile): LabelledReason[] {
               code: c.id,
               ...labelOf(c.label),
               color: c.color,
-              points: c.effect.kind === 'points' ? c.effect.points : null,
+              points: c.effect.kind === 'points' ? onFinal(c.effect.points, c.appliesTo) : null,
               eliminates: c.effect.kind === 'elimination',
             },
           ]
@@ -300,7 +404,72 @@ export function normalizePhrases(
   });
 }
 
+export interface BallotInput {
+  readonly program: StoredBallot['program'];
+  readonly phrases: readonly PhraseMark[];
+  readonly criteria: Readonly<Record<string, Mark>>;
+  readonly cells?: readonly CellMark[];
+}
+
+/**
+ * Saisie à journaliser (docs/adr/0088) : un Kata n'a que ses cellules, rangées sur celles du
+ * règlement ; les autres disciplines n'en ont jamais.
+ */
+export function normalizeBallot(
+  rules: RulesProfile | null,
+  input: BallotInput,
+  declared: DeclaredChoreography | null
+): Omit<BallotInput, 'program'> {
+  if (rules?.mode !== 'kata')
+    return { phrases: normalizePhrases(rules, input.phrases), criteria: input.criteria };
+  const shapes = cellsOf(rules).map(c => ({ cellId: c.id, passCount: c.passCount }));
+  const cells = input.cells ?? [];
+  const grid = artisticGrid(rules)!;
+  const connected = grid.connection
+    ? kataOrderOf(
+        shapes.map(c => c.cellId),
+        declared?.cells
+      ).connected
+    : [];
+  return {
+    phrases: [],
+    criteria: {},
+    cells:
+      input.program === 'run1'
+        ? normalizePasses(
+            shapes,
+            passesOf(rules)!.deductions.map(d => d.id),
+            cells
+          )
+        : normalizeCellMarks(
+            shapes,
+            grid.criteria.map(c => c.id),
+            connected,
+            cells
+          ),
+  };
+}
+
+function toKataBallot(rules: RulesProfile, b: StoredBallot): RulesBallot {
+  const cells = b.cells ?? [];
+  const byCell = <T>(pick: (c: CellMark) => T | undefined) =>
+    Object.fromEntries(
+      cells.flatMap(c => {
+        const value = pick(c);
+        return value === undefined ? [] : [[c.cellId, value] as const];
+      })
+    );
+  return {
+    judgeId: b.judgeId,
+    program: b.program,
+    passes: byCell(c => c.passes),
+    cellCriteria: { [artisticGrid(rules)!.id]: byCell(c => c.marks) },
+    connections: byCell(c => c.connection),
+  };
+}
+
 function toBallot(rules: RulesProfile, b: StoredBallot): RulesBallot {
+  if (rules.mode === 'kata') return toKataBallot(rules, b);
   const criterion = phraseGrids(rules).find(c => c.program === b.program)?.criteria[0].id ?? '';
   return {
     judgeId: b.judgeId,
@@ -330,7 +499,12 @@ function sanctionsOf(perf: PerformanceState): RulesSanction[] {
 }
 
 function programOf(rules: RulesProfile, score: RulesProgramScore) {
-  const technical = phraseGrids(rules).find(c => c.program === score.program)!.id;
+  // Kata : la technique n'a de note qu'au passage 1
+  const technical = (
+    rules.mode === 'kata'
+      ? passesOf(rules)
+      : phraseGrids(rules).find(c => c.program === score.program)
+  )!.id;
   const artistic = artisticGrid(rules)!.id;
   const judges = score.judges.map((j): JudgeScore => ({
     judgeId: j.judgeId,
@@ -354,7 +528,7 @@ function tieReasonOf(rules: RulesProfile, tieBreak: RulesTieBreak): TieReason {
   if (tieBreak.kind === 'juryDecision') return 'jury';
   const component = rules.components.find(c => c.id === tieBreak.componentId);
   if (component?.kind === 'additiveGrid') return 'n2';
-  if (rules.mode === 'choreo') return 'n1';
+  if (rules.mode !== 'classical') return 'n1';
   return component?.program === 'free' ? 'free_technical' : 'technical';
 }
 
@@ -387,6 +561,13 @@ function standingOf(
   performanceId: string,
   score: RulesPerformanceScore
 ): PerformanceStanding {
+  // 0 au-delà du nombre d'occurrences permis, dans tous les modes (docs/adr/0090 § 4)
+  const deducted = Object.fromEntries(
+    score.deductions.map(d => [
+      d.decisionId,
+      d.appliesTo === 'combined' ? d.points / (rules.combination.finalDivisor ?? 1) : d.points,
+    ])
+  );
   if (rules.mode === 'choreo') {
     const { judges, dropped, meanTechnical } = programOf(rules, score.programs[0]);
     return {
@@ -402,9 +583,28 @@ function standingOf(
         penalty: score.penalty,
         final: score.final,
       },
+      deducted,
     };
   }
   const [technique, free] = score.programs.map(p => programOf(rules, p));
+  if (rules.mode === 'kata')
+    return {
+      performanceId,
+      score: {
+        status: score.status,
+        provisional: score.provisional,
+        judges: [...technique.judges, ...free.judges],
+        dropped: [...technique.dropped, ...free.dropped],
+        meanTotal: score.combined,
+        meanN1: technique.score,
+        meanN2: free.score,
+        penalty: score.penalty,
+        final: score.final,
+      },
+      run1: technique,
+      run2: free,
+      deducted,
+    };
   return {
     performanceId,
     score: {
@@ -420,5 +620,6 @@ function standingOf(
     },
     technique,
     free,
+    deducted,
   };
 }

@@ -49,7 +49,7 @@ export const ERRORS = {
   ),
   artistic_rules_unsupported: e(
     'rule',
-    'Règlement non notable de bout en bout par BPM (Kata, copie qui dépasse la saisie…)'
+    'Règlement non notable de bout en bout par BPM (copie qui dépasse la saisie…)'
   ),
   artistic_performance_not_found: e('not_found', 'Prestation artistique introuvable'),
   artistic_program_invalid: e('rule', 'Programme non prévu par la formule du profil'),

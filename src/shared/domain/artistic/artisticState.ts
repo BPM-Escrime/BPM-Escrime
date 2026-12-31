@@ -15,6 +15,7 @@ import {
 } from './incidents';
 import type {
   ArtisticConfig,
+  CellMark,
   ArtisticFormat,
   DeclaredElement,
   ScoreFormulaId,
@@ -111,6 +112,7 @@ export function nextOrderOf(orders: readonly number[]): number {
 
 /** Programmes valides selon la formule du profil. */
 export function programsOf(formula: ScoreFormulaId): ArtisticProgram[] {
+  if (formula === 'kata_two_runs') return ['run1', 'run2'];
   return formula === 'classical_two_programs' ? ['technique', 'free'] : ['single'];
 }
 
@@ -119,6 +121,8 @@ export interface StoredBallot {
   readonly judgeId: string;
   readonly phrases: readonly PhraseMark[];
   readonly criteria: Readonly<Record<string, Mark>>;
+  /** Cellules d'un Kata ; absent : autre discipline. */
+  readonly cells?: readonly CellMark[];
   readonly ballotVersion: number;
   /** Clôturé par le juge : vrai pour cette version seulement, une correction le remet à faux. */
   readonly closed: boolean;
@@ -187,6 +191,7 @@ interface EventPayload {
   judgeId: string;
   phrases: PhraseMark[];
   criteria: Record<string, Mark>;
+  cells?: CellMark[];
   ballotVersion: number;
   decisionId: string;
   points: number;
@@ -276,6 +281,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
               judgeId: p.judgeId,
               phrases: p.phrases,
               criteria: p.criteria,
+              ...(p.cells ? { cells: p.cells } : {}),
               ballotVersion: p.ballotVersion,
               closed: false,
             },
@@ -442,6 +448,11 @@ export interface PerformanceStanding {
   readonly score: PerformanceScore;
   readonly technique?: ClassicalPerformanceScore['technique'];
   readonly free?: ClassicalPerformanceScore['free'];
+  /** Kata : passages 1 et 2. */
+  readonly run1?: ClassicalPerformanceScore['technique'];
+  readonly run2?: ClassicalPerformanceScore['technique'];
+  /** Kata : points réellement déduits par décision, sur l'échelle de la note finale. */
+  readonly deducted?: Readonly<Record<string, number>>;
 }
 
 export interface ArtisticStandings {
@@ -520,11 +531,6 @@ export function judgeScoreOf(
   program: ArtisticProgram,
   judgeId: string
 ) {
-  const judges =
-    program === 'single'
-      ? standing?.score.judges
-      : program === 'technique'
-        ? standing?.technique?.judges
-        : standing?.free?.judges;
+  const judges = program === 'single' ? standing?.score.judges : standing?.[program]?.judges;
   return judges?.find(j => j.judgeId === judgeId);
 }

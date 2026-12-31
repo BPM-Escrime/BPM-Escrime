@@ -5,7 +5,7 @@
  * Licensed under GPL-3.0
  */
 
-import type { Mark } from '../artistic.types';
+import type { ConnectionMark, Mark, PassMark } from '../artistic.types';
 import type { ArtisticProgram } from '../artisticState';
 import type { CardColor } from '../incidents';
 
@@ -122,12 +122,25 @@ export interface SubtractiveComponent extends ComponentBase {
   readonly maxRepeatsPerPass: number | null;
 }
 
+/**
+ * Note de la connexion déclarée après une cellule (docs/adr/0125 § 1) : son niveau le plus haut
+ * s'ajoute au maximum de la grille ; « non évalué » n'ajoute ni points ni maximum.
+ */
+export interface RulesConnection {
+  readonly label: string;
+  /** Points possibles, négatifs admis. */
+  readonly levels: readonly { readonly label: string; readonly points: number }[];
+  readonly notAssessed: boolean;
+}
+
 /** Critères notés une fois par prestation ou par cellule. */
 export interface AdditiveGridComponent extends ComponentBase {
   readonly kind: 'additiveGrid';
   readonly per: 'performance' | 'cell';
   readonly normalization: 'scaleToWeight' | 'none';
   readonly criteria: readonly RulesCriterion[];
+  /** Kata seulement ; absent : aucune connexion notée. */
+  readonly connection?: RulesConnection;
 }
 
 /** Critères notés pour chaque phrase, pondérés par la classe de la phrase, ramenés au poids. */
@@ -250,12 +263,6 @@ export interface RulesPhraseMarks {
   readonly missing?: boolean;
 }
 
-/** Une passe vue par le juge : manquée (vaut zéro) ou fautes comptées ; sans faute : `{}`. */
-export interface RulesPassMark {
-  readonly missed?: boolean;
-  readonly faults?: Readonly<Record<string, number>>;
-}
-
 /** Bulletin d'un juge pour un programme. Une saisie absente ou `null` n'est jamais un zéro. */
 export interface RulesBallot {
   readonly judgeId: string;
@@ -263,11 +270,13 @@ export interface RulesBallot {
   readonly program?: ArtisticProgram;
   readonly phrases?: readonly RulesPhraseMarks[];
   /** Passes par cellule. */
-  readonly passes?: Readonly<Record<string, readonly (RulesPassMark | null)[]>>;
+  readonly passes?: Readonly<Record<string, readonly (PassMark | null)[]>>;
   /** Critères par prestation : composante, puis critère. */
   readonly criteria?: Readonly<Record<string, RulesMarks>>;
   /** Critères par cellule : composante, cellule, puis critère. */
   readonly cellCriteria?: Readonly<Record<string, Readonly<Record<string, RulesMarks>>>>;
+  /** Connexions déclarées, par cellule qui les précède ; `null` : pas encore notée. */
+  readonly connections?: Readonly<Record<string, ConnectionMark>>;
 }
 
 /** Décision validée du jury sur un motif du règlement, jamais un signalement (docs/adr/0087). */

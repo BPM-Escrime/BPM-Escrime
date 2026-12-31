@@ -15,6 +15,7 @@ import {
   PERFORMANCE_STATUSES,
 } from '../domain/artistic/artisticState';
 import { DeclaredChoreographySchema } from './declaredChoreographySchema';
+import { KataCellSchema } from './kataCellSchema';
 import { RulesProfileSchema } from './rulesProfileSchema';
 
 const Id = z.string();
@@ -516,6 +517,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
         })
       ),
       criteria: z.record(z.string(), z.number().nullable()),
+      /** Kata : cellules du règlement (ADR-0125) ; absent : autre discipline */
+      cells: z.array(KataCellSchema).optional(),
       ballotVersion: z.number().int(),
     })
   ),

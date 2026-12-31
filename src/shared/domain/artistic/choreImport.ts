@@ -5,12 +5,14 @@
  * Licensed under GPL-3.0
  */
 import type { Choreography, ChoreProject, KataForm, SequenceProgram } from '../choreography';
+import { kataOrderOf } from './kataSheet';
 import type { ArtisticDiscipline, PerformanceCategory, PhraseDifficulty } from './artistic.types';
 
 export type ChoreImportWarning =
   | 'title_missing'
   | 'category_unknown'
   | 'kata_not_scored'
+  | 'forms_unusable'
   | 'duration_missing'
   | 'fighters_unmatched'
   | 'fighters_truncated';
@@ -95,6 +97,8 @@ export function planChoreImport(
   context: {
     readonly document?: Pick<Choreography, 'discipline' | 'sequences'>;
     readonly discipline?: ArtisticDiscipline;
+    /** Cellules du règlement d'un Kata */
+    readonly cellIds?: readonly string[];
     /** Catégories du règlement de l'épreuve ; absent : toutes */
     readonly categories?: readonly PerformanceCategory[];
   } = {}
@@ -104,12 +108,18 @@ export function planChoreImport(
   if (!title) warnings.push('title_missing');
 
   // Un seul combattant : solo admis en classique et en sabre laser artistique, sinon un Kata
+  const scored = context.discipline === 'laser_kata';
   const kata =
+    scored ||
     context.document?.discipline === 'laserTechnical' ||
     (project.category === 'kata' &&
       (context.discipline ?? 'laser_choreography') === 'laser_choreography');
   let category: PerformanceCategory | null = null;
-  if (kata) warnings.push('kata_not_scored');
+  const sequences = declaredSequences(context.document?.sequences ?? []);
+  if (scored) {
+    if (!kataOrderOf(context.cellIds ?? [], sequences.cells).declared)
+      warnings.push('forms_unusable');
+  } else if (kata) warnings.push('kata_not_scored');
   else if (
     project.category === 'duel' ||
     project.category === 'battle' ||
@@ -149,7 +159,7 @@ export function planChoreImport(
       oppositionMs: project.declaredOppositionMs,
       phrases: project.phrases.length,
       fighters: project.fighters.length,
-      ...declaredSequences(context.document?.sequences ?? []),
+      ...sequences,
     },
     fencerIds: ids,
     unmatched,

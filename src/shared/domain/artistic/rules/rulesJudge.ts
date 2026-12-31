@@ -4,6 +4,7 @@
  * Licensed under GPL-3.0
  */
 
+import { NOT_ASSESSED } from '../artistic.types';
 import type { MarksResult } from '../judgeMarks';
 import { fitsStep, isValidMark, mean } from '../scoreMath';
 import { rawMaxOf } from './rulesInvariants';
@@ -91,6 +92,29 @@ function scorePhrases(
   return ((average ?? 0) * component.weight) / rawMaxOf(component.criteria);
 }
 
+/** Points et maximum des connexions déclarées ; « non évalué » ne compte ni en points ni en maximum. */
+function scoreConnections(
+  { connection }: AdditiveGridComponent,
+  ballot: RulesBallot,
+  missing: string[]
+): { points: number; max: number } {
+  let points = 0;
+  let max = 0;
+  if (!connection) return { points, max };
+  const best = Math.max(...connection.levels.map(l => l.points));
+  for (const [cellId, mark] of Object.entries(ballot.connections ?? {})) {
+    if (mark === NOT_ASSESSED && connection.notAssessed) continue;
+    const label = `connection:${cellId}`;
+    if (mark === null) missing.push(label);
+    else if (!connection.levels.some(l => l.points === mark)) missing.push(`invalid:${label}`);
+    else {
+      points += mark as number;
+      max += best;
+    }
+  }
+  return { points, max };
+}
+
 function scoreGrid(
   profile: RulesProfile,
   component: AdditiveGridComponent,
@@ -108,6 +132,9 @@ function scoreGrid(
       0
     );
     max *= cells.length;
+    const connection = scoreConnections(component, ballot, missing);
+    raw += connection.points;
+    max += connection.max;
   } else {
     raw = sumCriteria(criteria, ballot.criteria?.[component.id], 'criterion', missing);
   }

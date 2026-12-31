@@ -397,6 +397,10 @@
   font-size: var(--fs-md);
 }
 
+.artistic-kata-grid .artistic-marks {
+  grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+}
+
 .artistic-marks-other {
   margin-top: var(--space-3);
 }

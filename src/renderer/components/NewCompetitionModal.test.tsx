@@ -204,6 +204,12 @@ describe('NewCompetitionModal', () => {
             criteria: [],
             discipline: 'classical',
           },
+          {
+            id: 'kata-laser-2026-2027-r2',
+            label: 'Kata',
+            criteria: [],
+            discipline: 'laser_kata',
+          },
         ],
         listRulesProfiles: () => [
           { ...personal('kata-laser-2026-2027', false), builtin: true, revision: null },
@@ -223,6 +229,7 @@ describe('NewCompetitionModal', () => {
     expect(values.slice(4)).toEqual([
       'choreo-laser-2026-2027-r2',
       'classical-ffe-v4.1-r2',
+      'kata-laser-2026-2027-r2',
       'club',
       'ma-choreo',
     ]);
@@ -233,6 +240,7 @@ describe('NewCompetitionModal', () => {
     };
     // Chorégraphie générique : sabre laser, officielle ou personnalisée (ADR-0088)
     expect(weaponOf('choreo-laser-2026-2027-r2')).toBe(Weapon.LASER);
+    expect(weaponOf('kata-laser-2026-2027-r2')).toBe(Weapon.LASER);
     expect(weaponOf('ma-choreo')).toBe(Weapon.LASER);
     onCreate.mockClear();
     expect(weaponOf('club')).toBe(Weapon.CUSTOM);

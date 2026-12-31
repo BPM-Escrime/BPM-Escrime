@@ -863,7 +863,7 @@ Aucun argument.
 
 ### `get_artistic_ballot` — Bulletin d’un juge artistique
 
-*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.
+*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ Aucun argument.
 
 ### `set_artistic_profile` — Poser le profil de notation artistique
 
-*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, copie qui dépasse la saisie) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
+*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (copie qui dépasse la saisie) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1999,7 +1999,7 @@ Aucun argument.
 | `title` | string | oui |  |
 | `order` | integer |  | Absent : à la suite des prestations inscrites |
 | `fencerIds` | string[] | oui |  |
-| `category` | `duel`, `battle`, `ensemble` |  | Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage |
+| `category` | `duel`, `battle`, `ensemble` |  | Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage ; refusée pour un Kata |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -2034,7 +2034,7 @@ Aucun argument.
 
 ### `submit_artistic_ballot` — Enregistrer un bulletin artistique
 
-*écriture.* Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro. Règlement à grille de phrase (phraseCriteria du profil) : une note par critère dans « marks » ; « mark » est calculée par le moteur, la valeur reçue est ignorée.
+*écriture.* Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique ; run1, run2 : Kata). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro. Règlement à grille de phrase (phraseCriteria du profil) : une note par critère dans « marks » ; « mark » est calculée par le moteur, la valeur reçue est ignorée. Kata (kata du profil) : « cells » seul, une entrée par cellule ; run1 : « passes » (null : pas notée ; missed : manquée ; faults : nombre par faute, vide : sans faute) ; run2 : « marks » par critère et « connection » si la chorégraphie importée déclare une connexion après la cellule (points, « not_assessed » ou null). Cellule, faute ou critère inconnus du règlement : écartés.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2044,13 +2044,14 @@ Aucun argument.
 | `judgeId` | string | oui |  |
 | `phrases` | object[] | oui |  |
 | `criteria` | object |  |  |
+| `cells` | object[] |  |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
 ### `import_artistic_choreography` — Importer une chorégraphie .chore
 
-*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges. Kata : inscrit sans catégorie, avec l’avertissement kata_not_scored (l’application ne note pas encore le Kata). Plusieurs fichiers : un appel par fichier.
+*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges ; exception : une connexion déclarée d’un Kata ouvre sa note, si le règlement note les connexions. Kata : inscrit sans catégorie ; kata_not_scored si le règlement de l’épreuve n’est pas un Kata ; forms_unusable si ses cellules ne donnent pas chaque forme une seule fois (ordre du règlement, aucune connexion). Plusieurs fichiers : un appel par fichier.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2133,7 +2134,7 @@ Aucun argument.
 
 ### `report_artistic_penalty` — Signaler une pénalité artistique
 
-*écriture.* Signale une faute (carton) vue par un juge du jury : programme, phrase concernée (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.
+*écriture.* Signale une faute (carton) vue par un juge du jury : programme, phrase concernée, ou cellule d’un Kata (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

@@ -77,6 +77,20 @@ describe('planChoreImport', () => {
       document: { discipline: 'laserTechnical', sequences: [] },
     });
     expect(technical).toMatchObject({ category: null, warnings: ['kata_not_scored'] });
+    // Fichier laserTechnical sans combattant : pas de category_unknown (§ 2)
+    const empty = planChoreImport(project({ category: 'none', fighters: [] }), known, undefined, {
+      document: { discipline: 'laserTechnical', sequences: [] },
+    });
+    expect(empty.warnings).toContain('kata_not_scored');
+    expect(empty.warnings).not.toContain('category_unknown');
+  });
+
+  it('sans combattant dans une épreuve de Kata : aucun avertissement de catégorie (0089 § 2)', () => {
+    const plan = planChoreImport(project({ category: 'none', fighters: [] }), known, undefined, {
+      discipline: 'laser_kata',
+    });
+    expect(plan.category).toBeNull();
+    expect(plan.warnings).not.toContain('category_unknown');
   });
 
   it('durée illisible avec opposition lue : avertissement quand même', () => {
@@ -180,6 +194,26 @@ describe('difficulté, programme et Kata déclarés (docs/adr/0089 § 2, § 3, �
       { form: 'F1', connected: false },
       { form: null, connected: false },
     ]);
+  });
+
+  it('épreuve de Kata : jamais de catégorie ; formes inutilisables signalées', () => {
+    const forms = (...list: ('F1' | 'F2')[]) => ({
+      discipline: 'laserTechnical' as const,
+      sequences: list.map(form => seq('cell', { form })),
+    });
+    const plan = (document: Pick<Choreography, 'discipline' | 'sequences'>) =>
+      planChoreImport(project({ category: 'duel' }), known, undefined, {
+        document,
+        discipline: 'laser_kata',
+        cellIds: ['a', 'b'],
+      });
+    expect(plan(forms('F2', 'F1'))).toMatchObject({ category: null, warnings: [] });
+    for (const document of [
+      forms('F2', 'F2'),
+      forms('F1'),
+      { discipline: 'laserChoreography' as const, sequences: [] },
+    ])
+      expect(plan(document)).toMatchObject({ category: null, warnings: ['forms_unusable'] });
   });
 
   it('bornes : 200 phrases et 200 cellules au plus', () => {

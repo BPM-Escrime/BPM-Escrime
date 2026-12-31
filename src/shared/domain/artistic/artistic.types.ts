@@ -6,10 +6,18 @@
 
 import type { RulesProfile } from './rules/rulesProfile.types';
 
-export type ArtisticDiscipline = 'classical' | 'laser_choreography' | 'laser_artistic';
-/** `weighted_sum` : somme pondérée d'un règlement générique (docs/adr/0087, 0125). */
+export type ArtisticDiscipline =
+  'classical' | 'laser_choreography' | 'laser_artistic' | 'laser_kata';
+/**
+ * `weighted_sum` : somme pondérée d'un règlement générique ; `kata_two_runs` : la même, sur les deux
+ * passages d'un Kata (docs/adr/0087, 0125).
+ */
 export type ScoreFormulaId =
-  'classical_two_programs' | 'laser_nfj_2n1_n2' | 'laser_elements_art20' | 'weighted_sum';
+  | 'classical_two_programs'
+  | 'laser_nfj_2n1_n2'
+  | 'laser_elements_art20'
+  | 'weighted_sum'
+  | 'kata_two_runs';
 export type PhraseDifficulty = 'simple' | 'complex' | 'advanced';
 
 /** Note saisie ; `null` = pas encore saisie (bulletin incomplet). */
@@ -23,6 +31,27 @@ export interface PhraseMark {
   readonly marks?: Readonly<Record<string, Mark>>;
   /** Phrase non jouée, notée zéro par décision explicite du juge ; le calcul des profils publiés l'ignore. */
   readonly missing?: boolean;
+}
+
+/** Une passe de Kata vue par le juge : manquée, ou fautes comptées ; sans faute : `{}`. */
+export interface PassMark {
+  readonly missed?: boolean;
+  readonly faults?: Readonly<Record<string, number>>;
+}
+
+/** « Non évalué » : réponse du juge à une connexion, jamais une saisie absente (docs/adr/0125 § 1). */
+export const NOT_ASSESSED = 'not_assessed';
+/** Points, `not_assessed`, ou `null` tant que le juge n'a pas répondu. */
+export type ConnectionMark = number | typeof NOT_ASSESSED | null;
+
+/** Cellule d'un Kata dans un bulletin (docs/adr/0088) : passes au passage 1, critères au passage 2. */
+export interface CellMark {
+  readonly cellId: string;
+  /** `null` : passe pas encore notée. */
+  readonly passes?: readonly (PassMark | null)[];
+  readonly marks?: Readonly<Record<string, Mark>>;
+  /** Connexion vers la cellule suivante ; absente : rien à noter. */
+  readonly connection?: ConnectionMark;
 }
 
 /** Règle dont la source réglementaire n'est pas validée : le résultat est alors provisoire. */

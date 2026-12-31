@@ -43,7 +43,7 @@ import {
   rulesSheetOf,
   rulesTimingLimitsOf,
   formulaReasonOf,
-  normalizePhrases,
+  normalizeBallot,
   rulesScaleOf,
   scorableOfficialRules,
   checkElements,
@@ -101,7 +101,7 @@ export function juryOf(ctx: CommandContext, competitionId: string): string[] {
 
 /**
  * Événements du journal lus par un compte du réseau (`getCompetitionEvents`, événements joints à
- * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères), comme
+ * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères, cellules), comme
  * dans l'état (ADR-0097 § 3) ; le reste du journal est inchangé.
  */
 export function redactArtisticEvents<E extends { type: string; payload: Record<string, unknown> }>(
@@ -116,7 +116,15 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
   if (visible === 'all') return [...events];
   return events.map(e =>
     e.type === EVENT.ballotSubmitted && !visible.has(String(e.payload.judgeId))
-      ? { ...e, payload: { ...e.payload, phrases: [], criteria: {} } }
+      ? {
+          ...e,
+          payload: {
+            ...e.payload,
+            phrases: [],
+            criteria: {},
+            ...(e.payload.cells ? { cells: [] } : {}),
+          },
+        }
       : e
   );
 }
@@ -159,6 +167,8 @@ function requireOpen(status: string) {
   }
 }
 
+type KataDefinition = NonNullable<Out<'listArtisticProfiles'>[number]['kata']>;
+
 /** Barème de saisie rendu aux écrans : profil publié ou règlement générique (ADR-0125 § 5) */
 function definitionOf(
   p: ArtisticProfile | RulesScale
@@ -197,6 +207,7 @@ function definitionOf(
                 })),
               }
             : {}),
+          ...(p.kata ? { kata: structuredClone(p.kata) as KataDefinition } : {}),
           ...(p.categories ? { categories: p.categories.map(c => ({ ...c })) } : {}),
           ...(p.componentMax ? { componentMax: { ...p.componentMax } } : {}),
           criteria: p.criteria.map(c => ({ ...c })),
@@ -368,6 +379,11 @@ export function getArtisticState(
     score: null,
     meanTechnical: null,
   });
+  const programView = (perfId: string, r: ClassicalProgramResult | undefined) => {
+    if (!r) return undefined;
+    const plain = plainProgram(r);
+    return onlyVisible(hideAggregates(perfId) ? noMeans(plain) : plain, visible);
+  };
   return {
     profile: state.profile
       ? {
@@ -421,20 +437,10 @@ export function getArtisticState(
               visible
             )
           : null,
-        technique:
-          s?.technique &&
-          onlyVisible(
-            hideAggregates(p.performanceId)
-              ? noMeans(plainProgram(s.technique))
-              : plainProgram(s.technique),
-            visible
-          ),
-        free:
-          s?.free &&
-          onlyVisible(
-            hideAggregates(p.performanceId) ? noMeans(plainProgram(s.free)) : plainProgram(s.free),
-            visible
-          ),
+        technique: programView(p.performanceId, s?.technique),
+        free: programView(p.performanceId, s?.free),
+        run1: programView(p.performanceId, s?.run1),
+        run2: programView(p.performanceId, s?.run2),
       };
     }),
     ranking: standings.ranking.filter(r => !hideAggregates(r.id)).map(r => ({ ...r })),
@@ -456,6 +462,8 @@ export function listArtisticJudgeAccounts(
     .map(a => ({ accountId: a.id, login: a.login }));
 }
 
+type BallotCells = NonNullable<Out<'getArtisticBallot'>['cells']>;
+
 export function getArtisticBallot(
   ctx: CommandContext,
   input: In<'getArtisticBallot'>
@@ -470,6 +478,7 @@ export function getArtisticBallot(
     closed: b?.closed ?? false,
     phrases: (b?.phrases ?? []).map(p => ({ ...p })),
     criteria: { ...(b?.criteria ?? {}) },
+    ...(b?.cells ? { cells: structuredClone(b.cells) as BallotCells } : {}),
   };
 }
 
@@ -595,7 +604,7 @@ export function registerArtisticPerformance(
   return { dryRun: false, performanceId };
 }
 
-/** Catégories d'un règlement générique chronométré ; undefined : les trois du laser */
+/** Catégories d'un règlement générique chronométré ; aucune pour un Kata ; undefined : les trois du laser */
 const categoriesOf = (p: ArtisticProfile | RulesScale): PerformanceCategory[] | undefined =>
   'categories' in p ? p.categories?.map(c => c.id) : undefined;
 
@@ -627,6 +636,7 @@ export function importArtisticChoreography(
     {
       document: file.document,
       discipline: profile.discipline,
+      ...('kata' in profile ? { cellIds: profile.kata?.cells.map(c => c.id) } : {}),
       categories: categoriesOf(profile),
     }
   );
@@ -731,8 +741,7 @@ export function submitArtisticBallot(
         performanceId: input.performanceId,
         program: input.program,
         judgeId: input.judgeId,
-        phrases: normalizePhrases(rules, input.phrases),
-        criteria: input.criteria,
+        ...normalizeBallot(rules, input, perf.declared),
         ballotVersion,
       },
     },

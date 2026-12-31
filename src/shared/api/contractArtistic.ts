@@ -19,6 +19,7 @@ import {
   query,
 } from './contractDef';
 import { DeclaredChoreographySchema } from './declaredChoreographySchema';
+import { KataCellSchema } from './kataCellSchema';
 
 const Status = z.enum(PERFORMANCE_STATUSES);
 const Program = z.enum(ARTISTIC_PROGRAMS);
@@ -33,13 +34,24 @@ const ScoreFormula = z.enum([
   'laser_nfj_2n1_n2',
   'laser_elements_art20',
   'weighted_sum',
+  'kata_two_runs',
 ]);
 const MarkScale = { max: z.number(), step: z.number().optional() };
+
+const Choices = z.array(z.object({ points: z.number(), label: z.string().optional() }));
+const ChoiceCriteria = z.array(
+  z.object({
+    id: z.string(),
+    label: z.string().optional(),
+    max: z.number(),
+    choices: Choices,
+  })
+);
 
 const ProfileSchema = z.object({
   id: z.string(),
   version: z.string(),
-  discipline: z.enum(['classical', 'laser_choreography', 'laser_artistic']),
+  discipline: z.enum(['classical', 'laser_choreography', 'laser_artistic', 'laser_kata']),
   scoreFormulaId: ScoreFormula,
   label: z.string(),
   source: z.string(),
@@ -60,17 +72,28 @@ const ProfileSchema = z.object({
   /** Règlement générique (ADR-0125) : barème des phrases par programme et de chaque critère */
   phraseMarks: z.object({ technique: z.object(MarkScale), free: z.object(MarkScale) }).optional(),
   /** Règlement à grille de phrase (chorégraphie) : critères de chaque phrase et notes possibles */
-  phraseCriteria: z
-    .array(
-      z.object({
-        id: z.string(),
-        label: z.string().optional(),
-        max: z.number(),
-        choices: z.array(z.object({ points: z.number(), label: z.string().optional() })),
-      })
-    )
+  phraseCriteria: ChoiceCriteria.optional(),
+  /** Kata : cellules, fautes du passage 1, critères et connexion du passage 2 */
+  kata: z
+    .object({
+      cells: z.array(
+        z.object({
+          id: z.string(),
+          label: z.string().optional(),
+          passCount: z.number().int(),
+          points: z.number(),
+        })
+      ),
+      deductions: z.array(
+        z.object({ id: z.string(), label: z.string().optional(), points: z.number() })
+      ),
+      maxRepeatsPerPass: z.number().int().nullable(),
+      criteria: ChoiceCriteria,
+      /** null : le règlement ne note pas les connexions */
+      connection: z.object({ choices: Choices, notAssessed: z.boolean() }).nullable(),
+    })
     .optional(),
-  /** Catégories du règlement ; absent : duel, bataille, ensemble */
+  /** Catégories du règlement ; absent : duel, bataille, ensemble ; vide : aucune (Kata) */
   categories: z.array(z.object({ id: Category, label: z.string().optional() })).optional(),
   /** Maximum de N1 et de N2 dans la note combinée (somme pondérée) */
   componentMax: ComponentMax.optional(),
@@ -198,6 +221,9 @@ const PerformanceStateSchema = z.object({
     .nullable(),
   technique: ProgramScoreSchema.optional(),
   free: ProgramScoreSchema.optional(),
+  /** Kata : passage 1 (technique, N1) et passage 2 (engagement, N2) */
+  run1: ProgramScoreSchema.optional(),
+  run2: ProgramScoreSchema.optional(),
 });
 
 const ReportRowSchema = z.object({
@@ -354,7 +380,7 @@ export const artisticOperations = {
   }),
   setArtisticProfile: command({
     description:
-      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, copie qui dépasse la saisie) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
+      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (copie qui dépasse la saisie) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
     input: z.object({
       competitionId: CompetitionId,
       profileId: z.string().trim().min(1).max(100),
@@ -381,7 +407,7 @@ export const artisticOperations = {
         .describe('Absent : à la suite des prestations inscrites'),
       fencerIds: z.array(Id).max(50),
       category: Category.optional().describe(
-        'Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage'
+        'Laser : duel, bataille ou ensemble ; absent : aucun contrôle de chronométrage ; refusée pour un Kata'
       ),
       ...Write,
     }),
@@ -427,7 +453,7 @@ export const artisticOperations = {
   }),
   submitArtisticBallot: command({
     description:
-      'Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro. Règlement à grille de phrase (phraseCriteria du profil) : une note par critère dans « marks » ; « mark » est calculée par le moteur, la valeur reçue est ignorée.',
+      'Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique ; run1, run2 : Kata). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro. Règlement à grille de phrase (phraseCriteria du profil) : une note par critère dans « marks » ; « mark » est calculée par le moteur, la valeur reçue est ignorée. Kata (kata du profil) : « cells » seul, une entrée par cellule ; run1 : « passes » (null : pas notée ; missed : manquée ; faults : nombre par faute, vide : sans faute) ; run2 : « marks » par critère et « connection » si la chorégraphie importée déclare une connexion après la cellule (points, « not_assessed » ou null). Cellule, faute ou critère inconnus du règlement : écartés.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -435,6 +461,7 @@ export const artisticOperations = {
       judgeId: Id,
       phrases: z.array(PhraseSchema).max(500),
       criteria: z.record(z.string(), Mark).default({}),
+      cells: z.array(KataCellSchema).max(20).optional(),
       ...Write,
     }),
     output: z.object({
@@ -447,7 +474,7 @@ export const artisticOperations = {
   }),
   importArtisticChoreography: command({
     description:
-      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges. Kata : inscrit sans catégorie, avec l’avertissement kata_not_scored (l’application ne note pas encore le Kata). Plusieurs fichiers : un appel par fichier.',
+      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges ; exception : une connexion déclarée d’un Kata ouvre sa note, si le règlement note les connexions. Kata : inscrit sans catégorie ; kata_not_scored si le règlement de l’épreuve n’est pas un Kata ; forms_unusable si ses cellules ne donnent pas chaque forme une seule fois (ordre du règlement, aucune connexion). Plusieurs fichiers : un appel par fichier.',
     input: z.object({
       competitionId: CompetitionId,
       content: z
@@ -472,6 +499,7 @@ export const artisticOperations = {
           'title_missing',
           'category_unknown',
           'kata_not_scored',
+          'forms_unusable',
           'duration_missing',
           'fighters_unmatched',
           'fighters_truncated',
@@ -574,7 +602,7 @@ export const artisticOperations = {
   }),
   getArtisticBallot: query({
     description:
-      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.',
+      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -586,6 +614,8 @@ export const artisticOperations = {
       closed: z.boolean(),
       phrases: z.array(PhraseSchema),
       criteria: z.record(z.string(), Mark),
+      /** Kata seulement */
+      cells: z.array(KataCellSchema).optional(),
     }),
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_ballot', title: 'Bulletin d’un juge artistique' },
@@ -638,7 +668,7 @@ export const artisticOperations = {
   }),
   reportArtisticPenalty: command({
     description:
-      'Signale une faute (carton) vue par un juge du jury : programme, phrase concernée (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.',
+      'Signale une faute (carton) vue par un juge du jury : programme, phrase concernée, ou cellule d’un Kata (absente : incident hors phrase), temps de prestation, couleur, motif du tableau du profil (« other » : montant fixé à la décision), auteur. Un signalement n’est jamais une pénalité : 0 déduit tant qu’aucune décision acceptée (decideArtisticIncident). Les signalements du même programme, de la même phrase et du même motif forment un incident ; la proximité de temps seule n’agrège pas. Refusé sur une prestation validée, publiée ou sortie.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,

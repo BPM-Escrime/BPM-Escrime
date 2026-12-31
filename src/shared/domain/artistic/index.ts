@@ -12,6 +12,7 @@ export * from './ranking';
 export { mean, extremeIndexes, fitsStep, sumPenalties } from './scoreMath';
 export * from './artisticState';
 export * from './judgeSheet';
+export * from './kataSheet';
 export * from './timing';
 export * from './choreImport';
 export * from './incidents';

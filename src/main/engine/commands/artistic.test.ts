@@ -55,6 +55,8 @@ d('escrime artistique (docs/adr/0088)', () => {
       'choreo-laser-2026-2027-r2',
       'classical-ffe-2024-v4.1',
       'classical-ffe-v4.1-r2',
+      'kata-laser-2026-2027',
+      'kata-laser-2026-2027-r2',
       'laser-art-proposal-2026',
       'laser-asl-ffe-2026-2027',
     ]);

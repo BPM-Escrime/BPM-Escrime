@@ -1,6 +1,6 @@
 # ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 et § 3 : pénalités de durée et d'opposition au procès-verbal, maximum de N1 et de N2, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 et § 3 : pénalités de durée et d'opposition au procès-verbal, maximum de N1 et de N2, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 3 et § 5 : feuilles du Kata, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0021](0021-services-plateforme.md), [ADR-0008](0008-nommage-contrat.md)
 
@@ -38,13 +38,18 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    « procès-verbal : incidents tranchés par prestation »)_).
    Avec une somme pondérée générique, les colonnes N1 et N2 portent leur maximum (`N1 /20`, `N2 /10`)
    _(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)_.
+   Kata : N1 est la technique du premier passage, N2 l'engagement du second (`N1 /75`, `N2 /25`), la
+   moyenne est sur 100, pénalités et note finale sur 20 ; `detail` a un tableau par passage, une note de
+   l'autre passage est un tiret ; les passages portent leur nom traduit, fourni par l'écran
+   _(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)_.
    Aucune règle ni calcul : mise en page de valeurs déjà calculées ; une note absente est un tiret,
    jamais zéro (ADR-0087), aucun arrondi caché hors affichage à deux décimales.
 4. **Résultat provisoire** : une mention explicite figure sur toute feuille de notes dont le
    rapport est provisoire (règle non confirmée du profil, ADR-0087).
 5. **Sûreté** : toute donnée dynamique passe par `escapeHtml` ; aucun nettoyage par expression
    régulière. Le nom de fichier proposé passe par `exportFileName`. Les libellés sont des clés
-   `pdf.*` des dix langues ; le libellé d'un motif de carton est celui du règlement
+   `pdf.*` des dix langues, sauf le nom des passages d'un Kata, fourni par l'écran (§ 3). _(Amendé le
+   2026-12-31 : remplace « Les libellés sont des clés `pdf.*` des dix langues ; »)_ Le libellé d'un motif de carton est celui du règlement
    personnalisé de l'épreuve, sinon il est fourni par l'écran (clé `artistic.reason_*`). Chaque
    feuille d'une épreuve à règlement générique porte le nom du règlement et, s'il est personnalisé,
    sa révision, jamais « Officiel ». _(Amendé le 2026-12-31 : remplace « le libellé d'un motif de

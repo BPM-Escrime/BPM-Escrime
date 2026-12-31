@@ -72,7 +72,9 @@ const BUDGETS = {
   // directement à 12 ») : marge pour les prochaines fonctions.
   // Relevé de 12 à 12.1 MiB (31 déc. 2026, demande explicite de l'utilisateur) : épreuve sur
   // plusieurs journées #2703, ADR-0119 (écran, contrat, 10 langues ; total ≈ 12.004 MiB).
-  total: 12.1 * MiB,
+  // Relevé de 12.1 à 12.2 MiB (accord de l'utilisateur, 31 déc. 2026, jusqu'à 12.3) : Kata noté de
+  // bout en bout #3081, ADR-0125 (domaine, feuille chargée à la demande, 10 langues ; ≈ 12.14 MiB).
+  total: 12.2 * MiB,
 };
 
 function walkJsFiles(dir) {

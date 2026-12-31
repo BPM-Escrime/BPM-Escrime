@@ -167,7 +167,7 @@ export function useArtisticBallot(
       .query('getArtisticBallot', {
         competitionId,
         performanceId,
-        program: program as 'single' | 'technique' | 'free',
+        program: program as ArtisticProfileDTO['programs'][number],
         judgeId,
       })
       .then(b => alive && setBallot(b))

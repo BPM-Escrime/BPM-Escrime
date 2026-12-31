@@ -28,9 +28,10 @@ import {
 } from '../index';
 
 describe('officiels génériques (§ 3)', () => {
-  it('trois identifiants nouveaux, valides, exportables, distincts des profils publiés', () => {
+  it('quatre identifiants nouveaux, valides, exportables, distincts des profils publiés', () => {
     expect(OFFICIAL_RULES_PROFILES.map(p => p.id)).toEqual([
       'kata-laser-2026-2027',
+      'kata-laser-2026-2027-r2',
       'choreo-laser-2026-2027-r2',
       'classical-ffe-v4.1-r2',
     ]);
@@ -116,14 +117,10 @@ describe('règlement notable de bout en bout (§ 6)', () => {
   const classical = (patch: Partial<RulesProfile>) =>
     isScorableRules({ ...personalRulesCopy(CLASSICAL, 'club'), ...patch });
 
-  it('Chorégraphie r2, classique r2 et leurs copies ; ni le Kata ni sa copie', () => {
-    expect(scorableOfficialRules().map(p => p.id)).toEqual([
-      'choreo-laser-2026-2027-r2',
-      'classical-ffe-v4.1-r2',
-    ]);
-    expect(isScorableRules(personalRulesCopy(KATA, 'k'))).toBe(false);
-    expect(isScorableRules(personalRulesCopy(CHOREO, 'c'))).toBe(true);
-    expect(classical({})).toBe(true);
+  it('les quatre officiels et leurs copies', () => {
+    expect(scorableOfficialRules()).toEqual(OFFICIAL_RULES_PROFILES);
+    for (const p of OFFICIAL_RULES_PROFILES)
+      expect(isScorableRules(personalRulesCopy(p, 'copie')), p.id).toBe(true);
   });
 
   it('copie Chorégraphie refusée dès qu’une règle dépasse la saisie', () => {
@@ -362,7 +359,7 @@ describe('épreuve à règlement générique (§ 5)', () => {
         authorityId: 'dt',
       }),
     ];
-    const s = standingsOf(
+    const [performance] = standingsOf(
       replay({ profileId: 'club', rules, rulesRevision: 1 }, [
         ...register('a', 1),
         ...ballots('a', 'j1', 9, 9),
@@ -371,7 +368,13 @@ describe('épreuve à règlement générique (§ 5)', () => {
         ...incident('salute', 'p2', 1),
         ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd', points: 0.25 }),
       ])
-    ).performances[0].score;
+    ).performances;
+    const s = performance.score;
+    // Au-delà du maximum : la ligne du rapport vaut 0 (docs/adr/0090 § 4)
+    expect(performance.deducted).toMatchObject({
+      'inc:free:p1:salute': 1,
+      'inc:free:p2:salute': 0,
+    });
     expect(s.penalty).toBeCloseTo(1.75, 9);
     expect(s.final).toBeCloseTo((s.meanTotal as number) - 1.75, 9);
   });

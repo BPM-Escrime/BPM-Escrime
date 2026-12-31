@@ -11,6 +11,7 @@ import { Button } from '../common/Button';
 import { Icon } from '../common/Icon';
 import { Gavel } from 'lucide-react';
 import { fmtClock } from './TimekeeperPanel';
+import { kataCellLabel, programLabel } from './kataLabels';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Run = (name: string, input: Record<string, unknown>) => Promise<unknown>;
@@ -32,6 +33,8 @@ const DeliberationPanel: React.FC<{
    * les incidents ; ni signalement au nom d'un autre, ni réouverture (restent au DT, ADR-0090 § 10).
    */
   variant?: 'station' | 'president';
+  /** Kata : la cellule tient lieu de phrase (ADR-0090 § 2) */
+  cells?: readonly { readonly id: string; readonly label?: string }[];
   run: Run;
 }> = ({
   competitionId,
@@ -41,6 +44,7 @@ const DeliberationPanel: React.FC<{
   viewerJudgeId,
   authorityId = 'dt',
   variant = 'station',
+  cells,
   run,
 }) => {
   const { t } = useTranslation();
@@ -134,12 +138,16 @@ const DeliberationPanel: React.FC<{
                   {j.isPresident && ` (${t('artistic.president')})`}
                 </th>
                 <td>
-                  {j.ballots.map(b => `${b.program}${b.closed ? ' ✓' : ''}`).join(', ') || '—'}
+                  {j.ballots
+                    .map(b => `${programLabel(t, b.program)}${b.closed ? ' ✓' : ''}`)
+                    .join(', ') || '—'}
                 </td>
                 <td>
                   {j.scores === null
                     ? t('artistic.hidden')
-                    : j.scores.map(s => `${s.program} ${fmt(s.score.total)}`).join(', ') || '—'}
+                    : j.scores
+                        .map(s => `${programLabel(t, s.program)} ${fmt(s.score.total)}`)
+                        .join(', ') || '—'}
                 </td>
               </tr>
             ))}
@@ -171,14 +179,29 @@ const DeliberationPanel: React.FC<{
           </div>
           <div className="artistic-field">
             <span className="artistic-field-label" aria-hidden="true">
-              {t('artistic.report_phrase')}
+              {t(cells ? 'artistic.element_cell' : 'artistic.report_phrase')}
             </span>
-            <input
-              aria-label={t('artistic.report_phrase')}
-              placeholder={t('artistic.report_phrase_off')}
-              value={phrase}
-              onChange={e => setPhrase(e.target.value)}
-            />
+            {cells ? (
+              <select
+                aria-label={t('artistic.element_cell')}
+                value={phrase}
+                onChange={e => setPhrase(e.target.value)}
+              >
+                <option value="">{t('artistic.kata_off_cell')}</option>
+                {cells.map(c => (
+                  <option key={c.id} value={c.id}>
+                    {kataCellLabel(t, cells, c.id)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                aria-label={t('artistic.report_phrase')}
+                placeholder={t('artistic.report_phrase_off')}
+                value={phrase}
+                onChange={e => setPhrase(e.target.value)}
+              />
+            )}
           </div>
           <div className="artistic-field artistic-field--narrow">
             <span className="artistic-field-label" aria-hidden="true">
@@ -250,7 +273,15 @@ const DeliberationPanel: React.FC<{
                 <tr key={i.incidentId}>
                   <td>
                     {reasonLabel(i.reason)}
-                    {i.phraseId ? ` (${i.phraseId})` : ` (${t('artistic.report_phrase_off')})`}
+                    {cells
+                      ? ` (${programLabel(t, i.program)}, ${
+                          i.phraseId
+                            ? kataCellLabel(t, cells, i.phraseId)
+                            : t('artistic.kata_off_cell')
+                        })`
+                      : i.phraseId
+                        ? ` (${i.phraseId})`
+                        : ` (${t('artistic.report_phrase_off')})`}
                   </td>
                   <td>
                     <span className={`artistic-card-dot is-${i.color}`} aria-hidden="true" />
