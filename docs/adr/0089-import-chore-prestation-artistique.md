@@ -46,7 +46,8 @@ difficulté de phrase, aucun score, et des durées en texte libre (`03m:45s`, `2
    fichier ne sont pas conservés. Les combattants ne servent qu'à retrouver les tireurs **déjà
    inscrits** dans l'épreuve par numéro de licence (espaces et casse ignorés) ; une licence inconnue
    est comptée, jamais devinée par le nom ni créée. Le journal reçoit les identifiants des tireurs
-   retrouvés et des nombres.
+   retrouvés, des nombres, des codes de listes fermées et des booléens (§ 5). _(Amendé le 2026-12-31 :
+   remplace « Le journal reçoit les identifiants des tireurs retrouvés et des nombres. »)_
 5. **Événement** : `ArtisticPerformanceRegistered` porte en option `declared` (`durationMs`,
    `oppositionMs`, `phrases`, `fighters`) ; champ additif, `schemaVersion` reste 1 (ADR-0007) ;
    absent (journaux existants, prestation saisie à la main), il signifie : aucune valeur déclarée.
