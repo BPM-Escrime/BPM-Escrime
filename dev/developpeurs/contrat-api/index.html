@@ -3217,7 +3217,7 @@ L'IPC Electron et les outils MCP en sont dérivés ; le WebSocket suivra (lot 3)
 </tr>
 <tr>
 <td><code>structure:write</code></td>
-<td>structure de l'épreuve : <code>generatePools</code>, <code>addPoolFencer</code>, <code>closePoolRound</code>, <code>skipPools</code>, <code>generateBarrage</code>, <code>generateTableau</code>, <code>clearTableau</code>, <code>closeTableauStage</code>, <code>adjustRanking</code>, <code>rebuildCompetitionState</code>, vagues, <code>generateTeamPools</code>, <code>generateTeamTableau</code></td>
+<td>structure de l'épreuve : <code>generatePools</code>, <code>addPoolFencer</code>, <code>closePoolRound</code>, <code>skipPools</code>, <code>generateBarrage</code>, <code>generateTableau</code>, <code>clearTableau</code>, <code>closeTableauStage</code>, <code>createTableauSkeleton</code>, <code>deleteTableauSkeleton</code>, <code>adjustRanking</code>, <code>rebuildCompetitionState</code>, vagues, <code>generateTeamPools</code>, <code>generateTeamTableau</code></td>
 </tr>
 <tr>
 <td><code>competition:write</code>, <code>fencers:write</code>, <code>referees:write</code></td>
@@ -4213,6 +4213,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>adjust_ranking</code> / <code>skip_pools</code> / <code>clear_tableau</code></td>
 </tr>
 <tr>
+<td><code>createTableauSkeleton</code> / <code>deleteTableauSkeleton</code></td>
+<td>commandes (<code>tableau:generate</code>) — tableau provisoire pendant les poules (ADR-0126) : seule la taille est écrite ; <code>getCompetitionState.tableauSkeleton</code> rend <code>size</code>, <code>estimate</code>, <code>sizeIsCertain</code>, <code>expectedSize</code>, <code>slots</code>, absent une fois le tableau construit</td>
+<td>—</td>
+</tr>
+<tr>
 <td><code>createCompetition</code> / <code>updateCompetitionDetails</code> / <code>updateCompetitionSettings</code> / <code>deleteCompetition</code></td>
 <td>commandes (<code>competition:write</code>) — création sur les défauts du moteur, données sans règle, arme et réglages (clés vérifiées, arme figée au tirage ; le mode spécial « rapières » n'est plus écrit (ADR-0043, F4e), tablettes prévenues), suppression (saisie distante arrêtée) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
 <td><code>update_competition_details</code></td>
@@ -4638,6 +4643,10 @@ même identifiant (renvoi après une coupure), elle n'écrit rien et est refusé
 <td><code>RankingAdjusted</code> / <code>PoolsSkipped</code> / <code>TableauCleared</code></td>
 </tr>
 <tr>
+<td><code>createTableauSkeleton</code> / <code>deleteTableauSkeleton</code></td>
+<td><code>TableauSkeletonCreated</code> (<code>size</code>) / <code>TableauSkeletonDeleted</code></td>
+</tr>
+<tr>
 <td><code>withdrawFencer</code></td>
 <td><code>FencerWithdrawn</code> ; au tableau, <code>TableauMatchDecided</code> (et <code>TableauCompleted</code>)</td>
 </tr>
@@ -4947,7 +4956,7 @@ lot N). Rejeu par format (deux groupes, épreuve séparée, relais FIE, arène S
 <p><strong>Étape 5 commencée</strong> : <code>projectCompetition(events)</code> (<code>src/shared/domain/journal</code>) rejoue le
 journal et rend les faits rejouables : statuts des tireurs nommés par le journal, tours de poules
 (composition, ordre des matchs, résultats, clôture), tableau tiré et décisions du tableau principal
-et des tableaux de classement, vague des rapières. Les dérivés (classements, tableaux de
+et des tableaux de classement, vague des rapières, taille du tableau provisoire (<a href="../adr/0126-squelette-tableau/">ADR-0126</a>). Les dérivés (classements, tableaux de
 classement, classement final) n'y sont pas. <code>compareWithState</code> liste les écarts entre ces faits et
 l'état tenu par le moteur (identifiants et nombres seulement). Un journal est <strong>complet</strong> s'il
 commence, après l'appel, par <code>PoolsGenerated</code>, <code>PoolsSkipped</code>, <code>SplitRankingImported</code> (épreuve
@@ -4967,7 +4976,8 @@ aligné sur le journal pour les faits rejouables, et seulement eux :</p>
 <li>scores de poule du tour courant, classements de poule et classement général recalculés ;</li>
 <li>décisions du tableau principal et des tableaux de classement, propagation et classement final
   recalculés ;</li>
-<li>vague et arrêt des rapières.</li>
+<li>vague et arrêt des rapières ;</li>
+<li>taille du tableau provisoire.</li>
 </ul>
 <p>Restent dans <code>remaining</code>, sans correction : les écarts de structure (poules, tours, placement du
 tableau, épreuve sans poules), les tours archivés, les abandons, forfaits et exclusions de poule
