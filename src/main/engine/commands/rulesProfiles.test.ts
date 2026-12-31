@@ -116,6 +116,8 @@ d('bibliothèque du poste', () => {
     const row = (await op('listRulesProfiles')).find((p: { id: string }) => p.id === id);
     expect(row.scorable).toBe(false);
     expect((await op('getRulesProfile', { profileId: id })).document).toEqual(document);
+    const copy = await op('duplicateRulesProfile', { profileId: id, name: 'Copie' });
+    expect(copy.id).not.toBe(id);
     const file = await op('exportRulesProfile', { profileId: id });
     expect(Buffer.from(file.content, 'base64').toString('utf8')).toContain(id);
     const competitionId = db.createCompetition({

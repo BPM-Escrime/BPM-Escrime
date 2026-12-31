@@ -77,6 +77,12 @@ describe('planChoreImport', () => {
       document: { discipline: 'laserTechnical', sequences: [] },
     });
     expect(technical).toMatchObject({ category: null, warnings: ['kata_not_scored'] });
+    // Fichier laserTechnical sans combattant : pas de category_unknown (§ 2)
+    const empty = planChoreImport(project({ category: 'none', fighters: [] }), known, undefined, {
+      document: { discipline: 'laserTechnical', sequences: [] },
+    });
+    expect(empty.warnings).toContain('kata_not_scored');
+    expect(empty.warnings).not.toContain('category_unknown');
   });
 
   it('sans combattant dans une épreuve de Kata : aucun avertissement de catégorie (0089 § 2)', () => {
