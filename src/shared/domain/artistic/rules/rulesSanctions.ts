@@ -50,9 +50,9 @@ function lineOf(profile: RulesProfile, s: RulesSanction): RulesDeductionLine {
     timed: timed || isTimingDecision(decisionId),
   });
   if (reason === OTHER_REASON && profile.allowOtherReason) {
-    if (s.eliminated) return line('final', 0, true);
+    // Points exigés même pour une élimination, comme `rulingPenaltyOf` (docs/adr/0090 § 4).
     if (!isAmount(s.points)) throw new RulesSanctionError('points_required', reason);
-    return line('final', s.points);
+    return line('final', s.points, s.eliminated === true);
   }
   const fixed = profile.fixedPenalties.find(x => x.id === reason);
   if (fixed) return line(fixed.appliesTo, fixed.points);
@@ -125,7 +125,8 @@ export function rulesTimingProposalsOf(
   return profile.formulaPenalties
     .filter(f => gaps[f.measure] > 1e-9)
     .map(f => ({
-      decisionId: `time:${f.id}`,
+      // un identifiant par programme : sinon le second remplacerait le premier
+      decisionId: program === 'single' ? `time:${f.id}` : `time:${f.id}:${program}`,
       reason: f.id,
       measure: gaps[f.measure],
       points: f.pointsPerStep * startedSteps(gaps[f.measure], f.step),

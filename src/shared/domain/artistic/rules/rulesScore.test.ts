@@ -381,3 +381,38 @@ describe('durée trop courte', () => {
     expect(of(min - 1_000)).toMatchObject([{ measure: 1_000, points: 1 }]);
   });
 });
+
+describe('motif libre et pénalités de temps par programme', () => {
+  it('`other` éliminatoire exige aussi des points', () => {
+    const sanction = { decisionId: 'd', reason: 'other', eliminated: true };
+    expect(() => scoreRulesPerformance(CHOREO, {}, [choreo('j1', 8)], [sanction])).toThrow(
+      RulesSanctionError
+    );
+  });
+
+  it('deux programmes en dépassement : deux identifiants distincts', () => {
+    const [category] = CLASSICAL.categories;
+    const copy = {
+      ...CLASSICAL,
+      categories: [
+        {
+          ...category,
+          timings: (['technique', 'free'] as const).map(program => ({
+            program,
+            minMs: null,
+            maxMs: 1_000,
+            slotMs: null,
+          })),
+        },
+      ],
+      formulaPenalties: CHOREO.formulaPenalties.filter(f => f.measure === 'overDuration'),
+    };
+    const ids = (['technique', 'free'] as const).flatMap(program =>
+      rulesTimingProposalsOf(copy, category.id, program, {
+        durationMs: 2_000,
+        oppositionMs: 0,
+      }).map(p => p.decisionId)
+    );
+    expect(ids).toEqual(['time:over_duration:technique', 'time:over_duration:free']);
+  });
+});

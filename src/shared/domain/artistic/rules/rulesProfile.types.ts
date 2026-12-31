@@ -9,7 +9,7 @@ import type { Mark, UnconfirmedRule } from '../artistic.types';
 import type { ArtisticProgram } from '../artisticState';
 import type { CardColor } from '../incidents';
 
-/** Kata : deux passages d'un individuel ; choreo : une prestation ; classical : deux programmes. */
+/** Kata : deux passages (lot S5) d'un individuel ; choreo : une prestation ; classical : deux programmes. */
 export type RulesMode = 'kata' | 'choreo' | 'classical';
 
 /** Point du règlement sans source validée : le résultat qui en dépend est provisoire (docs/adr/0087). */
