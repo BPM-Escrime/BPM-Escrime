@@ -226,6 +226,7 @@ export const CHOREO_LASER_2026_2027_R2 = deepFreeze<RulesProfile>({
     'extremes_removal',
     'timing_penalty_rounding',
     'phrase_marks',
+    'criteria_step',
     'final_floor',
     'category_limits',
     'jury_size',

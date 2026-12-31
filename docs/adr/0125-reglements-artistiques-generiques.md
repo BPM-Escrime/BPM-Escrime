@@ -76,7 +76,7 @@ décidé** : c'est une proposition, sans code tant que l'amendement `An` n'est p
      entièrement provisoire jusqu'à preuve.
    - _(Amendé le 2026-12-31 : ajout)_ Les trois officiels sont dans `rules/officialRules.ts`. Valeurs de
      #3081 § 3.4 sans article validé : la liste `unconfirmedRules` s'étend à `phrase_marks` (barème et
-     pas des notes de phrase), `final_floor` (plancher à zéro), `category_limits` (effectifs, durées,
+     pas des notes de phrase), `criteria_step` (notes N2 entières de la Chorégraphie), `final_floor` (plancher à zéro), `category_limits` (effectifs, durées,
      créneaux) et `jury_size`. Les deux derniers sont des repères, hors du calcul : ils ne rendent pas
      une note provisoire.
    - _(Amendé le 2026-12-31 : ajout)_ Le critère facultatif « connexions » du Kata (2, 1, 0, sans objet

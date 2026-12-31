@@ -54,6 +54,7 @@ describe('officiels génériques (§ 3)', () => {
       'extremes_removal',
       'timing_penalty_rounding',
       'phrase_marks',
+      'criteria_step',
       'final_floor',
       'category_limits',
       'jury_size',

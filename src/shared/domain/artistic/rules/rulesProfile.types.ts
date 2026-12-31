@@ -24,6 +24,8 @@ export const UNCONFIRMED_RULES_TOPICS = [
   'draft_proposal',
   'timing_penalty_rounding',
   'phrase_marks',
+  // pas des notes de critère sans article (N2 entier, #3081 § 3.4 B)
+  'criteria_step',
   'final_floor',
   'category_limits',
   'jury_size',
