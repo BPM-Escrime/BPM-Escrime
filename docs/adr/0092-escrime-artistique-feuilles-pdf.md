@@ -33,7 +33,9 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
 3. **Feuilles** : `src/shared/utils/pdfExport/artisticPdf.ts`, générateurs HTML purs, quatre sortes :
    `order` (ordre de passage, sans note), `ranking` (classement : N1, N2, moyenne, pénalités, note
    finale, départage, remarque), `detail` (notes de chaque juge par programme, note écartée et
-   bulletin incomplet signalés), `deliberation` (procès-verbal : incidents tranchés par prestation).
+   bulletin incomplet signalés), `deliberation` (procès-verbal : incidents tranchés par prestation,
+   puis pénalités de durée et d'opposition décidées, § 2 _(Amendé le 2026-12-31 : remplace
+   « procès-verbal : incidents tranchés par prestation »)_).
    Avec une somme pondérée générique, les colonnes N1 et N2 portent leur maximum (`N1 /20`, `N2 /10`)
    _(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)_.
    Aucune règle ni calcul : mise en page de valeurs déjà calculées ; une note absente est un tiret,

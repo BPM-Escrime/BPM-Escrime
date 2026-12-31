@@ -204,8 +204,38 @@ d('Chorégraphie r2 de bout en bout', () => {
     expect(await penalty()).toBe(3);
     await decide({ timekeeperId: 'T2' });
     expect(await penalty()).toBe(1);
-    await decide({ points: 0 });
+    await decide({ points: 0, eliminated: true });
     expect(await penalty()).toBe(0);
+    expect(journal().slice(-1)[0].payload.eliminated).toBe(false);
+    expect((await stateScore()).score.status).not.toBe('eliminated');
+  });
+
+  it('écart relevé mais non décidé : absent du rapport et du procès-verbal', async () => {
+    const performanceId = await register();
+    const at = { performanceId };
+    for (const judgeId of ['J1', 'J2']) {
+      await submit(performanceId, judgeId, { actions: 3, moves: 3, gesture: 4 });
+      await op('closeArtisticBallot', { ...at, program: 'single', judgeId });
+    }
+    await op('setArtisticTime', {
+      ...at,
+      timekeeperId: 'T1',
+      durationMs: 255_000,
+      oppositionMs: 200_000,
+    });
+    expect((await op('getArtisticTiming', at)).timekeepers[0].proposals).toHaveLength(1);
+    for (const status of [
+      'called',
+      'ready',
+      'running',
+      'finished',
+      'deliberating',
+      'validated',
+      'published',
+    ])
+      await op('changeArtisticPerformanceStatus', { ...at, status });
+    const [row] = (await op('getArtisticReport', { scope: 'published' })).rows;
+    expect([row.penalties, row.incidents, row.penaltyTotal]).toEqual([[], [], 0]);
   });
 
   it('critère hors niveau ou absent : bulletin incomplet, clôture refusée', async () => {

@@ -64,6 +64,7 @@ import {
   type PerformanceState,
   type TimekeeperSheet,
   type TimingLimits,
+  isTimingDecision,
 } from '../../../shared/domain/artistic';
 import { ChoreFormatError, readChoreFile } from '../../../shared/domain/choreography';
 import { exportFileName } from '../../../shared/utils/fileNames';
@@ -1033,7 +1034,11 @@ export function decideArtisticPenalty(
         performanceId: input.performanceId,
         decisionId,
         points: input.points,
-        eliminated: formula === null && input.eliminated === true,
+        // Annuler une décision de temps (0 point) n'élimine jamais (docs/adr/0088)
+        eliminated:
+          formula === null &&
+          input.eliminated === true &&
+          !(input.points === 0 && isTimingDecision(decisionId)),
         ...formula,
       },
     },
