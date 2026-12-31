@@ -102,6 +102,15 @@ describe('JudgeSheet', () => {
     expect(await screen.findByText('artistic.sheet_next:{"n":13}')).toBeInTheDocument();
   });
 
+  it('effacer une autre phrase ne ferme pas la modification en cours', async () => {
+    ballot = { ballotVersion: 1, phrases: phrasesOf(12), criteria: {} };
+    setup();
+    fireEvent.click(screen.getAllByText('artistic.edit_phrase')[2]);
+    fireEvent.click(screen.getAllByText('artistic.clear_phrase')[4]);
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect(screen.getByText('artistic.sheet_editing:{"n":3}')).toBeInTheDocument();
+  });
+
   it('changer la difficulté d’une phrase passée sans toucher à sa note', async () => {
     ballot = { ballotVersion: 1, phrases: phrasesOf(3), criteria: {} };
     setup();

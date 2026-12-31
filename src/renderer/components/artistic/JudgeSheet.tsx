@@ -103,7 +103,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
         ])
       )
     );
-    setEditing(null);
+    // La modification reste ouverte : une autre écriture ne perd pas les choix non validés
     setConfirmMissing(false);
   }, [ballot, profile.artisticCriteria]);
 
@@ -388,7 +388,10 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                       size="sm"
                       variant="ghost"
                       disabled={busy.current}
-                      onClick={() => void commit(clearPhrase(phrases, i), criteria)}
+                      onClick={() => {
+                        if (editing === i) setEditing(null);
+                        void commit(clearPhrase(phrases, i), criteria);
+                      }}
                     >
                       {t('artistic.clear_phrase')}
                     </Button>
