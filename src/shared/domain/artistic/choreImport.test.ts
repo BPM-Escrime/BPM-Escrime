@@ -79,6 +79,14 @@ describe('planChoreImport', () => {
     expect(technical).toMatchObject({ category: null, warnings: ['kata_not_scored'] });
   });
 
+  it('sans combattant dans une épreuve de Kata : aucun avertissement de catégorie (0089 § 2)', () => {
+    const plan = planChoreImport(project({ category: 'none', fighters: [] }), known, undefined, {
+      discipline: 'laser_kata',
+    });
+    expect(plan.category).toBeNull();
+    expect(plan.warnings).not.toContain('category_unknown');
+  });
+
   it('durée illisible avec opposition lue : avertissement quand même', () => {
     const plan = planChoreImport(project({ declaredDurationMs: null }), known);
     expect(plan.warnings).toContain('duration_missing');

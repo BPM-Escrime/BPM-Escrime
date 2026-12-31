@@ -45,6 +45,7 @@ vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</di
 
 import ArtisticView from './ArtisticView';
 import { formsText } from './choreImport';
+import { programLabel } from './kataLabels';
 import ArtisticGate from './ArtisticGate';
 
 const competition = { id: 'c1', title: 'Chorégraphies' } as never;
@@ -198,9 +199,12 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     const opts = exportArtisticToPDF.mock.calls[0] as unknown as [
       string,
       unknown,
-      { reasonLabel: (c: string) => string },
+      { reasonLabel: (c: string) => string; programLabel: (p: string) => string },
     ];
     expect(opts[2].reasonLabel('other')).toBe('artistic.reason_other');
+    // Passages d'un Kata : nom traduit fourni par l'écran (docs/adr/0092 § 3)
+    expect(opts[2].programLabel('run1')).toBe(programLabel((k: string) => k, 'run1'));
+    expect(opts[2].programLabel('run1')).not.toBe('run1');
   });
 
   it('refus du contrat : rien n’est imprimé', async () => {

@@ -624,6 +624,68 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     expect(own.technique.judges.map((j: any) => j.judgeId)).toEqual(['j2']);
   });
 
+  it('Kata : un juge lié lit ses seules notes, ni moyenne ni note finale avant validation', async () => {
+    const other = db.createCompetition({
+      title: 'Kata',
+      date: new Date('2026-12-31'),
+      weapon: Weapon.LASER,
+      gender: Gender.MIXED,
+      category: Category.SENIOR,
+    }).id;
+    await call(local, 'setArtisticProfile', {
+      competitionId: other,
+      profileId: 'kata-laser-2026-2027-r2',
+    });
+    await call(local, 'composeArtisticJury', {
+      competitionId: other,
+      judgeIds: ['j1', 'j2'],
+      accounts: [{ judgeId: 'j2', accountId: acc.juge2 }],
+    });
+    const p = (
+      await call(local, 'registerArtisticPerformance', {
+        competitionId: other,
+        title: 'K',
+        order: 1,
+        fencerIds: [],
+      })
+    ).performanceId;
+    const ids = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'];
+    const cellsOf = {
+      run1: ids.map(cellId => ({ cellId, passes: Array.from({ length: 6 }, () => ({})) })),
+      run2: ids.map(cellId => ({
+        cellId,
+        marks: { fluidity: 8, interpretation: 8, focus: 4 },
+      })),
+    };
+    for (const judgeId of ['j1', 'j2'])
+      for (const program of ['run1', 'run2'] as const)
+        await call(local, 'submitArtisticBallot', {
+          competitionId: other,
+          performanceId: p,
+          program,
+          judgeId,
+          phrases: [],
+          criteria: {},
+          cells: cellsOf[program],
+        });
+    const read = (ctx: CommandContext) => call(ctx, 'getArtisticState', { competitionId: other });
+    const all = (await read(local)).performances[0];
+    expect(all.score.meanTotal).not.toBeNull();
+    expect(all.score.final).not.toBeNull();
+    const state = await read(as('juge2'));
+    const own = state.performances[0];
+    for (const program of ['run1', 'run2'] as const) {
+      expect(all[program].score).not.toBeNull();
+      expect(own[program].score).toBeNull();
+      expect(own[program].meanTechnical).toBeNull();
+      expect(own[program].judges.map((j: any) => j.judgeId)).toEqual(['j2']);
+    }
+    expect(own.score).toMatchObject({ meanTotal: null, meanN1: null, meanN2: null, final: null });
+    // Kata : une ligne par passage
+    expect(new Set(own.score.judges.map((j: any) => j.judgeId))).toEqual(new Set(['j2']));
+    expect(state.ranking).toEqual([]);
+  });
+
   it('chronométreurs : non liés, le relevé reste au droit de saisie seul (ADR-0097 § 4)', async () => {
     const timed = (
       await call(local, 'registerArtisticPerformance', {

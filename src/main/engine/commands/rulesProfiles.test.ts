@@ -16,6 +16,7 @@ import {
 } from '../../../shared/domain/artistic';
 import { CHOREO, KATA } from '../../../shared/domain/artistic/rules/rules.fixtures';
 import type { StationAccount } from '../../../shared/domain/stations/roles';
+import { Category, Gender, Weapon } from '../../../shared/types';
 import { invoke } from '../api/engine';
 import { wsAccountRefusal } from '../api/wsAdapter';
 import type { CommandContext } from './context';
@@ -102,6 +103,31 @@ d('bibliothèque du poste', () => {
     expect(list[0]).toMatchObject({ builtin: true, revision: null });
     for (const row of list) expect(row).not.toHaveProperty('document');
     expect(db.rulesProfiles.list().map(p => p.id)).toEqual([copy.id]);
+  });
+
+  it('règlement non notable : scorable false, consultable, exportable, jamais posé (§ 6)', async () => {
+    const [category] = KATA.categories;
+    const [first, second] = category.timings;
+    const bounded = {
+      ...KATA,
+      categories: [{ ...category, timings: [first, { ...second, maxMs: 120_000 }] }],
+    };
+    const { id, document } = await op('importRulesProfile', choreg(bounded));
+    const row = (await op('listRulesProfiles')).find((p: { id: string }) => p.id === id);
+    expect(row.scorable).toBe(false);
+    expect((await op('getRulesProfile', { profileId: id })).document).toEqual(document);
+    const file = await op('exportRulesProfile', { profileId: id });
+    expect(Buffer.from(file.content, 'base64').toString('utf8')).toContain(id);
+    const competitionId = db.createCompetition({
+      title: 'Kata',
+      date: new Date('2026-12-31'),
+      weapon: Weapon.LASER,
+      gender: Gender.MIXED,
+      category: Category.SENIOR,
+    }).id;
+    await expect(op('setArtisticProfile', { competitionId, profileId: id })).rejects.toMatchObject({
+      code: 'artistic_rules_unsupported',
+    });
   });
 
   it('la bibliothèque n’apparaît pas dans listArtisticProfiles (competition:read)', async () => {

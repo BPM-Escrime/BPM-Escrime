@@ -136,6 +136,21 @@ describe('passage 1', () => {
     expect(sent().cells.map((c: CellMark) => c.cellId)).toEqual(['c2', 'c3']);
   });
 
+  it('envoi en cours : un second clic n’envoie rien', async () => {
+    let done: (v: unknown) => void = () => {};
+    run.mockReturnValueOnce(new Promise(resolve => (done = resolve)));
+    await open('run1');
+    click(pass(1).getByRole('button', { name: 'artistic.kata_missed' }));
+    click(button('artistic.kata_validate_cell'));
+    click(button('artistic.kata_validate_cell'));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(button('artistic.kata_validate_cell')).toBeDisabled();
+    done({ ballotVersion: 1 });
+    await waitFor(() =>
+      expect(pass(1).getByRole('button', { name: 'artistic.kata_clean' })).toBeEnabled()
+    );
+  });
+
   it('saisie identique au bulletin : rien à renvoyer', async () => {
     ballot = {
       ballotVersion: 1,

@@ -177,6 +177,8 @@ d('Kata de bout en bout', () => {
     const noted = await first();
     expect(noted.score.meanN1).toBeCloseTo(n1, 9);
     expect(noted.score.meanN2).toBeCloseTo(n2, 9);
+    // docs/adr/0092 § 3 : la moyenne d'un Kata est sur 100, la note finale sur 20
+    expect(noted.score.meanTotal).toBeCloseTo(n1 + n2, 9);
     expect(noted.score.final).toBeCloseTo((n1 + n2) / 5, 9);
     expect(noted.run1.judges.map((j: any) => j.n2)).toEqual([null, null]);
     expect(noted.run1.judges[0].n1).toBeCloseTo(72.5, 9);
@@ -194,6 +196,7 @@ d('Kata de bout en bout', () => {
     expect(row.programs.map((p: any) => p.program)).toEqual(['run1', 'run2']);
     expect(row.incidents[0]).toMatchObject({ program: 'run1', phraseId: 'c2', points: 0.5 });
     expect(row.final).toBeCloseTo((n1 + n2) / 5 - 0.5, 9);
+    expect(row.meanTotal).toBeCloseTo(n1 + n2, 9);
     const file = async (format: string) =>
       Buffer.from((await op('getArtisticResultsFile', { format })).content, 'base64').toString(
         'utf8'
