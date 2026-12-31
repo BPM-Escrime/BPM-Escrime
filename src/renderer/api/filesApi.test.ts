@@ -134,6 +134,20 @@ describe('enregistrer et ouvrir par la plateforme', () => {
     await expect(openDataFile(canceled, { filters: [] })).resolves.toBeNull();
   });
 
+  it('.choreg : enregistré et choisi par la plateforme, en contenu (docs/adr/0125 § 7)', async () => {
+    expect(DATA_FILE_FILTERS.choreg[0].extensions).toEqual(['choreg']);
+    const filters = DATA_FILE_FILTERS.choreg;
+    const platform = fakePlatform();
+    await saveDataFile(platform, { fileName: 'club.choreg', content: 'AAEC' }, { filters });
+    expect(platform.saveFile).toHaveBeenCalledWith({
+      suggestedName: 'club.choreg',
+      filters,
+      content: new Uint8Array([0, 1, 2]),
+    });
+    await openDataFile(platform, { filters });
+    expect(platform.openBinaryFile).toHaveBeenCalledWith({ filters });
+  });
+
   it('saveCompetitionFile : contenu par le contrat puis « Enregistrer sous » .bpm', async () => {
     const platform = fakePlatform({ saveFile: vi.fn(async () => false) });
     seen.length = 0;

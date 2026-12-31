@@ -8,6 +8,7 @@ import { contract, type OperationName } from '../../shared/api/contract';
 import { fileOperations } from '../../shared/api/contractFiles';
 import { publicationOperations } from '../../shared/api/contractPublication';
 import { stationAccountOperations } from '../../shared/api/contractStationAccounts';
+import { CHOREO } from '../../shared/domain/artistic/rules/rules.fixtures';
 import { clientOperations } from '../../shared/api/contractClient';
 import type { ApiBridge } from '../../shared/api/client';
 import { Category, Weapon } from '../../shared/types';
@@ -216,6 +217,13 @@ const CALLS: Array<[string, () => Promise<unknown>]> = [
       }),
   ],
   ['formulaTemplates.delete', () => api.formulaTemplates.delete('perso/1')],
+  ['rules.list', () => api.rules.list()],
+  ['rules.get', () => api.rules.get('r1')],
+  ['rules.duplicate', () => api.rules.duplicate('r1', 'Copie')],
+  ['rules.update', () => api.rules.update(CHOREO, 1)],
+  ['rules.delete', () => api.rules.delete('r1')],
+  ['rules.import', () => api.rules.import('AAEC')],
+  ['rules.export', () => api.rules.export('r1')],
   ['mcp.getStatus', () => api.mcp.getStatus()],
   ['mcp.setSettings', () => api.mcp.setSettings({ enabled: true, port: 8067, allowWrite: false })],
   ['mcp.regenerateToken', () => api.mcp.regenerateToken()],

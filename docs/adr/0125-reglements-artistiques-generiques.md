@@ -1,6 +1,6 @@
 # ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format `.choreg`
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; les points marqués « suspendu » attendent le lot qui livre leur amendement)
 - **Date** : 2026-12-31
 - **Tickets** : #3081 ; épique #2302 ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0089](0089-import-chore-prestation-artistique.md)
 
@@ -83,8 +83,9 @@ en vigueur s'applique jusque-là.
    ```
 
    Elle ne contient que les règlements personnalisés. Ce n'est pas une donnée d'épreuve : pas de
-   journal (ADR-0022), et le nom évite `artistic_*` (ADR-0088). **(suspendu : A10)** Chaque enregistrement augmente
-   `revision`.
+   journal (ADR-0022), et le nom évite `artistic_*` (ADR-0088). Chaque enregistrement augmente
+   `revision`, sous le même identifiant (ADR-0087). Comme les réglages du poste (ADR-0108), elle ne
+   sort pas avec le fichier d'une épreuve et l'ouverture d'un `.bpm` ne la modifie pas.
 
 5. **Gel dans l'épreuve (suspendu : A5).** `setArtisticProfile` copie le règlement personnalisé entier dans
    `ArtisticProfileSet`, champ facultatif `rules` (`schemaVersion` 1 ; absent : profil du
@@ -92,14 +93,18 @@ en vigueur s'applique jusque-là.
    Modifier ou supprimer un règlement de la bibliothèque ne change **aucune** épreuve ; pour le
    reprendre, on repose le profil, avant la première prestation seulement (ADR-0088).
 6. **Contrat** (ADR-0008, `contractRules.ts`) : `getRulesProfile`, `duplicateRulesProfile`,
-   `updateRulesProfile` **(suspendu : A10)** (document entier, `expectedRevision`, ADR-0006), `deleteRulesProfile`,
+   `updateRulesProfile` (document entier, `expectedRevision`, ADR-0006), `deleteRulesProfile`,
    `importRulesProfile`, `exportRulesProfile` ; droit `station:admin` (ADR-0022), sans outil MCP
    dans ce socle. La bibliothèque se lit par `listRulesProfiles`, même droit ;
    `listArtisticProfiles` (`competition:read`) ne la rend pas. **(suspendu : A8)** la proposer,
    avec les officiels génériques, dans la fenêtre de nouvelle épreuve. Écrire un officiel est refusé par le moteur.
+   Une mise à jour qui retire une règle de `unconfirmedRules` est refusée (A7 refusé, ADR-0087).
+   `listRulesProfiles` rend d'abord les officiels au format générique (`builtin`, sans révision ;
+   aucun avant S5), pour pouvoir les dupliquer. Erreurs (ADR-0009) : `rules_profile_not_found`,
+   `station_refused`, `revision_conflict`, `invalid_file`.
 7. **Format `.choreg`** : JSON UTF-8 `{ "format": "bpm-choreg", "schemaVersion": 1, "profile": … }`,
    256 Ko au plus, en contenu et jamais en chemin (ADR-0021). Version inconnue, champ inconnu ou
-   invariant violé : `invalid_file`, rien n'est écrit. Un import crée toujours un règlement
+   invariant violé, fichier trop gros ou illisible : `invalid_file`, rien n'est écrit. Un import crée toujours un règlement
    personnalisé avec un nouvel identifiant : il n'écrase rien, ni officiel, ni copie locale.
 8. **Un seul lecteur `.chore`.** L’import d’épreuve lit par `readChoreography`, projeté en `ChoreProject`,
    à résultat identique (tests existants inchangés). `choreFile.ts` reste le point d'entrée ;
@@ -115,7 +120,8 @@ en vigueur s'applique jusque-là.
    - Pas de `<Discipline>` : `BpmDiscipline` existe (`laserTechnical` = Kata). `Categorie` n'est
      pas relue : l'éditeur ASL-FFE y écrit déjà un libellé dérivé (`choreDocument.ts:63`, `:530`),
      les valeurs `solo` / `duo` de #3081 entreraient en conflit avec lui.
-10. **Lots du socle**, une PR chacun :
+10. **Lots du socle**, une PR chacun, sauf S3 et S4 livrés ensemble (une opération du contrat
+    n'existe qu'avec son écran, ADR-0008) :
 
     | Lot | Contenu                                                                   | Préalable                               |
     | --- | ------------------------------------------------------------------------- | --------------------------------------- |
@@ -134,7 +140,7 @@ en vigueur s'applique jusque-là.
 ## Écarts entre #3081 et les ADR acceptées
 
 Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). **A1, A2, A3, A9 et A11
-sont livrés par S2** (ADR-0087, 0088 pour `missing`, 0090) : la colonne « Phrase en vigueur » cite
+sont livrés par S2** (ADR-0087, 0088 pour `missing`, 0090), **A10 par S3** (ADR-0087) : la colonne « Phrase en vigueur » cite
 pour eux le texte d'avant.
 
 ### À amender pour le socle
@@ -205,7 +211,7 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 - Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, `RulesProfile` de
   l'autre. C'est le prix d'un recalcul identique des archives.
 - Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
-  affichent son nom et sa révision **(suspendu : A10)**, jamais « Officiel ».
+  affichent son nom et sa révision (lots S4 et S5), jamais « Officiel ».
 - Avec A5, la sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par `.choreg`.
 - Une version de BPM antérieure à S5 ne sait pas noter une épreuve à règlement personnalisé.
 

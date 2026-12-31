@@ -74,6 +74,15 @@ const EXCLUDED: Record<string, OperationName[]> = {
     'saveFormulaTemplate',
     'deleteFormulaTemplate',
   ],
+  'ADR-0125 : règlements artistiques du poste, sans outil MCP': [
+    'listRulesProfiles',
+    'getRulesProfile',
+    'duplicateRulesProfile',
+    'updateRulesProfile',
+    'deleteRulesProfile',
+    'importRulesProfile',
+    'exportRulesProfile',
+  ],
   'ADR-0025 : plan de salle': ['saveArenaPlan', 'getArenaPlan'],
   'ADR-0021 : fichiers du poste': [
     'importFencersArchive',

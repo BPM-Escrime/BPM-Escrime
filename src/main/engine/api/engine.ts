@@ -82,6 +82,7 @@ import {
   getArtisticJuryAccessStatus,
 } from '../commands/artisticJuryAccess';
 import { choreographyHandlers } from '../commands/choreography';
+import { rulesProfileHandlers } from '../commands/rulesProfiles';
 import { clubHandlers } from '../commands/club';
 import { simulateClubSeason } from '../commands/clubSimulation';
 import { clubStationHandlers, onClubSynced } from '../commands/clubStation';
@@ -374,6 +375,7 @@ export const handlers: { [N in OperationName]: Handler<N> } = {
   onClubSynced,
   // Poste (docs/adr/0022) : réglages, salles, thèmes, journée, RGPD, agent ; sans journal
   ...stationHandlers,
+  ...rulesProfileHandlers,
   ...stationAccountHandlers,
   ...clientHandlers,
   onClientConnection,

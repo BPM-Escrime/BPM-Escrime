@@ -27,9 +27,10 @@ const listTables = (db: Db, schema: string): string[] =>
 
 /**
  * Tables que l'ouverture d'une archive ne fusionne pas : les réglages du poste restent ceux du
- * poste (docs/adr/0108 § 1, comme la restauration, ADR-0106 § 2).
+ * poste (docs/adr/0108 § 1, comme la restauration, ADR-0106 § 2). Règlements artistiques du poste
+ * aussi : ils s'échangent par `.choreg`, validés, sans rien écraser (docs/adr/0125 § 4).
  */
-const NOT_MERGED_TABLES = new Set(['app_settings']);
+const NOT_MERGED_TABLES = new Set(['app_settings', 'rules_profiles']);
 
 /** Mode Club : `clubs` et toutes les tables `club_*` (docs/adr/0108 § 3), y compris les futures */
 const isClubTable = (name: string): boolean => name === 'clubs' || name.startsWith('club_');
