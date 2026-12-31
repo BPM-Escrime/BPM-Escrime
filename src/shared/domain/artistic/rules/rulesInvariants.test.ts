@@ -146,3 +146,18 @@ describe('checkRulesProfile', () => {
     expect(withN2({ normalization: 'none' })).toEqual(['criteria_weight_mismatch']);
   });
 });
+
+describe('checkRulesProfile : unités et poids', () => {
+  it('unités du mode : cellules en Kata, phrases ailleurs', () => {
+    expect(codes(KATA, { units: CHOREO.units })).toContain('mode_units_mismatch');
+    expect(codes(CHOREO, { units: KATA.units })).toContain('mode_units_mismatch');
+  });
+
+  it('une copie choisit ses poids tant que leur somme égale l’échelle', () => {
+    const components = [
+      { ...N1, weight: 15 },
+      { ...N2, weight: 15 },
+    ];
+    expect(codes(CHOREO, { components })).toEqual([]);
+  });
+});

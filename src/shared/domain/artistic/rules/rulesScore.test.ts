@@ -365,3 +365,19 @@ describe('classement', () => {
     expect(rows[2].tieBreak).toEqual({ kind: 'lowestPenaltyPoints' });
   });
 });
+
+describe('durée trop courte', () => {
+  it('propose par tranche entamée sous le minimum du règlement', () => {
+    const copy = {
+      ...CHOREO,
+      formulaPenalties: CHOREO.formulaPenalties
+        .filter(f => f.measure === 'overDuration')
+        .map(f => ({ ...f, measure: 'underDuration' as const })),
+    };
+    const min = CHOREO.categories[0].timings[0].minMs!;
+    const of = (durationMs: number) =>
+      rulesTimingProposalsOf(copy, 'duel', 'single', { durationMs, oppositionMs: durationMs });
+    expect(of(min)).toEqual([]);
+    expect(of(min - 1_000)).toMatchObject([{ measure: 1_000, points: 1 }]);
+  });
+});
