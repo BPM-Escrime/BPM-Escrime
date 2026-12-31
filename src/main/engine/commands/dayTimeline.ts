@@ -72,7 +72,7 @@ import {
   type CompetitionProgress,
 } from '../../../shared/domain/progress/competitionProgress';
 import { CommandError, type CommandContext } from './context';
-import { daySegment } from '../../../shared/domain/dayTimeline/competitionDays';
+import { daySegment, startedRoundSizes } from '../../../shared/domain/dayTimeline/competitionDays';
 import { buildReplayDay } from '../../../shared/domain/dayTimeline/dayReplay';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
@@ -92,6 +92,8 @@ interface Projected {
   progress: CompetitionProgress;
   poolFacts: PoolFact[];
   tableauFacts: TableauRoundFact[];
+  /** Tours du tableau commencés (docs/adr/0119 §7) */
+  startedSizes: number[];
   /** Poule de chaque tireur, poules tirées (docs/adr/0071 §2) */
   poolOf: Record<string, number>;
   /** Tireurs battus au tableau (docs/adr/0071 §2) */
@@ -115,6 +117,7 @@ function projected(ctx: CommandContext, comp: Competition): Projected {
     progress: competitionProgressOf(progressInputOf(state)),
     poolFacts: poolFactsOf(state?.pools ?? []),
     tableauFacts: tableauFactsOf(state?.tableauMatches ?? []),
+    startedSizes: startedRoundSizes((state?.tableauMatches ?? []) as never),
     poolOf: poolOfFencers(state?.pools ?? []),
     tableauLosers: tableauLosers((state?.tableauMatches ?? []) as TableauResultLike[]),
   };
@@ -127,10 +130,10 @@ export function tableauStateOf(
   ctx: CommandContext,
   comp: Competition
 ): { builtSize: number | null; startedSizes: number[] } {
-  const rounds = projected(ctx, comp).tableauFacts;
+  const { tableauFacts, startedSizes } = projected(ctx, comp);
   return {
-    builtSize: rounds.length ? Math.max(...rounds.map(r => r.size)) : null,
-    startedSizes: rounds.filter(r => r.entered > 0).map(r => r.size),
+    builtSize: tableauFacts.length ? Math.max(...tableauFacts.map(r => r.size)) : null,
+    startedSizes,
   };
 }
 

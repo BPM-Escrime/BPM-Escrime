@@ -10,6 +10,8 @@ import { buildDefaultCompetitionSettings } from '../../../shared/domain/formula/
 import type { CommandContext } from './context';
 import { invoke as invokeRaw } from '../api/engine';
 import { type OperationName, type Output } from '../../../shared/api/contract';
+import * as timeline from './dayTimeline';
+import * as domain from '../../../shared/domain/dayTimeline/dayTimeline';
 import { getDayTimeline } from './dayTimeline';
 import { resolveCompetitionVenue } from './devices';
 
@@ -36,11 +38,12 @@ beforeEach(async () => {
   vi.setSystemTime(SATURDAY);
   db = new DatabaseManager(':memory:');
   await db.open(':memory:');
-  ctx = { db, emitChange: () => {}, actor: { author: 'DT' } as never };
+  ctx = { db, emitChange: () => {}, actor: { author: 'DT', source: 'ipc' } as never };
 });
 afterEach(() => {
   db.close();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 function setup() {
@@ -137,7 +140,7 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
     ).toBe('invalid_date');
   });
 
-  it('§5 : la fiche d’arbitre suit la date ; pointer d’avance n’y touche pas', async () => {
+  it('§5 : la fiche d’arbitre suit la date ; synchroniser d’avance n’y touche pas', async () => {
     const { sat, sun, id } = setup();
     const person = { firstName: 'Ana', lastName: 'A', license: 'L1' };
     const first = db.eventDays.createReferee(sat, person);
@@ -151,5 +154,102 @@ d('épreuve sur plusieurs journées (ADR-0119)', () => {
     vi.setSystemTime(new Date(2027, 0, 3, 7, 0).getTime());
     await invoke('syncEventDayReferees', { dayId: sun });
     expect(links()).toEqual([next.id]);
+  });
+
+  it('§4 : retard compté sur la dernière journée ; §9 : version de la journée du jour', async () => {
+    const { sat, sun, id } = setup();
+    await split(id, sun);
+    await invoke('publishDayPlan', { dayId: sat, expectedVersion: 0 });
+    await invoke('publishDayPlan', { dayId: sun, expectedVersion: 0 });
+    await invoke('publishDayPlan', { dayId: sun, expectedVersion: 1 });
+    const sunday = db.dayPlans.getVersion(sun)!.events[0].end;
+    const row = getDayTimeline(ctx, sat).competitions[0];
+    expect(row.announcedEnd).toBe(sunday);
+    expect(row.lateMinutes).toBe(0);
+    const read = () => invoke('getAnnouncedSchedule', { competitionId: id });
+    expect((await read())!.version).toBe(1);
+    vi.setSystemTime(new Date(2027, 0, 3, 7, 0).getTime());
+    expect((await read())!.version).toBe(2);
+  });
+
+  it('§9 : journée sans version, ses jalons sont inconnus', async () => {
+    const { sun, id } = setup();
+    await split(id, sun);
+    await invoke('publishDayPlan', { dayId: sun, expectedVersion: 0 });
+    const event = (await invoke('getAnnouncedSchedule', { competitionId: id }))!.event!;
+    expect([event.start, event.poolsEnd, event.tableauStart]).toEqual([null, null, null]);
+    expect(event.finalAt).not.toBeNull();
+  });
+
+  it('ADR-0070 §2 : heures des matchs de la journée du jour, sinon la première', async () => {
+    const { sat, sun, id } = setup();
+    await split(id, sun);
+    expect((await invoke('getMatchSchedule', { competitionId: id })).dayId).toBe(sat);
+    vi.setSystemTime(new Date(2027, 0, 3, 7, 0).getTime());
+    expect((await invoke('getMatchSchedule', { competitionId: id })).dayId).toBe(sun);
+  });
+
+  it('§7 : un tour commencé ne change pas de journée', async () => {
+    const { sun, id } = setup();
+    vi.spyOn(timeline, 'tableauStateOf').mockReturnValue({ builtSize: 32, startedSizes: [16] });
+    expect(await code(split(id, sun))).toBe('day_split_round_started');
+  });
+
+  it('§5 : repli sur le nom, et pointage repris de la journée', async () => {
+    const { sat, sun, id } = setup();
+    db.eventDays.createReferee(sat, { firstName: 'Ana', lastName: 'A' });
+    db.eventDays.syncCompetition(id);
+    const next = db.eventDays.createReferee(sun, { firstName: 'Ana', lastName: 'A' });
+    await split(id, sun);
+    // Pointer d'avance le dimanche ne touche pas la fiche de l'épreuve
+    const status = () => db.getRefereesByCompetition(id).map(r => r.status);
+    const before = status();
+    await invoke('setDayRefereeCheckIn', { dayRefereeId: next.id, present: true });
+    expect(status()).toEqual(before);
+    vi.setSystemTime(new Date(2027, 0, 3, 7, 0).getTime());
+    await invoke('syncEventDayReferees', { dayId: sun });
+    expect(Object.values(db.eventDays.getLinks({ competitionId: id }))).toEqual([next.id]);
+    expect(status()).toEqual(['available']);
+  });
+
+  it('§5 : même licence, nom différent', async () => {
+    const { sat, sun, id } = setup();
+    db.eventDays.createReferee(sat, { firstName: 'Ana', lastName: 'A', license: 'L1' });
+    db.eventDays.syncCompetition(id);
+    const next = db.eventDays.createReferee(sun, {
+      firstName: 'Anne',
+      lastName: 'B',
+      license: 'L1',
+    });
+    await split(id, sun);
+    vi.setSystemTime(new Date(2027, 0, 3, 7, 0).getTime());
+    await invoke('syncEventDayReferees', { dayId: sun });
+    expect(Object.values(db.eventDays.getLinks({ competitionId: id }))).toEqual([next.id]);
+  });
+
+  it('§5 : affectation commune sur la première journée seulement', async () => {
+    const { sun, id } = setup();
+    await split(id, sun);
+    expect(
+      await code(
+        invoke('assignEventDayReferees', { dayId: sun, competitionIds: [id], dryRun: true })
+      )
+    ).toBe('invalid_input');
+  });
+
+  it('§9 : pas « Bloquée » quand la suite est une journée ultérieure', async () => {
+    const { sun, id } = setup();
+    await split(id, sun, 'T32');
+    const signals = vi.spyOn(domain, 'blockSignals');
+    getDayTimeline(ctx, db.eventDays.getCompetitionDayId(id)!);
+    expect(signals.mock.calls[0][0].nextLater).toBe(true);
+  });
+
+  it('§11 : une panne de piste de l’épreuve vaut pour toutes ses journées', async () => {
+    const { sat, sun, id } = setup();
+    await split(id, sun);
+    await invoke('setStripAvailability', { competitionId: id, strip: 1, available: false });
+    for (const day of [sat, sun])
+      expect(getDayTimeline(ctx, day).plan.blocks.flatMap(b => b.strips)).not.toContain(1);
   });
 });

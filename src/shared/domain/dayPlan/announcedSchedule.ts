@@ -60,26 +60,38 @@ export function mergedSchedule(
   const published = days.filter(d => d.schedule);
   if (published.length === 0) return null;
   const ref = (published.find(d => d.current) ?? published[published.length - 1]).schedule!;
-  const events = published.flatMap(d => (d.schedule!.event ? [d.schedule!.event] : []));
-  const first = <K extends 'start' | 'poolsEnd' | 'tableauStart' | 'finalAt'>(k: K) =>
-    events.find(e => e[k] !== null)?.[k] ?? null;
-  const last = days[days.length - 1].schedule?.event?.end ?? null;
+  const playedBy = (d: (typeof days)[number]) =>
+    (d.schedule?.blocks ?? []).filter(b => d.plays(b.kind, b.index));
+  // Début et fin des poules : la première journée ; fin : la dernière. Sans version : inconnu.
+  const first = days[0].schedule;
+  const poolEnds = playedBy(days[0])
+    .filter(b => b.kind === 'pool')
+    .map(b => b.end)
+    .sort();
+  let tableauStart: string | null = null;
+  for (const d of days) {
+    const rounds = playedBy(d).filter(b => b.kind === 'tableau');
+    tableauStart = rounds[0]?.start ?? null;
+    // Journée sans version : on ne sait pas si le tableau y commence
+    if (tableauStart !== null || !d.schedule) break;
+  }
+  const final = days.find(d => d.plays('tableau', 2));
+  const event = {
+    start: first?.event?.start ?? null,
+    poolsEnd: poolEnds[poolEnds.length - 1] ?? null,
+    tableauStart,
+    finalAt:
+      (final && playedBy(final).find(b => b.kind === 'tableau' && b.index === 2)?.start) || null,
+    end: days[days.length - 1].schedule?.event?.end ?? null,
+  };
   return {
     competitionId: ref.competitionId,
     version: ref.version,
     publishedAt: ref.publishedAt,
     blocks: published
-      .flatMap(d => d.schedule!.blocks.filter(b => d.plays(b.kind, b.index)))
+      .flatMap(playedBy)
       .sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id)),
-    event: events.length
-      ? ({
-          start: first('start'),
-          poolsEnd: first('poolsEnd'),
-          tableauStart: first('tableauStart'),
-          finalAt: first('finalAt'),
-          end: last,
-        } as AnnouncedSchedule['event'])
-      : null,
+    event: event as AnnouncedSchedule['event'],
   };
 }
 

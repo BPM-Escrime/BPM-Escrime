@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { currentDayId, daySegment, daySplitError, playsRound, roundSize } from './competitionDays';
+import {
+  currentDayId,
+  daySegment,
+  daySplitError,
+  formulaStopAt,
+  playsRound,
+  roundSize,
+  startedRoundSizes,
+} from './competitionDays';
 
 const d1 = { eventDayId: 'd1', date: '2027-01-02' };
 const d2 = { eventDayId: 'd2', date: '2027-01-03' };
@@ -61,5 +69,22 @@ describe('épreuve sur plusieurs journées (ADR-0119)', () => {
     expect(daySplitError({ ...base, previous: next, next: [], startedSizes: [8] })).toBe(
       'round_started'
     );
+  });
+
+  it('§7 : tableau arrêté et tours commencés', () => {
+    const next = [split('d2', 'T8')];
+    expect(daySplitError({ ...base, next, stopAt: 8 })).toBe('round_unknown');
+    expect(daySplitError({ ...base, next: [split('d2', 'T16')], stopAt: 8 })).toBeNull();
+    expect(formulaStopAt([{ kind: 'pool' }, { kind: 'tableau', stopAt: 8 }])).toBe(8);
+    expect(formulaStopAt([{ kind: 'tableau', stopAt: 8 }, { kind: 'tableau' }])).toBeNull();
+    expect(
+      startedRoundSizes([
+        { round: 32, scoreA: 1, scoreB: 0 },
+        { round: 16, status: 'in_progress' },
+        { round: 8 },
+        { round: 64, winner: 'a', isBye: true },
+        { round: 3, winner: 'a' },
+      ])
+    ).toEqual([32, 16, 2]);
   });
 });

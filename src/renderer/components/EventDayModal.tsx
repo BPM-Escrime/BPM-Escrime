@@ -20,6 +20,7 @@ import { weaponLabel } from '../../shared/utils/categoryLabel';
 import { canOfficiate, dayRefereeFullName } from '../../shared/utils/eventDay';
 import { competitionSelected } from '../../shared/domain/referees/dayAttendance';
 import { useTranslation } from '../hooks/useTranslation';
+import { useRelinkDayReferees } from '../hooks/useRelinkDayReferees';
 import { Modal } from './common/Modal';
 import { Button } from './common/Button';
 import { Icon } from './common/Icon';
@@ -110,6 +111,7 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
   const [message, setMessage] = useState('');
 
   const selected = days.find(d => d.id === selectedId) ?? null;
+  useRelinkDayReferees(selectedId);
   const edit =
     editDraft && editDraft.id === selected?.id
       ? editDraft

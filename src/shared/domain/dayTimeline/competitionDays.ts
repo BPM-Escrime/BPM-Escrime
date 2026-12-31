@@ -74,6 +74,34 @@ export function currentDayId(
   return days.find(d => d.date === today)?.eventDayId ?? firstDayId;
 }
 
+/** Arrêt de tous les tableaux de la formule ; null si l'un d'eux va jusqu'à la finale */
+export function formulaStopAt(
+  phases: ReadonlyArray<{ kind: string; stopAt?: number }> | undefined
+): number | null {
+  const stops = (phases ?? []).filter(p => p.kind === 'tableau').map(p => p.stopAt ?? 0);
+  return stops.length ? Math.min(...stops) || null : null;
+}
+
+/** Tours du tableau commencés : un match réglé, en cours ou avec une touche (§7) */
+export function startedRoundSizes(
+  matches: ReadonlyArray<{
+    round?: number;
+    isBye?: boolean;
+    winner?: unknown;
+    status?: unknown;
+    scoreA?: number | null;
+    scoreB?: number | null;
+  }>
+): number[] {
+  const sizes = new Set<number>();
+  for (const m of matches) {
+    if (m.round == null || m.isBye) continue;
+    if (m.winner || m.status === 'in_progress' || (m.scoreA ?? 0) + (m.scoreB ?? 0) > 0)
+      sizes.add(m.round === 3 ? 2 : m.round);
+  }
+  return [...sizes];
+}
+
 export type DaySplitError = 'round_unknown' | 'dates' | 'round_started';
 
 export interface DaySplitCheck {
@@ -84,6 +112,8 @@ export interface DaySplitCheck {
   next: ReadonlyArray<DaySplit>;
   /** La formule a un tableau */
   tableau: boolean;
+  /** Tableau arrêté (`stopAt`) : les tours de cette taille et au-dessous ne se jouent pas */
+  stopAt?: number | null;
   /** Taille du premier tour du tableau construit ; null : pas encore construit */
   builtSize: number | null;
   /** Tailles des tours dont un match est réglé */
@@ -94,7 +124,9 @@ export interface DaySplitCheck {
 export function daySplitError(c: DaySplitCheck): DaySplitError | null {
   const sizes = c.next.map(s => roundSize(s.fromRound));
   if (c.next.length > 0 && !c.tableau) return 'round_unknown';
-  if (sizes.some(s => s === null || (c.builtSize !== null && s > c.builtSize)))
+  if (
+    sizes.some(s => s === null || s <= (c.stopAt ?? 0) || (c.builtSize !== null && s > c.builtSize))
+  )
     return 'round_unknown';
   if (new Set(sizes).size !== sizes.length) return 'round_unknown';
   // Journées distinctes, dates croissantes dans l'ordre des tours

@@ -16,6 +16,7 @@ import {
 import { Button } from '../common/Button';
 import { useTranslation } from '../../hooks/useTranslation';
 import { useToast } from '../Toast';
+import { useRelinkDayReferees } from '../../hooks/useRelinkDayReferees';
 import { DayRoomView } from '../../../features/dayRoom/components/DayRoomView';
 
 /** Message à la fenêtre principale (opener) ; false si elle n'est plus là */
@@ -29,6 +30,7 @@ function postToMain(message: DetachedMessage | DayWindowMessage): boolean {
 export const DetachedDayApp: React.FC<{ dayId: string }> = ({ dayId }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
+  useRelinkDayReferees(dayId);
   useEffect(() => {
     document.title = `${t('dayRoom.tab')} — BPM - Escrime`;
   }, [t]);

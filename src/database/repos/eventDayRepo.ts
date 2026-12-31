@@ -407,13 +407,17 @@ export class EventDayRepo {
     const dayRefs = this.listReferees(dayId);
     const byId = new Map(dayRefs.map(r => [r.id, r]));
     const byKey = new Map(dayRefs.map(r => [refereeNameKey(dayRefereeFullName(r)), r]));
+    const byLicense = new Map(dayRefs.flatMap(r => (r.license ? [[r.license, r] as const] : [])));
     const groups = new Map<
       string,
       { dayRef?: DayReferee; rows: typeof rows; weapons: Set<Weapon> }
     >();
     for (const row of rows) {
       const key = refereeNameKey(row.name ?? '');
-      const dayRef = (row.day_referee_id && byId.get(row.day_referee_id)) || byKey.get(key);
+      const dayRef =
+        (row.day_referee_id && byId.get(row.day_referee_id)) ||
+        (row.license ? byLicense.get(row.license) : undefined) ||
+        byKey.get(key);
       if (!dayRef && !key) continue;
       const gk = dayRef ? dayRef.id : `name:${key}`;
       const g = groups.get(gk) ?? { dayRef, rows: [], weapons: new Set<Weapon>() };

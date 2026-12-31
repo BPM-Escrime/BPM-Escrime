@@ -290,4 +290,17 @@ describe('archive d’un événement', () => {
       ]);
     }
   });
+
+  it('répartition d’une épreuve du poste absente du fichier : gardée (ADR-0117 §4)', async () => {
+    const { file, sat } = await source();
+    const post = await newDb();
+    await post.mergeFromFile(file);
+    const local = competition(post, 'Locale');
+    run(post, 'UPDATE competitions SET event_day_id = ? WHERE id = ?', sat.id, local.id);
+    const sun = post.eventDays.createDay({ name: 'Dimanche', date: '2026-12-13' });
+    const splits = [{ eventDayId: sun.id, fromRound: 'T16', scratchAt: null }];
+    post.daySplits.set(local.id, splits);
+    await post.mergeFromFile(file);
+    expect(post.daySplits.list(local.id)).toEqual(splits);
+  });
 });

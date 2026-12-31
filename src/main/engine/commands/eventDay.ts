@@ -14,10 +14,15 @@ import {
 import { normalizeStripRule } from '../../../shared/domain/planning/stripRules';
 import { setDayRefereeCheckIn, setDayRefereeCompetitions } from './dayAttendance';
 import { CommandError, type CommandContext } from './context';
+import { resolveCompetitionSettings } from '../../../shared/domain/formula/customFormulaSettings';
 import { portOf, refuse, type StationHandler } from './stationSupport';
 import { getDayTimeline, getMatchSchedule, tableauStateOf } from './dayTimeline';
 import { formulaFactsOf } from '../../../shared/domain/dayTimeline/dayTimeline';
-import { daySplitError, type DaySplit } from '../../../shared/domain/dayTimeline/competitionDays';
+import {
+  daySplitError,
+  formulaStopAt,
+  type DaySplit,
+} from '../../../shared/domain/dayTimeline/competitionDays';
 
 /** Synchronise les arbitres de la journée dans toutes ses épreuves */
 export function syncDay(db: DatabaseManager, dayId: string): { added: number; updated: number } {
@@ -97,6 +102,9 @@ function setDaySplits(ctx: CommandContext, competitionId: string, next: DaySplit
     previous: db.daySplits.list(competitionId),
     next,
     tableau: formulaFactsOf(comp.settings).tableau,
+    stopAt: formulaStopAt(
+      resolveCompetitionSettings(comp.weapon, comp.settings).formula?.phases as never
+    ),
     ...tableauStateOf(ctx, comp),
   });
   if (error === 'dates')

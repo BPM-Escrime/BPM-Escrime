@@ -35,7 +35,7 @@ export type PoolRefereeConflictReason = NeutralityCriterion | 'busy_elsewhere';
 /** Arbitres de l'épreuve occupés sur une autre épreuve de la même journée (#1714, ADR-0014) */
 export function refereesBusyElsewhere(ctx: CommandContext, competitionId: string): Set<string> {
   const repo = ctx.db.eventDays;
-  const dayId = repo?.getCompetitionDayId(competitionId);
+  const dayId = repo?.getCurrentDayId(competitionId);
   if (!dayId) return new Set();
   return new Set(
     Object.keys(

@@ -292,6 +292,13 @@ function eventMergeRules(db: Db, schema: string) {
         .prepare('SELECT * FROM main.event_day_unavailability WHERE day_referee_id = ?')
         .all(r.id) as Array<Record<string, unknown>>
   );
+  // Épreuves réparties du poste absentes du fichier : répartition gardée (docs/adr/0117 § 4)
+  const splits = db
+    .prepare(
+      `SELECT * FROM main.competition_day_splits
+       WHERE competition_id NOT IN (SELECT id FROM ${schema}.competitions)`
+    )
+    .all() as Array<Record<string, unknown>>;
   const insert = (table: string, row: Record<string, unknown>) => {
     const cols = Object.keys(row);
     db.prepare(
@@ -319,6 +326,7 @@ function eventMergeRules(db: Db, schema: string) {
       return true;
     },
     after(): void {
+      for (const row of splits) insert('competition_day_splits', row);
       for (const referee of local) {
         const twin = sameLicense.get(referee.event_day_id, referee.license ?? '') as
           { id: string } | undefined;
