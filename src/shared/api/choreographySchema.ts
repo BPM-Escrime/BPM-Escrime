@@ -35,7 +35,9 @@ import {
   MAX_LINE,
   CHOREOGRAPHY_DISCIPLINES,
   CHOREOGRAPHY_SCHEMA_VERSION,
+  KATA_FORMS,
   MOVE_ROLES,
+  SEQUENCE_PROGRAMS,
   SEQUENCE_TYPES,
   STAGE_LIMITS,
   TECHNIQUE_LEVELS,
@@ -82,6 +84,9 @@ const SequenceSchema = z.object({
   startMs: Time.optional(),
   endMs: Time.optional(),
   pauseMs: Time.optional(),
+  difficulty: z.enum(TECHNIQUE_LEVELS).optional(),
+  program: z.enum(SEQUENCE_PROGRAMS).optional(),
+  form: z.enum(KATA_FORMS).optional(),
   actions: z
     .array(
       z.object({

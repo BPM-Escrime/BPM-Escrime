@@ -14,6 +14,7 @@ import {
 } from '../../hooks/useArtisticState';
 import {
   clearPhrase,
+  declaredDifficultyOf,
   markMissing,
   nextPhraseToMark,
   patchPhrase,
@@ -204,6 +205,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
 
   const shownDifficulty = editing !== null ? phrases[editing]?.difficulty : difficulty;
   const otherValue = toMark(other);
+  const declared = declaredDifficultyOf(performance.declared, program, current);
 
   return (
     <div className="artistic-sheet" aria-busy={busy.current}>
@@ -235,6 +237,11 @@ const PhraseJudgeSheet: React.FC<Props> = ({
             ? t('artistic.sheet_next', { n: current + 1 })
             : t('artistic.sheet_editing', { n: current + 1 })}
         </p>
+        {declared && (
+          <p className="artistic-hint">
+            {t('artistic.declared_difficulty', { level: difficultyLabel(declared) })}
+          </p>
+        )}
         <div role="group" aria-label={t('artistic.mark')}>
           <div className="artistic-marks">
             {marks.map(m => (

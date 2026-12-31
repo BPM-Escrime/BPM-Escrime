@@ -17,11 +17,13 @@ import {
   phraseDifficulty,
   CHOREOGRAPHY_DISCIPLINES,
   ATTACK_KINDS,
+  KATA_FORMS,
   LINE_HEIGHTS,
   MAX_LINE,
   MOVE_ROLES,
   moveOf,
   removeFighter,
+  SEQUENCE_PROGRAMS,
   SEQUENCE_TYPES,
   setMove,
   STAGE_LIMITS,
@@ -70,6 +72,32 @@ const Field: React.FC<FieldProps> = ({ label, value, onChange }) => (
     <input className="form-input" value={value} onChange={e => onChange(e.target.value)} />
   </label>
 );
+
+/** Choix facultatif d'une séquence ; la première option laisse le champ absent */
+function Choice<T extends string>(p: {
+  label: string;
+  value: T | undefined;
+  options: readonly T[];
+  none: string;
+  text?: (option: T) => string;
+  onChange: (value: T | undefined) => void;
+}) {
+  return (
+    <select
+      className="form-input"
+      aria-label={p.label}
+      value={p.value ?? ''}
+      onChange={e => p.onChange(p.options.find(o => o === e.target.value))}
+    >
+      <option value="">{p.none}</option>
+      {p.options.map(o => (
+        <option key={o} value={o}>
+          {p.text ? p.text(o) : o}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 /** Saisie d'une cellule de la grille : le libellé complet est lu par les lecteurs d'écran */
 const Cell: React.FC<FieldProps> = ({ label, value, onChange, list }) => (
@@ -378,9 +406,35 @@ export const ChoreographyEditor: React.FC<{
               {index + 1}. {t(`choreo.type_${sequence.type}`)}
             </h3>
             {sequence.type === 'phrase' && (
-              <span className="club-muted">
-                {t('choreo.level')} : {t(`choreo.level_${phraseDifficulty(sequence)}`)}
-              </span>
+              <Choice
+                label={`${index + 1} · ${t('artistic.difficulty')}`}
+                value={sequence.difficulty}
+                options={TECHNIQUE_LEVELS}
+                none={t('choreo.difficulty_proposed', {
+                  level: t(`choreo.level_${phraseDifficulty(sequence)}`),
+                })}
+                text={l => t(`choreo.level_${l}`)}
+                onChange={difficulty => setSequence(index, { ...sequence, difficulty })}
+              />
+            )}
+            {sequence.type === 'phrase' && doc.discipline === 'artistic' && (
+              <Choice
+                label={`${index + 1} · ${t('artistic.program')}`}
+                value={sequence.program}
+                options={SEQUENCE_PROGRAMS}
+                none={`${t('artistic.program')} : —`}
+                text={p => t(`artistic.program_${p}`)}
+                onChange={program => setSequence(index, { ...sequence, program })}
+              />
+            )}
+            {sequence.type === 'cell' && (
+              <Choice
+                label={`${index + 1} · ${t('choreo.imposed_form')}`}
+                value={sequence.form}
+                options={KATA_FORMS}
+                none={`${t('choreo.imposed_form')} : —`}
+                onChange={form => setSequence(index, { ...sequence, form })}
+              />
             )}
             <Button
               icon={icon(ArrowUp)}

@@ -18,6 +18,7 @@ import {
   command,
   query,
 } from './contractDef';
+import { DeclaredChoreographySchema } from './declaredChoreographySchema';
 
 const Status = z.enum(PERFORMANCE_STATUSES);
 const Program = z.enum(ARTISTIC_PROGRAMS);
@@ -141,14 +142,7 @@ const PerformanceStateSchema = z.object({
   /** Déclaration encore permise (règle du moteur) : l'écran ne la recode pas */
   canDeclareElements: z.boolean(),
   /** Valeurs déclarées par la chorégraphie importée ; null : saisie à la main */
-  declared: z
-    .object({
-      durationMs: z.number().nullable(),
-      oppositionMs: z.number().nullable(),
-      phrases: z.number().int(),
-      fighters: z.number().int(),
-    })
-    .nullable(),
+  declared: DeclaredChoreographySchema.nullable(),
   /** Étape suivante permise (règle du moteur) ; null : aucune */
   nextStatus: Status.nullable(),
   ballots: z.array(
@@ -417,7 +411,7 @@ export const artisticOperations = {
   }),
   importArtisticChoreography: command({
     description:
-      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs.',
+      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges. Kata : inscrit sans catégorie, avec l’avertissement kata_not_scored (l’application ne note pas encore le Kata). Plusieurs fichiers : un appel par fichier.',
     input: z.object({
       competitionId: CompetitionId,
       content: z
@@ -434,19 +428,14 @@ export const artisticOperations = {
       performanceId: z.string().nullable(),
       title: z.string(),
       category: Category.nullable(),
-      declared: z.object({
-        durationMs: z.number().nullable(),
-        oppositionMs: z.number().nullable(),
-        phrases: z.number().int(),
-        fighters: z.number().int(),
-      }),
+      declared: DeclaredChoreographySchema,
       matchedFighters: z.number().int(),
       unmatchedFighters: z.number().int(),
       warnings: z.array(
         z.enum([
           'title_missing',
           'category_unknown',
-          'kata_unsupported',
+          'kata_not_scored',
           'duration_missing',
           'fighters_unmatched',
           'fighters_truncated',

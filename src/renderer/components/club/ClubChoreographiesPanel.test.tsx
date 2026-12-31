@@ -239,6 +239,40 @@ describe('chorégraphies', () => {
     expect(screen.queryByLabelText('1 · choreo.fighter 1 · choreo.imposed_form')).toBeNull();
   });
 
+  it('difficulté proposée, retenue seulement si choisie ; programme et forme (docs/adr/0125 § 9)', async () => {
+    api.updateChoreography.mockClear();
+    render(<ClubChoreographiesPanel clubId="c1" />);
+    fireEvent.click(await screen.findByText('actions.edit'));
+    const save = async (calls: number) => {
+      fireEvent.click(screen.getAllByText('actions.save')[0]);
+      await waitFor(() => expect(api.updateChoreography).toHaveBeenCalledTimes(calls));
+      const [, doc] = api.updateChoreography.mock.calls[calls - 1] as unknown as [string, unknown];
+      return JSON.parse(JSON.stringify(doc)).sequences;
+    };
+    fireEvent.click(await screen.findByText('choreo.type_phrase'));
+    fireEvent.click(screen.getByText('choreo.type_cell'));
+    const difficulty = screen.getByLabelText('1 · artistic.difficulty');
+    expect(difficulty).toHaveProperty('value', '');
+    expect(screen.getByText('choreo.difficulty_proposed')).toBeTruthy();
+    const plain = { description: '', actions: [] };
+    expect(await save(1)).toEqual([
+      { type: 'phrase', ...plain },
+      { type: 'cell', ...plain },
+    ]);
+    fireEvent.change(difficulty, { target: { value: 'compound' } });
+    fireEvent.change(screen.getByLabelText('2 · choreo.imposed_form'), { target: { value: 'F4' } });
+    // Programme : escrime artistique seulement
+    expect(screen.queryByLabelText('1 · artistic.program')).toBeNull();
+    fireEvent.change(screen.getByDisplayValue('choreo.discipline_laserChoreography'), {
+      target: { value: 'artistic' },
+    });
+    fireEvent.change(screen.getByLabelText('1 · artistic.program'), { target: { value: 'free' } });
+    expect(await save(2)).toEqual([
+      { type: 'phrase', ...plain, difficulty: 'compound', program: 'free' },
+      { type: 'cell', ...plain, form: 'F4' },
+    ]);
+  });
+
   it('plateau : taille et côté du public enregistrés ; frappe incomplète ignorée', async () => {
     api.updateChoreography.mockClear();
     render(<ClubChoreographiesPanel clubId="c1" />);

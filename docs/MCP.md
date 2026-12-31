@@ -2050,7 +2050,7 @@ Aucun argument.
 
 ### `import_artistic_choreography` — Importer une chorégraphie .chore
 
-*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs.
+*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges. Kata : inscrit sans catégorie, avec l’avertissement kata_not_scored (l’application ne note pas encore le Kata). Plusieurs fichiers : un appel par fichier.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

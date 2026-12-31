@@ -10,6 +10,7 @@
  */
 
 import { readNumberedChoreography } from './choreDocument';
+import type { Choreography } from './choreography.types';
 import { choreCategoryOf, type ChoreCategory } from './choreXml';
 
 export {
@@ -80,8 +81,13 @@ export interface ChoreProject {
 }
 
 export function parseChoreFile(source: string): ChoreProject {
+  return readChoreFile(source).project;
+}
+
+/** Projet et document d'une seule lecture : le document porte Kata, difficultés et programmes */
+export function readChoreFile(source: string): { project: ChoreProject; document: Choreography } {
   const { choreography: doc, sequenceNumbers } = readNumberedChoreography(source);
-  return {
+  const project: ChoreProject = {
     title: doc.title,
     club: doc.club,
     intrigue: doc.plot,
@@ -101,4 +107,5 @@ export function parseChoreFile(source: string): ChoreProject {
       actions: s.actions.length,
     })),
   };
+  return { project, document: doc };
 }

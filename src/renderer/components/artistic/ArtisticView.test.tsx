@@ -25,11 +25,11 @@ vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticDeliberation: () => null,
   useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),
 }));
-const openDataFile = vi.fn();
+const openDataFiles = vi.fn();
 const saveDataFile = vi.fn(async () => true);
 vi.mock('../../api/filesApi', () => ({
   DATA_FILE_FILTERS: { chore: [], csv: [], json: [] },
-  openDataFile: (...a: unknown[]) => openDataFile(...a),
+  openDataFiles: (...a: unknown[]) => openDataFiles(...a),
   saveDataFile: (...a: unknown[]) => (saveDataFile as (...x: unknown[]) => unknown)(...a),
 }));
 const resultsFile = vi.fn();
@@ -44,6 +44,7 @@ vi.mock('../../../shared/utils/pdfExport/artisticPdf', () => ({
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
 import ArtisticView from './ArtisticView';
+import { formsText } from './choreImport';
 import ArtisticGate from './ArtisticGate';
 
 const competition = { id: 'c1', title: 'Chorégraphies' } as never;
@@ -258,12 +259,12 @@ describe('ArtisticView', () => {
   });
 
   it('import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet', async () => {
-    openDataFile.mockResolvedValueOnce(null);
+    openDataFiles.mockResolvedValueOnce(null);
     render(<ArtisticView competition={competition} />);
     fireEvent.click(screen.getByText('artistic.import_chore'));
-    await waitFor(() => expect(openDataFile).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(openDataFiles).toHaveBeenCalledTimes(1));
     expect(run).not.toHaveBeenCalled();
-    openDataFile.mockResolvedValueOnce({ name: 'a.chore', content: 'PFhtbC8+' });
+    openDataFiles.mockResolvedValueOnce([{ name: 'a.chore', content: 'PFhtbC8+' }]);
     run.mockResolvedValueOnce({
       title: 'A',
       matchedFighters: 1,
@@ -276,6 +277,44 @@ describe('ArtisticView', () => {
       competitionId: 'c1',
       content: 'PFhtbC8+',
     });
+  });
+
+  it('import de plusieurs .chore : une commande par fichier, dans l’ordre ; un refus n’arrête pas la suite', async () => {
+    openDataFiles.mockResolvedValueOnce(
+      ['a', 'b', 'c'].map(n => ({ name: `${n}.chore`, content: n }))
+    );
+    const ok = { title: 'A', matchedFighters: 1, unmatchedFighters: 0, warnings: [] };
+    run.mockResolvedValueOnce(ok as never);
+    run.mockResolvedValueOnce(null as never);
+    run.mockResolvedValueOnce({ ...ok, warnings: ['kata_not_scored'] } as never);
+    render(<ArtisticView competition={competition} />);
+    fireEvent.click(screen.getByText('artistic.import_chore'));
+    expect(await screen.findByText(/^c\.chore/)).toHaveTextContent(
+      'c.chore : artistic.chore_imported artistic.chore_warning_kata_not_scored'
+    );
+    expect(screen.getByText(/^a\.chore/)).toHaveTextContent('artistic.chore_imported');
+    expect(screen.getByText('artistic.chore_refused')).toBeInTheDocument();
+    expect(run.mock.calls.map(c => (c as unknown as [string, any])[1].content)).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
+  });
+
+  it('formes déclarées d’un Kata affichées avec la prestation', () => {
+    const cells = [
+      { form: 'F2' as const, connected: true },
+      { form: 'F1' as const, connected: false },
+      { form: null, connected: false },
+    ];
+    expect(formsText(cells)).toBe('F2 + F1 · ?');
+    const declared = { durationMs: null, oppositionMs: null, phrases: 3, fighters: 1, cells };
+    useArtisticState.mockReturnValue({
+      ...useArtisticState(),
+      ...stateOf({ performances: [perf({ declared })] }),
+    });
+    render(<ArtisticView competition={competition} />);
+    expect(screen.getByText('artistic.declared_forms')).toBeInTheDocument();
   });
 
   it('jury composé J1..Jn par la commande', () => {

@@ -22,17 +22,17 @@ import {
   Upload,
   Users,
 } from 'lucide-react';
-import { useToast } from '../Toast';
 import {
   exportArtisticToPDF,
   printArtisticHTML,
   type ArtisticSheetKind,
 } from '../../../shared/utils/pdfExport/artisticPdf';
 import { usePlatform } from '../../platform/PlatformContext';
-import { DATA_FILE_FILTERS, openDataFile, saveDataFile } from '../../api/filesApi';
+import { DATA_FILE_FILTERS, saveDataFile } from '../../api/filesApi';
 import ArtisticRemote from './ArtisticRemote';
 import JudgeSheet from './JudgeSheet';
 import { profileOf } from './profileOf';
+import { formsText, useChoreImport } from './choreImport';
 import ElementDeclaration from './ElementDeclaration';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
@@ -49,7 +49,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
     competition.id
   );
   const platform = usePlatform();
-  const { showToast } = useToast();
+  const chore = useChoreImport(competition.id, run);
   const [title, setTitle] = useState('');
   const [judgeCount, setJudgeCount] = useState(5);
   // Compte lié à chaque juge du jury à composer (ADR-0097 § 5) : numéro de juge → compte
@@ -211,31 +211,19 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           </h3>
           <Button
             icon={<Icon icon={Upload} />}
-            onClick={async () => {
-              const picked = await openDataFile(platform, {
-                title: t('artistic.import_chore'),
-                filters: DATA_FILE_FILTERS.chore,
-              });
-              if (!picked) return;
-              const out = await run('importArtisticChoreography', {
-                competitionId: competition.id,
-                content: picked.content,
-              });
-              if (!out) return;
-              showToast(
-                t('artistic.chore_imported', {
-                  title: out.title,
-                  matched: out.matchedFighters,
-                  unmatched: out.unmatchedFighters,
-                }),
-                out.warnings.length > 0 ? 'warning' : 'success'
-              );
-              for (const w of out.warnings) showToast(t(`artistic.chore_warning_${w}`), 'warning');
-            }}
+            disabled={chore.busy}
+            onClick={() => void chore.importFiles()}
           >
             {t('artistic.import_chore')}
           </Button>
         </div>
+        {chore.report.length > 0 && (
+          <ul className="artistic-hint" role="status">
+            {chore.report.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        )}
         <form
           className="artistic-toolbar"
           onSubmit={e => {
@@ -316,6 +304,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       >
                         {p.title}
                       </Button>
+                      {p.declared?.cells && (
+                        <small className="artistic-muted">
+                          {' '}
+                          {t('artistic.declared_forms', { forms: formsText(p.declared.cells) })}
+                        </small>
+                      )}
                     </td>
                     <td>
                       <span className={`badge ${statusBadge(p.status)}`}>
