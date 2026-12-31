@@ -4,6 +4,8 @@
 - **Date** : 2026-12-17
 - **Tickets** : EA-11 #2314 (délibération et cartons) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) (pénalités = décisions validées), [ADR-0088](0088-escrime-artistique-journal-contrat.md) (journal, contrat), [ADR-0007](0007-format-evenement.md), [ADR-0009](0009-codes-erreur.md), [ADR-0054](0054-amendement-0029-rbac-granulaire.md)
 
+_(Amendé le 2026-12-31 : ajout)_ Les amendements du 2026-12-31 qui portent sur `RulesProfile` sont à effet avec le lot d'[ADR-0125](0125-reglements-artistiques-generiques.md) qui les livre ; d'ici là, la phrase remplacée s'applique.
+
 ## Contexte
 
 Les juges signalent des cartons pendant la prestation ; la pénalité n'existe qu'après décision. En

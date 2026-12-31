@@ -4,6 +4,8 @@
 - **Date** : 2026-11-20
 - **Tickets** : #1980, #1981, #1982, #2023, #2184
 
+_(Amendé le 2026-12-31 : ajout)_ Les amendements du 2026-12-31 qui portent sur `RulesProfile` sont à effet avec le lot d'[ADR-0125](0125-reglements-artistiques-generiques.md) qui les livre ; d'ici là, la phrase remplacée s'applique.
+
 ## Contexte
 
 La migration 45 crée la table suivante :

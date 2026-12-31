@@ -92,7 +92,7 @@ le **socle** : règlement, stockage, échange, lecteur `.chore`.
    `updateRulesProfile` (document entier, `expectedRevision`, ADR-0006), `deleteRulesProfile`,
    `importRulesProfile`, `exportRulesProfile` ; droit `station:admin` (ADR-0022), sans outil MCP
    dans ce socle. La bibliothèque se lit par `listRulesProfiles`, même droit ;
-   `listArtisticProfiles` (`competition:read`) rend les officiels génériques, pas la bibliothèque. La
+   `listArtisticProfiles` (`competition:read`) rend les profils publiés et les officiels génériques, pas la bibliothèque. La
    fenêtre de nouvelle épreuve propose les deux ; sans le droit `station:admin`, les officiels
    seulement. Écrire un officiel est refusé par le moteur.
 7. **Format `.choreg`** : JSON UTF-8 `{ "format": "bpm-choreg", "schemaVersion": 1, "profile": … }`,
@@ -164,7 +164,7 @@ publié (0087) ; changement de règlement après la première prestation et tabl
   `unconfirmedRules` d'un `.choreg` écrit hors de BPM n'est pas vérifiable : elle engage son auteur.
 - La sauvegarde d'une épreuve suffit à la rejouer ; la bibliothèque s'échange par `.choreg`.
 - Kata, et tout résultat issu d'une règle de `unconfirmedRules`, restent provisoires : ni publiés comme
-  officiels, ni levés par l'organisateur.
+  officiels, ni levés par l'organisateur dans BPM.
 - Une version de BPM antérieure à S5 ne sait pas noter une épreuve à règlement personnalisé.
 
 ## Alternatives écartées
