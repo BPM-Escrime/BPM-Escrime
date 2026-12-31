@@ -377,6 +377,8 @@ d('route : montage et liste (ADR-0110 § 1, § 3, § 7)', () => {
       'importChoreography',
       // OptionsMouvements.csv : petit fichier texte, hors route
       'importChoreographyVocabulary',
+      // .choreg : 256 Ko au plus, hors route (docs/adr/0125 § 7)
+      'importRulesProfile',
     ]);
     const withContent = Object.entries(contract)
       .filter(([, def]) => {

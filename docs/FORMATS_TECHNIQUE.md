@@ -386,6 +386,18 @@ tables/<table>.json    lignes brutes de chaque table du club
 
 Le contenu couvre la fiche du club, les membres (photos comprises), les séances, les présences, les combats, l'inventaire, les prêts et la bibliothèque d'exercices. Le fichier est refusé s'il n'est pas une sauvegarde de club ou s'il vient d'une version plus récente. Un club déjà présent n'est remplacé qu'après confirmation (`club_exists` sinon). L'import est tout ou rien.
 
+### .choreg
+
+Règlement artistique du poste ([ADR-0125](adr/0125-reglements-artistiques-generiques.md) § 7), JSON UTF-8, 256 Ko au plus :
+
+```json
+{ "format": "bpm-choreg", "schemaVersion": 1, "profile": { "schemaVersion": 1, "id": "…" } }
+```
+
+- Version ou champ inconnu, invariant violé, fichier trop gros : `invalid_file`, rien n'est écrit.
+- L'import crée toujours un règlement personnalisé, sous un nouvel identifiant. Les règles non confirmées du fichier sont gardées.
+- Schéma : `src/shared/api/rulesProfileSchema.ts`. Les fichiers `.bpm` d'une épreuve ne contiennent pas ces règlements.
+
 ## Limites
 
 | Élément | Limite | Variable d'environnement |

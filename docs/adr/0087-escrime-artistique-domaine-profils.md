@@ -1,6 +1,6 @@
 # ADR-0087 — Escrime artistique : domaine pur `artistic/`, profils de notation figés, calcul explicable
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (chronométrage laser hors du profil, table `timingRulesOf`, et pénalités chronométrées provisoires, EA-10 #2313 ; demandée par le mainteneur : « Continue avec les vues assesseurs et chronométreurs », sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (règlement générique `RulesProfile`, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendements A1, A2, A3 et A11 : durées dans le document, formule `weightedSum`, bonus et phrase retirée de la moyenne dans une copie, critères libres ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302) ; amendée le 2026-12-17 (chronométrage laser hors du profil, table `timingRulesOf`, et pénalités chronométrées provisoires, EA-10 #2313 ; demandée par le mainteneur : « Continue avec les vues assesseurs et chronométreurs », sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (règlement générique `RulesProfile`, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendements A1, A2, A3 et A11 : durées dans le document, formule `weightedSum`, bonus et phrase retirée de la moyenne dans une copie, critères libres ; puis A10 : profils publiés immuables, règlement personnalisé versionné par `revision` ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)
 - **Date** : 2026-12-17
 - **Tickets** : épique #2302 ; EA-01 #2304, EA-06 #2310, EA-07 #2308 ; coordination #2164 ([ADR-0027](0027-choregraphies-document-bibliotheque.md)), #2013 ([ADR-0036](0036-formule-v2-arbre-par-phase.md), [ADR-0037](0037-deroule-genere-par-la-formule.md)), #1982 ([ADR-0029](0029-multi-poste-roles-bail.md))
 
@@ -24,8 +24,11 @@ son auteur a donné son accord pour que BPM s'en inspire ou en reprenne des él�
 - **Domaine pur** `src/shared/domain/artistic/` ([ADR-0002](0002-couches-et-dependances.md)) :
   types, profils, calculs, classement. Ni React, ni Electron, ni base ; pas d'heure ni de hasard.
   Aucune règle de calcul dans une interface, une macro ou une commande : elles appellent ce domaine.
-- **Profil de notation** = donnée immuable, identifiée et versionnée (`classical-ffe-2024-v4.1`,
-  `laser-asl-ffe-2026-2027`). Il porte : formule de notation (`scoreFormulaId`), critères et
+- **Profil de notation publié ou règlement officiel** = donnée immuable, identifiée et versionnée
+  (`classical-ffe-2024-v4.1`, `laser-asl-ffe-2026-2027`) ; un règlement personnalisé (ADR-0125) se
+  modifie sous le même identifiant, versionné par `revision`. _(Amendé le 2026-12-31 : remplace
+  « **Profil de notation** = donnée immuable, identifiée et versionnée (`classical-ffe-2024-v4.1`,
+  `laser-asl-ffe-2026-2027`). Il porte : […] »)_ Un profil publié porte : formule de notation (`scoreFormulaId`), critères et
   échelles, règles de jury, ordre des départages (`tieBreakers`), `allowsN3`, source réglementaire. Distinct de
   `CompetitionSettings.formula` (déroulé, ADR-0036/0037). L'épreuve fige l'identifiant et la
   version à son ouverture ; un profil publié ne se modifie plus (nouvelle version). _(Amendé le 2026-12-17 : ajout)_ Les trois profils publiés ne sont pas modifiés par le chronométrage : leurs règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (`timingRulesOf`) ; un règlement générique `RulesProfile` (ADR-0125) porte les siennes dans son document. _(Amendé le 2026-12-31 : remplace « Les profils ne sont pas modifiés par le chronométrage : les règles de durée et d'opposition vivent dans une table distincte par identifiant de profil (`timingRulesOf`). »)_

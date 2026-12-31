@@ -6,6 +6,7 @@ import { DAY_SPLITS_MIGRATION } from './daySplitsMigration';
 import type { Migration } from './index';
 import { DAY_REFEREE_ATTENDANCE_MIGRATION } from './dayRefereeAttendanceMigration';
 import { MATCH_CARDS_NULLABLE_MIGRATION } from './matchCardsNullableMigration';
+import { RULES_PROFILES_MIGRATION } from './rulesProfilesMigration';
 import { SALVES_MIGRATION } from './salvesMigration';
 
 export const CHOREOGRAPHY_MIGRATION: Migration = {
@@ -52,4 +53,5 @@ export const LATE_MIGRATIONS: Migration[] = [
   DAY_REFEREE_ATTENDANCE_MIGRATION,
   SALVES_MIGRATION,
   DAY_SPLITS_MIGRATION,
+  RULES_PROFILES_MIGRATION,
 ];

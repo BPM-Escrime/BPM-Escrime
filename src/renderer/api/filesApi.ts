@@ -108,6 +108,7 @@ export const DATA_FILE_FILTERS = {
   bpf: [{ name: 'BPM - Escrime Fencers', extensions: ['bpf'] }],
   zip: [{ name: 'Archive ZIP', extensions: ['zip'] }],
   chore: [{ name: 'Chorégraphie ASL-FFE', extensions: ['chore', 'xml'] }],
+  choreg: [{ name: 'Règlement artistique BPM', extensions: ['choreg'] }],
   csv: [{ name: 'CSV', extensions: ['csv'] }],
   json: [{ name: 'JSON', extensions: ['json'] }],
 } satisfies Record<string, FileFilter[]>;

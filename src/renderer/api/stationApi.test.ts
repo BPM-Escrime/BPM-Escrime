@@ -8,6 +8,7 @@ import { contract, type OperationName } from '../../shared/api/contract';
 import { fileOperations } from '../../shared/api/contractFiles';
 import { publicationOperations } from '../../shared/api/contractPublication';
 import { stationAccountOperations } from '../../shared/api/contractStationAccounts';
+import { rulesOperations } from '../../shared/api/contractRules';
 import { clientOperations } from '../../shared/api/contractClient';
 import type { ApiBridge } from '../../shared/api/client';
 import { Category, Weapon } from '../../shared/types';
@@ -253,14 +254,16 @@ describe('createStationApi : entrées du contrat', () => {
     // Fichiers de données : appelés par filesApi (filesApi.test.ts) ; publication des
     // résultats : appelée par useExport (useExport.test.tsx) ; mode Client-Serveur :
     // Paramètres (ClientServerSettingsSection.test.tsx) ; poste client : connexion et bandeau
-    // (ClientConnection.test.tsx, docs/adr/0029)
+    // (ClientConnection.test.tsx, docs/adr/0029) ; règlements artistiques : pas encore d'écran,
+    // exclusion à retirer au lot S4 (docs/adr/0125 § 10)
     const declared = (Object.keys(contract) as OperationName[]).filter(
       n =>
         operationPermissions(contract[n]).every(p => p === 'station:admin') &&
         !(n in fileOperations) &&
         !(n in publicationOperations) &&
         !(n in stationAccountOperations) &&
-        !(n in clientOperations)
+        !(n in clientOperations) &&
+        !(n in rulesOperations)
     );
     expect(declared.filter(n => !used.has(n))).toEqual([]);
   });

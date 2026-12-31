@@ -110,6 +110,7 @@ export const ERRORS = {
   dir_not_found: e('not_found', 'Dossier introuvable'),
   venue_not_found: e('not_found', 'Salle introuvable'),
   formula_template_not_found: e('not_found', 'Modèle de formule introuvable'),
+  rules_profile_not_found: e('not_found', 'Règlement artistique introuvable'),
   event_day_not_found: e('not_found', 'Journée multi-épreuves introuvable'),
   account_not_found: e('not_found', 'Compte du multi-poste introuvable'),
   role_not_found: e('not_found', 'Rôle du multi-poste introuvable'),
