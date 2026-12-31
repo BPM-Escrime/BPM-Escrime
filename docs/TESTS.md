@@ -121,14 +121,14 @@ npm run e2e:debug                                 # mode debug
 | Feature `penalties` (`src/features/penalties/`) | 3 | 36 |
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
-| `src/database/` | 48 | 415 |
-| `src/main/` | 293 | 3066 |
+| `src/database/` | 49 | 417 |
+| `src/main/` | 294 | 3080 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 254 | 1726 |
+| `src/renderer/components/` | 255 | 1734 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
-| `src/renderer/api/` | 11 | 61 |
+| `src/renderer/api/` | 11 | 62 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
@@ -139,14 +139,14 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/styles/` | 6 | 29 |
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
-| `src/shared/api/` | 8 | 45 |
+| `src/shared/api/` | 9 | 53 |
 | `src/shared/domain/` | 217 | 2653 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1171** | **10368** |
+| **Total** | **1175** | **10401** |
 
-Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1144 fichiers, 10328 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -2350,7 +2350,7 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/database/competitionArchive.test.ts</code> — 13 tests</summary>
+<summary><code>src/database/competitionArchive.test.ts</code> — 14 tests</summary>
 
 - **competitionArchive (#1117)**
   - keepOnlyCompetition ne garde que la compétition demandée
@@ -2362,6 +2362,7 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
   - archive .bpm d’une épreuve d’avant la formule unique : réglages recopiés tels quels, sans conversion (ADR-0036, 2026-11-30)
   - **réglages du poste et Mode Club (ADR-0108)**
     - l'ouverture ne fusionne pas app\_settings : réglages du poste inchangés (§ 1)
+    - les règlements artistiques du poste ne sortent ni n’entrent (docs/adr/0125 § 4)
     - le vocabulaire de chorégraphie du poste ne sort ni n’entre
     - l'ouverture fusionne toujours le Mode Club et les salles (§ 2, § 4)
     - archive d'avant app\_settings et le Mode Club : ouverture sans erreur
@@ -2654,6 +2655,14 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
   - tableaux arrêtés clos (stageHistory) : P et A repris ; identifiant partagé : tableau en cours, puis étape la plus récente
   - JSON invalide, arbitre ou épreuve inconnus : ignorés ; reprise rejouable
   - contraintes : un rôle par arbitre, un P par piste, un V, rôle P / A / V
+
+</details>
+
+<details>
+<summary><code>src/database/migrations/rulesProfiles.test.ts</code> — 1 test</summary>
+
+- **migration 73 : règlements artistiques du poste**
+  - part de la version 72 : colonnes de l’ADR, table vide, chorégraphies gardées
 
 </details>
 
@@ -5106,6 +5115,27 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/main/engine/commands/rulesProfiles.test.ts</code> — 14 tests</summary>
+
+- duplique un officiel ou une copie : personnalisé, nouvel identifiant, règles gardées
+- liste : officiels puis personnalisés, sans document ; la table n’a que les personnalisés
+- la bibliothèque n’apparaît pas dans listArtisticProfiles (competition:read)
+- A10 : chaque enregistrement augmente revision sous le même identifiant
+- révision lue et écrite dans la même transaction (ADR-0006)
+- écrire un officiel ou un profil publié : refusé par le moteur
+- mise à jour refusée : copie déclarée officielle, règle non confirmée retirée, document invalide
+- supprime ; identifiant inconnu : rules\_profile\_not\_found, lecture nulle
+- exporte en contenu, sans chemin, et relit : nouvel identifiant, rien d’écrasé
+- import d’un officiel exporté : personnalisé, l’officiel ne change pas
+- import refusé : invalid\_file, rien n’est écrit
+- pas de journal ; les écrans sont prévenus de chaque écriture
+- **contrat (§ 6)**
+  - sept opérations, droit station:admin seul, sans outil MCP
+  - réseau : jamais hors --server ; en --server, au seul rôle admin
+
+</details>
+
+<details>
 <summary><code>src/main/engine/commands/season.test.ts</code> — 2 tests</summary>
 
 - includeInSeason : classement calculé par le moteur, reversement sans doublon
@@ -5321,7 +5351,7 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
   - n'écrit ni rôle ni mot de passe, ni journal de sécurité ; journal ordinaire sans secret (§§ 6, 7)
   - sans adresse d’appelant (hors réseau) : plage refusée
 - **contrat du poste**
-  - 101 opérations (dont 2 de la journée, docs/adr/0112, 1 d’affectation commune, docs/adr/0114, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079, et 2 d’épreuve sur plusieurs journées, docs/adr/0119), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
+  - 108 opérations (dont 7 des règlements artistiques, docs/adr/0125, 2 de la journée, docs/adr/0112, 1 d’affectation commune, docs/adr/0114, 4 du mode Client-Serveur, 6 du poste client et 5 du plan publié, ADR-0079, et 2 d’épreuve sur plusieurs journées, docs/adr/0119), chacune avec son gestionnaire ; comptes et rôles : station:manage\_accounts, tous avec un gestionnaire
 - **listPlaceSuggestions (docs/adr/0026)**
   - texte nettoyé transmis au port, langue par défaut fr
   - texte trop court : refus du contrat ; poste sans service : indisponible
@@ -10479,6 +10509,21 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/RulesProfilesSettingsSection.test.tsx</code> — 8 tests</summary>
+
+- **RulesProfilesSettingsSection**
+  - liste vide : le dit, et l’import .choreg reste possible
+  - modification : document entier et révision attendue, durées saisies en secondes
+  - saisie illisible : rien n’est envoyé
+  - dupliquer et exporter
+  - suppression seulement après confirmation
+  - officiel : lecture seule, ni enregistrement ni suppression
+  - import refusé : message traduit avec le détail du moteur
+  - personnalisé : nom et révision affichés, jamais « Officiel »
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/SettingsModal.test.tsx</code> — 12 tests</summary>
 
 - **SettingsModal**
@@ -14857,7 +14902,7 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/api/filesApi.test.ts</code> — 6 tests</summary>
+<summary><code>src/renderer/api/filesApi.test.ts</code> — 7 tests</summary>
 
 - **filesApi : entrées du contrat**
   - %s _(each)_
@@ -14866,6 +14911,7 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **enregistrer et ouvrir par la plateforme**
   - saveDataFile : octets décodés du base64, nom proposé par le contrat
   - openDataFile : octets encodés en base64 ; annulé → null
+  - .choreg : enregistré et choisi par la plateforme, en contenu (docs/adr/0125 § 7)
   - saveCompetitionFile : contenu par le contrat puis « Enregistrer sous » .bpm
 
 </details>
@@ -15295,6 +15341,22 @@ Unitaires : 1140 fichiers, 10295 tests. E2E : 31 fichiers, 73 tests (comptage st
   - minuit local (fichiers FFF, saisie) : même jour, quel que soit le fuseau
   - minuit UTC (base) : même jour
   - absente : effacée
+
+</details>
+
+<details>
+<summary><code>src/shared/api/rulesProfileSchema.test.ts</code> — 8 tests</summary>
+
+- **RulesProfileSchema**
+  - accepte les trois modes sans rien changer au document
+  - champ inconnu refusé à tout niveau du document
+  - formules, agrégations et effets : listes fermées, jamais une expression
+  - invariant violé : refusé, code et élément dans le message
+  - identifiants utilisables comme clés, nombres bornés
+- **.choreg**
+  - JSON UTF-8 { format, schemaVersion, profile }, relu à l’identique
+  - 256 Ko au plus, à la lecture et à l’écriture
+  - version inconnue, champ inconnu, autre format, invariant, JSON ou UTF-8 illisible : refus
 
 </details>
 
