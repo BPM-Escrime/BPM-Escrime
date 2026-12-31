@@ -269,11 +269,11 @@ d('règlement générique posé sur une épreuve', () => {
       ).rejects.toMatchObject({ code: 'artistic_program_invalid' });
   });
 
-  it('A8 : Kata, Chorégraphie générique et leurs copies refusés, rien n’est écrit', async () => {
+  it('A8 : Kata et sa copie refusés, rien n’est écrit', async () => {
     const id = competition();
     const before = journal(id).length;
     const kata = await op('duplicateRulesProfile', { profileId: 'kata-laser-2026-2027' });
-    for (const profileId of ['kata-laser-2026-2027', 'choreo-laser-2026-2027-r2', kata.id])
+    for (const profileId of ['kata-laser-2026-2027', kata.id])
       await expect(
         op('setArtisticProfile', { competitionId: id, profileId })
       ).rejects.toMatchObject({ code: 'artistic_rules_unsupported' });

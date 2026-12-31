@@ -854,7 +854,7 @@ Aucun argument.
 
 ### `get_artistic_timing` — Chronométrage d’une prestation artistique
 
-*lecture.* Chronométrage d’une prestation laser, par chronométreur : durée de performance, temps d’opposition (respiration de 5 s comprise), contrôles du règlement (durée, 60 % duel / 50 % bataille) et propositions de pénalité, avec l’heure du moteur pour afficher un chrono qui survit à un rafraîchissement. Une proposition n’est pas une décision : aucun point n’est déduit.
+*lecture.* Chronométrage d’une prestation laser, par chronométreur : durée de performance, temps d’opposition (respiration du règlement comprise), contrôles du règlement de l’épreuve (durée, part d’opposition) et propositions de pénalité, avec l’heure du moteur pour afficher un chrono qui survit à un rafraîchissement. Une proposition n’est pas une décision : aucun point n’est déduit.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -1977,7 +1977,7 @@ Aucun argument.
 
 ### `set_artistic_profile` — Poser le profil de notation artistique
 
-*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, chorégraphie générique) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
+*écriture.* Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, copie qui dépasse la saisie) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2034,7 +2034,7 @@ Aucun argument.
 
 ### `submit_artistic_ballot` — Enregistrer un bulletin artistique
 
-*écriture.* Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro.
+*écriture.* Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro. Règlement à grille de phrase (phraseCriteria du profil) : une note par critère dans « marks » ; « mark » est calculée par le moteur, la valeur reçue est ignorée.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2201,13 +2201,14 @@ Aucun argument.
 
 ### `decide_artistic_penalty` — Décider une pénalité artistique
 
-*écriture.* Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision.
+*écriture.* Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision. Règlement générique à pénalités de durée ou d’opposition : « decisionId » d’une proposition de getArtisticTiming et « timekeeperId » obligatoire ; le moteur fixe le montant d’après le relevé, « points » reçu n’est pas lu, sauf 0 qui annule.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceId` | string | oui |  |
 | `decisionId` | string |  |  |
+| `timekeeperId` | string |  | Chronométreur dont l’écart est retenu (règlement générique) |
 | `points` | number | oui |  |
 | `eliminated` | boolean |  |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |

@@ -52,6 +52,7 @@ d('escrime artistique (docs/adr/0088)', () => {
   it('profils listés, N3 absent', async () => {
     const profiles = await call('listArtisticProfiles', {});
     expect(profiles.map((p: any) => p.id).sort()).toEqual([
+      'choreo-laser-2026-2027-r2',
       'classical-ffe-2024-v4.1',
       'classical-ffe-v4.1-r2',
       'laser-art-proposal-2026',

@@ -12,7 +12,8 @@ import {
   type ArtisticProgram,
   type ArtisticState,
 } from './artisticState';
-import { groupIncidents } from './incidents';
+import { groupIncidents, type CardColor } from './incidents';
+import { rulesOf } from './rules/rulesScoring';
 
 export type ResultsScope = 'validated' | 'published';
 
@@ -52,6 +53,15 @@ export interface ReportIncident {
   readonly eliminated: boolean;
 }
 
+export interface ReportPenalty {
+  readonly id: string;
+  readonly points: number;
+  readonly eliminated: boolean;
+  /** Pénalité à formule (durée, opposition) d'un règlement générique : motif et couleur. */
+  readonly reason?: string;
+  readonly color?: CardColor;
+}
+
 export interface ReportRow {
   /** Rang dans la portée ; null : non classée (incomplète ou éliminée) */
   readonly rank: number | null;
@@ -66,7 +76,7 @@ export interface ReportRow {
   readonly meanN2: number | null;
   readonly meanTotal: number | null;
   /** Pénalités effectivement validées (décisions), jamais des propositions */
-  readonly penalties: ReadonlyArray<{ id: string; points: number; eliminated: boolean }>;
+  readonly penalties: readonly ReportPenalty[];
   readonly penaltyTotal: number;
   readonly final: number | null;
   readonly tieReason: string | null;
@@ -91,6 +101,9 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
     performances: state.performances.filter(p => admitted.includes(p.status)),
   };
   const standings = standingsOf(scoped);
+  const rules = state.profile ? rulesOf(state.profile) : undefined;
+  const colorOf = (reason: string | undefined) =>
+    rules?.formulaPenalties.find(f => f.id === reason)?.color;
   const rows: ReportRow[] = scoped.performances.map(p => {
     const s = standings.performances.find(x => x.performanceId === p.performanceId);
     const r = standings.ranking.find(x => x.id === p.performanceId);
@@ -133,6 +146,7 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
         id: d.id,
         points: d.points,
         eliminated: d.eliminated === true,
+        ...(colorOf(d.reason) ? { reason: d.reason, color: colorOf(d.reason) } : {}),
       })),
       penaltyTotal: s?.score.penalty ?? 0,
       final: s?.score.final ?? null,

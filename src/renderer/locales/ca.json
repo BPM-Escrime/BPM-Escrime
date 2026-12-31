@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Posada en perill greu",
     "reason_safety_disqualification": "Desqualificació (seguretat)",
     "reason_duration_off_light": "Desviació lleu de durada",
-    "reason_duration_off": "Durada no respectada"
+    "reason_duration_off": "Durada no respectada",
+    "criterion_actions": "Accions",
+    "criterion_moves": "Moviments",
+    "criterion_gesture": "Gestualitat",
+    "reason_over_duration": "Durada superada",
+    "reason_under_duration": "Durada insuficient",
+    "reason_missing_opposition": "Oposició insuficient"
   },
   "juryPage": {
     "title": "Introducció del jurat",

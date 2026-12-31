@@ -18,6 +18,7 @@ import {
   markMissing,
   nextPhraseToMark,
   patchPhrase,
+  patchPhraseMarks,
   sameSheet,
 } from '../../../shared/domain/artistic/judgeSheet';
 import type {
@@ -28,6 +29,7 @@ import type {
 import { fitsStep } from '../../../shared/domain/artistic/scoreMath';
 import { Button } from '../common/Button';
 import ElementsJudgeSheet from './ElementsJudgeSheet';
+import PhraseGrid from './PhraseGrid';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = 'single' | 'technique' | 'free';
@@ -75,6 +77,8 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const [critText, setCritText] = useState<Record<string, string>>({});
   const [difficulty, setDifficulty] = useState<PhraseDifficulty>('simple');
   const [editing, setEditing] = useState<number | null>(null);
+  // Difficulté d'une phrase à grille en modification : locale jusqu'à la validation
+  const [editDifficulty, setEditDifficulty] = useState<PhraseDifficulty>();
   const [confirmMissing, setConfirmMissing] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [other, setOther] = useState('');
@@ -99,7 +103,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
         ])
       )
     );
-    setEditing(null);
+    // La modification reste ouverte : une autre écriture ne perd pas les choix non validés
     setConfirmMissing(false);
   }, [ballot, profile.artisticCriteria]);
 
@@ -135,9 +139,10 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const difficultyLabel = (d: PhraseDifficulty) =>
     profile.difficultyLabels?.[d] ?? t(`artistic.difficulty_${d}`);
 
-  const commit = async (ph: PhraseMark[], cr: Record<string, Mark>) => {
-    if (busy.current) return;
-    if (sameSheet(confirmed.current.phrases, ph, confirmed.current.criteria, cr)) return;
+  /** Rend faux si le moteur a refusé : la feuille confirmée revient à l'écran */
+  const commit = async (ph: PhraseMark[], cr: Record<string, Mark>): Promise<boolean> => {
+    if (busy.current) return true;
+    if (sameSheet(confirmed.current.phrases, ph, confirmed.current.criteria, cr)) return true;
     busy.current = true;
     force(n => n + 1);
     setPhrases(ph);
@@ -158,6 +163,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
       setCriteria(confirmed.current.criteria);
     }
     force(n => n + 1);
+    return Boolean(out);
   };
 
   const closeBallot = async () => {
@@ -186,9 +192,31 @@ const PhraseJudgeSheet: React.FC<Props> = ({
     void commit(ph, criteria);
   };
 
+  // Règlement à grille de phrase : une note par critère, la somme est refaite par le moteur
+  const grid = profile.phraseCriteria;
+  // Choix d'une phrase envoyée, gardés jusqu'à l'accord du moteur
+  const [draft, setDraft] = useState<{ index: number; marks: Readonly<Record<string, Mark>> }>();
+  const applyMarks = (marks: Readonly<Record<string, Mark>>) => {
+    const ids = (grid ?? []).map(c => c.id);
+    const level = editing === null ? difficulty : editDifficulty;
+    // Phrase manquante sans note : seule la difficulté change, l'annotation reste
+    const ph = Object.keys(marks).length
+      ? patchPhraseMarks(phrases, current, ids, marks, level)
+      : patchPhrase(phrases, current, { difficulty: level });
+    const was = editing;
+    setDraft({ index: current, marks });
+    setEditing(null);
+    setConfirmMissing(false);
+    void commit(ph, criteria).then(ok => (ok ? setDraft(undefined) : setEditing(was)));
+  };
+
   const pickDifficulty = (d: PhraseDifficulty) => {
     if (editing === null) {
       setDifficulty(d);
+      return;
+    }
+    if (grid) {
+      setEditDifficulty(d);
       return;
     }
     void commit(patchPhrase(phrases, editing, { difficulty: d }), criteria);
@@ -203,7 +231,8 @@ const PhraseJudgeSheet: React.FC<Props> = ({
     void commit(phrases, { ...criteria, [c]: m });
   };
 
-  const shownDifficulty = editing !== null ? phrases[editing]?.difficulty : difficulty;
+  const shownDifficulty =
+    editing === null ? difficulty : (editDifficulty ?? phrases[editing]?.difficulty);
   const otherValue = toMark(other);
   const declared = declaredDifficultyOf(performance.declared, program, current);
 
@@ -242,40 +271,52 @@ const PhraseJudgeSheet: React.FC<Props> = ({
             {t('artistic.declared_difficulty', { level: difficultyLabel(declared) })}
           </p>
         )}
-        <div role="group" aria-label={t('artistic.mark')}>
-          <div className="artistic-marks">
-            {marks.map(m => (
-              <Button
-                key={m}
-                className="artistic-mark"
-                disabled={busy.current}
-                onClick={() => applyMark(m)}
-              >
-                {m}
-              </Button>
-            ))}
-          </div>
-          <div className="artistic-toolbar artistic-marks-other">
-            <div className="artistic-field artistic-field--narrow">
-              <span className="artistic-field-label" aria-hidden="true">
-                {t('artistic.mark_other')}
-              </span>
-              <input
-                aria-label={t('artistic.mark_other')}
-                inputMode="decimal"
-                value={other}
-                onChange={e => setOther(e.target.value)}
-              />
+        {grid ? (
+          <PhraseGrid
+            key={`${editing === null ? 'new' : 'edit'}:${current}`}
+            criteria={grid}
+            initial={(draft?.index === current ? draft.marks : phrases[current]?.marks) ?? {}}
+            editing={editing !== null}
+            busy={busy.current}
+            difficultyOnly={!!phrases[current]?.missing && editDifficulty !== undefined}
+            onSubmit={applyMarks}
+          />
+        ) : (
+          <div role="group" aria-label={t('artistic.mark')}>
+            <div className="artistic-marks">
+              {marks.map(m => (
+                <Button
+                  key={m}
+                  className="artistic-mark"
+                  disabled={busy.current}
+                  onClick={() => applyMark(m)}
+                >
+                  {m}
+                </Button>
+              ))}
             </div>
-            <Button
-              variant="primary"
-              disabled={busy.current || !onScale(otherValue, scale)}
-              onClick={() => applyMark(otherValue as number)}
-            >
-              {t('artistic.mark_validate')}
-            </Button>
+            <div className="artistic-toolbar artistic-marks-other">
+              <div className="artistic-field artistic-field--narrow">
+                <span className="artistic-field-label" aria-hidden="true">
+                  {t('artistic.mark_other')}
+                </span>
+                <input
+                  aria-label={t('artistic.mark_other')}
+                  inputMode="decimal"
+                  value={other}
+                  onChange={e => setOther(e.target.value)}
+                />
+              </div>
+              <Button
+                variant="primary"
+                disabled={busy.current || !onScale(otherValue, scale)}
+                onClick={() => applyMark(otherValue as number)}
+              >
+                {t('artistic.mark_validate')}
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
         {confirmMissing ? (
           <div className="artistic-confirm" role="group" aria-label={t('artistic.missing_phrase')}>
             <span>{t('artistic.missing_confirm', { n: current + 1 })}</span>
@@ -321,6 +362,12 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                   ) : (
                     <strong>{p.mark}</strong>
                   )}
+                  {grid && p.marks && (
+                    <small className="artistic-muted">
+                      {' '}
+                      ({grid.map(c => p.marks?.[c.id] ?? '—').join(' + ')})
+                    </small>
+                  )}
                   {p.missing && <em> ({t('artistic.missing_tag')})</em>}
                 </td>
                 <td className="artistic-actions">
@@ -328,6 +375,8 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                     size="sm"
                     disabled={busy.current}
                     onClick={() => {
+                      setDraft(undefined);
+                      setEditDifficulty(undefined);
                       setEditing(i);
                       setConfirmMissing(false);
                     }}
@@ -339,7 +388,10 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                       size="sm"
                       variant="ghost"
                       disabled={busy.current}
-                      onClick={() => void commit(clearPhrase(phrases, i), criteria)}
+                      onClick={() => {
+                        if (editing === i) setEditing(null);
+                        void commit(clearPhrase(phrases, i), criteria);
+                      }}
                     >
                       {t('artistic.clear_phrase')}
                     </Button>
@@ -378,7 +430,10 @@ const PhraseJudgeSheet: React.FC<Props> = ({
         className={`artistic-sheet-status ${mine?.status === 'complete' ? 'is-complete' : 'is-incomplete'}`}
         aria-live="polite"
       >
-        N1 {fmt(mine?.n1)} · N2 {fmt(mine?.n2)} · {t('artistic.total')} {fmt(mine?.total)} —{' '}
+        N1 {fmt(mine?.n1)}
+        {profile.componentMax && `/${profile.componentMax.n1}`} · N2 {fmt(mine?.n2)}
+        {profile.componentMax && `/${profile.componentMax.n2}`} · {t('artistic.total')}{' '}
+        {fmt(mine?.total)} —{' '}
         {mine?.status === 'complete'
           ? t('artistic.ballot_complete')
           : t('artistic.ballot_incomplete', { missing: (mine?.missing ?? []).join(', ') || '—' })}

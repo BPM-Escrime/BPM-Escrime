@@ -23,16 +23,24 @@ import { DeclaredChoreographySchema } from './declaredChoreographySchema';
 const Status = z.enum(PERFORMANCE_STATUSES);
 const Program = z.enum(ARTISTIC_PROGRAMS);
 const Mark = z.number().min(0).max(100).nullable();
+const Category = z.enum(['duel', 'battle', 'ensemble']);
+const ComponentMax = z.object({ n1: z.number(), n2: z.number() });
 const Write = { dryRun: DryRun, expectedRevision: ExpectedRevision, commandId: CommandId };
 const WriteOut = z.object({ dryRun: z.boolean(), revision: Revision });
 
+const ScoreFormula = z.enum([
+  'classical_two_programs',
+  'laser_nfj_2n1_n2',
+  'laser_elements_art20',
+  'weighted_sum',
+]);
 const MarkScale = { max: z.number(), step: z.number().optional() };
 
 const ProfileSchema = z.object({
   id: z.string(),
   version: z.string(),
   discipline: z.enum(['classical', 'laser_choreography', 'laser_artistic']),
-  scoreFormulaId: z.enum(['classical_two_programs', 'laser_nfj_2n1_n2', 'laser_elements_art20']),
+  scoreFormulaId: ScoreFormula,
   label: z.string(),
   source: z.string(),
   allowsN3: z.boolean(),
@@ -51,6 +59,21 @@ const ProfileSchema = z.object({
   unconfirmed: z.array(z.string()),
   /** Règlement générique (ADR-0125) : barème des phrases par programme et de chaque critère */
   phraseMarks: z.object({ technique: z.object(MarkScale), free: z.object(MarkScale) }).optional(),
+  /** Règlement à grille de phrase (chorégraphie) : critères de chaque phrase et notes possibles */
+  phraseCriteria: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string().optional(),
+        max: z.number(),
+        choices: z.array(z.object({ points: z.number(), label: z.string().optional() })),
+      })
+    )
+    .optional(),
+  /** Catégories du règlement ; absent : duel, bataille, ensemble */
+  categories: z.array(z.object({ id: Category, label: z.string().optional() })).optional(),
+  /** Maximum de N1 et de N2 dans la note combinée (somme pondérée) */
+  componentMax: ComponentMax.optional(),
   criteria: z
     .array(z.object({ id: z.string(), label: z.string().optional(), ...MarkScale }))
     .optional(),
@@ -61,7 +84,6 @@ const ProfileSchema = z.object({
   revision: z.number().int().optional(),
 });
 
-const Category = z.enum(['duel', 'battle', 'ensemble']);
 const Format = z.enum(['solo_short', 'solo_long', 'duo', 'group']);
 const ElementShape = {
   type: z.enum(['isolated_move', 'partial_block', 'full_cell', 'enriched_cell', 'chained_cells']),
@@ -101,6 +123,8 @@ const TimekeeperSheetSchema = z.object({
       decisionId: z.string(),
       points: z.number(),
       violation: z.enum(['duration_short', 'duration_long', 'opposition_low']),
+      /** Règlement générique : écart (ms, ou part de la durée) dont le moteur tire le montant */
+      measure: z.number().optional(),
     })
   ),
 });
@@ -109,6 +133,8 @@ const PhraseSchema = z.object({
   phraseId: Id,
   difficulty: z.enum(['simple', 'complex', 'advanced']),
   mark: Mark,
+  /** Note par critère (règlement à grille de phrase) : « mark » en est alors la somme calculée */
+  marks: z.record(z.string().max(100), Mark).optional(),
   /** Phrase non jouée, zéro explicite décidé par le juge */
   missing: z.boolean().optional(),
 });
@@ -187,7 +213,16 @@ const ReportRowSchema = z.object({
   meanN1: z.number().nullable(),
   meanN2: z.number().nullable(),
   meanTotal: z.number().nullable(),
-  penalties: z.array(z.object({ id: z.string(), points: z.number(), eliminated: z.boolean() })),
+  penalties: z.array(
+    z.object({
+      id: z.string(),
+      points: z.number(),
+      eliminated: z.boolean(),
+      /** Pénalité de durée ou d'opposition d'un règlement générique */
+      reason: z.string().optional(),
+      color: z.enum(['yellow', 'red', 'black']).optional(),
+    })
+  ),
   penaltyTotal: z.number(),
   final: z.number().nullable(),
   tieReason: z.string().nullable(),
@@ -243,6 +278,7 @@ export const artisticOperations = {
           name: z.string(),
           revision: z.number().int().nullable(),
           reasonLabels: z.record(z.string(), z.string()),
+          componentMax: ComponentMax.optional(),
         })
         .nullable(),
       scope: z.enum(['validated', 'published']),
@@ -318,7 +354,7 @@ export const artisticOperations = {
   }),
   setArtisticProfile: command({
     description:
-      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, chorégraphie générique) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
+      'Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, copie qui dépasse la saisie) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).',
     input: z.object({
       competitionId: CompetitionId,
       profileId: z.string().trim().min(1).max(100),
@@ -391,7 +427,7 @@ export const artisticOperations = {
   }),
   submitArtisticBallot: command({
     description:
-      'Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro.',
+      'Enregistre le bulletin d’un juge pour une prestation et un programme (single : laser ; technique, free : classique). Remplace le bulletin précédent (version incrémentée). Une note à null reste un brouillon, jamais un zéro. Règlement à grille de phrase (phraseCriteria du profil) : une note par critère dans « marks » ; « mark » est calculée par le moteur, la valeur reçue est ignorée.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -496,15 +532,16 @@ export const artisticOperations = {
   }),
   getArtisticTiming: query({
     description:
-      'Chronométrage d’une prestation laser, par chronométreur : durée de performance, temps d’opposition (respiration de 5 s comprise), contrôles du règlement (durée, 60 % duel / 50 % bataille) et propositions de pénalité, avec l’heure du moteur pour afficher un chrono qui survit à un rafraîchissement. Une proposition n’est pas une décision : aucun point n’est déduit.',
+      'Chronométrage d’une prestation laser, par chronométreur : durée de performance, temps d’opposition (respiration du règlement comprise), contrôles du règlement de l’épreuve (durée, part d’opposition) et propositions de pénalité, avec l’heure du moteur pour afficher un chrono qui survit à un rafraîchissement. Une proposition n’est pas une décision : aucun point n’est déduit.',
     input: z.object({ competitionId: CompetitionId, performanceId: Id }),
     output: z.object({
       serverNow: z.number(),
       category: Category.nullable(),
       limits: z
         .object({
-          minMs: z.number(),
-          maxMs: z.number(),
+          /** null : aucune borne dans le règlement */
+          minMs: z.number().nullable(),
+          maxMs: z.number().nullable(),
           oppositionRatio: z.number().nullable(),
           minFighters: z.number(),
         })
@@ -689,7 +726,7 @@ export const artisticOperations = {
     output: z.object({
       performanceId: z.string(),
       status: Status,
-      formula: z.enum(['laser_nfj_2n1_n2', 'classical_two_programs', 'laser_elements_art20']),
+      formula: ScoreFormula,
       juryCount: z.number().int(),
       threshold: z.number().int(),
       viewerRestricted: z.boolean(),
@@ -762,11 +799,14 @@ export const artisticOperations = {
   }),
   decideArtisticPenalty: command({
     description:
-      'Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision.',
+      'Enregistre une pénalité décidée par le jury (points, ou élimination). Seules les décisions modifient la note finale ; un signalement n’en est pas une. Même « decisionId » : remplace la décision. Règlement générique à pénalités de durée ou d’opposition : « decisionId » d’une proposition de getArtisticTiming et « timekeeperId » obligatoire ; le moteur fixe le montant d’après le relevé, « points » reçu n’est pas lu, sauf 0 qui annule.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
       decisionId: Id.optional(),
+      timekeeperId: Id.optional().describe(
+        'Chronométreur dont l’écart est retenu (règlement générique)'
+      ),
       points: z.number().min(0).max(100),
       eliminated: z.boolean().optional(),
       ...Write,

@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Серьёзная угроза безопасности",
     "reason_safety_disqualification": "Дисквалификация (безопасность)",
     "reason_duration_off_light": "Небольшое отклонение по времени",
-    "reason_duration_off": "Нарушение длительности"
+    "reason_duration_off": "Нарушение длительности",
+    "criterion_actions": "Действия",
+    "criterion_moves": "Движения",
+    "criterion_gesture": "Пластика",
+    "reason_over_duration": "Превышение времени",
+    "reason_under_duration": "Недостаточная продолжительность",
+    "reason_missing_opposition": "Недостаточное противодействие"
   },
   "juryPage": {
     "title": "Ввод оценок жюри",

@@ -23,6 +23,7 @@ import {
   scorableOfficialRules,
   standingsOf,
   type ArtisticReplayEvent,
+  type RulesMarkInput,
   type RulesProfile,
 } from '../index';
 
@@ -115,11 +116,72 @@ describe('règlement notable de bout en bout (§ 6)', () => {
   const classical = (patch: Partial<RulesProfile>) =>
     isScorableRules({ ...personalRulesCopy(CLASSICAL, 'club'), ...patch });
 
-  it('seul le classique : ni Kata, ni Chorégraphie générique, ni leurs copies', () => {
-    expect(scorableOfficialRules().map(p => p.id)).toEqual(['classical-ffe-v4.1-r2']);
+  it('Chorégraphie r2, classique r2 et leurs copies ; ni le Kata ni sa copie', () => {
+    expect(scorableOfficialRules().map(p => p.id)).toEqual([
+      'choreo-laser-2026-2027-r2',
+      'classical-ffe-v4.1-r2',
+    ]);
     expect(isScorableRules(personalRulesCopy(KATA, 'k'))).toBe(false);
-    expect(isScorableRules(personalRulesCopy(CHOREO, 'c'))).toBe(false);
+    expect(isScorableRules(personalRulesCopy(CHOREO, 'c'))).toBe(true);
     expect(classical({})).toBe(true);
+  });
+
+  it('copie Chorégraphie refusée dès qu’une règle dépasse la saisie', () => {
+    const choreo = (patch: Partial<RulesProfile>) =>
+      isScorableRules({ ...personalRulesCopy(CHOREO, 'club'), ...patch });
+    const input = (value: RulesMarkInput, max = 10) => ({
+      components: CHOREO.components.map(c =>
+        c.kind === 'perUnitGrid'
+          ? { ...c, criteria: [{ id: 'x', label: 'X', max, input: value }] }
+          : c
+      ),
+    });
+    expect(choreo(input({ kind: 'integer' }))).toBe(true);
+    expect(choreo(input({ kind: 'step', step: 0.5 }))).toBe(true);
+    // Trop de notes possibles, ou libres : pas de rangée de boutons
+    expect(choreo(input({ kind: 'step', step: 0.1 }))).toBe(false);
+    expect(choreo(input({ kind: 'free' }))).toBe(false);
+    const [duel] = CHOREO.categories;
+    expect(choreo({ categories: [duel] })).toBe(true);
+    expect(choreo({ categories: [{ ...duel, id: 'trio' }] })).toBe(false);
+    const viaCard = {
+      ...CHOREO.cards[5],
+      effect: { kind: 'formula' as const, formulaPenaltyId: 'over_duration' },
+    };
+    expect(choreo({ cards: [viaCard] })).toBe(false);
+    expect(choreo({ cards: [{ ...viaCard, enabled: false }] })).toBe(true);
+    const bonuses = [{ id: 'green', label: 'Vert', points: 1, maxCount: null }];
+    expect(choreo({ bonuses })).toBe(false);
+  });
+
+  it('barème Chorégraphie : trois critères par phrase, catégories, N1 /20 et N2 /10', () => {
+    const scale = rulesScaleOf(CHOREO);
+    expect(scale).toMatchObject({
+      discipline: 'laser_choreography',
+      scoreFormulaId: 'weighted_sum',
+      phraseMax: 10,
+      componentMax: { n1: 20, n2: 10 },
+      categories: [{ id: 'duel' }, { id: 'battle' }, { id: 'ensemble' }],
+    });
+    expect(scale.phraseCriteria?.map(c => [c.id, c.choices.map(x => x.points)])).toEqual([
+      ['actions', [1, 2, 3]],
+      ['moves', [1, 2, 3]],
+      ['gesture', [2, 3, 4]],
+    ]);
+    // Officiel : libellés traduits par l'écran, aucun libellé du document
+    expect(JSON.stringify(scale.phraseCriteria)).not.toContain('label');
+    expect(rulesReasonsOf(CHOREO).every(r => r.label === undefined)).toBe(true);
+    const own = rulesScaleOf(personalRulesCopy(CHOREO, 'club'), 2);
+    expect(own.phraseCriteria?.[0]).toEqual({
+      id: 'actions',
+      label: 'Actions',
+      max: 3,
+      choices: [
+        { points: 1, label: 'Faible' },
+        { points: 2, label: 'Correct' },
+        { points: 3, label: 'Bon' },
+      ],
+    });
   });
 
   it('copie classique refusée dès qu’une règle dépasse la saisie', () => {
@@ -155,7 +217,7 @@ describe('règlement notable de bout en bout (§ 6)', () => {
       complex: 'Complexe',
       advanced: 'Avancée',
     });
-    expect(own.phraseMarks.technique).toEqual({ max: 10, step: 0.5 });
+    expect(own.phraseMarks?.technique).toEqual({ max: 10, step: 0.5 });
   });
 });
 

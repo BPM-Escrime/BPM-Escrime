@@ -383,6 +383,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Grille de phrase (ADR-0125) : le libellé du niveau tient dans le bouton */
+.artistic-phrase-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.artistic-phrase-grid .artistic-marks {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+}
+
+.artistic-phrase-grid .artistic-mark.btn {
+  font-size: var(--fs-md);
+}
+
 .artistic-marks-other {
   margin-top: var(--space-3);
 }

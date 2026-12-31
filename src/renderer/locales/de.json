@@ -6070,7 +6070,13 @@
     "reason_serious_danger": "Schwere Gefährdung",
     "reason_safety_disqualification": "Disqualifikation (Sicherheit)",
     "reason_duration_off_light": "Leichte Zeitabweichung",
-    "reason_duration_off": "Zeitvorgabe nicht eingehalten"
+    "reason_duration_off": "Zeitvorgabe nicht eingehalten",
+    "criterion_actions": "Aktionen",
+    "criterion_moves": "Bewegungen",
+    "criterion_gesture": "Gestik",
+    "reason_over_duration": "Zeitüberschreitung",
+    "reason_under_duration": "Zu kurze Dauer",
+    "reason_missing_opposition": "Fehlende Gegenwirkung"
   },
   "juryPage": {
     "title": "Wertung der Jury",

@@ -23,6 +23,8 @@ export interface ArtisticReportData {
     readonly name: string;
     readonly revision: number | null;
     readonly reasonLabels: Readonly<Record<string, string>>;
+    /** Somme pondérée : maximum de N1 et de N2, affiché en tête de colonne */
+    readonly componentMax?: { readonly n1: number; readonly n2: number };
   } | null;
   readonly rows: ReadonlyArray<ReportRow & { readonly participants: readonly string[] }>;
 }
@@ -55,6 +57,12 @@ const labelOf = (kind: ArtisticSheetKind): string =>
     deliberation: pdfT('file_artistic_deliberation', 'PV cartons'),
   })[kind];
 
+/** En-têtes N1 et N2, avec leur maximum quand le règlement les pondère. */
+const noteHeads = ({ rules }: ArtisticReportData): [string, string] =>
+  rules?.componentMax
+    ? [`N1 /${rules.componentMax.n1}`, `N2 /${rules.componentMax.n2}`]
+    : ['N1', 'N2'];
+
 const th = (...labels: string[]) => `<tr>${labels.map(l => `<th>${e(l)}</th>`).join('')}</tr>`;
 const td = (v: string) => `<td>${e(v)}</td>`;
 
@@ -78,8 +86,7 @@ function rankingTable(report: ArtisticReportData): string {
     pdfT('artistic_col_rank', 'Rang'),
     pdfT('artistic_col_title', 'Prestation'),
     pdfT('artistic_col_participants', 'Participants'),
-    'N1',
-    'N2',
+    ...noteHeads(report),
     pdfT('artistic_col_mean', 'Moyenne'),
     pdfT('artistic_col_penalty', 'Pénalités'),
     pdfT('artistic_col_final', 'Note finale'),
@@ -113,8 +120,7 @@ function detailBlocks(report: ArtisticReportData): string {
               pdfT('artistic_col_mean', 'Moyenne')
             )} ${e(fmt(g.score))}</caption><thead>${th(
               pdfT('artistic_col_judge', 'Juge'),
-              'N1',
-              'N2',
+              ...noteHeads(report),
               pdfT('artistic_col_total', 'Total'),
               pdfT('artistic_col_note', 'Remarque')
             )}</thead><tbody>${g.judges
@@ -144,7 +150,9 @@ function detailBlocks(report: ArtisticReportData): string {
 function deliberationBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
   const reason = (code: string) =>
     report.rules?.reasonLabels[code] ?? opts.reasonLabel?.(code) ?? code;
-  const rows = report.rows.filter(r => r.incidents.length > 0);
+  // Pénalités de durée et d'opposition décidées : motif du règlement, sans signalement de juge
+  const timed = (r: ReportRow) => r.penalties.filter(p => p.reason !== undefined);
+  const rows = report.rows.filter(r => r.incidents.length > 0 || timed(r).length > 0);
   if (rows.length === 0) {
     return `<p>${e(pdfT('artistic_no_incident', 'Aucun incident tranché.'))}</p>`;
   }
@@ -175,6 +183,13 @@ function deliberationBlocks(report: ArtisticReportData, opts: ArtisticSheetOptio
                     : pdfT('artistic_accepted', 'Retenu')
                   : pdfT('artistic_rejected', 'Rejeté')
               )}${td(i.outcome === 'accepted' ? fmt(i.points) : '—')}</tr>`
+          )
+          .join('')}${timed(r)
+          .map(
+            p =>
+              `<tr>${td('—')}${td(reason(p.reason!))}${td(p.color ?? '—')}${td('—')}${td('—')}${td(
+                pdfT('artistic_accepted', 'Retenu')
+              )}${td(fmt(p.points))}</tr>`
           )
           .join('')}</tbody></table></section>`
     )

@@ -12,6 +12,8 @@ import { useTranslation } from '../../hooks/useTranslation';
 interface CreationRules {
   readonly id: string;
   readonly name: string;
+  /** Kata et chorégraphie : épreuve au sabre laser (docs/adr/0088) */
+  readonly laser: boolean;
   /** Personnalisé seulement */
   readonly revision?: number;
 }
@@ -26,11 +28,16 @@ export function useCreationRules(): readonly CreationRules[] {
     const officials = async (): Promise<CreationRules[]> =>
       (await client.query('listArtisticProfiles', {}))
         .filter(p => p.criteria !== undefined)
-        .map(p => ({ id: p.id, name: p.label }));
+        .map(p => ({ id: p.id, name: p.label, laser: p.discipline !== 'classical' }));
     const personal = async (): Promise<CreationRules[]> =>
       (await station.list())
         .filter(p => !p.builtin && p.scorable)
-        .map(p => ({ id: p.id, name: p.name, revision: p.revision ?? 1 }));
+        .map(p => ({
+          id: p.id,
+          name: p.name,
+          laser: p.mode !== 'classical',
+          revision: p.revision ?? 1,
+        }));
     void Promise.allSettled([officials(), personal()]).then(lists => {
       if (alive) setRules(lists.flatMap(l => (l.status === 'fulfilled' ? l.value : [])));
     });
