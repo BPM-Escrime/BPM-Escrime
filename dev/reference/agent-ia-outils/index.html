@@ -9740,7 +9740,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="list_artistic_profiles--profils-de-notation-artistique"><code>list_artistic_profiles</code> — Profils de notation artistique<a class="headerlink" href="#list_artistic_profiles--profils-de-notation-artistique" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> Profils de notation artistique disponibles (classique FFE v4.1, laser ASL-FFE 2026-2027) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).</p>
+<p><em>lecture.</em> Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).</p>
 <p>Aucun argument.</p>
 <h3 id="get_artistic_state--état-artistique-de-lépreuve"><code>get_artistic_state</code> — État artistique de l’épreuve<a class="headerlink" href="#get_artistic_state--état-artistique-de-lépreuve" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> État artistique de l’épreuve rejoué du journal : profil, jury, prestations (états, bulletins reçus, pénalités décidées), notes explicables par juge (N1, N2, total), note finale et classement. Calcul du domaine, jamais de l’écran.</p>
@@ -9834,7 +9834,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tr>
 <tr>
 <td><code>program</code></td>
-<td><code>single</code>, <code>technique</code>, <code>free</code></td>
+<td><code>single</code>, <code>technique</code>, <code>free</code>, <code>run1</code>, <code>run2</code></td>
 <td>oui</td>
 <td></td>
 </tr>
@@ -13738,7 +13738,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="set_artistic_profile--poser-le-profil-de-notation-artistique"><code>set_artistic_profile</code> — Poser le profil de notation artistique<a class="headerlink" href="#set_artistic_profile--poser-le-profil-de-notation-artistique" title="Permanent link">&para;</a></h3>
-<p><em>écriture.</em> Pose le profil de notation de l’épreuve artistique (figé dès la première prestation). N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).</p>
+<p><em>écriture.</em> Pose le profil de notation de l’épreuve artistique (figé dès la première prestation) : profil de listArtisticProfiles, ou règlement personnalisé du poste, alors copié en entier dans l’épreuve avec sa révision (le modifier ensuite dans la bibliothèque ne change pas l’épreuve). Règlement que l’application ne sait pas noter de bout en bout (Kata, chorégraphie générique) : artistic_rules_unsupported. N3 refusé si le profil ne le permet pas ; « dropExtremes » retire la meilleure et la plus mauvaise note du jury (résultat provisoire tant que la règle n’est pas confirmée).</p>
 <table>
 <thead>
 <tr>
@@ -13993,7 +13993,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tr>
 <tr>
 <td><code>program</code></td>
-<td><code>single</code>, <code>technique</code>, <code>free</code></td>
+<td><code>single</code>, <code>technique</code>, <code>free</code>, <code>run1</code>, <code>run2</code></td>
 <td>oui</td>
 <td></td>
 </tr>
@@ -14291,7 +14291,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tr>
 <tr>
 <td><code>program</code></td>
-<td><code>single</code>, <code>technique</code>, <code>free</code></td>
+<td><code>single</code>, <code>technique</code>, <code>free</code>, <code>run1</code>, <code>run2</code></td>
 <td>oui</td>
 <td></td>
 </tr>
@@ -14391,7 +14391,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tr>
 <tr>
 <td><code>program</code></td>
-<td><code>single</code>, <code>technique</code>, <code>free</code></td>
+<td><code>single</code>, <code>technique</code>, <code>free</code>, <code>run1</code>, <code>run2</code></td>
 <td>oui</td>
 <td></td>
 </tr>

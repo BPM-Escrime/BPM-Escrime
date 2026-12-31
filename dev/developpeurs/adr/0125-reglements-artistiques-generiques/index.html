@@ -3017,7 +3017,7 @@
 
 <h1 id="adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg">ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format <code>.choreg</code><a class="headerlink" href="#adr-0125--règlements-artistiques-et-techniques--profil-générique-en-données-bibliothèque-du-poste-format-choreg" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; les points marqués « suspendu » attendent le lot qui livre leur amendement)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR » ; le point marqué « suspendu » attend le lot qui livre son amendement) ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31)</li>
 <li><strong>Date</strong> : 2026-12-31</li>
 <li><strong>Tickets</strong> : #3081 ; épique #2302 ; complète <a href="../0027-choregraphies-document-bibliotheque/">ADR-0027</a>, <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0089-import-chore-prestation-artistique/">ADR-0089</a></li>
 </ul>
@@ -3041,9 +3041,10 @@ le <strong>socle</strong> : règlement, stockage, échange, lecteur <code>.chore
 <li>Dernière migration : 72. #3081 ne cite aucun numéro.</li>
 </ul>
 <h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
-<p>On décide ici ce qui tient sous les ADR acceptées. Un point marqué <strong>(suspendu : An)</strong> n'est <strong>pas
+<p>On décide ici ce qui tient sous les ADR acceptées. Le point marqué <strong>(suspendu : An)</strong> n'est <strong>pas
 décidé</strong> : c'est une proposition, sans code tant que l'amendement <code>An</code> n'est pas accepté. La phrase
-en vigueur s'applique jusque-là.</p>
+en vigueur s'applique jusque-là. <em>(Amendé le 2026-12-31 : remplace « Un point marqué <strong>(suspendu : An)</strong> n'est <strong>pas
+décidé</strong> : c'est une proposition, sans code tant que l'amendement <code>An</code> n'est pas accepté. »)</em></p>
 <ol>
 <li><strong>Modèle.</strong> On décrit un règlement par un document <code>RulesProfile</code> (<code>schemaVersion: 1</code>) :
    identité, catégories (durées et opposition), unités notées, composantes et critères, jury,
@@ -3062,12 +3063,17 @@ en vigueur s'applique jusque-là.</p>
      une troisième rouvrirait N3. Libellés, critères et poids restent libres dans une copie.</li>
 <li>Durée et opposition : points par tranche <strong>entamée</strong> (#3081), arrondi non confirmé, donc note
      provisoire dès qu'une telle pénalité est décidée (ADR-0087).</li>
-<li><strong>(suspendu : A4)</strong> Passages du Kata (<code>run1</code>, <code>run2</code>) et leurs durées : d'ici là, un Kata n'en
-     déclare aucun et se note en un seul bulletin par juge.</li>
+<li>Kata : deux passages, donc un bulletin par juge et par passage (ADR-0088). <code>run1</code> porte la seule
+     composante soustractive, <code>run2</code> une ou plusieurs grilles ; la note combinée est la somme des deux
+     passages. Chacun a ses durées, <code>null</code> quand la source n'en donne pas. <em>(Amendé le 2026-12-31 :
+     remplace « <strong>(suspendu : A4)</strong> Passages du Kata (<code>run1</code>, <code>run2</code>) et leurs durées : d'ici là, un Kata
+     n'en déclare aucun et se note en un seul bulletin par juge. »)</em></li>
 <li>Le document est une <strong>donnée</strong> : formules, agrégations et effets sont choisis dans des listes
      fermées, codées et testées. Jamais d'expression saisie ni évaluée.</li>
 <li>Aucun mode n'offre N3 ; <code>2×N1 + N2</code> est refusé en classique (ADR-0087).</li>
-<li>Une règle sans source validée figure dans <code>unconfirmedRules</code> : résultat provisoire (ADR-0087).
+<li>Une règle sans source validée figure dans <code>unconfirmedRules</code> : résultat provisoire (ADR-0087),
+     sauf les repères hors calcul (<code>category_limits</code>, <code>jury_size</code>, § 3). <em>(Amendé le 2026-12-31 : remplace « Une règle sans
+     source validée figure dans <code>unconfirmedRules</code> : résultat provisoire (ADR-0087). »)</em>
      Dupliquer ou importer un règlement garde cette liste ; seul un référent lève une règle, par cas
      de référence (ADR-0087).</li>
 <li><strong>Épreuves existantes.</strong> Les trois identifiants publiés gardent leurs constantes et leurs
@@ -3082,6 +3088,14 @@ en vigueur s'applique jusque-là.</p>
 <li>Un officiel n'est livré que si chaque valeur est rattachée à un article ou listée dans
      <code>unconfirmedRules</code>. Le Livret 5 (Kata) n'est cité nulle part dans le dépôt : le Kata est
      entièrement provisoire jusqu'à preuve.</li>
+<li><em>(Amendé le 2026-12-31 : ajout)</em> Les trois officiels sont dans <code>rules/officialRules.ts</code>. Valeurs de
+     #3081 § 3.4 sans article validé : la liste <code>unconfirmedRules</code> s'étend à <code>phrase_marks</code> (barème et
+     pas des notes de phrase), <code>criteria_step</code> (notes N2 entières de la Chorégraphie), <code>final_floor</code> (plancher à zéro), <code>category_limits</code> (effectifs, durées,
+     créneaux) et <code>jury_size</code>. Les deux derniers sont des repères, hors du calcul : ils ne rendent pas
+     une note provisoire.</li>
+<li><em>(Amendé le 2026-12-31 : ajout)</em> Le critère facultatif « connexions » du Kata (2, 1, 0, sans objet
+     ou −1) n'a pas de place dans le modèle : ni valeur « sans objet », ni points négatifs. Il n'est pas
+     livré ; il viendra avec la saisie du Kata.</li>
 <li><strong>Bibliothèque du poste.</strong> Table <code>rules_profiles</code>, prochaine migration libre au moment du lot
    (73 à ce jour) :</li>
 </ol>
@@ -3099,20 +3113,30 @@ en vigueur s'applique jusque-là.</p>
    <code>revision</code>, sous le même identifiant (ADR-0087). Comme les réglages du poste (ADR-0108), elle ne
    sort pas avec le fichier d'une épreuve et l'ouverture d'un <code>.bpm</code> ne la modifie pas.</p>
 <ol>
-<li><strong>Gel dans l'épreuve (suspendu : A5).</strong> <code>setArtisticProfile</code> copie le règlement personnalisé entier dans
-   <code>ArtisticProfileSet</code>, champ facultatif <code>rules</code> (<code>schemaVersion</code> 1 ; absent : profil du
-   catalogue, ADR-0007). L'épreuve se rejoue et s'ouvre sur un autre poste sans la bibliothèque.
+<li><strong>Gel dans l'épreuve</strong> <em>(Amendé le 2026-12-31 : remplace « <strong>Gel dans l'épreuve (suspendu : A5).</strong> »)</em>. <code>setArtisticProfile</code> copie le règlement personnalisé entier dans
+   <code>ArtisticProfileSet</code>, champ facultatif <code>rules</code> avec sa révision <code>rulesRevision</code> (<code>schemaVersion</code> 1 ;
+   absent : profil du catalogue, publié ou officiel générique, ADR-0007) <em>(Amendé le 2026-12-31 :
+   remplace « champ facultatif <code>rules</code> (<code>schemaVersion</code> 1 ; absent : profil du catalogue, ADR-0007) »)</em>. L'épreuve se rejoue et s'ouvre sur un autre poste sans la bibliothèque.
    Modifier ou supprimer un règlement de la bibliothèque ne change <strong>aucune</strong> épreuve ; pour le
    reprendre, on repose le profil, avant la première prestation seulement (ADR-0088).</li>
 <li><strong>Contrat</strong> (ADR-0008, <code>contractRules.ts</code>) : <code>getRulesProfile</code>, <code>duplicateRulesProfile</code>,
    <code>updateRulesProfile</code> (document entier, <code>expectedRevision</code>, ADR-0006), <code>deleteRulesProfile</code>,
    <code>importRulesProfile</code>, <code>exportRulesProfile</code> ; droit <code>station:admin</code> (ADR-0022), sans outil MCP
    dans ce socle. La bibliothèque se lit par <code>listRulesProfiles</code>, même droit ;
-   <code>listArtisticProfiles</code> (<code>competition:read</code>) ne la rend pas. <strong>(suspendu : A8)</strong> la proposer,
-   avec les officiels génériques, dans la fenêtre de nouvelle épreuve. Écrire un officiel est refusé par le moteur.
+   <code>listArtisticProfiles</code> (<code>competition:read</code>) ne la rend pas. La fenêtre de nouvelle
+   épreuve la propose après les officiels génériques, et seulement les règlements <strong>notables de bout en
+   bout</strong> par la saisie, la délibération et les feuilles existantes (<code>isScorableRules</code>, rendu par
+   <code>listRulesProfiles</code> en <code>scorable</code>) ; les autres sont refusés par <code>setArtisticProfile</code>
+   (<code>artistic_rules_unsupported</code>). Aujourd'hui : <code>classical-ffe-v4.1-r2</code> et les règlements classiques
+   personnalisés à une note par phrase, trois difficultés, sans formule ni bonus. Kata et Chorégraphie
+   générique (trois notes par phrase, pénalités à formule) attendent leur saisie : ils restent
+   consultables, duplicables et exportables ; la chorégraphie laser se note avec le profil publié.
+   <em>(Amendé le 2026-12-31 : remplace « <strong>(suspendu : A8)</strong> la proposer, avec les officiels génériques,
+   dans la fenêtre de nouvelle épreuve. »)</em> Écrire un officiel est refusé par le moteur.
    Une mise à jour qui retire une règle de <code>unconfirmedRules</code> est refusée (A7 refusé, ADR-0087).
-   <code>listRulesProfiles</code> rend d'abord les officiels au format générique (<code>builtin</code>, sans révision ;
-   aucun avant S5), pour pouvoir les dupliquer. Erreurs (ADR-0009) : <code>rules_profile_not_found</code>,
+   <code>listRulesProfiles</code> rend d'abord les officiels au format générique (<code>builtin</code>, sans révision),
+   pour pouvoir les dupliquer. <em>(Amendé le 2026-12-31 : remplace « <code>listRulesProfiles</code> rend d'abord les officiels au format
+   générique (<code>builtin</code>, sans révision ; aucun avant S5), pour pouvoir les dupliquer. »)</em> Erreurs (ADR-0009) : <code>rules_profile_not_found</code>,
    <code>station_refused</code>, <code>revision_conflict</code>, <code>invalid_file</code>.</li>
 <li><strong>Format <code>.choreg</code></strong> : JSON UTF-8 <code>{ "format": "bpm-choreg", "schemaVersion": 1, "profile": … }</code>,
    256 Ko au plus, en contenu et jamais en chemin (ADR-0021). Version inconnue, champ inconnu ou
@@ -3176,7 +3200,9 @@ en vigueur s'applique jusque-là.</p>
 </tr>
 </tbody>
 </table>
-<p>S5 ne propose le Kata à la création qu'une fois sa saisie livrée (hors socle).</p>
+<p>S5 ne propose le Kata et la Chorégraphie générique à la création qu'une fois leur saisie livrée
+(hors socle). <em>(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
+saisie livrée (hors socle). »)</em></p>
 </li>
 <li>
 <p><strong>Hors socle</strong>, ADR à venir quand #3081 sera complète : participants, ordres de passage,
@@ -3185,8 +3211,11 @@ en vigueur s'applique jusque-là.</p>
 </ol>
 <h2 id="écarts-entre-3081-et-les-adr-acceptées">Écarts entre #3081 et les ADR acceptées<a class="headerlink" href="#écarts-entre-3081-et-les-adr-acceptées" title="Permanent link">&para;</a></h2>
 <p>Un amendement s'écrit à sa place, dans la PR du lot qui le livre (ADR-0001). <strong>A1, A2, A3, A9 et A11
-sont livrés par S2</strong> (ADR-0087, 0088 pour <code>missing</code>, 0090), <strong>A10 par S3</strong> (ADR-0087) : la colonne « Phrase en vigueur » cite
-pour eux le texte d'avant.</p>
+sont livrés par S2</strong> (ADR-0087, 0088 pour <code>missing</code>, 0090), <strong>A10 par S3</strong> (ADR-0087),
+<strong>A4, A5, A8 et A12 par S5</strong> (ADR-0088, 0007, 0092) : la colonne « Phrase en vigueur » cite pour eux le
+texte d'avant. <em>(Amendé le 2026-12-31 : remplace « <strong>A1, A2, A3, A9 et A11 sont livrés par S2</strong>
+(ADR-0087, 0088 pour <code>missing</code>, 0090), <strong>A10 par S3</strong> (ADR-0087) : la colonne « Phrase en vigueur » cite
+pour eux le texte d'avant. »)</em></p>
 <h3 id="à-amender-pour-le-socle">À amender pour le socle<a class="headerlink" href="#à-amender-pour-le-socle" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -3400,7 +3429,8 @@ pour eux le texte d'avant.</p>
 <p>Choix délégués à l'agent par l'utilisateur le 2026-12-31 (« je t autorise de faire les choix a ma
 place . valide les ADR et PR »). Chaque amendement retenu
 est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve par un test. La marque
-« suspendu » tombe à ce moment.</p>
+« suspendu » tombe à ce moment ; il ne reste que A6 (lot S6). <em>(Amendé le 2026-12-31 : remplace « La marque
+« suspendu » tombe à ce moment. »)</em></p>
 <ul>
 <li><strong>A1, A2, A4, A5, A6, A8, A9, A10, A11</strong> : retenus.</li>
 <li><strong>A3</strong> : retenu, bonus et <code>excludeFromMean</code> dans un règlement personnalisé seulement.</li>
@@ -3415,8 +3445,9 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 </ul>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Une migration, un groupe de contrat, un format de fichier ; avec A5, un champ d'événement
-  facultatif.</li>
+<li>Une migration, un groupe de contrat, un format de fichier ; avec A5, deux champs d'événement
+  facultatifs. <em>(Amendé le 2026-12-31 : remplace « Une migration, un groupe de contrat, un format de fichier ; avec A5, un champ
+  d'événement facultatif. »)</em></li>
 <li>Deux moteurs de calcul coexistent : les trois profils publiés d'un côté, <code>RulesProfile</code> de
   l'autre. C'est le prix d'un recalcul identique des archives.</li>
 <li>Un règlement personnalisé reste sous la responsabilité de l'organisateur ; l'écran et les feuilles
