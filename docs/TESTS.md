@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 297 | 3113 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 257 | 1766 |
+| `src/renderer/components/` | 258 | 1782 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1184** | **10531** |
+| **Total** | **1185** | **10547** |
 
-Unitaires : 1153 fichiers, 10458 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11193,7 +11193,14 @@ Unitaires : 1153 fichiers, 10458 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 20 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.correction.test.tsx</code> — 1 test</summary>
+
+- réouverture, bulletin corrigé, nouvelle clôture puis validation
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 35 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11216,6 +11223,22 @@ Unitaires : 1153 fichiers, 10458 tests. E2E : 31 fichiers, 73 tests (comptage st
   - jury composé J1..Jn par la commande
 - **ArtisticView : pénalité**
   - décision envoyée par decideArtisticPenalty
+- **ArtisticView : onglets (ADR-0127 § 1)**
+  - sept onglets dans l’ordre, aucune étape sportive
+  - sans prestation : ordres et conduite fermés, la raison est dite
+  - exports et impressions : dans Résultats seulement
+  - ordre de passage : prestations par numéro, sans action
+  - Résultats : « Corriger » ouvre la prestation dans Conduite
+  - conduite : prestation sur la piste, bulletins reçus et clos
+  - conduite : chronométrage et délibération de la prestation choisie
+  - Résultats : « Corriger » mène à la réouverture proposée dans Conduite
+  - Résultats : prestation validée sans rang, « Corriger » présent
+  - règlement et « provisoire » visibles sur tous les onglets
+  - onglets publiés au registre des phases ; le choisir change l’onglet
+  - journal : événements artistiques seulement, noms résolus, aucune note
+  - journal : auteur rendu par son nom de connexion, sans session ; login du juge
+  - « Corriger » : absent d’une prestation publiée ou sortie
+  - chaque événement artistique a un libellé
 - **ArtisticGate**
   - lecture en cours : squelette ; sportive : écran sportif ; artistique : écran artistique
 - **traductions**
