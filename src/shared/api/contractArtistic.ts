@@ -768,6 +768,31 @@ export const artisticOperations = {
     permissions: [GROUPE_COMPETITION],
     mcp: { name: 'decide_artistic_tie', title: 'Départager des prestations ex aequo' },
   }),
+  setArtisticRunningOrder: command({
+    description:
+      'Pose l’ordre de passage. « performanceIds » nomme chaque prestation « planned », une fois et elle seule, dans l’ordre voulu ; sinon artistic_order_invalid. Ces prestations se partagent les numéros qu’elles occupaient : une prestation appelée garde le sien.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceIds: z.array(Id).max(1000),
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'set_artistic_running_order', title: 'Poser l’ordre de passage artistique' },
+  }),
+  drawArtisticRunningOrder: command({
+    description:
+      'Tire au sort l’ordre de passage des prestations « planned » : tirage fait par le moteur, ordre obtenu gardé au journal. Une prestation appelée garde son numéro. Aucune prestation « planned » : artistic_order_invalid.',
+    input: z.object({ competitionId: CompetitionId, ...Write }),
+    output: WriteOut.extend({
+      performanceIds: z.array(Id).nullable().describe('Ordre tiré ; null en essai (dryRun)'),
+    }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: {
+      name: 'draw_artistic_running_order',
+      title: 'Tirer au sort l’ordre de passage artistique',
+    },
+  }),
   getArtisticDeliberation: query({
     description:
       'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT.',

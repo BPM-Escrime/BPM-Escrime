@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide »)
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -82,10 +82,12 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
      une note, la feuille ne change pas sous la main du juge.
    - `unregisterFencers` refuse un tireur d'une prestation non sortie.
 5. **Ordre de passage.** Commandes `setArtisticRunningOrder` `{ performanceIds }` et
-   `drawArtisticRunningOrder` ; un seul événement, `ArtisticRunningOrderSet { performanceIds }`.
-   - La liste nomme chaque prestation `planned`, une fois et elle seule, sinon `artistic_order_invalid` (nouveau code, ADR-0009). Ces
+   `drawArtisticRunningOrder` (`competition:write`) _(Amendé le 2027-01-01 : ajout)_ ; un seul événement, `ArtisticRunningOrderSet { performanceIds }`.
+   - La liste nomme chaque prestation `planned`, une fois et elle seule, sinon `artistic_order_invalid` (nouveau code, ADR-0009). Sans prestation `planned`, les deux commandes
+     sont refusées (`artistic_order_invalid`) _(Amendé le 2027-01-01 : ajout)_. Ces
      prestations se partagent, dans l'ordre de la liste, les numéros qu'elles occupaient : une
-     prestation appelée garde le sien.
+     prestation appelée garde le sien. À numéro égal, l'ordre de la liste départage _(Amendé le
+     2027-01-01 : ajout)_.
    - Le tirage est fait par le moteur, hasard injecté (ADR-0002) ; le journal garde l'ordre obtenu, le
      rejeu ne retire jamais.
 6. **Passages (suspendu : B2, B3, B4).** Dans un règlement à deux programmes, un **passage** est le
