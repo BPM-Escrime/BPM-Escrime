@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 299 | 3125 |
+| `src/main/` | 300 | 3131 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 260 | 1809 |
+| `src/renderer/components/` | 261 | 1815 |
 | E2E Playwright (`e2e/`) | 32 | 74 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 223 | 2720 |
+| `src/shared/domain/` | 224 | 2729 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1192** | **10602** |
+| **Total** | **1195** | **10623** |
 
-Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1163 fichiers, 10549 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4134,6 +4134,18 @@ Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage st
 - A4 : \`run1\` et \`run2\` admis par le contrat, refusés hors Kata
 - A8 : règlement qui dépasse la saisie refusé, rien n’est écrit
 - retrait des extrêmes refusé si le règlement ne le permet pas
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticTie.test.ts</code> — 6 tests</summary>
+
+- droit de composer l’épreuve (\`competition:write\`)
+- un fait au journal, identifiants seulement ; classement dans l’ordre du jury
+- refus : liste incomplète, trop large, inconnue, en double ou sans égalité
+- refus : une prestation pas encore validée, ou déjà publiée
+- une décision remplace la précédente qui partage une prestation
+- note corrigée : la décision est sans effet, sans erreur
 
 </details>
 
@@ -11246,6 +11258,17 @@ Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/artistic/ArtisticTieBreak.test.tsx</code> — 4 tests</summary>
+
+- **ArtisticTieBreak**
+  - sans ex aequo : rien
+  - monter et descendre règlent l’ordre, puis la commande l’envoie
+  - prestation %s : aucun bouton, la raison est dite _(each)_
+  - groupe déjà tranché : ordre corrigeable, rien à enregistrer sans changement
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/artistic/ArtisticView.correction.test.tsx</code> — 1 test</summary>
 
 - réouverture, bulletin corrigé, nouvelle clôture puis validation
@@ -11253,7 +11276,7 @@ Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 37 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 39 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11291,6 +11314,8 @@ Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage st
   - journal : événements artistiques seulement, noms résolus, aucune note
   - journal : auteur rendu par son nom de connexion, sans session ; login du juge
   - « Corriger » : absent d’une prestation publiée ou sortie
+  - Résultats : départage proposé entre ex aequo, envoyé au contrat
+  - journal : un départage nomme ses prestations dans l’ordre du jury
   - chaque événement artistique a un libellé
 - **ArtisticGate**
   - lecture en cours : squelette ; sportive : écran sportif ; artistique : écran artistique
@@ -16126,6 +16151,24 @@ Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage st
 - **motif libre et pénalités de temps par programme**
   - \`other\` éliminatoire exige aussi des points
   - deux programmes en dépassement : deux identifiants distincts
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/tieDecision.test.ts</code> — 9 tests</summary>
+
+- **application après la cascade**
+  - ordre du jury, motif \`jury\`, \`juryRequired\` à faux ; le reste du classement inchangé
+  - nouvel ex aequo absent de la décision : sans effet, sans erreur
+  - une prestation sortie de l’égalité : les autres gardent l’ordre du jury
+  - la cascade prime : sans égalité, la décision ne change rien
+- **décisions et groupes**
+  - une décision remplace toute décision qui partage une prestation, et elles seules
+  - deux groupes voisins restent distincts, tranchés ou non
+  - liste : exactement un groupe, chacune une fois, toutes validées, aucune publiée
+- **rejeu**
+  - profil publié ou règlement générique (%s) : la décision sépare les ex aequo _(each)_
+  - fichiers, feuilles et écran public suivent l’ordre du jury
 
 </details>
 
