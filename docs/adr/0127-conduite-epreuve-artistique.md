@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -134,7 +134,7 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
     - Un juge ne voit que sa voix ; le président et la Direction voient le décompte.
 12. **Départage.** Commande `decideArtisticTie` `{ performanceIds, authorityId }`
     (`competition:write`), événement `ArtisticTieDecided`, ordre voulu par le jury.
-    - La liste est exactement un groupe d'ex aequo `juryRequired` de prestations validées, aucune publiée ;
+    - La liste est exactement un groupe que la cascade du règlement laisse ex aequo (`juryRequired` avant toute décision), de prestations validées, aucune publiée _(Amendé le 2027-01-01 : remplace « La liste est exactement un groupe d'ex aequo `juryRequired` de prestations validées, aucune publiée »)_ ;
       sinon `artistic_tie_invalid` (nouveau code). Une décision remplace toute décision qui partage une prestation.
     - Le calcul l'applique après la cascade du règlement, et seulement si toutes les prestations encore
       à égalité y figurent : une note corrigée ou un nouvel ex aequo la rend sans effet, sans erreur. Motif
