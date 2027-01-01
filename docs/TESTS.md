@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 302 | 3143 |
+| `src/main/` | 303 | 3159 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 263 | 1830 |
+| `src/renderer/components/` | 263 | 1837 |
 | E2E Playwright (`e2e/`) | 32 | 74 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 225 | 2739 |
+| `src/shared/domain/` | 225 | 2740 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1200** | **10660** |
+| **Total** | **1201** | **10684** |
 
-Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4011,12 +4011,13 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 27 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 28 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
 - juge sans lien et compte non lié : seul le poste local saisit pour lui
 - signalement de carton : au nom de son juge seulement
+- chorégraphie déclarée (ADR-0127 § 4) : lue par un juge lié, sans nom ; écriture réservée au poste
 - compte lié : ne lit que ses propres signalements (ADR-0127 § 10)
 - charge du journal : identifiants de compte seulement, jamais le login
 - Direction technique liée à un juge : saisit pour lui, jamais pour un autre
@@ -4060,9 +4061,30 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 19 tests</summary>
+<summary><code>src/main/engine/commands/artisticDeclaration.test.ts</code> — 14 tests</summary>
+
+- droit de composer l’épreuve ; refus au catalogue, message élargi
+- un fait de même charge que la commande, sans texte libre ; essai : rien n’est écrit
+- remplace en entier les valeurs déclarées
+- participants : absents, inchangés ; tireur étranger à l’épreuve, refusé
+- valeurs hors listes fermées ou hors bornes : refusées par le contrat
+- permise prévue, appelée et prête ; refusée dès \`running\`, à la main comme par fichier
+- refusée au premier bulletin et sur une prestation sortie, essai compris
+- .chore rattaché : même événement, tireurs par licence ; titre, catégorie et numéro gardés
+- .chore rattaché sans tireur retrouvé : participants inchangés
+- .chore rattaché : essai, fichier illisible, titre ou prestation inconnue refusés
+- sans performanceId : inscription, comme avant
+- Kata : une connexion saisie à la main ouvre sa note
+- valeurs déclarées à la main : ni note, ni pénalité
+- désinscription refusée pour un tireur d’une prestation non sortie, permise ensuite
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 20 tests</summary>
 
 - son bulletin passe, au nom de son seul juge ; celui d’un autre est refusé
+- chorégraphie déclarée (ADR-0127 § 4) : vue dans l’état, identifiants seulement
 - ne lit que ses propres signalements (ADR-0127 § 10)
 - ne voit jamais les notes des pairs ; le poste les voit
 - les événements joints à un conflit de révision sont expurgés des notes des pairs
@@ -11246,7 +11268,7 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticParticipants.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticParticipants.test.tsx</code> — 17 tests</summary>
 
 - **tireurs**
   - inscription à la main par registerFencers, puis liste relue
@@ -11261,6 +11283,13 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
   - noms affichés à côté du titre
   - sorties : withdrawn, excluded, cancelled après confirmation ; aucune suppression
   - annulation : rien n’est écrit ; prestation publiée : aucune sortie
+- **chorégraphie déclarée (docs/adr/0127 § 4)**
+  - prestation figée par le moteur : ni déclaration, ni fichier
+  - fichier rattaché à la prestation de la ligne
+  - durées, phrases, difficulté et programme ; participants envoyés seulement si demandé
+  - participants remplacés par les tireurs cochés
+  - valeur déjà déclarée : gardée exacte si elle n’est pas touchée ; temps illisible : rien ne part
+  - Kata : ordre des formes et connexions, sans phrase
 
 </details>
 
@@ -11312,7 +11341,7 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 39 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 40 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11330,6 +11359,7 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
   - feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic
   - clic sur le titre d’une prestation : la sélectionne pour la saisie du bulletin
   - import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet
+  - .chore rattaché (ADR-0127 § 4) : un seul fichier, pour la prestation de la ligne ; annulation sans effet
   - import de plusieurs .chore : une commande par fichier, dans l’ordre ; un refus n’arrête pas la suite
   - formes déclarées d’un Kata affichées avec la prestation
   - jury composé J1..Jn par la commande
@@ -15990,7 +16020,7 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/participants.test.ts</code> — 7 tests</summary>
+<summary><code>src/shared/domain/artistic/participants.test.ts</code> — 8 tests</summary>
 
 - **juryOfCount**
   - J1…Jn ; le président note : il est dans les juges
@@ -16003,6 +16033,8 @@ Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage st
   - une prestation par tireur : libellé et numéro à la suite, jamais un nom
 - **sorties d’une prestation**
   - forfait / abandon → withdrawn, exclusion → excluded, erreur → cancelled
+- **tireurs engagés (docs/adr/0127 § 4)**
+  - ceux des prestations non sorties, publiées comprises
 
 </details>
 
