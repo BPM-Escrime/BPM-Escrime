@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 305 | 3209 |
+| `src/main/` | 306 | 3219 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 263 | 1848 |
+| `src/renderer/components/` | 263 | 1856 |
 | E2E Playwright (`e2e/`) | 32 | 75 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 225 | 2742 |
+| `src/shared/domain/` | 226 | 2767 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1203** | **10748** |
+| **Total** | **1205** | **10791** |
 
-Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4176,6 +4176,22 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
 - effectif hors bornes : inscription acceptée, bornes rendues à l’écran
 - sorties : la prestation reste au journal et à l’état
 - import .chore : aucun tireur créé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticPassages.test.ts</code> — 10 tests</summary>
+
+- droit de composer l’épreuve ; un fait, identifiants et codes seulement ; simulation muette
+- états du passage seuls : ni « prête », ni délibération, ni sortie
+- refus sans rien écrire : saut d’étape, programme hors règlement, prestation inconnue
+- règlement à un seul programme : aucun passage, aucun ordre par programme
+- état de la prestation déduit ; sa commande ne garde que la suite et les sorties
+- ordre d’un programme : chaque prestation dont ce passage n’est pas appelé, elle seule
+- tirage d’un programme : hasard injecté, même événement
+- public : suit le passage, sans programme, état ni juge
+- compte, juré par code, Vue DT : même passage lu, aucune note avec lui
+- réseau : la conduite reste au poste (ADR-0127, Conséquences)
 
 </details>
 
@@ -11310,7 +11326,7 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 14 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 18 tests</summary>
 
 - **ArtisticJudgeView**
   - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
@@ -11322,6 +11338,11 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
   - président : signalé ; rien à noter : message, aucune feuille
   - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
   - état d’envoi annoncé : %s _(each)_
+  - **deux programmes : suit le passage (ADR-0127 § 6, ADR-0097 § 7)**
+    - la prestation et le programme du passage en cours, puis du suivant
+    - un passage choisi par le juge n’est plus remplacé
+    - sans passage conduit : le bulletin clos laisse la place à l’autre programme
+    - sans passage conduit : le programme choisi reste quand la prestation suivante s’ouvre
 - **ArtisticGate : place dans le jury**
   - compte lié à un juge : sa feuille seule
   - poste local ou Direction (%s, %s) : écran complet _(each)_
@@ -11375,7 +11396,7 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticRunningOrder.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticRunningOrder.test.tsx</code> — 7 tests</summary>
 
 - **ArtisticRunningOrder**
   - monter et descendre passent par-dessus la prestation appelée, qui garde son numéro
@@ -11383,6 +11404,8 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
   - tirage demandé au moteur, sans ordre choisi par l’écran
   - moins de deux prestations prévues : rien à tirer
   - ordre relu du moteur : le brouillon repart de lui
+  - deux programmes : ordre des deux, ou du programme choisi (ADR-0127 § 6)
+  - un seul programme : aucun choix de programme
 
 </details>
 
@@ -11405,7 +11428,7 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 43 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 45 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11420,6 +11443,8 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
   - avance l’état par la commande du contrat
+  - deux programmes : appelle un passage, pas la prestation ; suit le passage en cours (ADR-0127 § 6)
+  - passage en cours : interrompu puis repris, rien à interrompre sinon (ADR-0127 § 6)
   - feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic
   - clic sur le titre d’une prestation : la sélectionne pour la saisie du bulletin
   - import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet
@@ -16112,6 +16137,42 @@ Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage st
   - forfait / abandon → withdrawn, exclusion → excluded, erreur → cancelled
 - **tireurs engagés (docs/adr/0127 § 4)**
   - ceux des prestations non sorties, publiées comprises
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/passages.test.ts</code> — 25 tests</summary>
+
+- **passages**
+  - un par programme à deux programmes, aucun à un seul
+  - sans passage conduit, l’état de la prestation vaut pour ses deux programmes
+  - automate : appelé, en cours, interrompu puis repris, fini
+  - étape suivante : jamais l’interruption
+  - un seul passage à la fois par prestation
+  - prestation déjà menée en entier, ou sortie : plus de passage
+- **état de la prestation**
+  - déduit : appelée au premier appel, en cours ensuite, finie quand les deux le sont
+  - la commande de prestation ne garde que la suite et les sorties
+  - déclaration figée dès le premier passage en cours
+  - réouverture : les passages suivent, et restent finis pour la prestation
+  - rejeu : un passage inconnu du règlement ne change rien
+- **ordre par programme**
+  - un programme seul change ; l’ordre des prestations et l’autre programme non
+  - sans \`program\`, l’ordre vaut pour les deux, même après un ordre propre
+  - un passage appelé garde son numéro dans son programme
+  - numéros égaux : l’ordre de la liste départage, par programme
+  - prestation inscrite après un ordre : à la suite dans les deux programmes
+- **écran public (ADR-0093 § 1)**
+  - en cours : la prestation dont un passage est appelé, en cours ou interrompu
+  - suivante : premier passage non appelé, second programme après le premier, dans son ordre
+  - champs inchangés : ni programme, ni état du passage
+  - journal sans passage : même affichage à deux programmes qu’à un seul
+- **passage à noter (ADR-0097 § 7)**
+  - celui en cours et son programme, même devant un passage fini
+  - sinon le premier fini, puis l’appelé ; rien avant le premier appel
+  - un passage fini dont ce juge a clos le bulletin passe après ceux qu’il doit noter
+  - journal sans passage : le bulletin clos passe aussi après
+  - conduite : même passage en cours que l’écran public
 
 </details>
 
