@@ -92,6 +92,7 @@ journalisée). Données jointes : `revision_conflict` → `{ revision, missing }
 | `artistic_incident_threshold_not_met` | rule | Seuil de juges non atteint : l’incident ne peut pas être accepté |
 | `artistic_incident_points_required` | rule | Motif libre : les points de la pénalité doivent être fixés par l’autorité |
 | `artistic_reopen_refused` | rule | Seule une prestation validée peut être rouverte |
+| `artistic_tie_invalid` | rule | Départage refusé : la liste doit être exactement un groupe d’ex aequo, toutes validées, aucune publiée |
 | `artistic_time_mark_invalid` | rule | Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…) |
 | `artistic_timing_unavailable` | rule | Chronométrage indisponible : prestation sans catégorie ou profil sans chronométrage |
 | `artistic_elements_unavailable` | rule | Le profil de l’épreuve ne note pas des éléments annoncés |

@@ -170,6 +170,7 @@ describe('droits du contrat (ADR-0054)', () => {
         'decideArtisticPenalty',
         'decideArtisticIncident',
         'reopenArtisticPerformance',
+        'decideArtisticTie',
         'changeArtisticPerformanceStatus',
         'resetPoolSignatures',
         'skipPools',

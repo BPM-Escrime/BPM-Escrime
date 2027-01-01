@@ -36,6 +36,7 @@ import {
   type JudgeBallot,
 } from './performanceScore';
 import { rankPerformances } from './ranking';
+import { applyTieDecisions, withTieDecision, type TieDecision } from './tieDecision';
 import { rulesOf, rulesStandingsOf } from './rules/rulesScoring';
 import type { RulesProfile } from './rules/rulesProfile.types';
 import type { PerformanceScore } from './artistic.types';
@@ -93,6 +94,8 @@ export interface ArtisticState {
     readonly accounts: Readonly<Record<string, string>>;
   } | null;
   readonly performances: readonly PerformanceState[];
+  /** Ordres décidés par le jury entre ex aequo (docs/adr/0127 § 12), sans prestation commune. */
+  readonly tieDecisions: readonly TieDecision[];
 }
 
 /** Événement rejouable : type et charge (la forme est validée par le contrat). */
@@ -114,6 +117,7 @@ interface EventPayload {
   /** Liens juge → compte (ADR-0097), facultatif en `schemaVersion` 1 */
   accountIds?: Record<string, string>;
   performanceId: string;
+  performanceIds: string[];
   title: string;
   order: number;
   fencerIds: string[];
@@ -151,11 +155,12 @@ interface EventPayload {
   authorityId: string;
 }
 
-const EMPTY: ArtisticState = { profile: null, jury: null, performances: [] };
+const EMPTY: ArtisticState = { profile: null, jury: null, performances: [], tieDecisions: [] };
 
 export function projectArtistic(events: readonly ArtisticReplayEvent[]): ArtisticState {
   let profile: ArtisticConfig | null = null;
   let jury: ArtisticState['jury'] = null;
+  let tieDecisions: TieDecision[] = [];
   const perfs = new Map<string, PerformanceState>();
   const patch = (id: string, f: (p: PerformanceState) => PerformanceState) => {
     const p = perfs.get(id);
@@ -339,6 +344,9 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           ],
         }));
         break;
+      case ARTISTIC_EVENT.tieDecided:
+        tieDecisions = withTieDecision(tieDecisions, p.performanceIds);
+        break;
       case ARTISTIC_EVENT.performanceReopened:
         patch(p.performanceId, x =>
           x.status === 'validated' ? { ...x, status: 'deliberating' } : x
@@ -356,6 +364,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
     profile,
     jury,
     performances: [...perfs.values()].map(withIncidentPenalties).sort((a, b) => a.order - b.order),
+    tieDecisions,
   };
 }
 
@@ -399,8 +408,16 @@ const toJudgeBallot = (b: StoredBallot): JudgeBallot => ({
 /** Prestations sorties : ni note, ni rang. */
 const LEFT = new Set<PerformanceStatus>(['withdrawn', 'excluded', 'cancelled']);
 
-/** Notes et classement de toutes les prestations ; vide tant que le profil n'est pas posé. */
+/**
+ * Notes et classement de toutes les prestations ; vide tant que le profil n'est pas posé. Les
+ * décisions du jury s'appliquent après la cascade du règlement (docs/adr/0127 § 12).
+ */
 export function standingsOf(state: ArtisticState): ArtisticStandings {
+  const standings = cascadeStandingsOf(state);
+  return { ...standings, ranking: applyTieDecisions(standings.ranking, state.tieDecisions) };
+}
+
+function cascadeStandingsOf(state: ArtisticState): ArtisticStandings {
   const config = state.profile;
   const active = state.performances.filter(p => !LEFT.has(p.status));
   const rules = config ? rulesOf(config) : undefined;

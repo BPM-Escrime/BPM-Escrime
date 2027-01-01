@@ -441,7 +441,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(15);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(16);
     expect(facts.rounds).toHaveLength(0);
   });
 

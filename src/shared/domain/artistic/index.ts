@@ -9,6 +9,7 @@ export * from './judgeMarks';
 export * from './elements';
 export * from './performanceScore';
 export * from './ranking';
+export * from './tieDecision';
 export { mean, extremeIndexes, fitsStep, sumPenalties } from './scoreMath';
 export * from './artisticState';
 export * from './judgeSheet';

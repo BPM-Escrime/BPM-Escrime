@@ -78,6 +78,10 @@ export const ERRORS = {
     'Motif libre : les points de la pénalité doivent être fixés par l’autorité'
   ),
   artistic_reopen_refused: e('rule', 'Seule une prestation validée peut être rouverte'),
+  artistic_tie_invalid: e(
+    'rule',
+    'Départage refusé : la liste doit être exactement un groupe d’ex aequo, toutes validées, aucune publiée'
+  ),
   artistic_time_mark_invalid: e(
     'rule',
     'Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…)'
