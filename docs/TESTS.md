@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 301 | 3138 |
+| `src/main/` | 302 | 3143 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 262 | 1820 |
+| `src/renderer/components/` | 263 | 1830 |
 | E2E Playwright (`e2e/`) | 32 | 74 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1198** | **10645** |
+| **Total** | **1200** | **10660** |
 
-Unitaires : 1166 fichiers, 10571 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1168 fichiers, 10586 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4011,12 +4011,13 @@ Unitaires : 1166 fichiers, 10571 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 26 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 27 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
 - juge sans lien et compte non lié : seul le poste local saisit pour lui
 - signalement de carton : au nom de son juge seulement
+- compte lié : ne lit que ses propres signalements (ADR-0127 § 10)
 - charge du journal : identifiants de compte seulement, jamais le login
 - Direction technique liée à un juge : saisit pour lui, jamais pour un autre
 - Direction technique : la portée compte, une autre épreuve ne donne pas la vue complète
@@ -4059,9 +4060,10 @@ Unitaires : 1166 fichiers, 10571 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 18 tests</summary>
+<summary><code>src/main/engine/commands/artisticJuryCode.test.ts</code> — 19 tests</summary>
 
 - son bulletin passe, au nom de son seul juge ; celui d’un autre est refusé
+- ne lit que ses propres signalements (ADR-0127 § 10)
 - ne voit jamais les notes des pairs ; le poste les voit
 - les événements joints à un conflit de révision sont expurgés des notes des pairs
 - ni note finale ni moyennes avant validation ; président : pairs visibles seulement après sa clôture
@@ -4131,6 +4133,15 @@ Unitaires : 1166 fichiers, 10571 tests. E2E : 32 fichiers, 74 tests (comptage st
 - effectif hors bornes : inscription acceptée, bornes rendues à l’écran
 - sorties : la prestation reste au journal et à l’état
 - import .chore : aucun tireur créé
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticReports.test.ts</code> — 3 tests</summary>
+
+- chaque profil porte les motifs que la délibération donne au président
+- règlement personnalisé : \`profile.definition\` porte ses motifs et ses libellés
+- rendus sans bulletin, par programme ; un signalement retiré disparaît
 
 </details>
 
@@ -11358,10 +11369,27 @@ Unitaires : 1166 fichiers, 10571 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/artistic/CardReports.test.tsx</code> — 9 tests</summary>
+
+- **carton signalé depuis la feuille (ADR-0127 § 10)**
+  - motifs du barème ; phrase à l’écran proposée ; couleur du motif ; commande au nom du juge
+  - phrase passée, hors phrase et autre couleur au choix
+  - refus du moteur : la boîte reste ouverte avec les choix
+  - seul motif du règlement : déjà choisi
+  - ses signalements : comptés, retirés par lui, relus avec l’état sans toucher à la feuille
+  - prestation validée : plus de signalement ni de retrait
+  - Kata : la cellule à l’écran ; les choix non validés restent
+  - élément annoncé : son identifiant
+  - écran du poste (hors tablette) : le carton reste à la délibération
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 10 tests</summary>
 
 - **DeliberationPanel**
   - signale un carton par la commande, sans points
+  - « 3 » désigne la phrase p3 de la tablette : un seul incident (ADR-0090 § 2)
   - le seuil compte les juges distincts, pas les signalements
   - motif libre : points saisis envoyés, champ vide : aucun point envoyé
   - accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées
