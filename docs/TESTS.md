@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 298 | 3118 |
+| `src/main/` | 299 | 3124 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
 | `src/renderer/components/` | 259 | 1796 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 222 | 2718 |
+| `src/shared/domain/` | 223 | 2720 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1188** | **10574** |
+| **Total** | **1190** | **10582** |
 
-Unitaires : 1157 fichiers, 10501 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4616,6 +4616,18 @@ Unitaires : 1157 fichiers, 10501 tests. E2E : 31 fichiers, 73 tests (comptage st
 - poule dédoublée à moitié pourvue : ses arbitres restent réservés
 - conflit de neutralité : nommé sur l’épreuve et la poule
 - écriture en échec sur la seconde épreuve : rien n’est écrit sur la première
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/exportResultsArtistic.test.ts</code> — 6 tests</summary>
+
+- export\_results %s : refusé, rien d’écrit _(each)_
+- getResultsXml %s : refusé _(each)_
+- publishResults %s : refusé, rien d’envoyé _(each)_
+- le fichier de résultats artistique reste disponible
+- Sabre Laser sans profil : XML écrit, servi et déposé
+- une épreuve artistique voisine ne la bloque pas
 
 </details>
 
@@ -15717,6 +15729,15 @@ Unitaires : 1157 fichiers, 10501 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **pénalité issue du chronométrage (#2313)**
   - note encore provisoire si la décision « time:… » est remise à 0 point (ADR-0088)
   - note provisoire si une décision « time:… » dépend d’un arrondi non confirmé
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/artisticCompetition.test.ts</code> — 2 tests</summary>
+
+- **isArtisticJournal (docs/adr/0088)**
+  - vrai dès qu’un profil est posé, où qu’il soit dans le journal
+  - faux pour un journal vide ou sportif
 
 </details>
 
