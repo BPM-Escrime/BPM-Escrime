@@ -28,10 +28,11 @@ interface Shown {
 const ArtisticJournal: React.FC<{
   competitionId: string;
   performances: readonly { performanceId: string; title: string }[];
-  accountLogin: (judgeId: string) => string | undefined;
+  /** Nom et connexion du juge, résolus par l'écran (docs/adr/0127 § 8) */
+  judgeDetails: (judgeId: string) => string[];
   /** Comptes lisibles par l'appelant (`listArtisticJudgeAccounts`) ; vide sans le droit */
   accounts: readonly { accountId: string; login: string }[];
-}> = ({ competitionId, performances, accountLogin, accounts }) => {
+}> = ({ competitionId, performances, judgeDetails, accounts }) => {
   const { t, language } = useTranslation();
   const client = useBpmClient();
   const [events, setEvents] = useState<JournalEvent[] | null>(null);
@@ -81,8 +82,8 @@ const ArtisticJournal: React.FC<{
 
   const titleOf = (id?: string) => performances.find(p => p.performanceId === id)?.title ?? id;
   const judgeName = (judgeId: string) => {
-    const login = accountLogin(judgeId);
-    return login ? `${judgeId} (${login})` : judgeId;
+    const details = judgeDetails(judgeId).join(', ');
+    return details ? `${judgeId} (${details})` : judgeId;
   };
   const detail = ({ judgeId, timekeeperId, status }: Shown): string => {
     return [judgeId && judgeName(judgeId), timekeeperId, status && t(`artistic.status_${status}`)]

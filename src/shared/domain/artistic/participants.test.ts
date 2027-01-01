@@ -1,5 +1,5 @@
 /**
- * Jury de la création et participants (docs/adr/0127 § 2, § 3).
+ * Jury de la création et participants (docs/adr/0127 § 2, § 3, § 8).
  */
 import { describe, expect, it } from 'vitest';
 import { canChangeStatus, PERFORMANCE_STATUSES, type PerformanceStatus } from './performanceStatus';
@@ -9,7 +9,17 @@ import {
   individualPerformances,
   juryOfCount,
   PERFORMANCE_EXITS,
+  silentPresidentOf,
 } from './participants';
+
+describe('silentPresidentOf (docs/adr/0127 § 8)', () => {
+  it('président hors des juges ; null s’il note, sans président ou sans jury', () => {
+    expect(silentPresidentOf({ judgeIds: ['J1'], presidentId: 'P' })).toBe('P');
+    expect(silentPresidentOf({ judgeIds: ['J1'], presidentId: 'J1' })).toBeNull();
+    expect(silentPresidentOf({ judgeIds: ['J1'], presidentId: null })).toBeNull();
+    expect(silentPresidentOf(null)).toBeNull();
+  });
+});
 
 describe('juryOfCount', () => {
   it('J1…Jn ; le président note : il est dans les juges', () => {

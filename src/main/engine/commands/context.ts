@@ -472,7 +472,8 @@ export interface DtViewPort {
 
 /** Espace Jury : codes d'accès des juges, en mémoire du serveur distant (docs/adr/0098) */
 export interface JuryAccessPort {
-  status(): { enabled: boolean; judgeIds: string[] };
+  /** `connectedJudgeIds` : lu des sockets ouverts, jamais journalisé (docs/adr/0127 § 8) */
+  status(): { enabled: boolean; judgeIds: string[]; connectedJudgeIds: string[] };
   /** Ouvre l'espace et tire un code par juge ; les codes précédents et les sessions tombent */
   open(judgeIds: readonly string[]): { judgeId: string; code: string }[];
   close(): void;

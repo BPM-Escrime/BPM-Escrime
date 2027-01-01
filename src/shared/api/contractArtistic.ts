@@ -382,6 +382,8 @@ export const artisticOperations = {
           presidentId: z.string().nullable(),
           /** Compte du poste lié à chaque juge (identifiants seulement, ADR-0097) */
           accounts: z.array(z.object({ judgeId: z.string(), accountId: z.string() })),
+          /** Arbitre tenant la place d'un juge (identifiants) ; vide pour un appelant du réseau (ADR-0127 § 8) */
+          referees: z.array(z.object({ judgeId: z.string(), refereeId: z.string() })),
         })
         .nullable(),
       performances: z.array(PerformanceStateSchema),
@@ -477,7 +479,7 @@ export const artisticOperations = {
   }),
   composeArtisticJury: command({
     description:
-      'Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge.',
+      'Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge. « referees » nomme un juge : arbitre inscrit à l’épreuve, par identifiant (un arbitre par juge, un juge par arbitre ; ADR-0127 § 8) ; un président absent de « judgeIds » ne note pas.',
     input: z.object({
       competitionId: CompetitionId,
       judgeIds: z.array(Id).min(1).max(20),
@@ -487,6 +489,11 @@ export const artisticOperations = {
         .max(20)
         .optional()
         .describe('Liens juge → compte du poste ; absent : aucun lien'),
+      referees: z
+        .array(z.object({ judgeId: Id, refereeId: Id }))
+        .max(20)
+        .optional()
+        .describe('Juge → arbitre inscrit à l’épreuve (listReferees) ; absent : juge sans nom'),
       ...Write,
     }),
     output: WriteOut,
@@ -683,7 +690,7 @@ export const artisticOperations = {
   }),
   configureArtisticJuryAccess: command({
     description:
-      'Ouvre ou ferme l’espace « Jury » de la saisie distante de l’épreuve artistique et tire les codes d’accès des juges : un code par juge du jury, rendu une seule fois (le serveur n’en garde que l’empreinte, en mémoire, jamais au journal). « regenerate » remplace tous les codes. Fermer, recomposer le jury, régénérer ou arrêter le serveur invalide codes et sessions (ADR-0098).',
+      'Ouvre ou ferme l’espace « Jury » de la saisie distante de l’épreuve artistique et tire les codes d’accès des juges : un code par juge du jury, et un pour le président s’il ne note pas, rendu une seule fois (le serveur n’en garde que l’empreinte, en mémoire, jamais au journal). « regenerate » remplace tous les codes. Fermer, recomposer le jury, régénérer ou arrêter le serveur invalide codes et sessions (ADR-0098).',
     input: z.object({
       competitionId: CompetitionId,
       enabled: z.boolean().optional(),
@@ -705,12 +712,13 @@ export const artisticOperations = {
   }),
   getArtisticJuryAccessStatus: query({
     description:
-      'État de l’espace « Jury » de la saisie distante : serveur démarré, espace ouvert, juges dont le code est actif et jurés connectés (ADR-0098). Aucun code.',
+      'État de l’espace « Jury » de la saisie distante : serveur démarré, espace ouvert, juges dont le code est actif (« judgeIds ») et jurés connectés (« connectedJudgeIds », sockets ouverts à l’instant de la lecture, ADR-0127 § 8) ; président qui ne note pas compris. Aucun code.',
     input: z.object({ competitionId: CompetitionId }),
     output: z.object({
       running: z.boolean(),
       enabled: z.boolean(),
       judgeIds: z.array(z.string()),
+      connectedJudgeIds: z.array(z.string()),
     }),
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_jury_access_status', title: 'État de l’accès des juges par code' },
@@ -846,7 +854,7 @@ export const artisticOperations = {
   }),
   getArtisticDeliberation: query({
     description:
-      'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT.',
+      'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,

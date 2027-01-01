@@ -507,7 +507,12 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   ),
   member(
     JOURNAL_EVENT.juryComposed,
-    z.object({ judgeIds: z.array(Id), presidentId: Id.nullable() })
+    z.object({
+      judgeIds: z.array(Id),
+      presidentId: Id.nullable(),
+      // Juge → arbitre inscrit, identifiants seulement (docs/adr/0127 § 8) ; absent : juge sans nom
+      refereeIds: z.record(Id, Id).optional(),
+    })
   ),
   member(
     JOURNAL_EVENT.ballotSubmitted,

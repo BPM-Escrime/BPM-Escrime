@@ -4,7 +4,7 @@
  * l'épreuve selon son journal ; clés de traduction présentes.
  */
 import '@testing-library/jest-dom';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { act, render, screen, fireEvent, waitFor, renderHook } from '@testing-library/react';
 import fr from '../../locales/fr.json';
@@ -757,6 +757,84 @@ describe('ArtisticView : président qui ne note pas (ADR-0127 § 2)', () => {
       'composeArtisticJury',
       expect.objectContaining({ presidentId: 'P' })
     );
+  });
+});
+
+describe('ArtisticView : jury nommé et présence (ADR-0127 § 8)', () => {
+  const previous = journal.client.query.getMockImplementation()!;
+  let connectedJudgeIds: string[] = [];
+  beforeEach(() => {
+    connectedJudgeIds = [];
+    journal.client.query.mockImplementation(async (name: string) => {
+      if (name === 'listReferees')
+        return [
+          { id: 'r1', lastName: 'Durand', firstName: 'Ana' },
+          { id: 'r2', lastName: 'Petit', firstName: 'Noé' },
+        ];
+      if (name === 'getArtisticJuryAccessStatus') return { connectedJudgeIds };
+      return previous(name);
+    });
+  });
+  afterEach(() => {
+    journal.client.query.mockImplementation(previous);
+    vi.useRealTimers();
+  });
+  const jury = (referees: object[], presidentId = 'J1') => ({
+    jury: { judgeIds: ['J1', 'J2'], presidentId, accounts: [], referees },
+  });
+
+  it('un arbitre choisi est transmis par identifiant, pris par un seul juge', async () => {
+    renderOn('pairing');
+    fireEvent.change(await screen.findByLabelText('referee.arbitre J1'), {
+      target: { value: 'r1' },
+    });
+    const second = screen.getByLabelText('referee.arbitre J2') as HTMLSelectElement;
+    expect(Array.from(second.options).find(o => o.value === 'r1')?.disabled).toBe(true);
+    fireEvent.click(screen.getByText('artistic.compose_jury'));
+    expect(run).toHaveBeenCalledWith('composeArtisticJury', {
+      competitionId: 'c1',
+      judgeIds: ['J1', 'J2', 'J3', 'J4', 'J5'],
+      presidentId: 'J1',
+      referees: [{ judgeId: 'J1', refereeId: 'r1' }],
+    });
+  });
+
+  it('nom résolu par l’écran ; juge sans arbitre : sans nom ; arbitre désinscrit : ni nom ni renvoi', async () => {
+    useArtisticState.mockReturnValue(
+      stateOf(
+        jury([
+          { judgeId: 'J1', refereeId: 'r1' },
+          { judgeId: 'J2', refereeId: 'parti' },
+        ])
+      )
+    );
+    const { container } = renderOn('pairing');
+    expect(await screen.findByText(/Durand Ana/, { selector: 'small' })).toBeInTheDocument();
+    const second = container.querySelectorAll('.artistic-chips li')[1];
+    expect(second).toHaveTextContent(/^J2$/);
+    fireEvent.click(screen.getByText('artistic.compose_jury'));
+    expect(run).toHaveBeenCalledWith(
+      'composeArtisticJury',
+      expect.objectContaining({ referees: [{ judgeId: 'J1', refereeId: 'r1' }] })
+    );
+    goTab('conduct');
+    expect(screen.getByRole('option', { name: 'J1 — Durand Ana' })).toHaveValue('J1');
+  });
+
+  it('présence : jurés connectés signalés, président silencieux compris, relue sans action', async () => {
+    vi.useFakeTimers();
+    useArtisticState.mockReturnValue(stateOf(jury([], 'P')));
+    const { container } = renderOn('pairing');
+    const chips = () =>
+      Array.from(container.querySelectorAll('.artistic-chips li')).map(
+        li => li.querySelector('.badge') !== null
+      );
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(chips()).toEqual([false, false, false]);
+    connectedJudgeIds = ['J2', 'P'];
+    await act(() => vi.advanceTimersByTimeAsync(5000));
+    expect(chips()).toEqual([true, false, true]);
+    expect(run).not.toHaveBeenCalled();
   });
 });
 

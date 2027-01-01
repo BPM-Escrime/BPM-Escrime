@@ -145,7 +145,7 @@ Le juré n'a pas besoin d'un compte BPM : la saisie distante du poste du DT sert
 1. Démarrez la **saisie distante** de l'épreuve, composez le jury.
 2. Dans l'écran de la saisie distante, volet **Jury artistique**, cliquez **Ouvrir l'accès par code** :
    un code de 10 signes par juge s'affiche, **une seule fois**. Remettez-le au juré (le serveur n'en garde
-   que l'empreinte, en mémoire ; rien au journal).
+   que l'empreinte, en mémoire ; rien au journal). Un président qui ne note pas reçoit aussi un code.
 3. Le juré ouvre l'adresse `/jury/` du volet (QR code possible), saisit son code et note **sa feuille**
    seulement. Les notes de ses pairs ne lui sont jamais montrées ; les envois sont rejoués sans doublon.
 4. **Fermer l'accès**, recomposer le jury, régénérer les codes ou arrêter la saisie distante invalide les
@@ -155,8 +155,13 @@ Le juré n'a pas besoin d'un compte BPM : la saisie distante du poste du DT sert
    (incidents de cartons ; notes des pairs seulement après la clôture de ses bulletins) et **accepte ou
    rejette** les incidents. La décision est journalisée à son nom (`jury:<juge>`). La **validation finale** et
    la **réouverture** restent au DT sur le poste ; un juré qui n'est pas président n'a pas ce panneau.
+   Un président **qui ne note pas** n'a pas de feuille et ne compte pas dans le seuil : il voit les notes
+   de chaque juge dès que ce juge a clos ses bulletins, et la note finale quand tous les ont clos.
+6. **Jury nommé et présence** : l'onglet **Appairage** nomme chaque juge par un arbitre inscrit à l'épreuve
+   et signale les jurés **connectés**. Le nom reste sur ce poste : ni journal, ni tablette, ni public.
 
-Décision : [ADR-0098](../adr/0098-escrime-artistique-saisie-distante-juges.md). Les chronométreurs sur
+Décisions : [ADR-0098](../adr/0098-escrime-artistique-saisie-distante-juges.md),
+[ADR-0127](../adr/0127-conduite-epreuve-artistique.md) § 8. Les chronométreurs sur
 téléphone ne sont pas livrés.
 
 ## Plan de secours

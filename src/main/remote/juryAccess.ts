@@ -1,6 +1,6 @@
 /**
  * BPM - Escrime - Espace « Jury » du serveur distant (escrime artistique, docs/adr/0098)
- * Un code par juge, tiré par le serveur, rendu une fois à la Direction ; seules les empreintes
+ * Un code par juge, et un pour le président qui ne note pas (docs/adr/0127 § 8), tiré par le serveur, rendu une fois à la Direction ; seules les empreintes
  * scrypt restent, en mémoire (jamais au journal, en base ni dans un log). Un code juste pose le
  * cookie bp_jury_token (HttpOnly, 8 h), lié à { épreuve, juge } ; il authentifie l'appelant `jury`
  * de /api (liste blanche : wsAdapter.JURY_OPERATIONS). Fermer, recomposer le jury, régénérer ou
@@ -79,8 +79,17 @@ export class JuryAccess implements JuryAccessPort {
 
   constructor(private readonly served: () => string | undefined = () => undefined) {}
 
-  status(): { enabled: boolean; judgeIds: string[] } {
-    return { enabled: this.enabled, judgeIds: [...this.hashes.keys()] };
+  status(): { enabled: boolean; judgeIds: string[]; connectedJudgeIds: string[] } {
+    const connected = new Set<string>();
+    for (const socket of this.nsp?.sockets.values() ?? []) {
+      const principal = (socket.data as { principal?: WsPrincipal }).principal;
+      if (principal?.kind === 'jury') connected.add(principal.judgeId);
+    }
+    return {
+      enabled: this.enabled,
+      judgeIds: [...this.hashes.keys()],
+      connectedJudgeIds: [...connected],
+    };
   }
 
   /** Espace de noms /api de l'épreuve : les sockets des jurés y sont fermés à la révocation */
