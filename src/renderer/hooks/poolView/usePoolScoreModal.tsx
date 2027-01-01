@@ -74,6 +74,8 @@ export function usePoolScoreModal(ctx: Ctx) {
     setEditingMatch,
     setIsMatchInverted,
     handleScoreSubmit,
+    victoryKeys,
+    showToast,
   } = ctx;
 
   // Agrandissement automatique quand le contenu s'allonge (égalité, statut spécial, #1826)
@@ -89,6 +91,29 @@ export function usePoolScoreModal(ctx: Ctx) {
 
   const fencerLabel = (f?: { firstName?: string | null; lastName?: string } | null) =>
     `${f?.firstName ?? ''} ${f?.lastName ?? ''}`.trim();
+
+  /** « V » = score maximum, « W4 » = victoire à 4 (gauche = « A », droite = « B » affichés) */
+  const handleVictoryKey = (e: React.KeyboardEvent, side: 'A' | 'B') => {
+    if (editingMatch === null) return false;
+    const setScore = side === 'A' ? setEditScoreA : setEditScoreB;
+    if (e.key === 'v' || e.key === 'V') {
+      e.preventDefault();
+      const max = maxScore || pool.matches[editingMatch]?.maxScore || 0;
+      if (isLaserSabre) showToast(t('poolView.inline_v_laser'), 'error');
+      else if (max > 0) setScore(String(max));
+      return true;
+    }
+    return victoryKeys.onKeyDown(e, {
+      side,
+      setScore,
+      setVictory: tieByVictory
+        ? winner => {
+            setVictoryA(winner === 'A');
+            setVictoryB(winner === 'B');
+          }
+        : undefined,
+    });
+  };
 
   // Render Score Modal
   const renderScoreModal = () => {
@@ -169,6 +194,7 @@ export function usePoolScoreModal(ctx: Ctx) {
                 autoFocus
                 data-autofocus
                 onKeyDown={e => {
+                  if (handleVictoryKey(e, 'A')) return;
                   if (e.key === 'Enter') {
                     e.preventDefault();
                     handleScoreSubmitRef.current();
@@ -205,6 +231,7 @@ export function usePoolScoreModal(ctx: Ctx) {
                 min="0"
                 max={maxScore || match?.maxScore || undefined}
                 onKeyDown={e => {
+                  if (handleVictoryKey(e, 'B')) return;
                   if (e.key === 'Enter') {
                     e.preventDefault();
                     handleScoreSubmitRef.current();

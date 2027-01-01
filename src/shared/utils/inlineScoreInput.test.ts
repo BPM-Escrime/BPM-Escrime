@@ -3,6 +3,7 @@ import {
   inlineCellText,
   isInlineScoreComplete,
   parseInlineScoreInput,
+  winMarkError,
   resolveInlineSubmit,
   victoryLabel,
 } from './inlineScoreInput';
@@ -189,5 +190,26 @@ describe('inlineCellText / victoryLabel', () => {
     expect(victoryLabel(5, 5, false)).toBe('V');
     expect(victoryLabel(4, 5, false)).toBe('V4');
     expect(victoryLabel(21, 21, true)).toBe('V21');
+  });
+});
+
+describe('winMarkError (fenêtres de score, #3098)', () => {
+  const w4 = { side: 'A' as const, value: 4 };
+
+  it('accepte W4 contre 2 et contre 4', () => {
+    expect(winMarkError(4, 2, w4, false)).toBeNull();
+    expect(winMarkError(4, 4, w4, false)).toBeNull();
+  });
+
+  it('refuse W4 contre 5', () => {
+    expect(winMarkError(4, 5, w4, false)).toBe('poolView.inline_win_lower');
+  });
+
+  it('Sabre Laser : W réservé à l’égalité', () => {
+    expect(winMarkError(4, 2, w4, true)).toBe('poolView.inline_win_tie_only');
+  });
+
+  it('score modifié depuis le W : marque ignorée', () => {
+    expect(winMarkError(3, 5, w4, false)).toBeNull();
   });
 });

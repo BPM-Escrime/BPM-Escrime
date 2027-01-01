@@ -4,6 +4,7 @@
  */
 
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { useVictoryKeys } from '../useVictoryKeys';
 import { useStateGroup } from '../useStateGroup';
 import { POOL_SCORE_INPUT_INIT, POOL_DIALOGS_INIT } from '../../components/pool/poolViewState';
 import { usePoolReferees } from '../../components/pool/usePoolReferees';
@@ -279,6 +280,8 @@ export function usePoolViewState(ctx: Ctx) {
 
   const columnMenuRef = useRef<HTMLDivElement>(null);
   const handleScoreSubmitRef = useRef<() => void>(() => {});
+  // Fenêtre de score : « V » et « W4 » tapés dans les champs (#3098)
+  const victoryKeys = useVictoryKeys(editingMatch);
   // Saisie simplifiée : cases où « W+chiffre » a désigné le vainqueur d'une égalité
   const tieWinnerCellsRef = useRef<Set<string>>(new Set());
   // Égalité (armes olympiques, rapières) : minute prioritaire tirée et saisie rapide V (#1442)
@@ -430,6 +433,7 @@ export function usePoolViewState(ctx: Ctx) {
     columnMenuRef,
     handleScoreSubmitRef,
     tieWinnerCellsRef,
+    victoryKeys,
     priorityPick,
     setPriorityPick,
     showTieChooser,

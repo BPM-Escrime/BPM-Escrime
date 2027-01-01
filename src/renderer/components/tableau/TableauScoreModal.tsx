@@ -19,6 +19,8 @@ import { ReasonButton } from '../common/ReasonButton';
 import { Ban, ClipboardList, Coins, Pause } from 'lucide-react';
 import { Icon } from '../common/Icon';
 import { useAutoFitHeight } from '../../hooks/useAutoFitHeight';
+import { useVictoryKeys } from '../../hooks/useVictoryKeys';
+import { useToast } from '../Toast';
 
 interface TableauScoreModalProps {
   /** Épreuve : liste et annulation des cartons du match (docs/adr/0104) */
@@ -80,6 +82,18 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
     null
   );
   const [showCoinFlip, setShowCoinFlip] = useState(false);
+  const victoryKeys = useVictoryKeys(match.id);
+  const { showToast } = useToast();
+
+  const submit = () => {
+    const error = victoryKeys.check(
+      parseInt(editScoreA, 10) || 0,
+      parseInt(editScoreB, 10) || 0,
+      isUnlimitedScore
+    );
+    if (error) showToast(t(error), 'error');
+    else onSubmit();
+  };
 
   const fencerName = (f: TableauMatch['fencerA']) =>
     f ? `${f.lastName} ${f.firstName}`.trim() : '';
@@ -132,9 +146,15 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
         autoFocus={isLeft}
         data-autofocus={isLeft ? '' : undefined}
         onKeyDown={e => {
+          const consumed = victoryKeys.onKeyDown(e, {
+            side: side.key,
+            setScore: side.setScore,
+            setVictory: tieBreakByVictory ? onVictoryChange : undefined,
+          });
+          if (consumed) return;
           if (e.key === 'Enter') {
             e.preventDefault();
-            onSubmit();
+            submit();
           } else if (e.key === 'v' || e.key === 'V') {
             // « V » de la feuille de match : victoire au score maximum (15 en élimination
             // directe) ; sans score maximum, désigne le vainqueur d'une égalité
@@ -294,7 +314,7 @@ const TableauScoreModalComponent: React.FC<TableauScoreModalProps> = ({
         )}
         <div className="modal-footer is-40a237">
           <Button onClick={onClose}>{t('actions.cancel')}</Button>
-          <Button variant="primary" onClick={onSubmit}>
+          <Button variant="primary" onClick={submit}>
             {t('actions.validate')}
           </Button>
         </div>

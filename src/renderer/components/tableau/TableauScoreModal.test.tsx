@@ -169,6 +169,36 @@ describe('TableauScoreModal', () => {
       }
     });
   });
+  describe('saisie du W+chiffre (#3098)', () => {
+    const inputsOf = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll<HTMLInputElement>('input[type="number"]'));
+
+    it('W puis 1, 2 : score 12', () => {
+      const { props, utils } = setup();
+      const [left] = inputsOf(utils.baseElement);
+      for (const key of ['w', '1', '2']) fireEvent.keyDown(left, { key });
+      expect(props.setEditScoreA).toHaveBeenLastCalledWith('12');
+    });
+
+    it('W sur le score le plus bas : validation refusée', () => {
+      const { props, utils } = setup({ editScoreA: '4', editScoreB: '10' });
+      const [left] = inputsOf(utils.baseElement);
+      for (const key of ['w', '4']) fireEvent.keyDown(left, { key });
+      fireEvent.click(screen.getByText('Valider'));
+      expect(props.onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('score retapé après W : validation acceptée', () => {
+      const { props, utils } = setup({ editScoreA: '4', editScoreB: '10' });
+      const [left] = inputsOf(utils.baseElement);
+      for (const key of ['w', '4']) fireEvent.keyDown(left, { key });
+      fireEvent.keyDown(left, { key: 'Enter' });
+      fireEvent.keyDown(left, { key: '4' });
+      fireEvent.click(screen.getByText('Valider'));
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('saisie du V (victoire au score maximum)', () => {
     const inputsOf = (el: HTMLElement) =>
       Array.from(el.querySelectorAll<HTMLInputElement>('input[type="number"]'));

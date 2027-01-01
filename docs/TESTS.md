@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 978 |
+| `src/shared/utils/` | 95 | 982 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 299 | 3124 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 259 | 1796 |
+| `src/renderer/components/` | 259 | 1802 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1190** | **10582** |
+| **Total** | **1190** | **10592** |
 
-Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1159 fichiers, 10519 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -918,7 +918,7 @@ Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/inlineScoreInput.test.ts</code> — 27 tests</summary>
+<summary><code>src/shared/utils/inlineScoreInput.test.ts</code> — 31 tests</summary>
 
 - **parseInlineScoreInput**
   - vide
@@ -951,6 +951,11 @@ Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage st
   - victoire au max = V, sous le max ou à égalité = W, sinon le score
   - Sabre Laser : victoire au score, W seulement à égalité
   - affichage : V seul au max, V+score sinon, toujours V+score au laser
+- **winMarkError (fenêtres de score, #3098)**
+  - accepte W4 contre 2 et contre 4
+  - refuse W4 contre 5
+  - Sabre Laser : W réservé à l’égalité
+  - score modifié depuis le W : marque ignorée
 
 </details>
 
@@ -10441,7 +10446,7 @@ Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/PoolView.test.tsx</code> — 43 tests</summary>
+<summary><code>src/renderer/components/PoolView.test.tsx</code> — 46 tests</summary>
 
 - **PoolView - saisie simplifiée : suppression au survol**
   - survoler une case scorée puis appuyer sur Suppr efface le score du match
@@ -10479,6 +10484,9 @@ Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage st
   - vue inversée : scores remis dans l’ordre du match
   - refusé : %s _(each)_
   - égalité + V à gauche : vainqueur A
+  - V puis 3 : victoire au score maximum (#3098)
+  - W4 puis 4 : égalité gagnée par le tireur W (#3098)
+  - W4 face à 5 : refusé (#3098)
   - vue inversée, égalité + V à gauche : vainqueur B (tireur affiché à gauche)
   - égalité sans V, départage actif : choix du vainqueur proposé, rien enregistré
 - **PoolView - remplissage automatique des scores : mode développeur (#2378)**
@@ -13203,7 +13211,7 @@ Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 20 tests</summary>
+<summary><code>src/renderer/components/tableau/TableauScoreModal.test.tsx</code> — 23 tests</summary>
 
 - **TableauScoreModal**
   - affiche le nom du tour et les tireurs
@@ -13222,6 +13230,10 @@ Unitaires : 1159 fichiers, 10509 tests. E2E : 31 fichiers, 73 tests (comptage st
     - égalité : V manuel pour chaque tireur
     - V déjà actif : un second clic le retire
     - tirage au sort : le résultat désigne le vainqueur
+  - **saisie du W+chiffre (#3098)**
+    - W puis 1, 2 : score 12
+    - W sur le score le plus bas : validation refusée
+    - score retapé après W : validation acceptée
   - **saisie du V (victoire au score maximum)**
     - V dans une case : score maximum (15 touches)
     - V suit le score maximum de la formule
