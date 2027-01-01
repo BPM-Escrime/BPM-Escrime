@@ -82,7 +82,7 @@ export const ERRORS = {
   ),
   artistic_vote_refused: e(
     'rule',
-    'Vote refusé : incident déjà accepté (le rejeter d’abord), ou aucun vote ouvert'
+    'Vote refusé : incident déjà accepté (le rejeter d’abord), aucun vote ouvert, ou propre voix à donner avant d’accepter'
   ),
   artistic_reopen_refused: e('rule', 'Seule une prestation validée peut être rouverte'),
   artistic_tie_invalid: e(

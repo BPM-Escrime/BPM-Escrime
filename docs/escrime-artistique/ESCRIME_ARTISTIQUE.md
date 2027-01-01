@@ -95,7 +95,7 @@ quelles, sans les 5 s de respiration. Une pénalité déjà décidée ne change 
 - **Ouvrir un vote** (DT, ou président du jury connecté par code) demande l'avis des juges sur un incident,
   même sans signalement : chacun répond _pour_, _contre_ ou _abstention_, et sa dernière voix remplace la
   précédente et son signalement. Le seuil compte les juges qui ont signalé ou voté pour. Un juge ne voit
-  que sa voix ; le président et la Direction voient le décompte. La décision clôt le vote ; rouvrir un vote
+  que sa voix ; le président et la Direction voient le décompte, après avoir voté s'ils sont juges. La décision clôt le vote ; rouvrir un vote
   efface les voix. Un incident accepté se rejette avant d'être remis au vote. Le DT porte la voix d'un juge
   sans tablette en le choisissant dans la liste « Juge ».
 - L'autorité (DT) **accepte ou rejette** chaque incident. Seules les décisions acceptées deviennent des

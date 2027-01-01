@@ -890,7 +890,7 @@ Aucun argument.
 
 ### `get_artistic_deliberation` — Délibération d’une prestation artistique
 
-*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, vote et son décompte, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.
+*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, vote et son décompte, rendu au président et à la Direction, après leur propre voix s’ils sont juges, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2187,7 +2187,7 @@ Aucun argument.
 
 ### `decide_artistic_incident` — Décider d’un incident artistique
 
-*écriture.* Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité ; juges qui ont signalé ou voté pour), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction, vote annulé. La décision clôt le vote. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.
+*écriture.* Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité ; juges qui ont signalé ou voté pour), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction, vote annulé. La décision clôt le vote ; un juge connecté donne sa voix avant d’accepter. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

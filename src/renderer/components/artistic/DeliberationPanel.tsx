@@ -96,6 +96,9 @@ const DeliberationPanel: React.FC<{
   const voteBlocked = d.incidents.some(
     i => i.incidentId === incidentIdOf(fault) && (i.vote?.open || i.status === 'accepted')
   );
+  // Président qui note : décompte et acceptation après sa propre voix (ADR-0127 § 11)
+  const voteFirst = ({ vote }: (typeof d.incidents)[number]) =>
+    !station && !!vote?.open && !vote.tally;
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!station) {
@@ -342,6 +345,7 @@ const DeliberationPanel: React.FC<{
                           ` : ${VOTE_CHOICES.map(
                             c => `${t(`artistic.vote_${c}`)} ${i.vote!.tally![c]}`
                           ).join(', ')}`}
+                        {voteFirst(i) && ` : ${t('artistic.vote_first')}`}
                       </small>
                     )}
                   </td>
@@ -372,7 +376,7 @@ const DeliberationPanel: React.FC<{
                         <Button
                           size="sm"
                           variant="success"
-                          disabled={!i.thresholdMet}
+                          disabled={!i.thresholdMet || voteFirst(i)}
                           onClick={() =>
                             void run('decideArtisticIncident', {
                               ...base,

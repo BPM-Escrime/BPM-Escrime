@@ -478,6 +478,102 @@ d('secret des voix (ADR-0127 § 11, ADR-0097 § 3)', () => {
     );
   });
 
+  it('président qui note, compte Direction lié à un juge : décompte après leur propre voix', async () => {
+    await open();
+    await cast('j2', 'for');
+    const readers = [
+      [jury('j1'), 'j1'],
+      [account('president'), 'j1'],
+      [account('dt'), 'j3'],
+    ] as const;
+    for (const [ctx] of readers) {
+      // Seuil calculé sur le signalement de j3 seul
+      expect(await incident(ctx)).toMatchObject({
+        supporters: null,
+        thresholdMet: false,
+        vote: { open: true, tally: null },
+      });
+      // Déclarer un autre regardant n'y change rien
+      expect((await incident(ctx, { viewerJudgeId: 'P' })).vote.tally).toBeNull();
+    }
+    // Poste local, regardant déclaré compris : inchangé
+    for (const over of [{}, { viewerJudgeId: 'j1' }])
+      expect((await incident(local, over)).vote.tally).toEqual({ for: 1, against: 0, abstain: 0 });
+    // Chaque voix, abstention comprise, ouvre le décompte à son juge seul
+    await cast('j1', 'abstain', jury('j1'));
+    const after = { for: 1, against: 0, abstain: 1 };
+    expect((await incident(jury('j1'))).vote.tally).toEqual(after);
+    expect(await incident(account('president'))).toMatchObject({
+      supporters: 2,
+      thresholdMet: true,
+      vote: { tally: after },
+    });
+    expect((await incident(account('dt'))).vote.tally).toBeNull();
+    await cast('j3', 'against', account('dt'));
+    expect((await incident(account('dt'))).vote.tally).toEqual({ for: 1, against: 1, abstain: 1 });
+    // Rouvrir efface leur voix : de nouveau masqué
+    await open();
+    for (const [ctx] of readers) expect((await incident(ctx)).vote.tally).toBeNull();
+  });
+
+  it('vote clos sans leur voix : le décompte reste masqué', async () => {
+    await open();
+    await cast('j2', 'for');
+    await decide(true);
+    for (const ctx of [jury('j1'), account('dt')])
+      expect(await incident(ctx)).toMatchObject({
+        status: 'accepted',
+        supporters: null,
+        vote: { open: false, tally: null },
+      });
+  });
+
+  it('Direction sans juge, président qui ne note pas : décompte sans voter', async () => {
+    await compose({
+      presidentId: 'P',
+      accounts: [{ judgeId: 'j2', accountId: acc.juge2 }],
+    });
+    await open();
+    await cast('j2', 'for');
+    for (const ctx of [jury('P'), account('dt')])
+      expect(await incident(ctx)).toMatchObject({
+        supporters: 2,
+        thresholdMet: true,
+        vote: { open: true, tally: { for: 1, against: 0, abstain: 0 } },
+      });
+    expect(await decide(true, { dryRun: true }).then(r => r.outcome)).toBe('accepted');
+    expect(
+      await on(
+        'decideArtisticIncident',
+        { incidentId: INC, accepted: true, authorityId: 'x' },
+        jury('P')
+      )
+    ).toMatchObject({ outcome: 'accepted' });
+  });
+
+  it('accepter ne sert pas de sonde : voix d’abord, seuil atteint ou non ; rejeter reste permis', async () => {
+    const accept = (ctx: CommandContext, over: Record<string, unknown> = {}) =>
+      on(
+        'decideArtisticIncident',
+        { incidentId: INC, accepted: true, authorityId: 'x', ...over },
+        ctx
+      );
+    await open();
+    for (const voice of [null, 'for'])
+      for (const dryRun of [true, false])
+        for (const ctx of [jury('j1'), account('dt')]) {
+          if (voice) await cast('j2', voice);
+          await expect(accept(ctx, { dryRun })).rejects.toMatchObject(
+            code('artistic_vote_refused')
+          );
+        }
+    expect(await accept(jury('j1'), { accepted: false, dryRun: true })).toMatchObject({
+      outcome: 'rejected',
+    });
+    await cast('j1', 'against', jury('j1'));
+    expect(await accept(jury('j1'))).toMatchObject({ outcome: 'accepted' });
+  });
+
   it('le seuil ne trahit pas les voix à un compte sans décompte', async () => {
     await cast('j2', 'for');
     expect(await incident()).toMatchObject({ supporters: 2, thresholdMet: true });

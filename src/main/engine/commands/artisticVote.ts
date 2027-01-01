@@ -9,10 +9,11 @@ import type { artisticOperations } from '../../../shared/api/contractArtistic';
 import {
   incidentIdOf,
   incidentsOf,
+  type Incident,
   isPerformanceOpen,
   type PerformanceState,
 } from '../../../shared/domain/artistic';
-import { requireOwnJudge } from './artisticAccess';
+import { requireOwnJudge, type ArtisticViewer } from './artisticAccess';
 import { juryAuthority, requireFault, requireJuror, requireOpen } from './artisticGuards';
 import { artisticStateOf, requirePerformance } from './artisticJournal';
 import { getCompetitionOrThrow } from './competitions';
@@ -46,6 +47,21 @@ export function requireIncident(perf: PerformanceState, incidentId: string) {
   }
   return incident;
 }
+
+/**
+ * Juge qui n'a pas encore donné sa voix : il ne lit pas le décompte, président et Direction compris
+ * (docs/adr/0127 § 11). Poste local, compte sans juge, président qui ne note pas : jamais.
+ */
+export const mustVoteFirst = (
+  who: ArtisticViewer,
+  jury: readonly string[],
+  vote: Incident['vote']
+): boolean =>
+  who.kind !== 'station' &&
+  who.judgeId !== null &&
+  jury.includes(who.judgeId) &&
+  vote !== null &&
+  !vote.voices.some(v => v.judgeId === who.judgeId);
 
 /** Ouvre, ou rouvre en effaçant les voix, le vote d'un incident non accepté */
 export function openArtisticVote(

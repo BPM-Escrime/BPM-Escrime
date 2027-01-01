@@ -261,6 +261,28 @@ describe('DeliberationPanel', () => {
     ]);
   });
 
+  it('président qui note : « votez d’abord », accepter bloqué même au seuil ; poste inchangé', () => {
+    const vote = { open: true, tally: null };
+    delib = base({ incidents: [incident({ supporters: null, thresholdMet: true, vote })] });
+    const { unmount } = render(
+      <DeliberationPanel
+        competitionId="c1"
+        performance={{ performanceId: 'p1' } as never}
+        program="single"
+        judges={['j1']}
+        variant="president"
+        run={run as never}
+      />
+    );
+    expect(screen.getByText(/artistic.vote_first/)).toBeInTheDocument();
+    expect(screen.getByText('artistic.accept').closest('button')).toBeDisabled();
+    expect(screen.getByText('artistic.reject').closest('button')).toBeEnabled();
+    unmount();
+    setup();
+    expect(screen.queryByText(/artistic.vote_first/)).toBeNull();
+    expect(screen.getByText('artistic.accept').closest('button')).toBeEnabled();
+  });
+
   it('vote : décompte masqué par le moteur, aucun chiffre', () => {
     delib = base({
       incidents: [incident({ supporters: null, vote: { open: true, tally: null } })],

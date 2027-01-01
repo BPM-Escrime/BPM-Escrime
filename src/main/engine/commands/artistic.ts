@@ -84,7 +84,13 @@ import {
   requireReason,
   genericRulesOf,
 } from './artisticGuards';
-import { castArtisticVote, openArtisticVote, openVotesOf, requireIncident } from './artisticVote';
+import {
+  castArtisticVote,
+  openArtisticVote,
+  mustVoteFirst,
+  openVotesOf,
+  requireIncident,
+} from './artisticVote';
 import { drawArtisticRunningOrder, setArtisticRunningOrder } from './artisticOrder';
 import {
   isNetworkActor,
@@ -1149,6 +1155,13 @@ export function decideArtisticIncident(
   let points = 0;
   let eliminated = false;
   if (input.accepted) {
+    // Accepter, même en simulation, dirait si le seuil est atteint : sa propre voix d'abord
+    if (
+      incident.vote?.open &&
+      mustVoteFirst(viewerOf(ctx, id, state), state.jury?.judgeIds ?? [], incident.vote)
+    ) {
+      throw new CommandError('artistic_vote_refused', 'Donner sa voix avant d’accepter l’incident');
+    }
     if (!thresholdMet(incident, state.jury?.judgeIds ?? [], profile.scoreFormulaId)) {
       throw new CommandError(
         'artistic_incident_threshold_not_met',
@@ -1272,10 +1285,11 @@ export function getArtisticDeliberation(
       ? viewerDone && who.judgeId !== null && who.judgeId === state.jury?.presidentId
       : viewerDone;
   const incidents = incidentsOf(perf);
-  // Décompte d'un vote (ADR-0127 § 11) : président et Direction ; un autre juge n'a que sa voix
+  // Décompte d'un vote (ADR-0127 § 11) : président et Direction, après leur propre voix s'ils sont
+  // juges ; un autre juge n'a que sa voix
   const presides = (judgeId: string | null) =>
     judgeId !== null && judgeId === state.jury?.presidentId;
-  const seesTally =
+  const readsTallies =
     who.kind === 'account'
       ? presides(who.judgeId)
       : who.kind === 'directorate' ||
@@ -1310,6 +1324,7 @@ export function getArtisticDeliberation(
     incidents: incidents.map(i => {
       const proposed = proposedPenaltyOf(reasons, i);
       const { vote } = i;
+      const seesTally = readsTallies && !mustVoteFirst(who, jury, vote);
       const counted = !vote || seesTally;
       const votes = (choice: string) =>
         vote!.voices.filter(v => v.choice === choice && jury.includes(v.judgeId)).length;
@@ -1332,7 +1347,7 @@ export function getArtisticDeliberation(
         },
         // Compte du réseau sans décompte : signalements seuls, le seuil trahirait les voix
         thresholdMet: thresholdMet(
-          counted || who.kind !== 'account' ? i : { supporters: i.authors },
+          counted || who.kind === 'station' ? i : { supporters: i.authors },
           jury,
           formula
         ),

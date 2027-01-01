@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois ») ; lot C6 livré ; amendée le 2027-01-01 (§ 10 : signalements rendus ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C7 livré ; amendée le 2027-01-01 (§ 4 : cinq précisions sur la déclaration ; texte validé par l'utilisateur : « Valide les cinq ») ; lot C8 livré ; amendée le 2027-01-01 (§ 8 : liens juge → arbitre et lecture de `referees` ; texte validé par l'utilisateur : « Valide tout ») ; lot C9 livré
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois ») ; lot C6 livré ; amendée le 2027-01-01 (§ 10 : signalements rendus ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C7 livré ; amendée le 2027-01-01 (§ 4 : cinq précisions sur la déclaration ; texte validé par l'utilisateur : « Valide les cinq ») ; lot C8 livré ; amendée le 2027-01-01 (§ 8 : liens juge → arbitre et lecture de `referees` ; texte validé par l'utilisateur : « Valide tout ») ; lot C9 livré ; amendée le 2027-01-01 (§ 11 : rejet, réouverture, président qui ne note pas, code de refus ; validée par l'utilisateur : « Valide les cinq ») ; amendée le 2027-01-01 (§ 11 : décompte après sa propre voix ; validée par l'utilisateur : « Après sa voix »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -133,15 +133,21 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
     **incident** ; il ne crée pas une seconde voie de pénalité.
     - `openArtisticVote` `{ performanceId, program, phraseId, reason }` (Direction, ou président du jury
       par code), événement `ArtisticVoteOpened`. L'incident existe alors, même sans signalement. Un vote
-      ne s'ouvre pas sur un incident accepté : on le rejette d'abord. Rouvrir un vote efface les voix.
+      ne s'ouvre pas sur un incident accepté : on le rejette d'abord (`artistic_vote_refused`, aussi sans vote ouvert pour une voix _(Amendé le 2027-01-01 : ajout)_).
+      Rouvrir un vote efface les voix, et le rejet s'il y en a un : l'incident est de nouveau à décider
+      _(Amendé le 2027-01-01 : remplace « Rouvrir un vote efface les voix. »)_. Un président qui ne note pas ouvre un
+      vote et en voit le décompte, mais ne vote pas _(Amendé le 2027-01-01 : ajout)_.
     - `castArtisticVote` `{ performanceId, incidentId, judgeId, choice }` (`for`, `against`, `abstain`),
       événement `ArtisticVoteCast`. La dernière voix d'un juge remplace la précédente et prime sur son
       signalement.
     - Le seuil (ADR-0090 § 3) compte les juges qui ont signalé ou voté pour. Abstention, voix contre et
       juge muet ne comptent pas pour.
     - `decideArtisticIncident` clôt le vote : l'accepter exige toujours le seuil, le rejeter vaut
-      annulation. Pas de commande de clôture. Plus de voix après la décision.
-    - Un juge ne voit que sa voix ; le président et la Direction voient le décompte.
+      annulation : les voix sont effacées, l'incident reste rejeté _(Amendé le 2027-01-01 : remplace « le rejeter vaut
+      annulation. »)_. Pas de commande de clôture. Plus de voix après la décision.
+    - Un juge ne voit que sa voix ; le président et la Direction voient le décompte ; un président
+      qui note, ou un compte de la Direction lié à un juge, ne le voit qu'après sa propre voix
+      _(Amendé le 2027-01-01 : remplace « le président et la Direction voient le décompte. »)_.
 12. **Départage.** Commande `decideArtisticTie` `{ performanceIds, authorityId }`
     (`competition:write`), événement `ArtisticTieDecided`, ordre voulu par le jury.
     - La liste est exactement un groupe que la cascade du règlement laisse ex aequo (`juryRequired` avant toute décision), de prestations validées, aucune publiée _(Amendé le 2027-01-01 : remplace « La liste est exactement un groupe d'ex aequo `juryRequired` de prestations validées, aucune publiée »)_ ;
