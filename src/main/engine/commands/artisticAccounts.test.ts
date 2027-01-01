@@ -210,6 +210,35 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
   });
 
+  it('compte lié : ne lit que ses propres signalements (ADR-0127 § 10)', async () => {
+    const report = (login: string, authorId: string, reason: string) =>
+      call(as(login), 'reportArtisticPenalty', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        color: 'yellow',
+        reason,
+        authorId,
+      });
+    await report('juge1', 'j1', 'involuntary_contact');
+    await report('juge2', 'j2', 'late_call');
+    const read = (login: string, judgeId: string) =>
+      call(as(login), 'getArtisticBallot', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        judgeId,
+      });
+    const reasons = (b: any) => b.reports.map((r: any) => r.reason);
+    expect(reasons(await read('juge1', 'j1'))).toEqual(['involuntary_contact']);
+    expect(reasons(await read('juge2', 'j2'))).toEqual(['late_call']);
+    for (const login of ['juge1', 'sans-lien', 'dt']) {
+      await expect(read(login, 'j2')).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
+    }
+    const state = await call(as('juge2'), 'getArtisticState', { competitionId });
+    expect(JSON.stringify(state)).not.toMatch(/involuntary_contact|rep_/);
+  });
+
   describe('confidentialité des notes individuelles', () => {
     beforeEach(async () => {
       for (const [j, m] of [

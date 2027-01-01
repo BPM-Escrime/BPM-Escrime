@@ -85,6 +85,18 @@ describe('DeliberationPanel', () => {
     expect(input.points).toBeUndefined();
   });
 
+  it('« 3 » désigne la phrase p3 de la tablette : un seul incident (ADR-0090 § 2)', () => {
+    delib = base();
+    setup();
+    const phraseIdOf = (value: string) => {
+      fireEvent.change(screen.getByLabelText('artistic.report_phrase'), { target: { value } });
+      fireEvent.submit(screen.getByRole('form'));
+      return last()[1].phraseId;
+    };
+    expect(phraseIdOf(' 3 ')).toBe('p3');
+    expect(phraseIdOf('p3')).toBe('p3');
+  });
+
   it('le seuil compte les juges distincts, pas les signalements', () => {
     delib = base({ incidents: [incident({ reports: 2, authors: ['j1'] })] });
     setup();

@@ -19,6 +19,7 @@ import {
   type PassMark,
 } from '../../../shared/domain/artistic/artistic.types';
 import { Button } from '../common/Button';
+import CardReports from './CardReports';
 import { kataCellLabel, programLabel } from './kataLabels';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -285,6 +286,20 @@ const KataJudgeSheet: React.FC<Props> = ({
         </strong>
         <span className="badge badge-info">{judgeId}</span>
         <span className="badge artistic-badge-neutral">{programLabel(t, program)}</span>
+        {compact && (
+          <CardReports
+            competitionId={competitionId}
+            performance={performance}
+            judgeId={judgeId}
+            program={program}
+            reasons={profile.reasons}
+            targets={order.map(id => ({ id, label: labelOf(id) }))}
+            current={current}
+            targetName={t('artistic.element_cell')}
+            offTarget={t('artistic.kata_off_cell')}
+            run={run as never}
+          />
+        )}
       </div>
       {!sheet.declared && <p className="artistic-hint">{t('artistic.kata_default_order')}</p>}
 

@@ -11,6 +11,7 @@ import { Button } from '../common/Button';
 import { Icon } from '../common/Icon';
 import { Gavel } from 'lucide-react';
 import { fmtClock } from './TimekeeperPanel';
+import { phraseIdOf } from '../../../shared/domain/artistic/judgeSheet';
 import { kataCellLabel, programLabel } from './kataLabels';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -69,13 +70,19 @@ const DeliberationPanel: React.FC<{
     const m = /^(\d{1,3}):(\d{2})$/.exec(v.trim());
     return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 : null;
   };
+  // « 3 » désigne la même phrase que la tablette du juge : un seul incident (ADR-0090 § 2)
+  const phraseIdFrom = (v: string): string | null => {
+    if (cells || !/^[1-9]\d*$/.test(v)) return v || null;
+    const i = Number(v) - 1;
+    return performance.elements?.[i]?.elementId ?? phraseIdOf(i);
+  };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!author) return;
     void run('reportArtisticPenalty', {
       ...base,
       program,
-      phraseId: phrase.trim() === '' ? null : phrase.trim(),
+      phraseId: phraseIdFrom(phrase.trim()),
       elapsedMs: parseTime(time),
       color,
       reason: reason || reasons[0],
