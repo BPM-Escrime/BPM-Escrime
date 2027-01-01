@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Proposée (2027-01-01) tant qu'aucun lot n'est livré (ADR-0001) ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; passe à « Acceptée » avec le premier lot
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -46,7 +46,7 @@ Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son poin
 1. **Onglets.** On découpe l'écran du poste en sept onglets, dans l'ordre de #3081 § 4.1 :
    Compétition, Participants, Ordres de passage, Appairage, Conduite, Résultats, Journal. Pas d'onglet
    Exports : fichiers et feuilles restent près du classement (ADR-0091 § 7, ADR-0092 § 6), dans Résultats.
-   - On réutilise l'étape `PhaseStep` (`CompetitionNav.tsx:79`) et le registre des phases
+   - On réutilise l'étape `PhaseStep` (`competition/PhaseStep.tsx`) et le registre des phases
      (`phaseRegistry.ts`) dans une barre propre, `ArtisticNav` : les étapes sportives (poules, tableau,
      formule) n'y entrent pas. `ArtisticGate` ne change pas.
    - Ordres de passage s'ouvre dès une prestation inscrite, Conduite aussi ; les autres onglets sont
@@ -197,8 +197,10 @@ Une PR par lot, dans cet ordre. Aucun n'a de migration.
 | C11 | Feuille `ballot` (§ 14)                                             | B11                         | —                                                     | —                                        |
 | C12 | Chronométrage par passage (§ 7)                                     | B12 ; C10 ; bornes sourcées | — (champ `program`)                                   | — (champ `program`)                      |
 
-C1, C2 et C3 ne touchent que l'interface et n'appellent que des opérations existantes : ADR-0001
-n'exige pas d'ADR pour eux. Les autres suivent leurs préalables.
+C1, C2 et C3 n'ajoutent ni opération, ni événement, ni règle de décision : ils appellent les opérations
+existantes. ADR-0001
+n'exige pas d'ADR pour eux. _(Amendé le 2027-01-01 : remplace « C1, C2 et C3 ne touchent que l'interface
+et n'appellent que des opérations existantes : ADR-0001 n'exige pas d'ADR pour eux. »)_ Les autres suivent leurs préalables.
 
 ## Conséquences
 

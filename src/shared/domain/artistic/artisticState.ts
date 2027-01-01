@@ -88,6 +88,18 @@ const FORWARD: readonly PerformanceStatus[] = [
 ];
 const ENDED: readonly PerformanceStatus[] = ['withdrawn', 'excluded', 'cancelled'];
 
+const NOT_OPEN: readonly PerformanceStatus[] = ['validated', 'published', ...ENDED];
+
+/** Prestation ouverte à la saisie (bulletins, temps, décisions). */
+export const isPerformanceOpen = (status: PerformanceStatus): boolean => !NOT_OPEN.includes(status);
+
+/** Réouverture motivée (docs/adr/0090 § 7) : une prestation validée seulement. */
+export const canReopenPerformance = (status: PerformanceStatus): boolean => status === 'validated';
+
+/** Correction possible (ADR-0127 § 13) : ouverte, ou rouvrable. */
+export const canCorrectPerformance = (status: PerformanceStatus): boolean =>
+  isPerformanceOpen(status) || canReopenPerformance(status);
+
 /** Transitions permises : une étape en avant, interruption et reprise, sortie hors `published`. */
 export function canChangeStatus(from: PerformanceStatus, to: PerformanceStatus): boolean {
   if (from === to || from === 'published' || ENDED.includes(from)) return false;
