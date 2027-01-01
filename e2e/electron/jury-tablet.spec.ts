@@ -51,14 +51,37 @@ interface Case {
   profileId: string;
   title: string;
   elements?: boolean;
+  /** Prestation importée d'un .chore de Kata : connexions déclarées, une rangée de plus */
+  connections?: boolean;
   /** Programmes à mesurer après le premier */
   programs?: string[];
+}
+
+/** Six cellules de forme F1 à F6, chacune des cinq premières suivie d'une connexion */
+function kataWithConnections(): string {
+  const types = [1, 2, 3, 4, 5, 6].flatMap(f => [
+    `<BpmType>cell</BpmType><BpmForme>F${f}</BpmForme>`,
+    ...(f < 6 ? ['<BpmType>connection</BpmType>'] : []),
+  ]);
+  return Buffer.from(
+    '<ProjetChoregraphique><Titre>Dulon</Titre><BpmDiscipline>laserTechnical</BpmDiscipline>' +
+      '<ChoregraphieSections>' +
+      types.map((t, i) => `<PhraseDArmes><Numero>${i + 1}</Numero>${t}</PhraseDArmes>`).join('') +
+      '</ChoregraphieSections></ProjetChoregraphique>'
+  ).toString('base64');
 }
 
 const CASES: Case[] = [
   { profileId: 'laser-asl-ffe-2026-2027', title: 'Phrase notée de 0 à 10' },
   { profileId: 'choreo-laser-2026-2027-r2', title: 'Phrase à grille' },
   { profileId: 'kata-laser-2026-2027-r2', title: 'Cellule de Kata', programs: ['run2'] },
+  {
+    profileId: 'kata-laser-2026-2027-r2',
+    title: 'Cellule de Kata avec connexion',
+    connections: true,
+    programs: ['run2'],
+  },
+  { profileId: 'classical-ffe-v4.1-r2', title: 'Classique', programs: ['free'] },
   { profileId: 'laser-art-proposal-2026', title: 'Élément /20', elements: true },
 ];
 
@@ -79,8 +102,10 @@ for (const c of CASES) {
     });
     const { performanceId } = await api<{ performanceId: string }>(
       win,
-      'registerArtisticPerformance',
-      { competitionId, title: 'Les Lames du Nord', fencerIds: [] }
+      c.connections ? 'importArtisticChoreography' : 'registerArtisticPerformance',
+      c.connections
+        ? { competitionId, content: kataWithConnections() }
+        : { competitionId, title: 'Les Lames du Nord', fencerIds: [] }
     );
     if (c.elements) {
       await api(win, 'declareArtisticElements', {
@@ -134,6 +159,9 @@ for (const c of CASES) {
       for (const program of c.programs ?? []) {
         await page.getByLabel('Programme').selectOption(program);
         await expect(sheet.getByRole('button', { name: /bulletin/i })).toBeVisible();
+        // La rangée de connexion est bien à l'écran : sans elle, la mesure ne prouverait rien
+        if (c.connections)
+          await expect(sheet.getByRole('group', { name: /^Connexion/ })).toBeVisible();
         await expectFits(page, `${c.title}, ${program}`);
       }
     } finally {
