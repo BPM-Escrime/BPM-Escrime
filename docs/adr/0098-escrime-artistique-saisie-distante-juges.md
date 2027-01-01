@@ -60,11 +60,8 @@ sessionId }`, reconnu par son cookie. Il n'ouvre que les opérations de la liste
 
 - Aucune migration ; aucun événement nouveau ; aucun secret au journal. Le journal garde
   `author: jury:<judgeId>` (identifiant de juge seulement, ADR-0007).
-- Coût : 2 opérations _(amendé le 2026-12-18 : ajout, le président n'ajoute aucune opération nouvelle : 2 opérations existantes lui sont ouvertes ; validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)_ (la commande `configureArtisticJuryAccess` et la requête `getArtisticJuryAccessStatus`), 1 appelant `jury`, un
+- Coût : 2 opérations _(Amendé le 2027-01-01 : remplace « le président n'ajoute aucune opération nouvelle : 2 opérations existantes lui sont ouvertes », ajout du 2026-12-18 validé par le mainteneur ; le § 4 ouvre au président 3 opérations, dont `openArtisticVote`, nouvelle)_ (la commande `configureArtisticJuryAccess` et la requête `getArtisticJuryAccessStatus`), 1 appelant `jury`, un
   module `juryAccess.ts`, un bundle `jury`, 10 langues.
-  _(Amendé le 2027-01-01 : le § 4 ouvre au président 3 opérations, dont `openArtisticVote`, nouvelle ;
-  remplace « le président n'ajoute aucune opération nouvelle : 2 opérations existantes lui sont
-  ouvertes »)_
 - Limite : les codes ne survivent pas à un redémarrage du serveur distant : la Direction les
   régénère et les redistribue.
 

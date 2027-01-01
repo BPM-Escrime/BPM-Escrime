@@ -1292,7 +1292,8 @@ export function getArtisticDeliberation(
   const readsTallies =
     who.kind === 'account'
       ? presides(who.judgeId)
-      : who.kind === 'directorate' ||
+      : who.kind === 'station' ||
+        who.kind === 'directorate' ||
         viewer === undefined ||
         !jury.includes(viewer) ||
         presides(viewer);

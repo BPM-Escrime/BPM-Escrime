@@ -255,6 +255,22 @@ d('voix et seuil (ADR-0127 § 11, ADR-0090 § 3)', () => {
     });
   });
 
+  it('poste local : décompte même en regardant comme un juge ; procès-verbal : signalants seuls', async () => {
+    await report('j1');
+    await open();
+    await cast('j2', 'for');
+    expect(await incident(local, { viewerJudgeId: 'j2' })).toMatchObject({
+      vote: { tally: { for: 1, against: 0, abstain: 0 } },
+    });
+    await decide(true);
+    for (const status of ['called', 'ready', 'running', 'finished', 'deliberating', 'validated'])
+      await on('changeArtisticPerformanceStatus', { status });
+    // j2 a seulement voté : le procès-verbal compte le seul signalant (docs/adr/0092 § 2)
+    expect((await call('getArtisticReport')).rows[0].incidents).toMatchObject([
+      { outcome: 'accepted', reporters: 1 },
+    ]);
+  });
+
   it('signalements tous retirés : la déduction reste avec une voix pour, tombe sans', async () => {
     const withdraw = async (authorId: string, reportId: string) =>
       on('correctArtisticPenaltyReport', { reportId, authorId, withdrawn: true });
@@ -467,7 +483,6 @@ d('secret des voix (ADR-0127 § 11, ADR-0097 § 3)', () => {
       [account('juge2'), {}],
       [account('juge2'), { viewerJudgeId: 'j1' }],
       [account('sans-lien'), {}],
-      [local, { viewerJudgeId: 'j2' }],
     ] as const)
       expect(await incident(ctx, over)).toMatchObject({
         supporters: null,
