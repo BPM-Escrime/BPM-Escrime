@@ -11,6 +11,8 @@ module.exports = (env = {}) => ({
     ? false
     : { type: 'filesystem', buildDependencies: { config: [__filename] } },
   optimization: {
+    // Exports jamais importés retirés aussi en build de développement (celui que mesure le budget)
+    usedExports: true,
     minimize: process.env.NODE_ENV === 'production',
     minimizer: [
       new TerserPlugin({
