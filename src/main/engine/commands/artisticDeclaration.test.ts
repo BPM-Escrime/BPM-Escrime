@@ -145,6 +145,7 @@ d('declareArtisticChoreography et .chore rattaché', () => {
       { phraseList: [{ difficulty: 'compound', program: null }] },
       { cells: [{ form: 'F7', connected: false }] },
       { cells: many(201) },
+      { phraseList: Array.from({ length: 201 }, () => ({ difficulty: null, program: null })) },
       { durationMs: -1 },
       { phrases: 1.5 },
     ])
