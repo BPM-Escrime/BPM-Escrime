@@ -65,6 +65,8 @@ import {
 import { DEFAULT_TEAM_LEVELS, levelLabel } from '../../../shared/domain/fencers/teamEntry';
 import { categoryLabel, genderLabel } from '../../../shared/utils/categoryLabel';
 import { resolveOutputPath, writeOutputFile } from './files';
+import { readJournal } from './eventLog';
+import { isArtisticJournal } from '../../../shared/domain/artistic/artisticCompetition';
 import { competitionState } from './competitionState';
 import { progressInputOf } from './competitionProgress';
 import { readSession } from './sessionView';
@@ -445,6 +447,18 @@ async function competitionBookPdf(
 }
 
 /**
+ * Refuse une épreuve artistique (docs/adr/0128 § 1, § 2) : aucun format sportif ni fédéral ne
+ * sait porter sa note, le fichier partirait sans résultat
+ */
+export function assertSportResults(ctx: CommandContext, competitionId: string): void {
+  if (!isArtisticJournal(readJournal(ctx, competitionId))) return;
+  throw new CommandError(
+    'unsupported_format',
+    'Épreuve artistique : aucun format sportif ni fédéral ne porte ses notes. Fichiers CSV et JSON : getArtisticResultsFile ; feuilles : getArtisticReport'
+  );
+}
+
+/**
  * XML des résultats de l'épreuve (export, GREG, FTP) : individuel ou par équipes (#2719). Profil
  * absent : `ffe`, celui de la publication GREG / FTP (docs/adr/0076)
  */
@@ -453,6 +467,7 @@ export function competitionResultsXml(
   competitionId: string,
   options?: XmlExportOptions
 ): string {
+  assertSportResults(ctx, competitionId);
   const data = resultsData(ctx, competitionId);
   const competition = data.competition as Competition;
   if (competition.isTeamEvent) return teamResultsXml(ctx, competition, options);
@@ -464,6 +479,7 @@ export async function exportResults(
   competitionId: string,
   options: ExportResultsOptions
 ): Promise<{ path: string; format: ResultsFormat; bytes: number }> {
+  assertSportResults(ctx, competitionId);
   const overwrite = !!options.overwrite;
   const target = resolveOutputPath(options.outputPath, EXTENSION[options.format], {
     overwrite,

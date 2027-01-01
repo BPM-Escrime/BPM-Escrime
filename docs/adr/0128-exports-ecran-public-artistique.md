@@ -1,6 +1,6 @@
 # ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
 
-- **Statut** : Proposée
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de [ADR-0127](0127-conduite-epreuve-artistique.md) ; s'appuie sur [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -26,7 +26,7 @@ qui révèle la note. Le mainteneur a accepté d'ajouter les deux sujets au plan
 | Publier par un geste explicite                      | **Livré** : état `published` (ADR-0093)                                                                                                                                         |
 | Écran public                                        | Une page de téléphone, `results.html`, relue toutes les 30 s ; pas de dernière note, pas de note maximale, pas de pages                                                         |
 
-Trois défauts trouvés à la lecture :
+Trois défauts trouvés à la lecture, avant E1 (qui corrige le premier) :
 
 - **Faux fichier fédéral.** `export_results` (agent MCP, format `xml` ou `xml-fie`), `getResultsXml` et
   `publishResults` vers un dépôt FTP acceptent une épreuve artistique. Le XML part avec les tireurs,
@@ -49,11 +49,11 @@ trois armes : un Kata y serait un classement de « sabre » (`fencerExport.ts:23
 ## Décision
 
 Chaque point entre en vigueur avec la PR du lot qui le livre. Un point marqué **(suspendu : Dn)** attend
-l'accord du mainteneur sur cet amendement. Ni migration, ni événement, ni droit nouveau.
+le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni migration, ni événement, ni droit nouveau.
 
 ### Exports
 
-1. **Refus des formats sportifs (suspendu : D0).** On refuse une épreuve artistique dans `exportResults` (tous ses
+1. **Refus des formats sportifs.** On refuse une épreuve artistique dans `exportResults` (tous ses
    formats), `getResultsXml` et `publishResults`, avant toute écriture ou tout envoi, par le code
    existant `unsupported_format`. Le message renvoie à `getArtisticResultsFile` et `getArtisticReport`.
    Une épreuve est artistique quand son journal porte un profil (ADR-0088).
@@ -114,7 +114,8 @@ l'accord du mainteneur sur cet amendement. Ni migration, ni événement, ni droi
 
 ## Amendements nécessaires
 
-Aucun n'est accepté. Chacun s'écrit à sa place dans la PR du lot qui le livre, après accord (ADR-0001).
+D0 à D9 sont acceptés. Chacun s'écrit à sa place dans la PR du lot qui le livre (ADR-0001) ; D0 est
+écrit avec E1.
 
 | N°  | ADR                   | Phrase en vigueur                                                                                                                                                                                                                                                                       | Phrase proposée                                                                                                                                                                                              | Coût                                                             | Avis                |
 | --- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ------------------- |
@@ -141,12 +142,13 @@ Phrases contestées par la demande, à **garder** :
 
 ## Lots
 
-Une PR par lot, dans cet ordre.
+Une PR par lot, dans cet ordre. E1 est livré tout de suite ; E2 à E6 viennent après les lots C3 à C11
+d'[ADR-0127](0127-conduite-epreuve-artistique.md).
 
 | Lot | Contenu                                           | Préalable  | Bundle du poste                    |
 | --- | ------------------------------------------------- | ---------- | ---------------------------------- |
 | E1  | Refus des formats sportifs (§ 1, § 2)             | D0         | nul                                |
-| E2  | Ordre de passage réel (§ 6)                       | D4         | < 1 Kio, libellés d'état existants |
+| E2  | Ordre de passage réel (§ 6)                       | D4, D9     | < 1 Kio, libellés d'état existants |
 | E3  | Écran public (§ 9 à § 12)                         | D7, D8     | ≈ 1 Kio (lien à copier)            |
 | E4  | Tireurs, `.bpm`, classeur, HTML, logo (§ 3 à § 5) | D1, D2, D3 | ≈ 3 Kio                            |
 | E5  | Fiche d'une prestation, dossier complet (§ 7)     | D5         | ≈ 3 Kio                            |
