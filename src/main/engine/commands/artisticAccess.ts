@@ -6,7 +6,7 @@
  * lié, et ne voit que sa propre note.
  * Licensed under GPL-3.0
  */
-import type { ArtisticState } from '../../../shared/domain/artistic';
+import { silentPresidentOf, type ArtisticState } from '../../../shared/domain/artistic';
 import { effectiveAccountV2 } from '../../../shared/domain/stations/accountsV2';
 import { scopeCovers } from '../../../shared/domain/stations/permissions';
 import { GROUPE_COMPETITION } from '../../../shared/api/contractDef';
@@ -39,6 +39,13 @@ export const juryJudgeOf = (ctx: CommandContext): string | null =>
 /** Appelant au nom d'un compte ou d'un code de jury : l'accès aux notes est restreint (ADR-0097 § 3) */
 export const isNetworkActor = (ctx: CommandContext): boolean =>
   ctx.actor?.source === 'station' || juryJudgeOf(ctx) !== null;
+
+/**
+ * Arbitres qui tiennent les places de juge (ADR-0127 § 8) : poste local seul, ni compte (Direction
+ * comprise), ni juré, ni Vue DT du réseau.
+ */
+export const seesJuryReferees = (ctx: CommandContext): boolean =>
+  !isNetworkActor(ctx) && !ctx.dtViewer;
 
 /** Juge du jury lié à ce compte, sinon null (un compte lié à un seul juge, ADR-0097 § 1) */
 export function judgeOfAccount(state: ArtisticState, accountId: string): string | null {
@@ -73,7 +80,8 @@ export function viewerOf(
   // Juré connecté par code (ADR-0098 § 5) : lié à son seul juge, sans registre des comptes
   const juryJudge = juryJudgeOf(ctx);
   if (juryJudge !== null) {
-    if (!state.jury?.judgeIds.includes(juryJudge)) {
+    // Président qui ne note pas : hors des juges, mais porteur d'un code (ADR-0127 § 8)
+    if (!state.jury?.judgeIds.includes(juryJudge) && silentPresidentOf(state.jury) !== juryJudge) {
       throw new CommandError(
         'artistic_judge_forbidden',
         "Ce code ne correspond plus à un juge du jury : l'accès à la saisie artistique est révoqué"

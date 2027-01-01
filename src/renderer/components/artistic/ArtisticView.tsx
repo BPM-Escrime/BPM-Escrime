@@ -35,7 +35,12 @@ import { DATA_FILE_FILTERS, saveDataFile } from '../../api/filesApi';
 import ArtisticRemote from './ArtisticRemote';
 import ArtisticParticipants from './ArtisticParticipants';
 import ArtisticJuryFields from './ArtisticJuryFields';
-import { fencerNames, useArtisticFencers } from '../../hooks/useArtisticFencers';
+import { ArtisticJuryMembers, JudgeLinkFields } from './ArtisticJuryMembers';
+import {
+  fencerNames,
+  useArtisticFencers,
+  useArtisticReferees,
+} from '../../hooks/useArtisticFencers';
 import { juryOfCount } from '../../../shared/domain/artistic/participants';
 import JudgeSheet from './JudgeSheet';
 import { profileOf } from './profileOf';
@@ -82,6 +87,13 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   useEffect(() => {
     setLinks(Object.fromEntries((juryAccounts ?? []).map(l => [l.judgeId, l.accountId])));
   }, [juryAccounts]);
+  // Arbitre tenant la place de chaque juge (ADR-0127 § 8) : numéro de juge → arbitre inscrit
+  const referees = useArtisticReferees(competition.id);
+  const [refereeLinks, setRefereeLinks] = useState<Record<string, string>>({});
+  const juryReferees = jury?.referees;
+  useEffect(() => {
+    setRefereeLinks(Object.fromEntries((juryReferees ?? []).map(l => [l.judgeId, l.refereeId])));
+  }, [juryReferees]);
   const [tab, setTab] = useState<ArtisticTab>('competition');
   const [perfId, setPerfId] = useState('');
   const [judgeId, setJudgeId] = useState('');
@@ -102,19 +114,26 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const chosenLinks = newJudgeIds.flatMap(judgeId =>
     links[judgeId] ? [{ judgeId, accountId: links[judgeId] }] : []
   );
-  const takenBy = (accountId: string): string | null =>
-    newJudgeIds.find(j => links[j] === accountId) ?? null;
-  const setLink = (judgeId: string, accountId: string) =>
-    setLinks(prev => {
-      const next = { ...prev };
-      if (accountId) next[judgeId] = accountId;
-      else delete next[judgeId];
-      return next;
-    });
+  // Un arbitre désinscrit depuis ne bloque pas la recomposition
+  const chosenReferees = newJudgeIds.flatMap(judgeId =>
+    referees.some(r => r.id === refereeLinks[judgeId])
+      ? [{ judgeId, refereeId: refereeLinks[judgeId] }]
+      : []
+  );
   const linkedLogin = (judgeId: string): string | undefined => {
     const accountId = juryAccounts?.find(l => l.judgeId === judgeId)?.accountId;
     return accounts.find(a => a.accountId === accountId)?.login;
   };
+  // Nom du juge : résolu ici seulement, jamais par le moteur, la tablette ni le public (ADR-0127 § 8)
+  const judgeDetails = (judgeId: string): string[] =>
+    [
+      fencerNames(
+        (jury?.referees ?? []).filter(l => l.judgeId === judgeId).map(l => l.refereeId),
+        referees
+      ),
+      linkedLogin(judgeId),
+    ].filter((x): x is string => !!x);
+  const judgeLabel = (judgeId: string): string => [judgeId, ...judgeDetails(judgeId)].join(' — ');
   const laser = profile.discipline === 'laser_choreography';
   const chosenProgram = (program || profile.programs[0]) as Program;
   const rank = new Map(state.ranking.map(r => [r.id, r]));
@@ -225,22 +244,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                 {t('artistic.jury')}
               </h3>
             </div>
-            {judges.length > 0 ? (
-              <ul className="artistic-chips">
-                {state.jury?.presidentId && !judges.includes(state.jury.presidentId) && (
-                  <li className="is-president">{t('artistic.president_silent')}</li>
-                )}
-                {judges.map(j => (
-                  <li
-                    key={j}
-                    className={j === state.jury?.presidentId ? 'is-president' : undefined}
-                  >
-                    {j}
-                    {j === state.jury?.presidentId && <small> ({t('artistic.president')})</small>}
-                    {linkedLogin(j) && <small> — {linkedLogin(j)}</small>}
-                  </li>
-                ))}
-              </ul>
+            {jury && judges.length > 0 ? (
+              <ArtisticJuryMembers
+                competitionId={competition.id}
+                jury={jury}
+                detailsOf={judgeDetails}
+              />
             ) : (
               <p className="artistic-empty">{t('artistic.jury_none')}</p>
             )}
@@ -258,39 +267,33 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                     judgeIds: newJudgeIds,
                     presidentId: newJury.presidentId,
                     ...(chosenLinks.length > 0 ? { accounts: chosenLinks } : {}),
+                    ...(chosenReferees.length > 0 ? { referees: chosenReferees } : {}),
                   })
                 }
               >
                 {t('artistic.compose_jury')}
               </Button>
             </div>
-            {accounts.length > 0 && (
-              <fieldset className="artistic-links">
-                <legend>{t('artistic.judge_accounts')}</legend>
-                <p className="artistic-hint">{t('artistic.judge_accounts_hint')}</p>
-                {newJudgeIds.map(j => (
-                  <label key={j} className="artistic-field artistic-field--inline">
-                    <span className="artistic-field-label">{j}</span>
-                    <select
-                      value={links[j] ?? ''}
-                      onChange={e => setLink(j, e.target.value)}
-                      aria-label={`${t('artistic.judge_account')} ${j}`}
-                    >
-                      <option value="">{t('artistic.judge_account_none')}</option>
-                      {accounts.map(a => (
-                        <option
-                          key={a.accountId}
-                          value={a.accountId}
-                          disabled={takenBy(a.accountId) !== null && takenBy(a.accountId) !== j}
-                        >
-                          {a.login}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </fieldset>
-            )}
+            <JudgeLinkFields
+              legend={t('phases.referees')}
+              hint={t('artistic.judge_referees_hint')}
+              label={t('referee.arbitre')}
+              noneLabel={t('tableauReferee.none')}
+              judgeIds={newJudgeIds}
+              options={referees.map(r => ({ id: r.id, text: fencerNames([r.id], referees) }))}
+              links={refereeLinks}
+              onChange={setRefereeLinks}
+            />
+            <JudgeLinkFields
+              legend={t('artistic.judge_accounts')}
+              hint={t('artistic.judge_accounts_hint')}
+              label={t('artistic.judge_account')}
+              noneLabel={t('artistic.judge_account_none')}
+              judgeIds={newJudgeIds}
+              options={accounts.map(a => ({ id: a.accountId, text: a.login }))}
+              links={links}
+              onChange={setLinks}
+            />
           </section>
         )}
         {activeTab === 'conduct' && (
@@ -437,7 +440,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                     <option value="">—</option>
                     {judges.map(j => (
                       <option key={j} value={j}>
-                        {j}
+                        {judgeLabel(j)}
                       </option>
                     ))}
                   </select>
@@ -503,6 +506,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                 program={chosenProgram}
                 judges={judges}
                 viewerJudgeId={judgeId || undefined}
+                judgeLabel={judgeLabel}
                 cells={profile.kata?.cells}
                 run={run as never}
               />
@@ -708,7 +712,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           <ArtisticJournal
             competitionId={competition.id}
             performances={perfs}
-            accountLogin={linkedLogin}
+            judgeDetails={judgeDetails}
             accounts={accounts}
           />
         )}

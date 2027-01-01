@@ -23,6 +23,15 @@ export function juryOfCount(
   return { judgeIds, presidentId: presidentScores ? judgeIds[0] : SILENT_PRESIDENT_ID };
 }
 
+/**
+ * Président hors de la liste des juges : il ne note pas et ne compte pas dans le seuil, mais reçoit un
+ * code (docs/adr/0127 § 8). null : pas de président, ou président qui note.
+ */
+export const silentPresidentOf = (
+  jury: { judgeIds: readonly string[]; presidentId: string | null } | null | undefined
+): string | null =>
+  jury?.presidentId && !jury.judgeIds.includes(jury.presidentId) ? jury.presidentId : null;
+
 export type FencerCountIssue = 'too_few' | 'too_many';
 
 /**

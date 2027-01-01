@@ -74,6 +74,8 @@ export interface CommandContext {
   allowedRoots?: () => string[];
   /** Adresse réseau de l'appelant (socket d'un compte du serveur) : absente hors réseau */
   callerAddress?: string;
+  /** Lecture par la Vue DT du réseau (mot de passe, sans compte, docs/adr/0020) : pas le poste local */
+  dtViewer?: true;
   /** Auteur et source des écritures, inscrits au journal de l'épreuve (#1980) ; défaut : moteur */
   actor?: EventAuthor;
   /** Commande en cours (runCommand) : commune à ses événements du journal (ADR-0007) */
@@ -472,7 +474,8 @@ export interface DtViewPort {
 
 /** Espace Jury : codes d'accès des juges, en mémoire du serveur distant (docs/adr/0098) */
 export interface JuryAccessPort {
-  status(): { enabled: boolean; judgeIds: string[] };
+  /** `connectedJudgeIds` : lu des sockets ouverts, jamais journalisé (docs/adr/0127 § 8) */
+  status(): { enabled: boolean; judgeIds: string[]; connectedJudgeIds: string[] };
   /** Ouvre l'espace et tire un code par juge ; les codes précédents et les sessions tombent */
   open(judgeIds: readonly string[]): { judgeId: string; code: string }[];
   close(): void;

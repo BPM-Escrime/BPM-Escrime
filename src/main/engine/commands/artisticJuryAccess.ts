@@ -7,7 +7,8 @@
  */
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext, type JuryAccessPort } from './context';
-import { juryOf } from './artistic';
+import { silentPresidentOf } from '../../../shared/domain/artistic';
+import { artisticStateOf } from './artisticJournal';
 
 type Codes = { judgeId: string; code: string }[];
 
@@ -16,11 +17,21 @@ function portOf(ctx: CommandContext, competitionId: string): JuryAccessPort | un
   return ctx.remote?.juryAccess?.(competitionId);
 }
 
-export function getArtisticJuryAccessStatus(ctx: CommandContext, input: { competitionId: string }) {
+/** Porteurs d'un code : juges du jury, et président qui ne note pas (ADR-0127 § 8) ; vide : non composé */
+function codeHoldersOf(ctx: CommandContext, competitionId: string): string[] {
+  const { jury } = artisticStateOf(ctx, competitionId);
+  const silent = silentPresidentOf(jury);
+  return [...(jury?.judgeIds ?? []), ...(silent ? [silent] : [])];
+}
+
+export function getArtisticJuryAccessStatus(
+  ctx: CommandContext,
+  input: { competitionId: string }
+): { running: boolean } & ReturnType<JuryAccessPort['status']> {
   const port = portOf(ctx, input.competitionId);
   return port
     ? { running: true, ...port.status() }
-    : { running: false, enabled: false, judgeIds: [] as string[] };
+    : { running: false, enabled: false, judgeIds: [], connectedJudgeIds: [] };
 }
 
 export function configureArtisticJuryAccess(
@@ -33,7 +44,7 @@ export function configureArtisticJuryAccess(
   }
   const wasEnabled = port.status().enabled;
   const opens = (input.enabled === true && !wasEnabled) || input.regenerate === true;
-  const judgeIds = juryOf(ctx, input.competitionId);
+  const judgeIds = codeHoldersOf(ctx, input.competitionId);
   if (opens && judgeIds.length === 0) {
     throw new CommandError(
       'artistic_jury_not_composed',

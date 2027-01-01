@@ -98,6 +98,8 @@ export interface ArtisticState {
     readonly presidentId: string | null;
     /** Compte du poste lié à chaque juge (identifiants seulement, ADR-0097) ; absent : aucun lien */
     readonly accounts: Readonly<Record<string, string>>;
+    /** Arbitre de l'épreuve tenant chaque place de juge (identifiants, ADR-0127 § 8) ; absent : sans nom */
+    readonly referees: Readonly<Record<string, string>>;
   } | null;
   readonly performances: readonly PerformanceState[];
   /** Ordres décidés par le jury entre ex aequo (docs/adr/0127 § 12), sans prestation commune. */
@@ -122,6 +124,8 @@ interface EventPayload {
   presidentId: string | null;
   /** Liens juge → compte (ADR-0097), facultatif en `schemaVersion` 1 */
   accountIds?: Record<string, string>;
+  /** Juge → arbitre inscrit (ADR-0127 § 8), facultatif en `schemaVersion` 1 */
+  refereeIds?: Record<string, string>;
   performanceId: string;
   performanceIds: string[];
   title: string;
@@ -188,6 +192,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           judgeIds: p.judgeIds,
           presidentId: p.presidentId ?? null,
           accounts: p.accountIds ?? {},
+          referees: p.refereeIds ?? {},
         };
         break;
       case ARTISTIC_EVENT.performanceRegistered:

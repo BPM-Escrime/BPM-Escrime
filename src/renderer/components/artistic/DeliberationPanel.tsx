@@ -27,6 +27,8 @@ const DeliberationPanel: React.FC<{
   performance: Performance;
   program: string;
   judges: string[];
+  /** Nom du juge, au poste seulement (ADR-0127 § 8) ; absent : son identifiant */
+  judgeLabel?: (judgeId: string) => string;
   viewerJudgeId?: string;
   authorityId?: string;
   /**
@@ -42,6 +44,7 @@ const DeliberationPanel: React.FC<{
   performance,
   program,
   judges,
+  judgeLabel = id => id,
   viewerJudgeId,
   authorityId = 'dt',
   variant = 'station',
@@ -62,6 +65,8 @@ const DeliberationPanel: React.FC<{
   const base = { competitionId, performanceId: performance.performanceId };
   const open = d.open;
   const station = variant === 'station';
+  // Président qui ne note pas : hors de la liste des juges (ADR-0127 § 8)
+  const silent = !station && !d.judges.some(j => j.isPresident);
   const reasons = d.reasons.map(r => r.code);
   // Règlement personnalisé : ses propres libellés (ADR-0125) ; sinon le catalogue traduit
   const reasonLabel = (code: string) =>
@@ -125,7 +130,7 @@ const DeliberationPanel: React.FC<{
 
       {d.viewerRestricted && (
         <p className="artistic-alert" role="note">
-          {t('artistic.independence_hidden')}
+          {t(silent ? 'artistic.independence_hidden_silent' : 'artistic.independence_hidden')}
         </p>
       )}
       <div className="artistic-table-wrap">
@@ -141,7 +146,7 @@ const DeliberationPanel: React.FC<{
             {d.judges.map(j => (
               <tr key={j.judgeId}>
                 <th scope="row">
-                  {j.judgeId}
+                  {judgeLabel(j.judgeId)}
                   {j.isPresident && ` (${t('artistic.president')})`}
                 </th>
                 <td>
@@ -179,7 +184,7 @@ const DeliberationPanel: React.FC<{
             >
               {judges.map(j => (
                 <option key={j} value={j}>
-                  {j}
+                  {judgeLabel(j)}
                 </option>
               ))}
             </select>

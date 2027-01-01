@@ -49,7 +49,7 @@ beforeEach(async () => {
   port = {
     opened: [],
     revoked: 0,
-    status: () => ({ enabled, judgeIds }),
+    status: () => ({ enabled, judgeIds, connectedJudgeIds: ['j2'] }),
     open: ids => {
       port.opened.push([...ids]);
       enabled = true;
@@ -366,10 +366,16 @@ d('commandes d’accès aux codes (docs/adr/0098 § 1, § 2)', () => {
       running: false,
       enabled: false,
       judgeIds: [],
+      connectedJudgeIds: [],
     });
     await call(local, 'configureArtisticJuryAccess', { competitionId, enabled: true });
     const status = await call(local, 'getArtisticJuryAccessStatus', { competitionId });
-    expect(status).toEqual({ running: true, enabled: true, judgeIds: ['j1', 'j2', 'j3'] });
+    expect(status).toEqual({
+      running: true,
+      enabled: true,
+      judgeIds: ['j1', 'j2', 'j3'],
+      connectedJudgeIds: ['j2'],
+    });
     expect(JSON.stringify(status)).not.toContain('CODE-');
   });
 
