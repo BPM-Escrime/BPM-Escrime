@@ -26,8 +26,9 @@ import type {
   PhraseDifficulty,
   PhraseMark,
 } from '../../../shared/domain/artistic/artistic.types';
-import { fitsStep } from '../../../shared/domain/artistic/scoreMath';
+import { fitsStep, stepChoices } from '../../../shared/domain/artistic/scoreMath';
 import { Button } from '../common/Button';
+import CriteriaMarks from './CriteriaMarks';
 import ElementsJudgeSheet from './ElementsJudgeSheet';
 import PhraseGrid from './PhraseGrid';
 
@@ -53,6 +54,8 @@ interface Props {
   program: Program;
   profile: ArtisticProfileDTO;
   run: Run;
+  /** Tablette du juge (ADR-0127 § 10) : une vue à la fois, notes au doigt */
+  compact?: boolean;
 }
 
 const PhraseJudgeSheet: React.FC<Props> = ({
@@ -62,6 +65,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   program,
   profile,
   run,
+  compact = false,
 }) => {
   const { t } = useTranslation();
   const stored = performance.ballots.find(b => b.program === program && b.judgeId === judgeId);
@@ -84,6 +88,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const [confirmMissing, setConfirmMissing] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [other, setOther] = useState('');
+  const [view, setView] = useState<'phrase' | 'criteria' | 'marked'>('phrase');
   const busy = useRef(false);
   const [, force] = useState(0);
   const confirmed = useRef<{ phrases: PhraseMark[]; criteria: Record<string, Mark> }>({
@@ -233,6 +238,21 @@ const PhraseJudgeSheet: React.FC<Props> = ({
   const otherValue = toMark(other);
   const declared = declaredDifficultyOf(performance.declared, program, current);
 
+  const views = [
+    ['phrase', t('artistic.view_phrase')],
+    ...(showCriteria
+      ? [
+          [
+            'criteria',
+            `${t('artistic.criteria')} ${criterionScales.filter(c => criteria[c.id] != null).length}/${criterionScales.length}`,
+          ],
+        ]
+      : []),
+    ['marked', `${t('artistic.view_marked')} (${phrases.filter(p => p.mark !== null).length})`],
+  ] as [typeof view, string][];
+  /** Hors tablette, tout est affiché */
+  const hidden = (v: typeof view) => compact && view !== v;
+
   return (
     <div className="artistic-sheet" aria-busy={busy.current}>
       <div className="artistic-sheet-head">
@@ -245,7 +265,22 @@ const PhraseJudgeSheet: React.FC<Props> = ({
         )}
       </div>
 
-      <>
+      {compact && (
+        <div className="artistic-segmented" role="group" aria-label={t('artistic.views')}>
+          {views.map(([v, label]) => (
+            <Button
+              key={v}
+              variant={view === v ? 'primary' : 'ghost'}
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
+
+      <div className="artistic-sheet-view" hidden={hidden('phrase')}>
         <div className="artistic-segmented" role="group" aria-label={t('artistic.difficulty')}>
           {DIFFICULTIES.map(d => (
             <Button
@@ -336,9 +371,9 @@ const PhraseJudgeSheet: React.FC<Props> = ({
             {t('artistic.missing_phrase')}
           </Button>
         )}
-      </>
+      </div>
 
-      <div className="artistic-table-wrap">
+      <div className="artistic-table-wrap" hidden={hidden('marked')}>
         <table className="table artistic-table artistic-phrases">
           <thead>
             <tr>
@@ -375,6 +410,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                       setDraft(undefined);
                       setEditDifficulty(undefined);
                       setEditing(i);
+                      setView('phrase');
                       setConfirmMissing(false);
                     }}
                   >
@@ -399,27 +435,47 @@ const PhraseJudgeSheet: React.FC<Props> = ({
           </tbody>
         </table>
       </div>
-      {editing !== null && (
+      {editing !== null && !hidden('phrase') && (
         <Button onClick={() => setEditing(null)}>{t('artistic.back_to_next')}</Button>
       )}
 
       {showCriteria && (
-        <fieldset className="artistic-criteria">
+        <fieldset className="artistic-criteria" hidden={hidden('criteria')}>
           <legend>{t('artistic.criteria')}</legend>
-          {criterionScales.map(({ id: c, label, ...range }) => (
-            <label key={c} className="artistic-field">
-              <span className="artistic-field-label">
-                {label ?? t(`artistic.criterion_${c}`)} /{range.max}
-              </span>
+          {criterionScales.map(({ id: c, label, ...range }) => {
+            const name = `${label ?? t(`artistic.criterion_${c}`)} /${range.max}`;
+            const field = (
               <input
                 inputMode="decimal"
+                aria-label={compact ? name : undefined}
                 value={critText[c] ?? ''}
                 onChange={e => setCritText({ ...critText, [c]: e.target.value })}
                 onBlur={() => commitCriterion(c, range)}
                 onKeyDown={e => e.key === 'Enter' && commitCriterion(c, range)}
               />
-            </label>
-          ))}
+            );
+            return compact ? (
+              <CriteriaMarks
+                key={c}
+                name={name}
+                {...range}
+                value={criteria[c] ?? null}
+                busy={busy.current}
+                onPick={v => {
+                  setCritText({ ...critText, [c]: v === null ? '' : String(v) });
+                  void commit(phrases, { ...criteria, [c]: v });
+                }}
+              >
+                {/* Sans pas, ou trop de notes pour des boutons : la saisie libre reste */}
+                {(range.step === undefined || !stepChoices(range.max, range.step)) && field}
+              </CriteriaMarks>
+            ) : (
+              <label key={c} className="artistic-field">
+                <span className="artistic-field-label">{name}</span>
+                {field}
+              </label>
+            );
+          })}
         </fieldset>
       )}
 

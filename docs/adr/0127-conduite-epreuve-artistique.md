@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide »)
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -114,7 +114,7 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
      compte pas dans le seuil.
 9. **Appairage.** On garde le code de 10 signes et le QR de l'adresse seule (B13, B14 : refusé). Le code s'affiche en deux groupes de cinq : la saisie ignore déjà espaces et tirets
    (`juryAccess.ts:62`).
-10. **Tablette du juge.** À 768 × 1024, la feuille d'une phrase ou d'une cellule tient sans défilement.
+10. **Tablette du juge.** Sur la page `/jury/`, à 768 × 1024, la feuille d'une phrase ou d'une cellule tient sans défilement. _(Amendé le 2027-01-01 : remplace « À 768 × 1024, la feuille d'une phrase ou d'une cellule tient sans défilement. »)_
     Hors ligne, rien n'est gardé (B15 : refusé).
     - Le juge signale un carton depuis sa feuille, par `reportArtisticPenalty`. Le barème d'un profil
       (`listArtisticProfiles`, `profile.definition`) porte en plus ses motifs (`reasons`) ;

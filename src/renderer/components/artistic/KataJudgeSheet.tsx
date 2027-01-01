@@ -35,6 +35,7 @@ interface Props {
   program: 'run1' | 'run2';
   profile: ArtisticProfileDTO & { kata: Kata };
   run: Run;
+  compact?: boolean;
 }
 
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
@@ -45,16 +46,38 @@ const PassRows: React.FC<{
   passes: readonly (PassMark | null)[];
   busy: boolean;
   onChange: (passes: (PassMark | null)[]) => void;
-}> = ({ kata, passes, busy, onChange }) => {
+  /** Tablette : une passe à la fois, la feuille tient sans défilement (ADR-0127 § 10) */
+  compact: boolean;
+}> = ({ kata, passes, busy, onChange, compact }) => {
   const { t } = useTranslation();
   const set = (i: number, pass: PassMark | null) =>
     onChange(passes.map((p, j) => (j === i ? pass : p)));
   const max = kata.maxRepeatsPerPass ?? Infinity;
+  const [at, setAt] = useState(0);
+  const isClean = (pass: PassMark | null) =>
+    pass !== null && !pass.missed && !Object.values(pass.faults ?? {}).some(Boolean);
+  const markOf = (pass: PassMark | null) =>
+    pass === null ? '' : pass.missed ? ' ✗' : isClean(pass) ? ' ✓' : ' •';
   return (
     <>
+      {compact && (
+        <div className="artistic-segmented artistic-passes">
+          {passes.map((pass, i) => (
+            <Button
+              key={i}
+              variant={i === at ? 'primary' : 'secondary'}
+              aria-pressed={i === at}
+              onClick={() => setAt(i)}
+            >
+              {t('artistic.kata_pass', { n: i + 1 })}
+              {markOf(pass)}
+            </Button>
+          ))}
+        </div>
+      )}
       {passes.map((pass, i) => {
-        const clean =
-          pass !== null && !pass.missed && !Object.values(pass.faults ?? {}).some(Boolean);
+        if (compact && i !== at) return null;
+        const clean = isClean(pass);
         return (
           <fieldset key={i} className="artistic-element">
             <legend>
@@ -158,6 +181,7 @@ const KataJudgeSheet: React.FC<Props> = ({
   program,
   profile,
   run,
+  compact = false,
 }) => {
   const { t } = useTranslation();
   const { kata } = profile;
@@ -283,6 +307,8 @@ const KataJudgeSheet: React.FC<Props> = ({
 
       {run1 ? (
         <PassRows
+          key={current}
+          compact={compact}
           kata={kata}
           passes={passesOf(current)}
           busy={busy}

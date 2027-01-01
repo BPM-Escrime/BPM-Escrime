@@ -83,6 +83,8 @@ describe('ArtisticJudgeView', () => {
         judgeId: 'j2',
         competitionId: 'c1',
         run,
+        // Tablette du juge : feuille sans défilement (ADR-0127 § 10)
+        compact: true,
         performance: expect.objectContaining({ performanceId: 'b' }),
       })
     );
