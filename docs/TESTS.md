@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 300 | 3131 |
+| `src/main/` | 301 | 3138 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 261 | 1815 |
+| `src/renderer/components/` | 262 | 1820 |
 | E2E Playwright (`e2e/`) | 32 | 74 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 224 | 2729 |
+| `src/shared/domain/` | 225 | 2739 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1195** | **10623** |
+| **Total** | **1198** | **10645** |
 
-Unitaires : 1163 fichiers, 10549 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1166 fichiers, 10571 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4107,6 +4107,19 @@ Unitaires : 1163 fichiers, 10549 tests. E2E : 32 fichiers, 74 tests (comptage st
 - même juge, deux tablettes : la seconde écriture est une version suivante, visible au journal
 - accès révoqué : un compte supprimé ne saisit plus, même lié à un juge
 - reprise : le journal exporté seul reconstitue notes et classement, sans la base
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticOrder.test.ts</code> — 7 tests</summary>
+
+- droit de composer l’épreuve ; refus au catalogue
+- un fait au journal, identifiants seulement ; numéros partagés dans l’ordre de la liste
+- une prestation appelée garde son numéro et ne se nomme plus
+- refus : liste vide, incomplète, inconnue, en double ou prestation sortie
+- tirage : hasard injecté, même événement, ordre obtenu au journal
+- tirage par le contrat : hasard du moteur, jamais retiré à la lecture
+- tirage sans prestation prévue : refusé
 
 </details>
 
@@ -11258,6 +11271,18 @@ Unitaires : 1163 fichiers, 10549 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/artistic/ArtisticRunningOrder.test.tsx</code> — 5 tests</summary>
+
+- **ArtisticRunningOrder**
+  - monter et descendre passent par-dessus la prestation appelée, qui garde son numéro
+  - une prestation appelée n’a pas de bouton
+  - tirage demandé au moteur, sans ordre choisi par l’écran
+  - moins de deux prestations prévues : rien à tirer
+  - ordre relu du moteur : le brouillon repart de lui
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/artistic/ArtisticTieBreak.test.tsx</code> — 4 tests</summary>
 
 - **ArtisticTieBreak**
@@ -16151,6 +16176,26 @@ Unitaires : 1163 fichiers, 10549 tests. E2E : 32 fichiers, 74 tests (comptage st
 - **motif libre et pénalités de temps par programme**
   - \`other\` éliminatoire exige aussi des points
   - deux programmes en dépassement : deux identifiants distincts
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/runningOrder.test.ts</code> — 10 tests</summary>
+
+- **liste**
+  - nomme chaque prestation prévue, une fois et elle seule
+  - seul l’état \`planned\` change de place
+  - aucune prestation prévue : rien à ordonner, refusée
+- **numéros**
+  - partagés dans l’ordre de la liste ; une prestation appelée garde le sien
+  - numéros égaux : l’ordre de la liste est tenu, aucun numéro inventé
+- **tirage**
+  - hasard injecté : même suite, même ordre ; prestations prévues seulement
+  - chaque ordre possible sort une fois sur les six tirages équiprobables
+- **rejeu**
+  - sans événement d’ordre (journal ancien) : ordre d’inscription
+  - ordre du journal relu tel quel, sans hasard ; écran public suivi
+  - une prestation inscrite ensuite garde son numéro, à la suite
 
 </details>
 
