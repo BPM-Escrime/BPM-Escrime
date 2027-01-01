@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Proposée (2027-01-01)
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -35,9 +35,10 @@ Ce qui manque :
 
 ## Décision
 
-On garde le journal comme seul stockage : **aucune migration** dans cette ADR. Un point marqué
-**(suspendu : Bn)** n'est pas décidé : la phrase en vigueur s'applique tant que l'amendement `Bn`
-n'est pas accepté. Tout événement ou opération nouveau est aussi un ajout daté à ADR-0088 (B1).
+On garde le journal comme seul stockage : **aucune migration** dans cette ADR. B1 à B11 sont acceptés ;
+chacun s'écrit à sa place dans la PR du lot qui le livre, et la phrase en vigueur s'applique jusque-là.
+Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son point reste non décidé. Tout
+événement ou opération nouveau est aussi un ajout daté à ADR-0088 (B1).
 
 1. **Onglets.** On découpe l'écran du poste en huit onglets, dans l'ordre de #3081 § 4.1 :
    Compétition, Participants, Ordres de passage, Appairage, Conduite, Résultats, Journal, Exports.
@@ -65,7 +66,7 @@ n'est pas accepté. Tout événement ou opération nouveau est aussi un ajout da
    - Forfait et abandon : `withdrawn` ; exclusion : `excluded` ; erreur d'inscription : `cancelled`. Une
      prestation ne se supprime pas du journal.
    - Capitaine, assistants et figurants ne sont pas enregistrés ; les tireurs absents ne sont pas
-     créés depuis un fichier (B16, B17 : refus recommandé).
+     créés depuis un fichier (B16, B17 : refusé).
 4. **Déclaration (suspendu : B5, B6).** Commande `declareArtisticChoreography` `{ performanceId,
 declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même charge : remplace en
    entier les valeurs déclarées (phrases, difficultés, programmes, ordre des formes, connexions).
@@ -106,11 +107,10 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
    journalisé.
    - Président qui ne note pas **(suspendu : B7)** : il reçoit un code, sans feuille de notes ; il ne
      compte pas dans le seuil.
-9. **Appairage.** On garde le code de 10 signes et le QR de l'adresse seule (B13, B14 : refus
-   recommandé). Le code s'affiche en deux groupes de cinq : la saisie ignore déjà espaces et tirets
+9. **Appairage.** On garde le code de 10 signes et le QR de l'adresse seule (B13, B14 : refusé). Le code s'affiche en deux groupes de cinq : la saisie ignore déjà espaces et tirets
    (`juryAccess.ts:62`).
 10. **Tablette du juge.** À 768 × 1024, la feuille d'une phrase ou d'une cellule tient sans défilement.
-    Hors ligne, rien n'est gardé (B15 : refus recommandé).
+    Hors ligne, rien n'est gardé (B15 : refusé).
     - Le juge signale un carton depuis sa feuille, par `reportArtisticPenalty`. Le barème d'un profil
       (`listArtisticProfiles`, `profile.definition`) porte en plus ses motifs (`reasons`) ;
       `getArtisticBallot` rend les signalements de ce juge (`reports`), pour les retirer.
@@ -136,7 +136,7 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
       `jury`, prévu par `TIE_REASONS` ; `juryRequired` retombe à faux.
 13. **Corrections.** Rien de nouveau : réouverture motivée, bulletin corrigé (nouvelle version), nouvelle
     clôture. L'onglet Résultats enchaîne ces gestes. Pas de `CORRECT_SCORE` (ADR-0008). Une prestation publiée
-    ne se rouvre pas (B20 : refus recommandé) : on publie après le délai de réclamation.
+    ne se rouvre pas (B20 : refusé) : on publie après le délai de réclamation.
 14. **Exports.** L'onglet reprend fichiers et feuilles existants. Une feuille `ballot` s'ajoute :
     bulletin d'un juge, phrase par phrase ou cellule par cellule **(suspendu : B11)**.
 
@@ -144,7 +144,7 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
 
 Chaque amendement s'écrit à sa place dans la PR du lot qui le livre, après accord (ADR-0001).
 
-### Recommandés
+### Acceptés (B12 reporté)
 
 | N°  | ADR                             | Phrase en vigueur                                                                                                                                                                                                                                                                                                                     | Phrase proposée                                                                                                                                                                                                                                                                               | Coût                                                    | Avis                     |
 | --- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------ |
@@ -161,7 +161,7 @@ Chaque amendement s'écrit à sa place dans la PR du lot qui le livre, après ac
 | B11 | 0092 § 3, § 7 ; 0088 ; 0091 § 8 | « quatre sortes » ; « **Hors lot** : bulletins phrase par phrase » ; « PDF des bulletins phrase par phrase » ; « PDF de la fiche de prestation, des bulletins et du rapport d'assesseurs »                                                                                                                                            | « cinq sortes », ajout de `ballot` ; l'exclusion tombe ; 0088 et 0091 : les bulletins sortent de leurs exclusions                                                                                                                                                                             | Rapport enrichi, même filtre par juge                   | Accepter                 |
 | B12 | 0125 § 6, 0088                  | « aucune borne de durée ni opposition, car le chronométrage par passage n'existe pas » ; « une prestation de Kata n'a pas de catégorie : toute catégorie y est refusée […], donc aucun chronométrage »                                                                                                                                | Bornes admises par passage ; le chronométrage ne dépend plus de la catégorie en Kata                                                                                                                                                                                                          | Trois événements étendus ; aucune borne sourcée en Kata | Reporter : pas de source |
 
-### Refus recommandé : la règle en vigueur reste
+### Refusés : la règle en vigueur reste
 
 | N°  | ADR           | Phrase en vigueur                                                                                            | Demande de #3081                               | Pourquoi refuser                                                                                                                               |
 | --- | ------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -194,7 +194,7 @@ Une PR par lot, dans cet ordre. Aucun n'a de migration.
 | C12 | Chronométrage par passage (§ 7)                                             | B12 ; C10 ; bornes sourcées | — (champ `program`)                                   | — (champ `program`)                      |
 
 C1, C2 et C3 ne touchent que l'interface et n'appellent que des opérations existantes : ADR-0001
-n'exige pas d'ADR pour eux. Tous les autres attendent l'acceptation de celle-ci.
+n'exige pas d'ADR pour eux. Les autres suivent leurs préalables.
 
 ## Conséquences
 
