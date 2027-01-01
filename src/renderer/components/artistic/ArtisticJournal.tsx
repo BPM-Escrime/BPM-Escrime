@@ -27,7 +27,9 @@ const ArtisticJournal: React.FC<{
   competitionId: string;
   performances: readonly { performanceId: string; title: string }[];
   accountLogin: (judgeId: string) => string | undefined;
-}> = ({ competitionId, performances, accountLogin }) => {
+  /** Comptes lisibles par l'appelant (`listArtisticJudgeAccounts`) ; vide sans le droit */
+  accounts: readonly { accountId: string; login: string }[];
+}> = ({ competitionId, performances, accountLogin, accounts }) => {
   const { t, language } = useTranslation();
   const client = useBpmClient();
   const [events, setEvents] = useState<JournalEvent[] | null>(null);
@@ -76,15 +78,27 @@ const ArtisticJournal: React.FC<{
   }, [client, competitionId, load]);
 
   const titleOf = (id?: string) => performances.find(p => p.performanceId === id)?.title ?? id;
+  const judgeName = (judgeId: string) => {
+    const login = accountLogin(judgeId);
+    return login ? `${judgeId} (${login})` : judgeId;
+  };
   const detail = ({ judgeId, timekeeperId, status }: Shown): string => {
-    const login = judgeId ? accountLogin(judgeId) : undefined;
-    return [
-      judgeId && (login ? `${judgeId} (${login})` : judgeId),
-      timekeeperId,
-      status && t(`artistic.status_${status}`),
-    ]
+    return [judgeId && judgeName(judgeId), timekeeperId, status && t(`artistic.status_${status}`)]
       .filter(Boolean)
       .join(' · ');
+  };
+
+  /**
+   * Auteur : compte du réseau « compte@session » (wsAdapter) rendu par son nom de connexion, jamais
+   * la session ni l'identifiant ; juge entré par code « jury:J1 » ; le reste tel quel.
+   */
+  const authorName = (author: string | null): string => {
+    if (!author) return '—';
+    if (author.startsWith('jury:')) return judgeName(author.slice('jury:'.length));
+    const [accountId, session] = author.split('@');
+    const login = accounts.find(a => a.accountId === accountId)?.login;
+    if (login) return login;
+    return session === undefined ? author : t('artistic.journal_unknown_account');
   };
 
   return (
@@ -127,7 +141,7 @@ const ArtisticJournal: React.FC<{
                     <td>{t(`artistic.event_${e.type}`)}</td>
                     <td>{titleOf(shown.performanceId) ?? '—'}</td>
                     <td>{detail(shown) || '—'}</td>
-                    <td>{e.author ?? '—'}</td>
+                    <td>{authorName(e.author)}</td>
                   </tr>
                 );
               })}

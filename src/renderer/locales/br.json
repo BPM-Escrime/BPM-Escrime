@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Darvoud divizet",
     "event_ArtisticPerformanceReopened": "Abadenn addigoret",
     "event_ArtisticPerformanceStatusChanged": "Stad an abadenn",
-    "event_ArtisticElementsDeclared": "Elfennoù disklêriet"
+    "event_ArtisticElementsDeclared": "Elfennoù disklêriet",
+    "journal_unknown_account": "Kont dianav"
   },
   "juryPage": {
     "title": "Notennadur ar jury",

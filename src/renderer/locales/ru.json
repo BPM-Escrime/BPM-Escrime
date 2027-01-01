@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Решение по инциденту",
     "event_ArtisticPerformanceReopened": "Выступление открыто снова",
     "event_ArtisticPerformanceStatusChanged": "Статус выступления",
-    "event_ArtisticElementsDeclared": "Элементы заявлены"
+    "event_ArtisticElementsDeclared": "Элементы заявлены",
+    "journal_unknown_account": "Неизвестная учётная запись"
   },
   "juryPage": {
     "title": "Ввод оценок жюри",

@@ -33,6 +33,9 @@ import {
   planChoreImport,
   TIMING_PENALTY_ROUNDING_UNCONFIRMED,
   nextStatusOf,
+  canReopenPerformance,
+  isPerformanceOpen,
+  type PerformanceStatus,
   nextOrderOf,
   getArtisticProfile,
   getOfficialRules,
@@ -160,9 +163,8 @@ function requirePerformance(state: ArtisticState, performanceId: string) {
   return perf;
 }
 
-const CLOSED = new Set(['validated', 'published', 'withdrawn', 'excluded', 'cancelled']);
-function requireOpen(status: string) {
-  if (CLOSED.has(status)) {
+function requireOpen(status: PerformanceStatus) {
+  if (!isPerformanceOpen(status)) {
     throw new CommandError('artistic_performance_closed', 'Prestation validée, publiée ou sortie');
   }
 }
@@ -1230,7 +1232,7 @@ export function reopenArtisticPerformance(
   const state = stateOf(ctx, id);
   requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
-  if (perf.status !== 'validated') {
+  if (!canReopenPerformance(perf.status)) {
     throw new CommandError('artistic_reopen_refused', `Réouverture refusée : ${perf.status}`);
   }
   if (input.dryRun) return { dryRun: true };
@@ -1286,8 +1288,8 @@ export function getArtisticDeliberation(
     juryCount: jury.length,
     threshold: thresholdOf(formula, jury.length),
     viewerRestricted: !viewerDone,
-    open: !CLOSED.has(perf.status),
-    canReopen: perf.status === 'validated',
+    open: isPerformanceOpen(perf.status),
+    canReopen: canReopenPerformance(perf.status),
     reasons: reasons.map(r => ({ ...r })),
     judges: jury.map(judgeId => ({
       judgeId,

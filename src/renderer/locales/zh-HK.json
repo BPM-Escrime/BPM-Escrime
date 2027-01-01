@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "事件已裁決",
     "event_ArtisticPerformanceReopened": "表演已重開",
     "event_ArtisticPerformanceStatusChanged": "表演狀態",
-    "event_ArtisticElementsDeclared": "已申報元素"
+    "event_ArtisticElementsDeclared": "已申報元素",
+    "journal_unknown_account": "未知帳戶"
   },
   "juryPage": {
     "title": "評判團輸入",

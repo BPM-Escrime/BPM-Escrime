@@ -548,6 +548,51 @@ describe('ArtisticView : onglets (ADR-0127 § 1)', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it('journal : auteur rendu par son nom de connexion, sans session ; login du juge', async () => {
+    const at = '2027-01-01T10:00:00.000Z';
+    const event = (revision: number, author: string) => ({
+      eventId: `a${revision}`,
+      revision,
+      at,
+      author,
+      type: 'ArtisticBallotClosed',
+      payload: { performanceId: 'p1', judgeId: 'J2' },
+    });
+    journal.events = [
+      event(1, 'acc-dt@sess-111'),
+      event(2, 'acc-parti@sess-222'),
+      event(3, 'jury:J2'),
+    ];
+    useArtisticState.mockReturnValue({
+      ...stateOf({
+        jury: {
+          judgeIds: ['J1', 'J2'],
+          presidentId: 'J1',
+          accounts: [{ judgeId: 'J2', accountId: 'acc-j2' }],
+        },
+      }),
+      accounts: [
+        { accountId: 'acc-dt', login: 'direction' },
+        { accountId: 'acc-j2', login: 'juge2' },
+      ],
+    });
+    const { container } = renderOn('journal');
+    expect(await screen.findByRole('cell', { name: 'direction' })).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'artistic.journal_unknown_account' })).toBeVisible();
+    // Juge : détail des trois événements, et auteur de celui saisi par code
+    expect(screen.getAllByRole('cell', { name: 'J2 (juge2)' })).toHaveLength(4);
+    expect(container).not.toHaveTextContent(/sess-|acc-/);
+  });
+
+  it('« Corriger » : absent d’une prestation publiée ou sortie', () => {
+    for (const status of ['published', 'withdrawn', 'excluded', 'cancelled']) {
+      useArtisticState.mockReturnValue(stateOf({ performances: [perf({ status })] }));
+      const view = renderOn('results');
+      expect(screen.queryByText('artistic.correct')).toBeNull();
+      view.unmount();
+    }
+  });
+
   it('chaque événement artistique a un libellé', () => {
     for (const type of Object.values(ARTISTIC_EVENT)) {
       expect(Object.keys((fr as any).artistic)).toContain(`event_${type}`);

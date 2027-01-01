@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Incident tranché",
     "event_ArtisticPerformanceReopened": "Prestation rouverte",
     "event_ArtisticPerformanceStatusChanged": "État de la prestation",
-    "event_ArtisticElementsDeclared": "Éléments déclarés"
+    "event_ArtisticElementsDeclared": "Éléments déclarés",
+    "journal_unknown_account": "Compte inconnu"
   },
   "juryPage": {
     "title": "Saisie du jury",

@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Incident decided",
     "event_ArtisticPerformanceReopened": "Performance reopened",
     "event_ArtisticPerformanceStatusChanged": "Performance status",
-    "event_ArtisticElementsDeclared": "Elements declared"
+    "event_ArtisticElementsDeclared": "Elements declared",
+    "journal_unknown_account": "Unknown account"
   },
   "juryPage": {
     "title": "Jury scoring",

@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Incident resolt",
     "event_ArtisticPerformanceReopened": "Actuació reoberta",
     "event_ArtisticPerformanceStatusChanged": "Estat de l’actuació",
-    "event_ArtisticElementsDeclared": "Elements declarats"
+    "event_ArtisticElementsDeclared": "Elements declarats",
+    "journal_unknown_account": "Compte desconegut"
   },
   "juryPage": {
     "title": "Introducció del jurat",

@@ -45,6 +45,7 @@ import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
 import ArtisticNav, { type ArtisticTab } from './ArtisticNav';
 import ArtisticJournal from './ArtisticJournal';
+import { canCorrectPerformance } from '../../../shared/domain/artistic/artisticState';
 import { currentPerformanceOf } from '../../../shared/domain/artistic/publicView';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -672,16 +673,18 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                           <td className="artistic-num">{fmt(p?.score?.penalty ?? 0)}</td>
                           <td className="artistic-actions">
                             {/* Réouverture, bulletin corrigé, clôture : dans Conduite (ADR-0127 § 13) */}
-                            <Button
-                              size="sm"
-                              aria-label={`${t('artistic.correct')} ${titleOf(r.id)}`}
-                              onClick={() => {
-                                setPerfId(r.id);
-                                setTab('conduct');
-                              }}
-                            >
-                              {t('artistic.correct')}
-                            </Button>
+                            {p && canCorrectPerformance(p.status) && (
+                              <Button
+                                size="sm"
+                                aria-label={`${t('artistic.correct')} ${titleOf(r.id)}`}
+                                onClick={() => {
+                                  setPerfId(r.id);
+                                  setTab('conduct');
+                                }}
+                              >
+                                {t('artistic.correct')}
+                              </Button>
+                            )}
                           </td>
                         </tr>
                       );
@@ -776,6 +779,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             competitionId={competition.id}
             performances={perfs}
             accountLogin={linkedLogin}
+            accounts={accounts}
           />
         )}
       </div>

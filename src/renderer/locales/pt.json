@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Incidente decidido",
     "event_ArtisticPerformanceReopened": "Atuação reaberta",
     "event_ArtisticPerformanceStatusChanged": "Estado da atuação",
-    "event_ArtisticElementsDeclared": "Elementos declarados"
+    "event_ArtisticElementsDeclared": "Elementos declarados",
+    "journal_unknown_account": "Conta desconhecida"
   },
   "juryPage": {
     "title": "Introdução do júri",

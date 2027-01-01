@@ -6136,7 +6136,8 @@
     "event_ArtisticIncidentDecided": "Vorfall entschieden",
     "event_ArtisticPerformanceReopened": "Darbietung wieder geöffnet",
     "event_ArtisticPerformanceStatusChanged": "Status der Darbietung",
-    "event_ArtisticElementsDeclared": "Elemente angemeldet"
+    "event_ArtisticElementsDeclared": "Elemente angemeldet",
+    "journal_unknown_account": "Unbekanntes Konto"
   },
   "juryPage": {
     "title": "Wertung der Jury",
