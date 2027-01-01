@@ -3405,6 +3405,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td>Seule une prestation validée peut être rouverte</td>
 </tr>
 <tr>
+<td><code>artistic_tie_invalid</code></td>
+<td>rule</td>
+<td>Départage refusé : la liste doit être exactement un groupe d’ex aequo, toutes validées, aucune publiée</td>
+</tr>
+<tr>
 <td><code>artistic_time_mark_invalid</code></td>
 <td>rule</td>
 <td>Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…)</td>
@@ -4531,6 +4536,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>voidArtisticTimeMarks</code></td>
 <td>commande — annulation de relevés de temps (ADR-0088)</td>
 <td><code>void_artistic_time_marks</code></td>
+</tr>
+<tr>
+<td><code>decideArtisticTie</code></td>
+<td>commande — départage d’un groupe d’ex aequo par le jury (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 12)</td>
+<td><code>decide_artistic_tie</code></td>
 </tr>
 <tr>
 <td><code>onCompetitionEvents</code></td>
