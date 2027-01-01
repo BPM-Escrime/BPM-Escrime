@@ -9806,7 +9806,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="list_artistic_profiles--profils-de-notation-artistique"><code>list_artistic_profiles</code> — Profils de notation artistique<a class="headerlink" href="#list_artistic_profiles--profils-de-notation-artistique" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).</p>
+<p><em>lecture.</em> Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, motifs de carton (« reasons »), règles non confirmées (résultat provisoire).</p>
 <p>Aucun argument.</p>
 <h3 id="get_artistic_state--état-artistique-de-lépreuve"><code>get_artistic_state</code> — État artistique de l’épreuve<a class="headerlink" href="#get_artistic_state--état-artistique-de-lépreuve" title="Permanent link">&para;</a></h3>
 <p><em>lecture.</em> État artistique de l’épreuve rejoué du journal : profil, jury, prestations (états, bulletins reçus, pénalités décidées), notes explicables par juge (N1, N2, total), note finale et classement. Calcul du domaine, jamais de l’écran.</p>
@@ -9875,7 +9875,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de <code>sr
 </tbody>
 </table>
 <h3 id="get_artistic_ballot--bulletin-dun-juge-artistique"><code>get_artistic_ballot</code> — Bulletin d’un juge artistique<a class="headerlink" href="#get_artistic_ballot--bulletin-dun-juge-artistique" title="Permanent link">&para;</a></h3>
-<p><em>lecture.</em> Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.</p>
+<p><em>lecture.</em> Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), jamais ceux d’un autre juge.</p>
 <table>
 <thead>
 <tr>
