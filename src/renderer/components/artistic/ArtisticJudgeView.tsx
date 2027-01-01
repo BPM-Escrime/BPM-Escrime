@@ -8,6 +8,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import type { Competition } from '../../../shared/types';
+import { silentPresidentOf } from '../../../shared/domain/artistic/participants';
 import { performanceToJudge } from '../../../shared/domain/artistic/judgeSheet';
 import { useArtisticState, type ArtisticProfileDTO } from '../../hooks/useArtisticState';
 import { useArtisticSync, type ArtisticSyncState } from '../../hooks/useArtisticSync';
@@ -62,6 +63,8 @@ const ArtisticJudgeView: React.FC<Props> = ({
   const profile = profileOf(state, profiles);
   if (!profile) return <CompetitionViewSkeleton />;
   const chosen = perfs.find(p => p.performanceId === perfId);
+  // Président qui ne note pas (ADR-0127 § 8) : la délibération, sans feuille de notes
+  const silent = silentPresidentOf(state.jury) === judgeId;
   const chosenProgram = (program || profile.programs[0]) as Program;
 
   return (
@@ -70,8 +73,14 @@ const ArtisticJudgeView: React.FC<Props> = ({
         <div className="artistic-header-main">
           <h2>{competition.title}</h2>
           <p className="artistic-header-sub">
-            {t('artistic.judge')} {judgeId}
-            {president && <small> ({t('artistic.president')})</small>}
+            {silent ? (
+              t('artistic.president_silent')
+            ) : (
+              <>
+                {t('artistic.judge')} {judgeId}
+                {president && <small> ({t('artistic.president')})</small>}
+              </>
+            )}
           </p>
         </div>
         <div role="status" aria-live="polite" className="artistic-sync">
@@ -106,7 +115,7 @@ const ArtisticJudgeView: React.FC<Props> = ({
               ))}
             </select>
           </div>
-          {profile.programs.length > 1 && (
+          {!silent && profile.programs.length > 1 && (
             <div className="artistic-field">
               <span className="artistic-field-label" aria-hidden="true">
                 {t('artistic.program')}
@@ -126,16 +135,18 @@ const ArtisticJudgeView: React.FC<Props> = ({
           )}
         </div>
         {chosen ? (
-          <JudgeSheet
-            key={`${chosen.performanceId}:${judgeId}:${chosenProgram}`}
-            competitionId={competition.id}
-            performance={chosen}
-            judgeId={judgeId}
-            program={chosenProgram}
-            profile={profile}
-            run={sync.run as never}
-            compact
-          />
+          !silent && (
+            <JudgeSheet
+              key={`${chosen.performanceId}:${judgeId}:${chosenProgram}`}
+              competitionId={competition.id}
+              performance={chosen}
+              judgeId={judgeId}
+              program={chosenProgram}
+              profile={profile}
+              run={sync.run as never}
+              compact
+            />
+          )
         ) : (
           <p className="artistic-empty">{t('artistic.tablet_no_performance')}</p>
         )}

@@ -57,8 +57,8 @@ const profile = {
   phraseMax: 10,
   artisticCriterionMax: 10,
 };
-const stateOf = (performances: unknown[]) => ({
-  state: { profile: { profileId: profile.id }, performances },
+const stateOf = (performances: unknown[], jury: unknown = null) => ({
+  state: { profile: { profileId: profile.id }, performances, jury },
   profiles: [profile],
   reload: vi.fn(),
   errorText: (e: unknown) => String(e),
@@ -105,6 +105,19 @@ describe('ArtisticJudgeView', () => {
     expect(deliberationPanel).toHaveBeenLastCalledWith(
       expect.objectContaining({ competitionId: 'c1', authorityId: 'jury:j1', run })
     );
+  });
+
+  it('président qui ne note pas : la délibération sans feuille de notes (ADR-0127 § 8)', () => {
+    useArtisticState.mockReturnValue(
+      stateOf([perf('a', 1, 'finished')], { judgeIds: ['j1', 'j2'], presidentId: 'P' })
+    );
+    render(<ArtisticJudgeView competition={competition} judgeId="P" president deliberation />);
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(screen.getByTestId('deliberation')).toHaveTextContent('president');
+    expect(deliberationPanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ authorityId: 'jury:P' })
+    );
+    expect(screen.getByText('artistic.president_silent')).toBeInTheDocument();
   });
 
   it('pas de délibération : juré non président, ou compte du réseau (hors page du jury)', () => {

@@ -234,6 +234,74 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     }
   });
 
+  it('jury nommé (ADR-0127 § 8) : aucun compte du réseau ne reçoit l’arbitre d’un juge par l’état, ni un nom par le journal', async () => {
+    await call(local, 'registerReferees', {
+      competitionId,
+      referees: [{ lastName: 'SECRET', firstName: 'Lou', license: 'L77' }],
+    });
+    const refereeId = (await call(local, 'listReferees', { competitionId }))[0].id;
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j1', accountId: acc.juge1 }],
+      referees: [{ judgeId: 'j1', refereeId }],
+    });
+    const named = await call(local, 'getArtisticState', { competitionId });
+    expect(named.jury.referees).toEqual([{ judgeId: 'j1', refereeId }]);
+    for (const login of ['juge1', 'sans-lien', 'dt']) {
+      const state = await call(as(login), 'getArtisticState', { competitionId });
+      expect(state.jury.referees).toEqual([]);
+      const { events } = await call(as(login), 'getCompetitionEvents', { competitionId });
+      expect(JSON.stringify([state, events])).not.toMatch(/SECRET|L77/);
+    }
+  });
+
+  it('journal brut : refereeIds retiré pour tout compte, même révoqué ; poste local et reste inchangés (ADR-0097 § 3)', async () => {
+    const [{ id: refereeId }] = (
+      await call(local, 'registerReferees', {
+        competitionId,
+        referees: [{ lastName: 'SECRET', firstName: 'Lou', license: 'L77' }],
+      })
+    ).referees;
+    const jury = {
+      judgeIds: ['j1', 'j2', 'j3'],
+      presidentId: 'j1',
+      accountIds: { j1: acc.juge1 },
+    };
+    await call(local, 'composeArtisticJury', {
+      competitionId,
+      judgeIds: jury.judgeIds,
+      presidentId: 'j1',
+      accounts: [{ judgeId: 'j1', accountId: acc.juge1 }],
+      referees: [{ judgeId: 'j1', refereeId }],
+    });
+    const last = (events: any[]) =>
+      events.filter(e => e.type === 'ArtisticJuryComposed').slice(-1)[0].payload;
+    const all = (await call(local, 'getCompetitionEvents', { competitionId })).events;
+    expect(last(all)).toEqual({ ...jury, refereeIds: { j1: refereeId } });
+    const stale = (ctx: CommandContext) =>
+      call(ctx, 'composeArtisticJury', {
+        competitionId,
+        judgeIds: ['j1'],
+        expectedRevision: 0,
+      }).catch(e => e);
+    expect(last((await stale(local)).data.missing)).toEqual(last(all));
+    for (const login of ['juge1', 'sans-lien', 'dt']) {
+      const { events } = await call(as(login), 'getCompetitionEvents', { competitionId });
+      expect(last(events)).toEqual(jury);
+      expect(events.map((e: any) => e.revision)).toEqual(all.map((e: any) => e.revision));
+      const refused = await stale(as(login));
+      expect(refused.code).toBe('revision_conflict');
+      expect(last(refused.data.missing)).toEqual(jury);
+      expect(JSON.stringify(refused.data.missing)).not.toContain(refereeId);
+    }
+    // Avant tout bulletin, un compte supprimé lit encore le journal (§ 6) : sans les arbitres
+    const ghost = { ...local, actor: { source: 'station' as const, author: 'parti@s' } };
+    const { events } = await call(ghost, 'getCompetitionEvents', { competitionId });
+    expect(last(events)).toEqual(jury);
+  });
+
   it('compte lié : ne lit que ses propres signalements (ADR-0127 § 10)', async () => {
     const report = (login: string, authorId: string, reason: string) =>
       call(as(login), 'reportArtisticPenalty', {

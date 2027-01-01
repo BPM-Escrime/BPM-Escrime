@@ -874,7 +874,7 @@ Aucun argument.
 
 ### `get_artistic_jury_access_status` — État de l’accès des juges par code
 
-*lecture.* État de l’espace « Jury » de la saisie distante : serveur démarré, espace ouvert, juges dont le code est actif et jurés connectés (ADR-0098). Aucun code.
+*lecture.* État de l’espace « Jury » de la saisie distante : serveur démarré, espace ouvert, juges dont le code est actif (« judgeIds ») et jurés connectés (« connectedJudgeIds », sockets ouverts à l’instant de la lecture, ADR-0127 § 8) ; président qui ne note pas compris. Aucun code.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -890,7 +890,7 @@ Aucun argument.
 
 ### `get_artistic_deliberation` — Délibération d’une prestation artistique
 
-*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT.
+*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2034,7 +2034,7 @@ Aucun argument.
 
 ### `compose_artistic_jury` — Composer le jury artistique
 
-*écriture.* Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge.
+*écriture.* Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge. « referees » nomme un juge : arbitre inscrit à l’épreuve, par identifiant (un arbitre par juge, un juge par arbitre ; ADR-0127 § 8) ; un président absent de « judgeIds » ne note pas.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2042,6 +2042,7 @@ Aucun argument.
 | `judgeIds` | string[] | oui |  |
 | `presidentId` | string / null |  |  |
 | `accounts` | object[] |  | Liens juge → compte du poste ; absent : aucun lien |
+| `referees` | object[] |  | Juge → arbitre inscrit à l’épreuve (listReferees) ; absent : juge sans nom |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -2137,7 +2138,7 @@ Aucun argument.
 
 ### `configure_artistic_jury_access` — Accès des juges par code (saisie distante)
 
-*écriture.* Ouvre ou ferme l’espace « Jury » de la saisie distante de l’épreuve artistique et tire les codes d’accès des juges : un code par juge du jury, rendu une seule fois (le serveur n’en garde que l’empreinte, en mémoire, jamais au journal). « regenerate » remplace tous les codes. Fermer, recomposer le jury, régénérer ou arrêter le serveur invalide codes et sessions (ADR-0098).
+*écriture.* Ouvre ou ferme l’espace « Jury » de la saisie distante de l’épreuve artistique et tire les codes d’accès des juges : un code par juge du jury, et un pour le président s’il ne note pas, rendu une seule fois (le serveur n’en garde que l’empreinte, en mémoire, jamais au journal). « regenerate » remplace tous les codes. Fermer, recomposer le jury, régénérer ou arrêter le serveur invalide codes et sessions (ADR-0098).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

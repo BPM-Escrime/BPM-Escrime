@@ -68,6 +68,26 @@ const setup = () =>
 const last = () => run.mock.calls[run.mock.calls.length - 1] as unknown as [string, any];
 
 describe('DeliberationPanel', () => {
+  it('notes masquées : message du juge, ou du président qui ne note pas (ADR-0127 § 8)', () => {
+    delib = base({ viewerRestricted: true });
+    const { unmount } = setup();
+    expect(screen.getByRole('note')).toHaveTextContent(/^artistic.independence_hidden$/);
+    unmount();
+    const judges = [{ judgeId: 'j1', isPresident: false, ballots: [], scores: null }];
+    delib = base({ viewerRestricted: true, judges });
+    render(
+      <DeliberationPanel
+        competitionId="c1"
+        performance={{ performanceId: 'p1' } as never}
+        program="single"
+        judges={['P']}
+        variant="president"
+        run={run as never}
+      />
+    );
+    expect(screen.getByRole('note')).toHaveTextContent(/^artistic.independence_hidden_silent$/);
+  });
+
   it('signale un carton par la commande, sans points', () => {
     delib = base();
     setup();

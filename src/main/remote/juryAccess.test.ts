@@ -160,7 +160,11 @@ describe('codes (docs/adr/0098 § 2)', () => {
   it('le serveur ne garde pas le code en clair', async () => {
     const codes = await openCodes();
     expect(JSON.stringify([...(jury as any).hashes.values()])).not.toContain(codes.j1);
-    expect(jury.status()).toEqual({ enabled: true, judgeIds: ['j1', 'j2'] });
+    expect(jury.status()).toEqual({
+      enabled: true,
+      judgeIds: ['j1', 'j2'],
+      connectedJudgeIds: [],
+    });
   });
 });
 
@@ -301,6 +305,9 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
       ['composeArtisticJury', { competitionId, judgeIds: ['j1'] }],
       ['configureArtisticJuryAccess', { competitionId, enabled: true }],
       ['getCompetitionEvents', { competitionId }],
+      // Ni noms des arbitres, ni présence du jury (ADR-0127 § 8)
+      ['listReferees', { competitionId }],
+      ['getArtisticJuryAccessStatus', { competitionId }],
       ['getArtisticState', { competitionId: 'autre' }],
       ['getArtisticState', {}],
       // Validation finale et réouverture : jamais au juré, président compris (ADR-0098 § 8)
@@ -385,6 +392,68 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
   });
 });
 
+d('président qui ne note pas et présence (docs/adr/0127 § 8)', () => {
+  const connected = async () =>
+    (await call('getArtisticJuryAccessStatus', { competitionId })).connectedJudgeIds;
+
+  it('il reçoit un code, entre, et lit la délibération : seules les notes des juges clos', async () => {
+    await call('composeArtisticJury', { competitionId, judgeIds: ['j1', 'j2'], presidentId: 'P' });
+    const codes = await openCodes();
+    expect(Object.keys(codes)).toEqual(['j1', 'j2', 'P']);
+    for (const j of ['j1', 'j2']) await call('submitArtisticBallot', ballot(j, 8));
+    await call('closeArtisticBallot', {
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      judgeId: 'j1',
+    });
+    const s = await connect(await cookieOf(codes.P));
+    expect(await invokeWs(s, 'getArtisticSeat', { competitionId })).toMatchObject({
+      ok: true,
+      data: { kind: 'judge', judgeId: 'P', president: true },
+    });
+    const view = await invokeWs(s, 'getArtisticDeliberation', {
+      competitionId,
+      performanceId: perf,
+    });
+    expect(view).toMatchObject({ ok: true });
+    expect((view as any).data.judges.map((j: any) => [j.judgeId, j.scores !== null])).toEqual([
+      ['j1', true],
+      ['j2', false],
+    ]);
+    expect(await invokeWs(s, 'submitArtisticBallot', ballot('P', 8))).toMatchObject({
+      ok: false,
+      error: { code: 'artistic_judge_not_in_jury' },
+    });
+    expect(await connected()).toEqual(['P']);
+  });
+
+  it('président noteur ou absent : un code par juge, aucun de plus', async () => {
+    expect(Object.keys(await openCodes())).toEqual(['j1', 'j2']);
+    await call('composeArtisticJury', { competitionId, judgeIds: ['j1', 'j2'] });
+    const codes = (await call('configureArtisticJuryAccess', { competitionId, regenerate: true }))
+      .codes;
+    expect(codes.map((c: any) => c.judgeId)).toEqual(['j1', 'j2']);
+  });
+
+  it('présence lue des sockets ouverts : un juge une fois, retiré au dernier socket fermé, rien au journal', async () => {
+    const codes = await openCodes();
+    const cookie = await cookieOf(codes.j2);
+    // Connecté au sens du cookie seulement : aucun socket, donc absent
+    expect(await connected()).toEqual([]);
+    const revision = (await call('getCompetitionEvents', { competitionId })).revision;
+    const first = await connect(cookie);
+    const second = await connect(cookie);
+    expect(await connected()).toEqual(['j2']);
+    first.close();
+    await vi.waitFor(() => expect((jury as any).nsp.sockets.size).toBe(1));
+    expect(await connected()).toEqual(['j2']);
+    second.close();
+    await vi.waitFor(async () => expect(await connected()).toEqual([]));
+    expect((await call('getCompetitionEvents', { competitionId })).revision).toBe(revision);
+  });
+});
+
 d('révocation (docs/adr/0098 § 2)', () => {
   it('régénérer : l’ancien code, le jeton et le socket tombent ; le nouveau code ouvre', async () => {
     const first = await openCodes();
@@ -439,7 +508,7 @@ d('révocation (docs/adr/0098 § 2)', () => {
     const gone = new Promise<string>(r => s.once('disconnect', r));
     jury.detach();
     await gone;
-    expect(jury.status()).toEqual({ enabled: false, judgeIds: [] });
+    expect(jury.status()).toEqual({ enabled: false, judgeIds: [], connectedJudgeIds: [] });
     expect((await login(codes.j1)).status).toBe(403);
     await expect(connect(cookie)).rejects.toThrow('auth_required');
   });

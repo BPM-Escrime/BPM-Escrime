@@ -38,6 +38,7 @@ import {
   isValidTieDecision,
   type PerformanceStatus,
   nextOrderOf,
+  silentPresidentOf,
   getArtisticProfile,
   getOfficialRules,
   isScorableRules,
@@ -71,6 +72,7 @@ import {
 import { ChoreFormatError, readChoreFile } from '../../../shared/domain/choreography';
 import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
+import { judgeLinksOf, refereeLinksOf } from './artisticJuryLinks';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, recordEvents } from './eventLog';
 import { declareArtisticChoreography, recordDeclaration } from './artisticDeclaration';
@@ -83,6 +85,7 @@ import {
   keepJudges,
   requireOwnJudge,
   viewerOf,
+  seesJuryReferees,
   visibleJudgeIds,
 } from './artisticAccess';
 import { canSeeCompetition, visibleCompetitions } from '../../../shared/domain/stations/accountsV2';
@@ -92,21 +95,25 @@ type In<N extends keyof Ops> = z.output<Ops[N]['input']>;
 type Out<N extends keyof Ops> = z.output<Ops[N]['output']>;
 type WriteIn<N extends keyof Ops> = Omit<In<N>, 'expectedRevision' | 'commandId'>;
 
-/** Juges du jury composé (vide : jury non composé) */
-export function juryOf(ctx: CommandContext, competitionId: string): string[] {
-  return [...(stateOf(ctx, competitionId).jury?.judgeIds ?? [])];
+/** Composition du jury sans les arbitres qui tiennent les places de juge (ADR-0097 § 3) */
+function withoutRefereeIds<E extends { type: string; payload: Record<string, unknown> }>(e: E): E {
+  if (e.type !== EVENT.juryComposed || !('refereeIds' in e.payload)) return e;
+  const { refereeIds: _, ...payload } = e.payload;
+  return { ...e, payload };
 }
 
 /**
  * Événements du journal lus par un compte du réseau (`getCompetitionEvents`, événements joints à
  * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères, cellules), comme
- * dans l'état (ADR-0097 § 3) ; le reste du journal est inchangé.
+ * dans l'état (ADR-0097 § 3) ; la composition du jury perd `refereeIds`, que seul le poste local lit
+ * (ADR-0127 § 8) ; le reste du journal est inchangé.
  */
 export function redactArtisticEvents<E extends { type: string; payload: Record<string, unknown> }>(
   ctx: CommandContext,
   competitionId: string,
-  events: readonly E[]
+  journal: readonly E[]
 ): E[] {
+  const events = seesJuryReferees(ctx) ? journal : journal.map(withoutRefereeIds);
   if (!isNetworkActor(ctx) || !events.some(e => e.type === EVENT.ballotSubmitted)) {
     return [...events];
   }
@@ -393,6 +400,13 @@ export function getArtisticState(
             judgeId,
             accountId,
           })),
+          // Arbitre de chaque juge : au poste seul, qui en résout le nom (ADR-0127 § 8)
+          referees: seesJuryReferees(ctx)
+            ? Object.entries(state.jury.referees).map(([judgeId, refereeId]) => ({
+                judgeId,
+                refereeId,
+              }))
+            : [],
         }
       : null,
     performances: state.performances.map(p => {
@@ -680,35 +694,18 @@ export function importArtisticChoreography(
   return { dryRun: false, performanceId, ...summary };
 }
 
-/** Liens juge → compte : juges du jury, un compte par juge et un juge par compte (ADR-0097 § 1) */
-function accountLinksOf(
-  judgeIds: readonly string[],
-  links: ReadonlyArray<{ judgeId: string; accountId: string }>
-): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const { judgeId, accountId } of links) {
-    if (!judgeIds.includes(judgeId)) {
-      throw new CommandError('artistic_judge_not_in_jury', `Juge absent du jury : ${judgeId}`);
-    }
-    if (out[judgeId] !== undefined || Object.values(out).includes(accountId)) {
-      throw new CommandError(
-        'artistic_jury_link_invalid',
-        `Lien en double : un compte par juge, un juge par compte (${judgeId})`
-      );
-    }
-    out[judgeId] = accountId;
-  }
-  return out;
-}
-
 export function composeArtisticJury(
   ctx: CommandContext,
   input: WriteIn<'composeArtisticJury'>
 ): Out<'composeArtisticJury'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
-  if (input.dryRun) return { dryRun: true };
   const judgeIds = [...new Set(input.judgeIds)];
-  const accountIds = accountLinksOf(judgeIds, input.accounts ?? []);
+  const accountIds = judgeLinksOf(
+    judgeIds,
+    (input.accounts ?? []).map(l => [l.judgeId, l.accountId])
+  );
+  const refereeIds = refereeLinksOf(ctx, id, judgeIds, input.referees ?? []);
+  if (input.dryRun) return { dryRun: true };
   recordEvents(ctx, id, [
     {
       type: EVENT.juryComposed,
@@ -716,6 +713,7 @@ export function composeArtisticJury(
         judgeIds,
         presidentId: input.presidentId ?? null,
         ...(Object.keys(accountIds).length > 0 ? { accountIds } : {}),
+        ...(Object.keys(refereeIds).length > 0 ? { refereeIds } : {}),
       },
     },
   ]);
@@ -1306,10 +1304,17 @@ export function getArtisticDeliberation(
   // traité comme un juge qui n'a rien clos : aucune note de ses pairs.
   const who = viewerOf(ctx, id, state);
   const viewer = who.kind === 'account' ? (who.judgeId ?? undefined) : input.viewerJudgeId;
-  const viewerDone =
-    who.kind === 'account' && who.judgeId === null
+  const hasClosed = (judgeId: string | undefined) =>
+    !viewerRestrictedOf(judgeId, jury, programs, perf.ballots);
+  // Président qui ne note pas (ADR-0127 § 8) : sans bulletin à clore, il voit les juges qui ont clos
+  // les leurs ; la note finale attend le dernier, elle laisserait déduire une note encore masquée
+  const silent =
+    who.kind === 'account' && who.judgeId !== null && who.judgeId === silentPresidentOf(state.jury);
+  const viewerDone = silent
+    ? jury.every(hasClosed)
+    : who.kind === 'account' && who.judgeId === null
       ? false
-      : !viewerRestrictedOf(viewer, jury, programs, perf.ballots);
+      : hasClosed(viewer);
   // Notes individuelles des pairs : un compte du réseau ne les voit que s'il est lié au président
   // du jury et qu'il a clos ses bulletins (ADR-0097 § 3) ; poste et Direction : règle de l'ADR-0090
   const peersVisible =
@@ -1317,6 +1322,8 @@ export function getArtisticDeliberation(
       ? viewerDone && who.judgeId !== null && who.judgeId === state.jury?.presidentId
       : viewerDone;
   const incidents = groupIncidents(perf.penaltyReports, rulingsMapOf(perf));
+  const scoresVisible = (judgeId: string) =>
+    silent ? hasClosed(judgeId) : peersVisible || judgeId === viewer;
   return {
     performanceId: perf.performanceId,
     status: perf.status,
@@ -1333,13 +1340,12 @@ export function getArtisticDeliberation(
       ballots: perf.ballots
         .filter(b => b.judgeId === judgeId)
         .map(b => ({ program: b.program, closed: b.closed, ballotVersion: b.ballotVersion })),
-      scores:
-        peersVisible || judgeId === viewer
-          ? programs.flatMap(program => {
-              const j = judgeScoreOf(standing, program, judgeId);
-              return j ? [{ program, score: { ...j, missing: [...j.missing] } }] : [];
-            })
-          : null,
+      scores: scoresVisible(judgeId)
+        ? programs.flatMap(program => {
+            const j = judgeScoreOf(standing, program, judgeId);
+            return j ? [{ program, score: { ...j, missing: [...j.missing] } }] : [];
+          })
+        : null,
     })),
     incidents: incidents.map(i => {
       const proposed = proposedPenaltyOf(reasons, i);

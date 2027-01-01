@@ -1,5 +1,6 @@
 /**
- * BPM - Escrime - Tireurs d'une épreuve artistique, par le contrat (`listFencers`, docs/adr/0127 § 3)
+ * BPM - Escrime - Tireurs et arbitres d'une épreuve artistique, par le contrat (`listFencers`,
+ * `listReferees`, docs/adr/0127 § 3, § 8)
  * Licensed under GPL-3.0
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -7,18 +8,23 @@ import { useBpmClient } from '../api/BpmClientContext';
 import type { Output } from '../../shared/api/contract';
 
 export type ArtisticFencerDTO = Output<'listFencers'>[number];
+export type ArtisticRefereeDTO = Output<'listReferees'>[number];
 
-export function useArtisticFencers(competitionId: string) {
+function useEntrants<K extends 'listFencers' | 'listReferees'>(name: K, competitionId: string) {
   const client = useBpmClient();
-  const [fencers, setFencers] = useState<ArtisticFencerDTO[]>([]);
+  const [rows, setRows] = useState<Output<K>[number][]>([]);
 
   const reload = useCallback(async () => {
     try {
-      setFencers((await client.query('listFencers', { competitionId })) ?? []);
+      const read = client.query as (
+        n: K,
+        input: { competitionId: string }
+      ) => Promise<Output<K> | undefined>;
+      setRows([...((await read.call(client, name, { competitionId })) ?? [])]);
     } catch {
-      // Droit absent : les prestations restent affichées, sans noms
+      // Droit absent : l'écran reste affiché, sans noms
     }
-  }, [client, competitionId]);
+  }, [client, competitionId, name]);
 
   useEffect(() => {
     void reload();
@@ -32,17 +38,25 @@ export function useArtisticFencers(competitionId: string) {
     }
   }, [client, competitionId, reload]);
 
+  return { rows, reload };
+}
+
+export function useArtisticFencers(competitionId: string) {
+  const { rows: fencers, reload } = useEntrants('listFencers', competitionId);
   return { fencers, reload };
 }
 
-/** Noms affichés à côté d'une prestation, sur l'écran du poste seulement (docs/adr/0088). */
+export const useArtisticReferees = (competitionId: string): readonly ArtisticRefereeDTO[] =>
+  useEntrants('listReferees', competitionId).rows;
+
+/** Noms affichés à côté d'une prestation ou d'un juge, sur l'écran du poste seulement (docs/adr/0088). */
 export const fencerNames = (
-  fencerIds: readonly string[],
-  fencers: readonly ArtisticFencerDTO[]
+  ids: readonly string[],
+  people: readonly { id: string; lastName: string; firstName: string }[]
 ): string =>
-  fencerIds
+  ids
     .flatMap(id => {
-      const f = fencers.find(x => x.id === id);
-      return f ? [`${f.lastName} ${f.firstName}`] : [];
+      const f = people.find(x => x.id === id);
+      return f ? [`${f.lastName} ${f.firstName}`.trim()] : [];
     })
     .join(', ');
