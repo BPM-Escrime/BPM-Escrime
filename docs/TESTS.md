@@ -122,7 +122,7 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 299 | 3124 |
+| `src/main/` | 299 | 3125 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
 | `src/renderer/components/` | 259 | 1802 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1190** | **10592** |
+| **Total** | **1190** | **10593** |
 
-Unitaires : 1159 fichiers, 10519 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1159 fichiers, 10520 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7971,13 +7971,14 @@ Unitaires : 1159 fichiers, 10519 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/station/dockerImage.test.ts</code> — 4 tests</summary>
+<summary><code>src/main/station/dockerImage.test.ts</code> — 5 tests</summary>
 
 - **docker/Dockerfile : image du serveur du poste**
   - lance le serveur du poste sans écran sur le port 8065, données dans /data
   - télécharge le binaire Electron pendant la construction et le vérifie
   - porte le nom d'image documenté (ADR-0029)
   - s'exécute sous un utilisateur non root
+  - Compose : réseau de l'hôte (sinon les postes de la salle sont refusés), volume bpm-data
 
 </details>
 
