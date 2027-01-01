@@ -13,6 +13,10 @@ L'image n'est pas publiée : elle se construit à partir des sources.
 
 ## Installer
 
+> Le serveur est accessible du réseau dès son démarrage. Tant que le mot de passe `admin` n'est pas changé, construisez
+> l'image (`docker compose -f docker/docker-compose.yml build`), débranchez la machine du réseau de la salle, puis
+> démarrez.
+
 ```bash
 git clone https://github.com/BPM-Escrime/BPM-Escrime.git
 cd BPM-Escrime
