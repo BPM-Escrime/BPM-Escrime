@@ -32,6 +32,8 @@ const incident = (o: object = {}) => ({
   status: 'proposed',
   authors: ['j1'],
   reports: 1,
+  supporters: 1,
+  vote: null,
   thresholdMet: false,
   proposed: { points: 0.5, eliminated: false },
   ruling: null,
@@ -169,7 +171,7 @@ describe('DeliberationPanel', () => {
     expect(last()[1]).toMatchObject({ reasonCode: 'protest' });
   });
 
-  it('variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)', () => {
+  it('variante président : décide les incidents, ouvre un vote, mais ni signalement ni réouverture (ADR-0098 § 4)', () => {
     delib = base({
       status: 'deliberating',
       canReopen: true,
@@ -186,11 +188,87 @@ describe('DeliberationPanel', () => {
         run={run as never}
       />
     );
-    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.queryByText('artistic.report_card')).toBeNull();
+    expect(screen.queryByLabelText('artistic.card_color')).toBeNull();
     expect(screen.queryByText('artistic.reopen')).toBeNull();
+    fireEvent.change(screen.getByLabelText('artistic.report_phrase'), { target: { value: '2' } });
+    fireEvent.submit(screen.getByRole('form', { name: 'artistic.vote_open' }));
+    expect(last()).toEqual([
+      'openArtisticVote',
+      {
+        competitionId: 'c1',
+        performanceId: 'p1',
+        program: 'single',
+        phraseId: 'p2',
+        reason: 'involuntary_contact',
+      },
+    ]);
     fireEvent.click(screen.getByText('artistic.accept'));
     expect(last()[0]).toBe('decideArtisticIncident');
     expect(last()[1]).toMatchObject({ accepted: true, authorityId: 'jury:j1' });
+  });
+
+  it('vote (ADR-0127 § 11) : décompte, juges comptés ; ouvert, ni rouvert ni accepté sous le seuil', () => {
+    const vote = { open: true, tally: { for: 1, against: 2, abstain: 0 } };
+    delib = base({ incidents: [incident({ authors: [], supporters: 1, vote })] });
+    setup();
+    const cell = screen.getByText(/artistic.vote_for 1/).closest('td')!;
+    expect(cell).toHaveTextContent(
+      '1/2 artistic.vote : artistic.vote_for 1, artistic.vote_against 2, artistic.vote_abstain 0'
+    );
+    expect(screen.getByText('artistic.accept').closest('button')).toBeDisabled();
+    // Un seul « ouvrir » : le formulaire ; il refuse le même incident, accepte une autre phrase
+    const form = screen.getByText('artistic.vote_open').closest('button')!;
+    expect(form).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('artistic.report_phrase'), { target: { value: '1' } });
+    expect(form).toBeDisabled();
+  });
+
+  it('vote : le poste porte la voix du juge choisi ; ouvert depuis un incident non accepté', () => {
+    const open = { open: true, tally: { for: 0, against: 0, abstain: 0 } };
+    delib = base({
+      incidents: [
+        incident({ vote: open }),
+        incident({ incidentId: 'i2', phraseId: 'p2', status: 'rejected' }),
+        incident({ incidentId: 'i3', phraseId: 'p3', status: 'accepted' }),
+      ],
+    });
+    setup();
+    fireEvent.change(screen.getByLabelText('artistic.judge'), { target: { value: 'j2' } });
+    fireEvent.click(screen.getByText('artistic.vote_abstain (j2)'));
+    expect(last()).toEqual([
+      'castArtisticVote',
+      {
+        competitionId: 'c1',
+        performanceId: 'p1',
+        incidentId: 'inc:single:p1:involuntary_contact',
+        judgeId: 'j2',
+        choice: 'abstain',
+      },
+    ]);
+    const buttons = screen.getAllByText('artistic.vote_open');
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    expect(last()).toEqual([
+      'openArtisticVote',
+      {
+        competitionId: 'c1',
+        performanceId: 'p1',
+        program: 'single',
+        phraseId: 'p2',
+        reason: 'involuntary_contact',
+      },
+    ]);
+  });
+
+  it('vote : décompte masqué par le moteur, aucun chiffre', () => {
+    delib = base({
+      incidents: [incident({ supporters: null, vote: { open: true, tally: null } })],
+    });
+    setup();
+    expect(screen.getByText('artistic.vote').closest('td')).toHaveTextContent(
+      /^—\/2 artistic.vote$/
+    );
   });
 
   it('règlement personnalisé : ses propres libellés de motif (ADR-0125)', () => {

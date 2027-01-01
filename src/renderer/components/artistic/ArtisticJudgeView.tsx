@@ -3,7 +3,7 @@
  * Un compte du réseau lié à un juge voit sa seule feuille : la prestation à noter, son programme,
  * l'état de l'envoi. Aucune règle ici : la prestation par défaut vient du domaine, les notes
  * du moteur ; les notes des autres juges ne sont jamais lues (ADR-0097 § 3). Le président du jury
- * y ajoute la délibération et la décision des incidents (ADR-0098 § 4).
+ * y ajoute la délibération, l'ouverture d'un vote et la décision des incidents (ADR-0098 § 4).
  * Licensed under GPL-3.0
  */
 import React, { useEffect, useState } from 'react';
@@ -115,7 +115,8 @@ const ArtisticJudgeView: React.FC<Props> = ({
               ))}
             </select>
           </div>
-          {!silent && profile.programs.length > 1 && (
+          {/* Aussi pour le président qui ne note pas : il ouvre un vote dans ce programme */}
+          {profile.programs.length > 1 && (
             <div className="artistic-field">
               <span className="artistic-field-label" aria-hidden="true">
                 {t('artistic.program')}

@@ -12,6 +12,7 @@ import { Icon } from '../common/Icon';
 import { Gavel } from 'lucide-react';
 import { fmtClock } from './TimekeeperPanel';
 import { phraseIdOf } from '../../../shared/domain/artistic/judgeSheet';
+import { incidentIdOf, VOTE_CHOICES } from '../../../shared/domain/artistic/incidents';
 import { kataCellLabel, programLabel } from './kataLabels';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -33,7 +34,8 @@ const DeliberationPanel: React.FC<{
   authorityId?: string;
   /**
    * `president` : le président du jury sur téléphone (ADR-0098 § 4) voit la délibération et tranche
-   * les incidents ; ni signalement au nom d'un autre, ni réouverture (restent au DT, ADR-0090 § 10).
+   * les incidents, et ouvre un vote (ADR-0127 § 11) ; ni signalement au nom d'un autre, ni réouverture
+   * (restent au DT, ADR-0090 § 10).
    */
   variant?: 'station' | 'president';
   /** Kata : la cellule tient lieu de phrase (ADR-0090 § 2) */
@@ -81,16 +83,31 @@ const DeliberationPanel: React.FC<{
     const i = Number(v) - 1;
     return performance.elements?.[i]?.elementId ?? phraseIdOf(i);
   };
+  const fault = {
+    program: program as Performance['ballots'][number]['program'],
+    phraseId: phraseIdFrom(phrase.trim()),
+    reason: reason || reasons[0],
+  };
+  const openVote = (on: Pick<typeof fault, 'program' | 'phraseId' | 'reason'>) => {
+    const { program, phraseId, reason } = on;
+    void run('openArtisticVote', { ...base, program, phraseId, reason });
+  };
+  // Rouvrir efface les voix : jamais par mégarde depuis le formulaire
+  const voteBlocked = d.incidents.some(
+    i => i.incidentId === incidentIdOf(fault) && (i.vote?.open || i.status === 'accepted')
+  );
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!station) {
+      if (!voteBlocked) openVote(fault);
+      return;
+    }
     if (!author) return;
     void run('reportArtisticPenalty', {
       ...base,
-      program,
-      phraseId: phraseIdFrom(phrase.trim()),
+      ...fault,
       elapsedMs: parseTime(time),
       color,
-      reason: reason || reasons[0],
       authorId: author,
     });
   };
@@ -167,28 +184,30 @@ const DeliberationPanel: React.FC<{
         </table>
       </div>
 
-      {open && station && (
+      {open && (
         <form
           className="artistic-toolbar artistic-report"
           onSubmit={submit}
-          aria-label={t('artistic.report_card')}
+          aria-label={t(station ? 'artistic.report_card' : 'artistic.vote_open')}
         >
-          <div className="artistic-field">
-            <span className="artistic-field-label" aria-hidden="true">
-              {t('artistic.judge')}
-            </span>
-            <select
-              aria-label={t('artistic.judge')}
-              value={author}
-              onChange={e => setAuthor(e.target.value)}
-            >
-              {judges.map(j => (
-                <option key={j} value={j}>
-                  {judgeLabel(j)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {station && (
+            <div className="artistic-field">
+              <span className="artistic-field-label" aria-hidden="true">
+                {t('artistic.judge')}
+              </span>
+              <select
+                aria-label={t('artistic.judge')}
+                value={author}
+                onChange={e => setAuthor(e.target.value)}
+              >
+                {judges.map(j => (
+                  <option key={j} value={j}>
+                    {judgeLabel(j)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="artistic-field">
             <span className="artistic-field-label" aria-hidden="true">
               {t(cells ? 'artistic.element_cell' : 'artistic.report_phrase')}
@@ -215,33 +234,37 @@ const DeliberationPanel: React.FC<{
               />
             )}
           </div>
-          <div className="artistic-field artistic-field--narrow">
-            <span className="artistic-field-label" aria-hidden="true">
-              {t('artistic.report_time')}
-            </span>
-            <input
-              aria-label={t('artistic.report_time')}
-              placeholder={t('artistic.report_time_hint')}
-              value={time}
-              onChange={e => setTime(e.target.value)}
-            />
-          </div>
-          <div className="artistic-field">
-            <span className="artistic-field-label" aria-hidden="true">
-              {t('artistic.card_color')}
-            </span>
-            <select
-              aria-label={t('artistic.card_color')}
-              value={color}
-              onChange={e => setColor(e.target.value as Color)}
-            >
-              {COLORS.map(c => (
-                <option key={c} value={c}>
-                  {t(`artistic.color_${c}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          {station && (
+            <>
+              <div className="artistic-field artistic-field--narrow">
+                <span className="artistic-field-label" aria-hidden="true">
+                  {t('artistic.report_time')}
+                </span>
+                <input
+                  aria-label={t('artistic.report_time')}
+                  placeholder={t('artistic.report_time_hint')}
+                  value={time}
+                  onChange={e => setTime(e.target.value)}
+                />
+              </div>
+              <div className="artistic-field">
+                <span className="artistic-field-label" aria-hidden="true">
+                  {t('artistic.card_color')}
+                </span>
+                <select
+                  aria-label={t('artistic.card_color')}
+                  value={color}
+                  onChange={e => setColor(e.target.value as Color)}
+                >
+                  {COLORS.map(c => (
+                    <option key={c} value={c}>
+                      {t(`artistic.color_${c}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
           <div className="artistic-field artistic-field--grow">
             <span className="artistic-field-label" aria-hidden="true">
               {t('artistic.card_reason')}
@@ -258,8 +281,17 @@ const DeliberationPanel: React.FC<{
               ))}
             </select>
           </div>
-          <Button type="submit" variant="warning">
-            {t('artistic.report_card')}
+          {station && (
+            <Button type="submit" variant="warning">
+              {t('artistic.report_card')}
+            </Button>
+          )}
+          <Button
+            type={station ? 'button' : 'submit'}
+            disabled={voteBlocked}
+            onClick={station ? () => openVote(fault) : undefined}
+          >
+            {t('artistic.vote_open')}
           </Button>
         </form>
       )}
@@ -301,7 +333,17 @@ const DeliberationPanel: React.FC<{
                   </td>
                   <td className="artistic-num">{fmtClock(i.elapsedMs)}</td>
                   <td className="artistic-num">
-                    {i.authors.length}/{d.threshold}
+                    {i.supporters ?? '—'}/{d.threshold}
+                    {i.vote && i.status !== 'rejected' && (
+                      <small className="artistic-muted">
+                        {' '}
+                        {t(i.vote.open ? 'artistic.vote' : 'artistic.vote_closed')}
+                        {i.vote.tally &&
+                          ` : ${VOTE_CHOICES.map(
+                            c => `${t(`artistic.vote_${c}`)} ${i.vote!.tally![c]}`
+                          ).join(', ')}`}
+                      </small>
+                    )}
                   </td>
                   <td>
                     <span
@@ -359,6 +401,31 @@ const DeliberationPanel: React.FC<{
                         >
                           {t('artistic.reject')}
                         </Button>
+                        {!i.vote?.open && i.status !== 'accepted' && (
+                          <Button size="sm" onClick={() => openVote(i)}>
+                            {t('artistic.vote_open')}
+                          </Button>
+                        )}
+                        {/* Juge sans tablette : le poste porte sa voix, au nom du juge choisi */}
+                        {station &&
+                          i.vote?.open &&
+                          VOTE_CHOICES.map(choice => (
+                            <Button
+                              key={choice}
+                              size="sm"
+                              disabled={!author}
+                              onClick={() =>
+                                void run('castArtisticVote', {
+                                  ...base,
+                                  incidentId: i.incidentId,
+                                  judgeId: author,
+                                  choice,
+                                })
+                              }
+                            >
+                              {t(`artistic.vote_${choice}`)} ({judgeLabel(author)})
+                            </Button>
+                          ))}
                       </>
                     )}
                   </td>

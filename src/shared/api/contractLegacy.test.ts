@@ -35,7 +35,9 @@ describe('correspondance des anciens droits (ADR-0054 § 1)', () => {
     // + correction des temps (ADR-0088, amendée le 2026-12-30) : annulation et saisie à la main
     expect(LEGACY_RIGHTS.voidArtisticTimeMarks).toBe('score:write');
     expect(LEGACY_RIGHTS.setArtisticTime).toBe('score:write');
-    expect(Object.keys(artisticOperations)).toHaveLength(31);
+    expect(Object.keys(artisticOperations)).toHaveLength(33);
+    expect(LEGACY_RIGHTS.openArtisticVote).toBe('competition:write');
+    expect(LEGACY_RIGHTS.castArtisticVote).toBe('score:write');
     expect(LEGACY_RIGHTS.decideArtisticTie).toBe('competition:write');
     expect(LEGACY_RIGHTS.setArtisticRunningOrder).toBe('competition:write');
     expect(LEGACY_RIGHTS.drawArtisticRunningOrder).toBe('competition:write');

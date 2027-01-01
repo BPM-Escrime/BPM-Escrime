@@ -17,6 +17,8 @@ export const ARTISTIC_EVENT = {
   penaltyReported: 'ArtisticPenaltyReported',
   penaltyReportRevised: 'ArtisticPenaltyReportRevised',
   incidentDecided: 'ArtisticIncidentDecided',
+  voteOpened: 'ArtisticVoteOpened',
+  voteCast: 'ArtisticVoteCast',
   performanceReopened: 'ArtisticPerformanceReopened',
   statusChanged: 'ArtisticPerformanceStatusChanged',
   elementsDeclared: 'ArtisticElementsDeclared',

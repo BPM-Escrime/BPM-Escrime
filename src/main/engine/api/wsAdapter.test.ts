@@ -143,6 +143,39 @@ d('adaptateur WebSocket du contrat (docs/adr/0020)', () => {
     expect(JSON.stringify(journal)).not.toMatch(/refereeIds/);
   });
 
+  it('Vue DT : décompte d’un vote artistique, jamais la voix d’un juge au journal (ADR-0127 § 11)', async () => {
+    const local = async (name: string, input: object) => {
+      const r = (await invokeEnvelope(ctx, name, { competitionId, ...input })) as ApiEnvelope<any>;
+      if (!r.ok) throw new Error(r.error.code);
+      return r.data;
+    };
+    await local('setArtisticProfile', { profileId: 'laser-asl-ffe-2026-2027' });
+    await local('composeArtisticJury', { judgeIds: ['j1', 'j2'] });
+    const { performanceId } = await local('registerArtisticPerformance', {
+      title: 'A',
+      fencerIds: [],
+    });
+    const fault = { performanceId, program: 'single', reason: 'late_call' };
+    const { incidentId } = await local('openArtisticVote', fault);
+    const voice = { performanceId, incidentId, judgeId: 'j1', choice: 'against' };
+    await local('castArtisticVote', voice);
+
+    const c = await connect();
+    const journal = JSON.stringify(await call(c, 'getCompetitionEvents', { competitionId }));
+    expect(journal).toContain('ArtisticVoteCast');
+    expect(journal).not.toMatch(/choice|against/);
+    const view = await call(c, 'getArtisticDeliberation', { competitionId, performanceId });
+    expect((view as any).data.incidents[0].vote.tally).toEqual({ for: 0, against: 1, abstain: 0 });
+    for (const [name, input] of [
+      ['openArtisticVote', fault],
+      ['castArtisticVote', voice],
+    ] as const)
+      expect(await call(c, name, { competitionId, ...input })).toMatchObject({
+        ok: false,
+        error: { code: 'permission_denied' },
+      });
+  });
+
   it('refuse commandes, autres épreuves et entrées sans épreuve (permission_denied)', async () => {
     const c = await connect();
     for (const [name, input] of [

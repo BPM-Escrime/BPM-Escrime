@@ -1,7 +1,8 @@
 /**
  * BPM - Escrime - Carton signalé par le juge depuis sa feuille (docs/adr/0127 § 10, 0090) : bouton
  * de l'en-tête, puis boîte de dialogue ; la feuille et ses choix non validés restent dessous. Motifs
- * du barème, signalements de ce juge seulement. Un signalement ne déduit aucun point.
+ * du barème, signalements de ce juge seulement. Un signalement ne déduit aucun point. Un vote ouvert
+ * (§ 11) ajoute son bouton : voix de ce juge seulement.
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
@@ -12,7 +13,11 @@ import {
   type ArtisticStateDTO,
 } from '../../hooks/useArtisticState';
 import { isPerformanceOpen } from '../../../shared/domain/artistic/performanceStatus';
-import { CARD_COLORS, type CardColor } from '../../../shared/domain/artistic/incidents';
+import {
+  CARD_COLORS,
+  VOTE_CHOICES,
+  type CardColor,
+} from '../../../shared/domain/artistic/incidents';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
@@ -30,7 +35,7 @@ interface Props {
   targetName: string;
   offTarget: string;
   run: (
-    command: 'reportArtisticPenalty' | 'correctArtisticPenaltyReport',
+    command: 'reportArtisticPenalty' | 'correctArtisticPenaltyReport' | 'castArtisticVote',
     input: Record<string, unknown>
   ) => Promise<unknown>;
 }
@@ -48,8 +53,9 @@ const CardReports: React.FC<Props> = ({
   run,
 }) => {
   const { t } = useTranslation();
-  const reports = useArtisticReports(competitionId, performance, program, judgeId);
+  const { reports, votes } = useArtisticReports(competitionId, performance, program, judgeId);
   const [shown, setShown] = useState(false);
+  const [voting, setVoting] = useState(false);
   const [target, setTarget] = useState('');
   const [reason, setReason] = useState('');
   const [color, setColor] = useState<CardColor>('yellow');
@@ -76,7 +82,7 @@ const CardReports: React.FC<Props> = ({
     const out = await run(command, {
       competitionId,
       performanceId: performance.performanceId,
-      authorId: judgeId,
+      ...(command === 'castArtisticVote' ? { judgeId } : { authorId: judgeId }),
       ...input,
     });
     setBusy(false);
@@ -92,6 +98,50 @@ const CardReports: React.FC<Props> = ({
 
   return (
     <>
+      {votes.length > 0 && (
+        <Button variant="warning" className="artistic-cards-open" onClick={() => setVoting(true)}>
+          {t('artistic.vote')} ({votes.length})
+        </Button>
+      )}
+      {voting && (
+        <Modal
+          title={t('artistic.vote')}
+          onClose={() => setVoting(false)}
+          size="md"
+          scroll
+          bodyClassName="artistic-sheet-view artistic-cards"
+        >
+          {votes.length === 0 && <p className="artistic-empty">{t('artistic.vote_none')}</p>}
+          {votes.map(v => {
+            const label = `${reasonLabel(v.reason)} (${
+              v.program === program ? '' : `${t(`artistic.program_${v.program}`)}, `
+            }${targetLabel(v.phraseId)})`;
+            return (
+              <div
+                key={v.incidentId}
+                className="artistic-segmented"
+                role="group"
+                aria-label={label}
+              >
+                <strong>{label}</strong>
+                {VOTE_CHOICES.map(choice => (
+                  <Button
+                    key={choice}
+                    variant={choice === v.choice ? 'primary' : 'secondary'}
+                    aria-pressed={choice === v.choice}
+                    disabled={busy}
+                    onClick={() =>
+                      void send('castArtisticVote', { incidentId: v.incidentId, choice })
+                    }
+                  >
+                    {t(`artistic.vote_${choice}`)}
+                  </Button>
+                ))}
+              </div>
+            );
+          })}
+        </Modal>
+      )}
       <Button className="artistic-cards-open" onClick={show}>
         {t('artistic.report_card')}
         {reports.length > 0 && ` (${reports.length})`}

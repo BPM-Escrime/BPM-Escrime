@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { TIE_REASONS } from '../domain/artistic/artistic.types';
 import { ARTISTIC_PROGRAMS, PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
+import { VOTE_CHOICES } from '../domain/artistic/incidents';
 import {
   CommandId,
   CompetitionId,
@@ -26,6 +27,7 @@ import { KataCellSchema } from './kataCellSchema';
 
 const Status = z.enum(PERFORMANCE_STATUSES);
 const Program = z.enum(ARTISTIC_PROGRAMS);
+const Choice = z.enum(VOTE_CHOICES);
 const Mark = z.number().min(0).max(100).nullable();
 const Category = z.enum(['duel', 'battle', 'ensemble']);
 const ComponentMax = z.object({ n1: z.number(), n2: z.number() });
@@ -660,7 +662,7 @@ export const artisticOperations = {
   }),
   getArtisticBallot: query({
     description:
-      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), jamais ceux d’un autre juge.',
+      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), et les votes ouverts sur la prestation avec sa seule voix (« votes ») ; jamais rien d’un autre juge.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -682,6 +684,16 @@ export const artisticOperations = {
           elapsedMs: z.number().nullable(),
           color: CardColor,
           reason: z.string(),
+        })
+      ),
+      /** Votes ouverts de la prestation, tous programmes ; voix de ce juge seule (ADR-0127 § 11) */
+      votes: z.array(
+        z.object({
+          incidentId: z.string(),
+          program: Program,
+          phraseId: z.string().nullable(),
+          reason: z.string(),
+          choice: Choice.nullable(),
         })
       ),
     }),
@@ -779,7 +791,7 @@ export const artisticOperations = {
   }),
   decideArtisticIncident: command({
     description:
-      'Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.',
+      'Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité ; juges qui ont signalé ou voté pour), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction, vote annulé. La décision clôt le vote. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -813,6 +825,36 @@ export const artisticOperations = {
     output: WriteOut,
     permissions: [GROUPE_COMPETITION],
     mcp: { name: 'reopen_artistic_performance', title: 'Rouvrir une prestation artistique' },
+  }),
+  openArtisticVote: command({
+    description:
+      'Ouvre un vote des juges sur un incident (programme, phrase ou cellule, motif du tableau du profil) : Direction technique, ou président du jury connecté par code. L’incident existe alors même sans signalement. Refusé sur un incident accepté (le rejeter d’abord). Rouvrir un vote efface les voix ; la décision (decideArtisticIncident) le clôt. Un vote n’est jamais une pénalité.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      program: Program,
+      phraseId: Id.nullable().optional(),
+      reason: z.string().trim().min(1).max(60),
+      ...Write,
+    }),
+    output: WriteOut.extend({ incidentId: z.string() }),
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'open_artistic_vote', title: 'Ouvrir un vote du jury artistique' },
+  }),
+  castArtisticVote: command({
+    description:
+      'Voix d’un juge du jury sur un incident soumis au vote : pour, contre ou abstention. La dernière voix remplace la précédente et prime sur le signalement du juge ; seuls comptent au seuil les juges qui ont signalé ou voté pour. Refusé sans vote ouvert ou après la décision. Un juge ne vote que pour lui-même.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      incidentId: z.string().trim().min(1).max(300),
+      judgeId: Id,
+      choice: Choice,
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_SAISIE],
+    mcp: { name: 'cast_artistic_vote', title: 'Voter sur un incident artistique' },
   }),
   decideArtisticTie: command({
     description:
@@ -854,7 +896,7 @@ export const artisticOperations = {
   }),
   getArtisticDeliberation: query({
     description:
-      'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.',
+      'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, vote et son décompte, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -902,6 +944,15 @@ export const artisticOperations = {
           status: z.enum(['proposed', 'accepted', 'rejected']),
           authors: z.array(z.string()),
           reports: z.number().int(),
+          /** Juges comptés au seuil (signalement ou voix pour) ; null : décompte masqué */
+          supporters: z.number().int().nullable(),
+          /** Vote de l’incident ; décompte au président et à la Direction seuls (ADR-0127 § 11) */
+          vote: z
+            .object({
+              open: z.boolean(),
+              tally: z.record(Choice, z.number().int()).nullable(),
+            })
+            .nullable(),
           thresholdMet: z.boolean(),
           proposed: z.object({ points: z.number(), eliminated: z.boolean() }).nullable(),
           ruling: z

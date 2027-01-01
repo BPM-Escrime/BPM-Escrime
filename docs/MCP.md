@@ -284,7 +284,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (206)
+## Référence des outils (208)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -863,7 +863,7 @@ Aucun argument.
 
 ### `get_artistic_ballot` — Bulletin d’un juge artistique
 
-*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), jamais ceux d’un autre juge.
+*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), et les votes ouverts sur la prestation avec sa seule voix (« votes ») ; jamais rien d’un autre juge.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -890,7 +890,7 @@ Aucun argument.
 
 ### `get_artistic_deliberation` — Délibération d’une prestation artistique
 
-*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.
+*lecture.* Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, vote et son décompte, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT. Président qui ne note pas, entré par code : notes des seuls juges qui ont clôturé tous leurs bulletins.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -898,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (131)
+### En écriture, sur autorisation (133)
 
 ### `create_competition` — Créer une épreuve
 
@@ -2187,7 +2187,7 @@ Aucun argument.
 
 ### `decide_artistic_incident` — Décider d’un incident artistique
 
-*écriture.* Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.
+*écriture.* Décide d’un incident (autorité : DT / président). Accepté : seuil de juges atteint requis (classique : au moins 50 % du jury ; laser : majorité ; juges qui ont signalé ou voté pour), montant du tableau du profil, sinon « points » obligatoire ; la pénalité entre alors dans le calcul. Rejeté : aucune déduction, vote annulé. La décision clôt le vote. Une nouvelle décision sur le même incident remplace la précédente (jamais deux pénalités). Refusé sur une prestation validée, publiée ou sortie.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2212,6 +2212,36 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `reasonCode` | `judge_error`, `entry_error`, `protest`, `other` | oui |  |
 | `authorityId` | string | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `open_artistic_vote` — Ouvrir un vote du jury artistique
+
+*écriture.* Ouvre un vote des juges sur un incident (programme, phrase ou cellule, motif du tableau du profil) : Direction technique, ou président du jury connecté par code. L’incident existe alors même sans signalement. Refusé sur un incident accepté (le rejeter d’abord). Rouvrir un vote efface les voix ; la décision (decideArtisticIncident) le clôt. Un vote n’est jamais une pénalité.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` | oui |  |
+| `phraseId` | string / null |  |  |
+| `reason` | string | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `cast_artistic_vote` — Voter sur un incident artistique
+
+*écriture.* Voix d’un juge du jury sur un incident soumis au vote : pour, contre ou abstention. La dernière voix remplace la précédente et prime sur le signalement du juge ; seuls comptent au seuil les juges qui ont signalé ou voté pour. Refusé sans vote ouvert ou après la décision. Un juge ne vote que pour lui-même.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `incidentId` | string | oui |  |
+| `judgeId` | string | oui |  |
+| `choice` | `for`, `against`, `abstain` | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

@@ -1,11 +1,11 @@
 /**
  * BPM - Escrime - E2E de la feuille du juge sur tablette (#3081, docs/adr/0127 § 10) : à 768 × 1024,
  * la feuille d'une phrase ou d'une cellule tient sans défilement, cibles d'au moins 44 × 44 px ; le
- * juge y signale un carton et le retire (lot C6).
+ * juge y signale un carton et le retire (lot C6), et y donne sa voix aux votes ouverts (lot C9).
  * Application réelle (épreuve, jury, saisie distante) ; la vraie page /jury/ ouverte dans Chromium,
  * le juge y entre par son code. Aucune mesure n'est possible sous jsdom (aucune mise en page).
  */
-import { chromium, type Page } from '@playwright/test';
+import { chromium, type Locator, type Page } from '@playwright/test';
 import { test, expect } from './app';
 
 const VIEWPORT = { width: 768, height: 1024 };
@@ -48,6 +48,28 @@ async function expectFits(page: Page, label: string): Promise<void> {
   expect(measured.small, `${label} : cibles`).toEqual([]);
 }
 
+/** Boîte ouverte : entière à l'écran, sans défilement, cibles au doigt */
+async function expectDialogFits(page: Page, dialog: Locator, label: string): Promise<void> {
+  // Fin de l'animation d'ouverture : elle réduit la boîte de 6 %
+  await dialog.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
+  await expectFits(page, label);
+  const box = await dialog.evaluate(e => {
+    const r = e.getBoundingClientRect();
+    const inner = [e, ...e.querySelectorAll('*')];
+    return {
+      top: r.top,
+      bottom: r.bottom,
+      scrolls: inner.some(
+        x =>
+          x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)
+      ),
+    };
+  });
+  expect(box.top, `${label} : haut`).toBeGreaterThanOrEqual(0);
+  expect(box.bottom, `${label} : bas`).toBeLessThanOrEqual(VIEWPORT.height);
+  expect(box.scrolls, `${label} : défilement`).toBe(false);
+}
+
 /**
  * Carton signalé depuis la feuille, puis retiré : la boîte tient entière à l'écran, la feuille tient
  * toujours avec son compteur. Cinq signalements du même juge sont déjà là (écrits par le poste).
@@ -58,26 +80,7 @@ async function reportAndWithdraw(page: Page, label: string): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Signaler un carton' });
   // Motifs du barème : le dernier est toujours « Autre motif »
   await dialog.getByLabel('Motif').selectOption('other');
-  const fits = async () => {
-    // Fin de l'animation d'ouverture : elle réduit la boîte de 6 %
-    await dialog.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
-    await expectFits(page, `${label}, carton`);
-    const box = await dialog.evaluate(e => {
-      const r = e.getBoundingClientRect();
-      const inner = [e, ...e.querySelectorAll('*')];
-      return {
-        top: r.top,
-        bottom: r.bottom,
-        scrolls: inner.some(
-          x =>
-            x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)
-        ),
-      };
-    });
-    expect(box.top, `${label}, carton : haut`).toBeGreaterThanOrEqual(0);
-    expect(box.bottom, `${label}, carton : bas`).toBeLessThanOrEqual(VIEWPORT.height);
-    expect(box.scrolls, `${label}, carton : défilement`).toBe(false);
-  };
+  const fits = () => expectDialogFits(page, dialog, `${label}, carton`);
   await fits();
   await dialog.getByRole('button', { name: 'Envoyer le signalement' }).click();
   await expect(dialog).toBeHidden();
@@ -88,6 +91,34 @@ async function reportAndWithdraw(page: Page, label: string): Promise<void> {
   await fits();
   await dialog.getByRole('button', { name: 'Retirer' }).last().click();
   await expect(dialog.getByRole('button', { name: 'Retirer' })).toHaveCount(5);
+  await dialog.getByRole('button', { name: 'Fermer' }).click();
+}
+
+/**
+ * Votes ouverts par le poste (ADR-0127 § 11) : annoncés sur la feuille, qui tient toujours ; la boîte
+ * tient entière, le juge y voit sa voix et la change.
+ */
+async function vote(page: Page, label: string, count: number): Promise<void> {
+  const button = page.locator('.artistic-sheet').getByRole('button', { name: `Vote (${count})` });
+  await expect(button).toBeVisible();
+  await expectFits(page, `${label}, vote annoncé`);
+  await button.click();
+  const dialog = page.getByRole('dialog', { name: 'Vote' });
+  const choices = dialog.getByRole('group').first().getByRole('button');
+  await expect(choices).toHaveText(['Pour', 'Contre', 'Abstention']);
+  for (const i of [0, 1]) {
+    await choices.nth(i).click();
+    await expect(choices.nth(i)).toHaveAttribute('aria-pressed', 'true');
+    await expect(choices.nth(1 - i)).toHaveAttribute('aria-pressed', 'false');
+  }
+  await expectDialogFits(page, dialog, `${label}, vote`);
+  for (const box of await dialog
+    .getByRole('button')
+    .evaluateAll(all => all.map(b => b.getBoundingClientRect().toJSON()))) {
+    expect(Math.min(box.width, box.height), `${label}, vote : cibles`).toBeGreaterThanOrEqual(
+      TARGET
+    );
+  }
   await dialog.getByRole('button', { name: 'Fermer' }).click();
 }
 
@@ -210,6 +241,17 @@ for (const c of CASES) {
         });
       }
       await reportAndWithdraw(page, c.title);
+      // Les votes restent ouverts : la feuille se mesure ensuite avec ses deux boutons
+      for (const phraseId of ['p1', 'p2', 'p3']) {
+        await api(win, 'openArtisticVote', {
+          competitionId,
+          performanceId,
+          program,
+          phraseId,
+          reason: 'other',
+        });
+      }
+      await vote(page, c.title, 3);
 
       // Vue des critères, quand la feuille en a une
       const criteria = views.getByRole('button', { name: /critères/i });

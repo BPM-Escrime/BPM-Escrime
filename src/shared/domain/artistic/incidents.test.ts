@@ -108,19 +108,19 @@ describe('seuils', () => {
 
   it('jury pair : 50 % suffit en classique, pas en laser', () => {
     const jury = ['J1', 'J2', 'J3', 'J4'];
-    const inc = { authors: ['J1', 'J2'] };
+    const inc = { supporters: ['J1', 'J2'] };
     expect(thresholdMet(inc, jury, 'classical_two_programs')).toBe(true);
     expect(thresholdMet(inc, jury, 'laser_nfj_2n1_n2')).toBe(false);
   });
 
   it('jury impair : majorité stricte dans les deux', () => {
     const jury = ['J1', 'J2', 'J3', 'J4', 'J5'];
-    expect(thresholdMet({ authors: ['J1', 'J2'] }, jury, 'classical_two_programs')).toBe(false);
-    expect(thresholdMet({ authors: ['J1', 'J2', 'J3'] }, jury, 'laser_nfj_2n1_n2')).toBe(true);
+    expect(thresholdMet({ supporters: ['J1', 'J2'] }, jury, 'classical_two_programs')).toBe(false);
+    expect(thresholdMet({ supporters: ['J1', 'J2', 'J3'] }, jury, 'laser_nfj_2n1_n2')).toBe(true);
   });
 
   it('un auteur hors jury ne fait pas nombre', () => {
-    expect(thresholdMet({ authors: ['X1', 'X2'] }, ['J1', 'J2', 'J3'], 'laser_nfj_2n1_n2')).toBe(
+    expect(thresholdMet({ supporters: ['X1', 'X2'] }, ['J1', 'J2', 'J3'], 'laser_nfj_2n1_n2')).toBe(
       false
     );
   });
