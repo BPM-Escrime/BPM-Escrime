@@ -143,6 +143,19 @@ d('composeArtisticJury : referees', () => {
       const state = await callAs(as(judge), 'getArtisticState');
       expect(state.jury.referees).toEqual([]);
       expect(JSON.stringify(state)).not.toContain(r1);
+      // Journal et événements joints à un conflit : sans refereeIds (ADR-0097 § 3)
+      const { events } = await callAs(as(judge), 'getCompetitionEvents');
+      const stale = await callAs(as(judge), 'closeArtisticBallot', {
+        performanceId: perf,
+        program: 'single',
+        judgeId: judge,
+        expectedRevision: 0,
+      }).catch(e => e);
+      expect(stale.code).toBe('revision_conflict');
+      for (const list of [events, stale.data.missing]) {
+        expect(list.some((e: any) => e.type === E.juryComposed)).toBe(true);
+        expect(JSON.stringify(list)).not.toMatch(new RegExp(`refereeIds|${r1}`));
+      }
     }
     for (const op of ['getArtisticReport', 'getArtisticDeliberation']) {
       const input = op === 'getArtisticReport' ? {} : { performanceId: perf };

@@ -121,6 +121,28 @@ d('adaptateur WebSocket du contrat (docs/adr/0020)', () => {
     expect(r).toMatchObject({ ok: true, data: { id: competitionId, title: 'Servie' } });
   });
 
+  it('Vue DT : pas le poste local, ni referees du jury artistique ni refereeIds du journal (ADR-0127 § 8)', async () => {
+    const local = async (name: string, input: object) => {
+      const r = (await invokeEnvelope(ctx, name, { competitionId, ...input })) as ApiEnvelope<any>;
+      if (!r.ok) throw new Error(r.error.code);
+      return r.data;
+    };
+    const { referees } = await local('registerReferees', {
+      referees: [{ lastName: 'Petit', firstName: 'Noé' }],
+    });
+    const link = [{ judgeId: 'j1', refereeId: referees[0].id }];
+    await local('composeArtisticJury', { judgeIds: ['j1'], referees: link });
+    expect((await local('getArtisticState', {})).jury.referees).toEqual(link);
+
+    const c = await connect();
+    const state = await call(c, 'getArtisticState', { competitionId });
+    expect(state).toMatchObject({ ok: true, data: { jury: { judgeIds: ['j1'], referees: [] } } });
+    const journal = await call(c, 'getCompetitionEvents', { competitionId });
+    expect(journal).toMatchObject({ ok: true });
+    expect(JSON.stringify(journal)).toContain('ArtisticJuryComposed');
+    expect(JSON.stringify(journal)).not.toMatch(/refereeIds/);
+  });
+
   it('refuse commandes, autres épreuves et entrées sans épreuve (permission_denied)', async () => {
     const c = await connect();
     for (const [name, input] of [

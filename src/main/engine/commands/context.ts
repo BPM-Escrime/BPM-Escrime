@@ -74,6 +74,8 @@ export interface CommandContext {
   allowedRoots?: () => string[];
   /** Adresse réseau de l'appelant (socket d'un compte du serveur) : absente hors réseau */
   callerAddress?: string;
+  /** Lecture par la Vue DT du réseau (mot de passe, sans compte, docs/adr/0020) : pas le poste local */
+  dtViewer?: true;
   /** Auteur et source des écritures, inscrits au journal de l'épreuve (#1980) ; défaut : moteur */
   actor?: EventAuthor;
   /** Commande en cours (runCommand) : commune à ses événements du journal (ADR-0007) */

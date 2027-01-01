@@ -490,7 +490,7 @@ export function registerWsApi(nsp: Namespace, ctx: CommandContext, opts: WsApiOp
       clubWeapons?: ClubWeaponVisibility;
     } => {
       if (principal.kind === 'dtView') {
-        return { refusal: wsRefusal(name, input, served()), ctx };
+        return { refusal: wsRefusal(name, input, served()), ctx: { ...ctx, dtViewer: true } };
       }
       if (principal.kind === 'jury') {
         if (opts.juryValid && !opts.juryValid(principal)) {

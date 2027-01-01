@@ -156,7 +156,7 @@ Le juré n'a pas besoin d'un compte BPM : la saisie distante du poste du DT sert
    rejette** les incidents. La décision est journalisée à son nom (`jury:<juge>`). La **validation finale** et
    la **réouverture** restent au DT sur le poste ; un juré qui n'est pas président n'a pas ce panneau.
    Un président **qui ne note pas** n'a pas de feuille et ne compte pas dans le seuil : il voit les notes
-   de chaque juge dès que ce juge a clos ses bulletins, et la note finale quand tous les ont clos.
+   de chaque juge dès que ce juge a clos tous ses bulletins, et la note finale quand tous les ont clos.
 6. **Jury nommé et présence** : l'onglet **Appairage** nomme chaque juge par un arbitre inscrit à l'épreuve
    et signale les jurés **connectés**. Le nom reste sur ce poste : ni journal, ni tablette, ni public.
 

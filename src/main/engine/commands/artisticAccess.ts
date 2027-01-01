@@ -40,6 +40,13 @@ export const juryJudgeOf = (ctx: CommandContext): string | null =>
 export const isNetworkActor = (ctx: CommandContext): boolean =>
   ctx.actor?.source === 'station' || juryJudgeOf(ctx) !== null;
 
+/**
+ * Arbitres qui tiennent les places de juge (ADR-0127 § 8) : poste local seul, ni compte (Direction
+ * comprise), ni juré, ni Vue DT du réseau.
+ */
+export const seesJuryReferees = (ctx: CommandContext): boolean =>
+  !isNetworkActor(ctx) && !ctx.dtViewer;
+
 /** Juge du jury lié à ce compte, sinon null (un compte lié à un seul juge, ADR-0097 § 1) */
 export function judgeOfAccount(state: ArtisticState, accountId: string): string | null {
   const accounts = state.jury?.accounts ?? {};
