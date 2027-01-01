@@ -282,14 +282,14 @@ describe('passage à noter (ADR-0097 § 7)', () => {
     expect(toJudge([...both, ...closed])).toBe('a:technique');
   });
 
-  it('journal sans passage : la règle d’avant, bulletin clos ou non', () => {
+  it('journal sans passage : le bulletin clos passe aussi après', () => {
     const finished = ['called', 'ready', 'running', 'finished'];
     const events = [
       ...all('a', ...finished),
       ...all('b', ...finished),
       ...close('a', 'technique', 'j1'),
     ];
-    expect(toJudge(events)).toBe('a:technique');
+    expect(toJudge(events)).toBe('b:technique');
   });
 
   it('conduite : même passage en cours que l’écran public', () => {

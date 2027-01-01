@@ -154,14 +154,13 @@ export function performanceToJudge<
     performanceId: string;
     order: number;
     status: string;
-    byPassage?: boolean;
     passages?: readonly Passage[];
     ballots?: ReadonlyArray<{ program: string; judgeId: string; closed: boolean }>;
   },
 >(performances: readonly T[], judgeId?: string): InProgram<T> | null {
   const rows = inPassageOrder(performances);
+  // Un seul programme : pas de `program`, donc jamais « clos » ici
   const closed = (p: InProgram<T>) =>
-    p.byPassage &&
     p.ballots?.some(b => b.program === p.program && b.judgeId === judgeId && b.closed);
   for (const status of NOTABLE_ORDER) {
     const found = rows.filter(p => p.status === status);
