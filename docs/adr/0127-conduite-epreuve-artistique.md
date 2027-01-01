@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -198,8 +198,9 @@ Une PR par lot, dans cet ordre. Aucun n'a de migration.
 | C12 | Chronométrage par passage (§ 7)                                     | B12 ; C10 ; bornes sourcées | — (champ `program`)                                   | — (champ `program`)                      |
 
 C1, C2 et C3 n'ajoutent ni opération, ni événement, ni règle de décision : ils appellent les opérations
-existantes : ADR-0001
-n'exige pas d'ADR pour eux. Les autres suivent leurs préalables.
+existantes. ADR-0001
+n'exige pas d'ADR pour eux. _(Amendé le 2027-01-01 : remplace « C1, C2 et C3 ne touchent que l'interface
+et n'appellent que des opérations existantes : ADR-0001 n'exige pas d'ADR pour eux. »)_ Les autres suivent leurs préalables.
 
 ## Conséquences
 
