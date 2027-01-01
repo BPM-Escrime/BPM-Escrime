@@ -35,6 +35,9 @@ Ce qui manque :
 
 ## Décision
 
+**Entrée en vigueur** : chaque point de cette décision prend effet avec la PR du lot qui le livre
+(§ Lots), preuve de code comprise. D'ici là il n'est pas en vigueur : le comportement actuel reste.
+
 On garde le journal comme seul stockage : **aucune migration** dans cette ADR. B1 à B11 sont acceptés ;
 chacun s'écrit à sa place dans la PR du lot qui le livre, et la phrase en vigueur s'applique jusque-là.
 Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son point reste non décidé. Tout
