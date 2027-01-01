@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 304 | 3177 |
+| `src/main/` | 305 | 3209 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 263 | 1842 |
+| `src/renderer/components/` | 263 | 1848 |
 | E2E Playwright (`e2e/`) | 32 | 75 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 225 | 2741 |
+| `src/shared/domain/` | 225 | 2742 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1202** | **10709** |
+| **Total** | **1203** | **10748** |
 
-Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1171 fichiers, 10673 tests. E2E : 32 fichiers, 75 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3828,11 +3828,12 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 23 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 24 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
 - Vue DT : pas le poste local, ni referees du jury artistique ni refereeIds du journal (ADR-0127 § 8)
+- Vue DT : décompte d’un vote artistique, jamais la voix d’un juge au journal (ADR-0127 § 11)
 - refuse commandes, autres épreuves et entrées sans épreuve (permission\_denied)
 - même erreur que l’IPC : opération inconnue, entrée invalide
 - retire licence et date de naissance, masque les noms selon le réglage RGPD
@@ -4212,6 +4213,42 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
 - refus : une prestation pas encore validée, ou déjà publiée
 - une décision remplace la précédente qui partage une prestation
 - note corrigée : la décision est sans effet, sans erreur
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticVote.test.ts</code> — 30 tests</summary>
+
+- crée l’incident sans signalement : un fait, identifiants et codes seulement
+- hors phrase : même incident que le signalement hors phrase
+- refus, simulation comprise, sans rien écrire : programme, motif, prestation
+- pas sur un incident accepté : on le rejette d’abord
+- rouvrir efface les voix
+- par code : le président du jury seul, qu’il note ou non
+- la dernière voix d’un juge remplace la précédente
+- comptent : signalement ou voix pour ; ni contre, ni abstention, ni juge muet
+- la voix prime sur le signalement
+- voix pour seules : acceptée au seuil, déduite une fois ; jamais avant la décision
+- poste local : décompte même en regardant comme un juge ; procès-verbal : signalants seuls
+- signalements tous retirés : la déduction reste avec une voix pour, tombe sans
+- plus de voix après la décision, ni sans vote ouvert ; rejeter annule le vote
+- juges du jury seuls : ni inconnu, ni président qui ne note pas
+- simulation : rien au journal ; choix fermé
+- prestation validée : ni ouverture, ni voix ; le vote n’est plus proposé au juge
+- règlement générique : motif du vote gardé au calcul, cellule d’un Kata
+- rejeu : le journal seul redonne le même vote
+- écriture : chacun pour son juge, par compte ou par code, Direction comprise
+- bulletin : votes ouverts avec sa seule voix, vus de tout programme, retirés à la décision
+- journal brut et événements joints à un conflit : sa voix seule hors du poste local
+- accès révoqué : aucune voix lue, même sans bulletin au journal
+- délibération : décompte au président et à la Direction seuls, jamais qui a voté quoi
+- président qui note, compte Direction lié à un juge : décompte après leur propre voix
+- vote clos sans leur voix : le décompte reste masqué
+- Direction sans juge, président qui ne note pas : décompte sans voter
+- accepter ne sert pas de sonde : voix d’abord, seuil atteint ou non ; rejeter reste permis
+- le seuil ne trahit pas les voix à un compte sans décompte
+- ni l’état, ni le rapport, ni le fichier de résultats ne portent une voix
+- réseau : la voix est une saisie, l’ouverture reste au poste (ADR-0127, Conséquences)
 
 </details>
 
@@ -7142,13 +7179,14 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remote/juryAccess.test.ts</code> — 20 tests</summary>
+<summary><code>src/main/remote/juryAccess.test.ts</code> — 21 tests</summary>
 
 - fermé par défaut : connexion refusée, statut
 - code faux refusé ; code juste : cookie lié au juge, statut, /api servi
-- liste blanche : les 11 opérations (9 du juré, 2 du président), et seulement elles
+- liste blanche : les 13 opérations (10 du juré, 3 du président), et seulement elles
 - président : voit la délibération et tranche ; l’autre juré est refusé par le moteur (ADR-0098 § 4)
 - liste blanche : toute autre opération, ou autre épreuve, est refusée
+- vote : voix à tout juré pour lui seul, ouverture au président seul (ADR-0098 § 4, 0127 § 11)
 - écrit au nom de son juge seulement ; journal : auteur jury:\<juge\>, aucune note des pairs lue
 - un code faux répété bloque l’IP (LoginGuard), même avec le bon code ensuite
 - cookie de 8 h ; débit limité par IP : 429 au-delà de 60 requêtes par minute
@@ -11272,13 +11310,14 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 13 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 14 tests</summary>
 
 - **ArtisticJudgeView**
   - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
   - président-juge : garde sa feuille, signalé comme président
   - page du jury par code : le président a la délibération en variante « président », autorité à son nom
   - président qui ne note pas : la délibération sans feuille de notes (ADR-0127 § 8)
+  - président qui ne note pas : choisit le programme où il ouvre un vote (ADR-0127 § 11)
   - pas de délibération : juré non président, ou compte du réseau (hors page du jury)
   - président : signalé ; rien à noter : message, aucune feuille
   - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
@@ -11428,7 +11467,7 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/CardReports.test.tsx</code> — 9 tests</summary>
+<summary><code>src/renderer/components/artistic/CardReports.test.tsx</code> — 10 tests</summary>
 
 - **carton signalé depuis la feuille (ADR-0127 § 10)**
   - motifs du barème ; phrase à l’écran proposée ; couleur du motif ; commande au nom du juge
@@ -11439,12 +11478,13 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
   - prestation validée : plus de signalement ni de retrait
   - Kata : la cellule à l’écran ; les choix non validés restent
   - élément annoncé : son identifiant
+  - vote ouvert (§ 11) : bouton à part, voix du juge, remplacée par la dernière ; aucun décompte
   - écran du poste (hors tablette) : le carton reste à la délibération
 
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 11 tests</summary>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 15 tests</summary>
 
 - **DeliberationPanel**
   - notes masquées : message du juge, ou du président qui ne note pas (ADR-0127 § 8)
@@ -11455,7 +11495,11 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
   - accepter est bloqué sous le seuil ; compteurs séparés ; notes masquées
   - seuil atteint : accepter et rejeter envoient une décision de l’autorité
   - prestation validée : plus de saisie, réouverture proposée
-  - variante président : décide les incidents, mais ni signalement ni réouverture (ADR-0098 § 4)
+  - variante président : décide les incidents, ouvre un vote, mais ni signalement ni réouverture (ADR-0098 § 4)
+  - vote (ADR-0127 § 11) : décompte, juges comptés ; ouvert, ni rouvert ni accepté sous le seuil
+  - vote : le poste porte la voix du juge choisi ; ouvert depuis un incident non accepté
+  - président qui note : « votez d’abord », accepter bloqué même au seuil ; poste inchangé
+  - vote : décompte masqué par le moteur, aucun chiffre
   - règlement personnalisé : ses propres libellés de motif (ADR-0125)
   - Kata : la cellule choisie dans la liste part comme phrase, incidents nommés par cellule
 
@@ -16072,12 +16116,13 @@ Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/publicView.test.ts</code> — 9 tests</summary>
+<summary><code>src/shared/domain/artistic/publicView.test.ts</code> — 10 tests</summary>
 
 - **vue publique**
   - en cours : première prestation sur le praticable ; prochaine : première prévue
   - résultats : publiées seulement, jamais une validée ni une en cours
   - aucun bulletin, juge ni signalement dans la vue
+  - vote collégial : ni vote, ni voix, ni juge dans la vue (ADR-0093 § 3)
   - en cours : appelée, prête, interrompue comptent ; première par ordre de passage
   - aucun signalement, carton non tranché ni décision dans la vue ; vue sans profil
   - un résultat provisoire parmi les publiés : aucun rang public, note masquée sur lui seul
