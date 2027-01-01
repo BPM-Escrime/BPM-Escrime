@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 297 | 3113 |
+| `src/main/` | 298 | 3118 |
 | `src/renderer/services/` | 15 | 62 |
-| `src/renderer/hooks/` | 72 | 392 |
-| `src/renderer/components/` | 258 | 1782 |
+| `src/renderer/hooks/` | 72 | 393 |
+| `src/renderer/components/` | 259 | 1796 |
 | E2E Playwright (`e2e/`) | 31 | 73 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 221 | 2711 |
+| `src/shared/domain/` | 222 | 2718 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1185** | **10547** |
+| **Total** | **1188** | **10574** |
 
-Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1157 fichiers, 10501 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4102,6 +4102,17 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
 - même juge, deux tablettes : la seconde écriture est une version suivante, visible au journal
 - accès révoqué : un compte supprimé ne saisit plus, même lié à un juge
 - reprise : le journal exporté seul reconstitue notes et classement, sans la base
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticParticipants.test.ts</code> — 5 tests</summary>
+
+- jury au président non noteur accepté tel quel, hors de judgeIds
+- tireurs inscrits, modifiés et listés par les opérations existantes
+- effectif hors bornes : inscription acceptée, bornes rendues à l’écran
+- sorties : la prestation reste au journal et à l’état
+- import .chore : aucun tireur créé
 
 </details>
 
@@ -9221,7 +9232,7 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 7 tests</summary>
+<summary><code>src/renderer/hooks/useCompetitionTabs.eventDay.test.ts</code> — 8 tests</summary>
 
 - **useCompetitionTabs : création depuis une Journée (#2369)**
   - rattachée à la journée avant la liste, onglet non ouvert
@@ -9231,6 +9242,7 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
   - données et import transmis tels quels, journée ajoutée, puis done
 - **useCompetitionTabs : épreuve artistique (docs/adr/0088)**
   - createCompetition puis setArtisticProfile, avant la liste
+  - jury composé J1…Jn après setArtisticProfile, président noteur ou non (ADR-0127 § 2)
   - épreuve sportive : aucun profil posé
   - creationHandler fusionne journée et profil artistique
 
@@ -10285,7 +10297,7 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/NewCompetitionModal.test.tsx</code> — 13 tests</summary>
 
 - **NewCompetitionModal**
   - crée une compétition avec le titre saisi
@@ -10296,6 +10308,7 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
   - pré-remplit et verrouille les champs depuis le .zip de l'extranet (#1938)
   - niveau GREG de l'import visible et modifiable dans Propriétés à la création (#1328)
   - format artistique : profil transmis, arme laser ou à la carte (docs/adr/0088)
+  - format artistique : nombre de juges et président noteur transmis (ADR-0127 § 2)
   - format classique : arme à la carte ; sportif : aucun profil transmis
   - format SL artistique /20 : arme laser, profil transmis (docs/adr/0124)
   - règlements génériques : officiel notable et personnalisés notables seulement (ADR-0125 § 6)
@@ -11176,6 +11189,25 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/artistic/ArtisticParticipants.test.tsx</code> — 11 tests</summary>
+
+- **tireurs**
+  - inscription à la main par registerFencers, puis liste relue
+  - modification par updateFencerDetails
+  - import par les lecteurs existants (ImportModal), XML ou FFE reconnus à la lecture
+  - ni capitaine, ni assistants, ni figurants
+- **prestations**
+  - Kata : une action, une prestation par tireur coché, titre « Kata » et numéro, jamais un nom
+  - solo : libellé et numéro ; un seul coché ne se titre pas à la main
+  - équipe : une prestation titrée du nom d’équipe, avec ses fencerIds
+  - effectif hors bornes : avertissement, inscription permise
+  - noms affichés à côté du titre
+  - sorties : withdrawn, excluded, cancelled après confirmation ; aucune suppression
+  - annulation : rien n’est écrit ; prestation publiée : aucune sortie
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/artistic/ArtisticRemote.test.tsx</code> — 2 tests</summary>
 
 - **ArtisticRemote (#2315)**
@@ -11200,7 +11232,7 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 35 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 37 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11247,6 +11279,10 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
   - l’écran artistique porte le bouton « Saisie distante »
 - **règlement personnalisé (docs/adr/0125)**
   - nom et révision figés avec l’épreuve, sans la bibliothèque, jamais « Officiel »
+- **ArtisticView : président qui ne note pas (ADR-0127 § 2)**
+  - signalé à part, et recomposer le garde hors des juges
+- **ArtisticView : tireurs de l’épreuve (ADR-0127 § 3)**
+  - lus par listFencers, noms affichés à côté du titre
 
 </details>
 
@@ -15814,6 +15850,23 @@ Unitaires : 1154 fichiers, 10474 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **bulletin rangé sur le règlement**
   - passage 1 : toutes les cellules et passes, fautes connues, rien d’autre
   - passage 2 : critères du règlement, connexion seulement où elle est déclarée
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/participants.test.ts</code> — 7 tests</summary>
+
+- **juryOfCount**
+  - J1…Jn ; le président note : il est dans les juges
+  - le président ne note pas : hors de judgeIds, le nombre de juges ne change pas
+  - nombre ramené aux bornes du contrat
+- **fencerCountIssue (category\_limits)**
+  - hors bornes : trop peu ou trop ; dans les bornes : rien
+  - sans catégorie ou sans bornes : rien
+- **individualPerformances (Kata et solo)**
+  - une prestation par tireur : libellé et numéro à la suite, jamais un nom
+- **sorties d’une prestation**
+  - forfait / abandon → withdrawn, exclusion → excluded, erreur → cancelled
 
 </details>
 
