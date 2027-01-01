@@ -148,6 +148,9 @@ d('changeArtisticPassageStatus et ordre par programme', () => {
       await expect(
         call('setArtisticRunningOrder', { performanceIds: [b, a], program })
       ).rejects.toMatchObject(code('artistic_program_invalid'));
+      await expect(call('drawArtisticRunningOrder', { program })).rejects.toMatchObject(
+        code('artistic_program_invalid')
+      );
     }
     expect(await perfOf(a)).toMatchObject({ passages: [], byPassage: false });
   });

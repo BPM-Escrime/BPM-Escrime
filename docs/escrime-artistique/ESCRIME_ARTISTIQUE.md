@@ -75,7 +75,8 @@ Laser : `N1` = moyenne des notes de phrases pondérées, `N2` = moyenne des cinq
 
 Chaque prestation passe deux fois (technique et libre, ou passage 1 et passage 2). Le DT appelle, lance et
 termine **chaque passage** ; l'état de la prestation suit tout seul, et la délibération s'ouvre quand les
-deux passages sont finis. Un seul passage à la fois par prestation. La feuille du juge ouvre la prestation
+deux passages sont finis. Un seul passage à la fois par prestation ;
+_Interrompre_ le suspend, _En cours_ le reprend. La feuille du juge ouvre la prestation
 et le programme du passage en cours ; l'écran public suit aussi le passage.
 
 **Ordre de passage** : le même pour les deux programmes, ou un ordre propre à un programme (liste

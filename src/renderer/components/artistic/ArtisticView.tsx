@@ -55,7 +55,7 @@ import ArtisticTieBreak from './ArtisticTieBreak';
 import ArtisticRunningOrder from './ArtisticRunningOrder';
 import { statusBadge } from './statusBadge';
 import { canCorrectPerformance } from '../../../shared/domain/artistic/performanceStatus';
-import { currentPerformanceOf } from '../../../shared/domain/artistic/passages';
+import { canChangePassage, currentPerformanceOf } from '../../../shared/domain/artistic/passages';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = ArtisticProfileDTO['programs'][number];
@@ -412,6 +412,27 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                                   >
                                     {t(`artistic.program_${x.program}`)} :{' '}
                                     {t(`artistic.status_${x.nextStatus}`)}
+                                  </Button>
+                                )
+                            )}
+                            {p.passages?.map(
+                              x =>
+                                canChangePassage(p, x.program, 'interrupted') && (
+                                  <Button
+                                    key={x.program}
+                                    size="sm"
+                                    variant="secondary"
+                                    onClick={() =>
+                                      void run('changeArtisticPassageStatus', {
+                                        competitionId: competition.id,
+                                        performanceId: p.performanceId,
+                                        program: x.program,
+                                        status: 'interrupted',
+                                      })
+                                    }
+                                  >
+                                    {t(`artistic.program_${x.program}`)} :{' '}
+                                    {t('artistic.passage_interrupt')}
                                   </Button>
                                 )
                             )}

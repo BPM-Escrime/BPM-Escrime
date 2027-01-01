@@ -201,13 +201,17 @@ for (const c of CASES) {
       });
     }
     const passage = async (program: string, ...statuses: string[]) => {
-      for (const status of statuses)
+      for (const status of statuses) {
         await api(win, 'changeArtisticPassageStatus', {
           competitionId,
           performanceId,
           program,
           status,
         });
+        // Au rythme d'une personne : chaque étape fait relire la tablette, et le serveur coupe une
+        // connexion au-delà de 40 messages en rafale
+        await win.waitForTimeout(600);
+      }
     };
     if (c.passages) await passage('technique', 'called');
     else
@@ -280,7 +284,7 @@ for (const c of CASES) {
       for (const program of c.programs ?? []) {
         if (c.passages) {
           await passage('technique', 'running', 'finished');
-          await passage(program, 'called', 'running');
+          await passage(program, 'called', 'running', 'interrupted', 'running');
           await expect(page.getByLabel('Programme')).toHaveValue(program);
         } else await page.getByLabel('Programme').selectOption(program);
         await expect(sheet.getByRole('button', { name: /bulletin/i })).toBeVisible();
