@@ -216,9 +216,11 @@ d('declareArtisticChoreography et .chore rattaché', () => {
   });
 
   it('.chore rattaché sans tireur retrouvé : participants inchangés', async () => {
-    await attach(chore());
+    const { warnings } = await attach(chore());
     expect(facts()[0].payload).not.toHaveProperty('fencerIds');
-    expect((await performance()).fencerIds).toEqual([a]);
+    // Catégorie gardée, sans avertissement, même sans combattant (docs/adr/0089 § 2)
+    expect(JSON.stringify(warnings)).not.toContain('category_unknown');
+    expect(await performance()).toMatchObject({ category: 'duel', fencerIds: [a] });
   });
 
   it('.chore rattaché : essai, fichier illisible, titre ou prestation inconnue refusés', async () => {

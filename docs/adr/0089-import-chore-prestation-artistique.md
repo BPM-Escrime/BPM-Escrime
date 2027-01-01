@@ -29,7 +29,7 @@ difficulté de phrase, aucun score, et des durées en texte libre (`03m:45s`, `2
    la `category` de la prestation (ADR-0088) si le règlement de l'épreuve la porte ; absente du
    règlement, elle est laissée vide, avec l'avertissement `category_unknown`. _(Amendé le 2026-12-31 :
    remplace « Duel, bataille et ensemble donnent la `category` de la prestation (ADR-0088) »)_
-   Sauf fichier rattaché à une prestation (`performanceId`) : la catégorie est gardée _(Amendé le 2027-01-01 : ajout)_.
+   Sauf fichier rattaché à une prestation (`performanceId`) : la catégorie est gardée, sans avertissement `category_unknown`, même sans combattant _(Amendé le 2027-01-01 : ajout)_.
    Aucun combattant, hors Kata : prestation sans catégorie, avec
    l'avertissement `category_unknown`. _(Amendé le 2026-12-31 : remplace « Aucun combattant :
    prestation sans catégorie, avec l'avertissement `category_unknown`. » ; dans une épreuve de Kata ou

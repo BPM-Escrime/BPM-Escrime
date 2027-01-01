@@ -72,7 +72,7 @@ Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son poin
      prestation ne se supprime pas du journal.
    - Capitaine, assistants et figurants ne sont pas enregistrés ; les tireurs absents ne sont pas
      créés depuis un fichier (B16, B17 : refusé).
-4. **Déclaration.** _(B5 et B6 écrits avec le lot C7.)_ Commande `declareArtisticChoreography` `{ performanceId,
+4. **Déclaration.** _(Amendé le 2027-01-01 : remplace « Déclaration (suspendu : B5, B6). » ; B5 et B6 écrits avec le lot C7.)_ Commande `declareArtisticChoreography` `{ performanceId,
 declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même charge (`fencerIds` : tireurs de l'épreuve, sinon
    `fencer_not_found` _(Amendé le 2027-01-01 : ajout)_) : remplace en
    entier les valeurs déclarées (phrases, difficultés, programmes, ordre des formes, connexions).
