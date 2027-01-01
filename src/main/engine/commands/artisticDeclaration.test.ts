@@ -269,10 +269,22 @@ d('declareArtisticChoreography et .chore rattaché', () => {
   });
 
   it('valeurs déclarées à la main : ni note, ni pénalité', async () => {
-    const before = await performance();
+    const { performanceId: other } = await call('registerArtisticPerformance', {
+      title: 'Sans déclaration',
+      fencerIds: [a],
+      category: 'duel',
+    });
     await declare({ ...FULL, durationMs: 1000 });
-    const after = await performance();
-    expect([after.score, after.penalties]).toEqual([before.score, before.penalties]);
+    const criteria = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
+    const phrases = ['p1', 'p2'].map(phraseId => ({ phraseId, difficulty: 'simple', mark: 8 }));
+    for (const performanceId of [perf, other]) {
+      const ballot = { performanceId, program: 'single', judgeId: 'J1' };
+      await call('submitArtisticBallot', { ...ballot, phrases, criteria });
+      await call('closeArtisticBallot', ballot);
+    }
+    const [declared, plain] = (await call('getArtisticState')).performances;
+    expect(declared.score).toBeTruthy();
+    expect([declared.score, declared.penalties]).toEqual([plain.score, plain.penalties]);
   });
 
   it('désinscription refusée pour un tireur d’une prestation non sortie, permise ensuite', async () => {
