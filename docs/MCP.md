@@ -284,7 +284,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (208)
+## Référence des outils (209)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -898,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (133)
+### En écriture, sur autorisation (134)
 
 ### `create_competition` — Créer une épreuve
 
@@ -2261,23 +2261,25 @@ Aucun argument.
 
 ### `set_artistic_running_order` — Poser l’ordre de passage artistique
 
-*écriture.* Pose l’ordre de passage. « performanceIds » nomme chaque prestation « planned », une fois et elle seule, dans l’ordre voulu ; sinon artistic_order_invalid. Ces prestations se partagent les numéros qu’elles occupaient : une prestation appelée garde le sien.
+*écriture.* Pose l’ordre de passage. « performanceIds » nomme chaque prestation « planned », une fois et elle seule, dans l’ordre voulu ; sinon artistic_order_invalid. Ces prestations se partagent les numéros qu’elles occupaient : une prestation appelée garde le sien. Avec « program » (règlement à deux programmes) : ordre de ce programme seul, prestations dont ce passage n’est pas appelé ; sans : l’ordre vaut pour les deux.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceIds` | string[] | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` |  |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
 ### `draw_artistic_running_order` — Tirer au sort l’ordre de passage artistique
 
-*écriture.* Tire au sort l’ordre de passage des prestations « planned » : tirage fait par le moteur, ordre obtenu gardé au journal. Une prestation appelée garde son numéro. Aucune prestation « planned » : artistic_order_invalid.
+*écriture.* Tire au sort l’ordre de passage des prestations « planned » : tirage fait par le moteur, ordre obtenu gardé au journal. Une prestation appelée garde son numéro. Aucune prestation « planned » : artistic_order_invalid. Avec « program » (règlement à deux programmes) : ordre de ce programme seul, prestations dont ce passage n’est pas appelé.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` |  |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
@@ -2300,13 +2302,27 @@ Aucun argument.
 
 ### `change_artistic_performance_status` — Changer l’état d’une prestation artistique
 
-*écriture.* Change l’état d’une prestation : planned, called, ready, running (interrupted puis reprise), finished, deliberating, validated, published ; withdrawn, excluded, cancelled depuis tout état non publié. Une étape à la fois.
+*écriture.* Change l’état d’une prestation : planned, called, ready, running (interrupted puis reprise), finished, deliberating, validated, published ; withdrawn, excluded, cancelled depuis tout état non publié. Une étape à la fois. Dès qu’un passage est appelé (changeArtisticPassageStatus), les états de called à finished en sont déduits et refusés ici.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `performanceId` | string | oui |  |
 | `status` | `planned`, `called`, `ready`, `running`, `interrupted`, `finished`, `deliberating`, `validated`, `published`, `withdrawn`, `excluded`, `cancelled` | oui |  |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
+### `change_artistic_passage_status` — Changer l’état d’un passage artistique
+
+*écriture.* Change l’état d’un passage, règlement à deux programmes (classique : technique, free ; Kata : run1, run2) : called, running (interrupted puis reprise), finished. Un passage à la fois par prestation ; l’état de la prestation s’en déduit dès le premier : called, puis running, finished quand les deux sont finis. Refusé (artistic_status_refused) si la prestation a déjà été appelée par changeArtisticPerformanceStatus. Programme absent du règlement, ou règlement à un seul programme : artistic_program_invalid.
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `program` | `single`, `technique`, `free`, `run1`, `run2` | oui |  |
+| `status` | `called`, `running`, `interrupted`, `finished` | oui |  |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

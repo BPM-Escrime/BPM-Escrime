@@ -319,6 +319,10 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
       ],
       ['reopenArtisticPerformance', { competitionId, performanceId: perf }],
       ['decideArtisticTie', { competitionId, performanceIds: [perf], authorityId: 'j1' }],
+      [
+        'changeArtisticPassageStatus',
+        { competitionId, performanceId: perf, program: 'free', status: 'called' },
+      ],
       ['setArtisticRunningOrder', { competitionId, performanceIds: [perf] }],
       ['drawArtisticRunningOrder', { competitionId }],
       ['declareArtisticChoreography', { competitionId, performanceId: perf, declared: {} }],

@@ -8,6 +8,7 @@ import {
   ARTISTIC_EVENT,
   hasLeft,
   type ArtisticProgram,
+  type PassageStatus,
   type PerformanceStatus,
 } from './performanceStatus';
 export * from './performanceStatus';
@@ -45,9 +46,15 @@ import {
   type JudgeBallot,
 } from './performanceScore';
 import { rankPerformances } from './ranking';
+import {
+  applyPassageOrder,
+  withPassageStatus,
+  withPerformanceStatus,
+  type Passage,
+} from './passages';
 import { applyRunningOrder } from './runningOrder';
 import { applyTieDecisions, withTieDecision, type TieDecision } from './tieDecision';
-import { rulesOf, rulesStandingsOf } from './rules/rulesScoring';
+import { rulesOf, rulesScaleOf, rulesStandingsOf } from './rules/rulesScoring';
 import type { RulesProfile } from './rules/rulesProfile.types';
 import type { PerformanceScore } from './artistic.types';
 
@@ -55,6 +62,18 @@ import type { PerformanceScore } from './artistic.types';
 export function programsOf(formula: ScoreFormulaId): ArtisticProgram[] {
   if (formula === 'kata_two_runs') return ['run1', 'run2'];
   return formula === 'classical_two_programs' ? ['technique', 'free'] : ['single'];
+}
+
+/** Les deux programmes d'un règlement à passages (docs/adr/0127 § 6) ; vide : un seul programme. */
+function passageProgramsOf(config: ArtisticConfig | null): ArtisticProgram[] {
+  const rules = config ? rulesOf(config) : undefined;
+  const scale = rules
+    ? rulesScaleOf(rules)
+    : config && !config.rules
+      ? getArtisticProfile(config.profileId)
+      : undefined;
+  const programs = scale ? programsOf(scale.scoreFormulaId) : [];
+  return programs.length > 1 ? programs : [];
 }
 
 export interface StoredBallot {
@@ -75,6 +94,10 @@ export interface PerformanceState {
   readonly order: number;
   readonly fencerIds: readonly string[];
   readonly status: PerformanceStatus;
+  /** Règlement à deux programmes : ses deux passages (docs/adr/0127 § 6) ; vide : un seul programme */
+  readonly passages: readonly Passage[];
+  /** Conduite par passage : `status` en est déduit, de `called` à `finished` */
+  readonly byPassage: boolean;
   /** Catégorie laser (duel, bataille, ensemble) ; absente : aucun contrôle de chronométrage. */
   readonly category: PerformanceCategory | null;
   /** Valeurs déclarées, par un .chore ou à la main (docs/adr/0127 § 4) ; null : aucune. */
@@ -176,6 +199,7 @@ const EMPTY: ArtisticState = { profile: null, jury: null, performances: [], tieD
 
 export function projectArtistic(events: readonly ArtisticReplayEvent[]): ArtisticState {
   let profile: ArtisticConfig | null = null;
+  let programs: ArtisticProgram[] = [];
   let jury: ArtisticState['jury'] = null;
   let tieDecisions: TieDecision[] = [];
   let perfs = new Map<string, PerformanceState>();
@@ -193,6 +217,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           dropExtremes: p.dropExtremes,
           ...(p.rules ? { rules: p.rules, rulesRevision: p.rulesRevision } : {}),
         };
+        programs = passageProgramsOf(profile);
         break;
       case ARTISTIC_EVENT.juryComposed:
         jury = {
@@ -209,6 +234,13 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           order: p.order,
           fencerIds: p.fencerIds,
           status: 'planned',
+          passages: programs.map(program => ({
+            program,
+            order: p.order,
+            rank: perfs.size,
+            status: 'planned',
+          })),
+          byPassage: false,
           category: p.category ?? null,
           declared: p.declared ?? null,
           elements: [],
@@ -412,7 +444,14 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
       case ARTISTIC_EVENT.runningOrderSet:
         // L'ordre du journal, tirage compris, est relu tel quel : aucun hasard au rejeu
         perfs = new Map(
-          applyRunningOrder([...perfs.values()], p.performanceIds).map(x => [x.performanceId, x])
+          applyPassageOrder(
+            // Ordre d'un programme : celui de la prestation ne bouge pas (docs/adr/0127 § 6)
+            e.payload.program
+              ? [...perfs.values()]
+              : applyRunningOrder([...perfs.values()], p.performanceIds),
+            p.performanceIds,
+            e.payload.program as ArtisticProgram | undefined
+          ).map(x => [x.performanceId, x])
         );
         break;
       case ARTISTIC_EVENT.tieDecided:
@@ -420,11 +459,14 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
         break;
       case ARTISTIC_EVENT.performanceReopened:
         patch(p.performanceId, x =>
-          x.status === 'validated' ? { ...x, status: 'deliberating' } : x
+          x.status === 'validated' ? withPerformanceStatus(x, 'deliberating') : x
         );
         break;
       case ARTISTIC_EVENT.statusChanged:
-        patch(p.performanceId, x => ({ ...x, status: p.status }));
+        patch(p.performanceId, x => withPerformanceStatus(x, p.status));
+        break;
+      case ARTISTIC_EVENT.passageStatusChanged:
+        patch(p.performanceId, x => withPassageStatus(x, p.program, p.status as PassageStatus));
         break;
       default:
         break;

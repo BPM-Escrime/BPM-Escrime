@@ -1,11 +1,13 @@
 /**
- * BPM - Escrime - Onglet « Ordres de passage » (docs/adr/0127 § 5) : monter, descendre ou tirer au
- * sort les prestations prévues ; une prestation appelée garde son numéro. Le moteur vérifie et tire.
+ * BPM - Escrime - Onglet « Ordres de passage » (docs/adr/0127 §§ 5 et 6) : monter, descendre ou tirer
+ * au sort les prestations prévues ; une prestation appelée garde son numéro. À deux programmes, l'ordre
+ * vaut pour les deux, ou pour le programme choisi. Le moteur vérifie et tire.
  * Licensed under GPL-3.0
  */
 import React, { useState } from 'react';
 import { ArrowDown, ArrowUp, Dices, ListOrdered } from 'lucide-react';
 import type { ArtisticStateDTO, useArtisticState } from '../../hooks/useArtisticState';
+import { inProgram } from '../../../shared/domain/artistic/passages';
 import { applyRunningOrder, plannedIdsOf } from '../../../shared/domain/artistic/runningOrder';
 import { useTranslation } from '../../hooks/useTranslation';
 import { Button } from '../common/Button';
@@ -20,14 +22,18 @@ interface Props {
   run: ReturnType<typeof useArtisticState>['run'];
 }
 
-const RunningOrder: React.FC<Props & { planned: readonly string[] }> = ({
-  competitionId,
-  performances,
-  names,
-  run,
-  planned,
-}) => {
+type Program = ArtisticStateDTO['performances'][number]['passages'][number]['program'];
+
+const RunningOrder: React.FC<
+  Props & {
+    planned: readonly string[];
+    /** Programme dont on pose l'ordre ; absent : ordre des prestations */
+    program?: Program;
+    children?: React.ReactNode;
+  }
+> = ({ competitionId, performances, names, run, planned, program, children }) => {
   const { t } = useTranslation();
+  const target = { competitionId, ...(program ? { program } : {}) };
   const [order, setOrder] = useState([...planned]);
   const swap = (i: number, j: number) =>
     setOrder(prev => prev.map((id, k) => (k === i ? prev[j] : k === j ? prev[i] : id)));
@@ -40,6 +46,7 @@ const RunningOrder: React.FC<Props & { planned: readonly string[] }> = ({
         </h3>
       </div>
       <p className="artistic-hint">{t('artistic.order_hint')}</p>
+      {children}
       <div className="artistic-table-wrap">
         <table className="table artistic-table">
           <thead>
@@ -95,16 +102,14 @@ const RunningOrder: React.FC<Props & { planned: readonly string[] }> = ({
         <Button
           variant="primary"
           disabled={order.every((id, i) => id === planned[i])}
-          onClick={() =>
-            void run('setArtisticRunningOrder', { competitionId, performanceIds: order })
-          }
+          onClick={() => void run('setArtisticRunningOrder', { ...target, performanceIds: order })}
         >
           {t('artistic.order_save')}
         </Button>
         <Button
           icon={<Icon icon={Dices} />}
           disabled={planned.length < 2}
-          onClick={() => void run('drawArtisticRunningOrder', { competitionId })}
+          onClick={() => void run('drawArtisticRunningOrder', target)}
         >
           {t('artistic.order_draw')}
         </Button>
@@ -115,8 +120,42 @@ const RunningOrder: React.FC<Props & { planned: readonly string[] }> = ({
 
 /** Un ordre relu (enregistré, tiré, prestation appelée ou inscrite) repart de l'ordre du moteur */
 const ArtisticRunningOrder: React.FC<Props> = props => {
-  const planned = plannedIdsOf(props.performances);
-  return <RunningOrder key={planned.join(' ')} {...props} planned={planned} />;
+  const { t } = useTranslation();
+  const [program, setProgram] = useState<Program | undefined>();
+  const performances = program ? inProgram(props.performances, program) : props.performances;
+  const planned = plannedIdsOf(performances);
+  const passages = props.performances[0]?.passages ?? [];
+  return (
+    <RunningOrder
+      key={[program, ...planned].join(' ')}
+      {...props}
+      performances={performances}
+      planned={planned}
+      program={program}
+    >
+      {passages.length > 0 && (
+        <div className="artistic-toolbar">
+          <div className="artistic-field">
+            <span className="artistic-field-label" aria-hidden="true">
+              {t('artistic.program')}
+            </span>
+            <select
+              aria-label={t('artistic.program')}
+              value={program ?? ''}
+              onChange={e => setProgram((e.target.value || undefined) as Program | undefined)}
+            >
+              <option value="">{t('artistic.order_both_programs')}</option>
+              {passages.map(x => (
+                <option key={x.program} value={x.program}>
+                  {t(`artistic.program_${x.program}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+    </RunningOrder>
+  );
 };
 
 export default ArtisticRunningOrder;

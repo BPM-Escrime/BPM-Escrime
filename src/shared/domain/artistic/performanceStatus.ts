@@ -21,6 +21,7 @@ export const ARTISTIC_EVENT = {
   voteCast: 'ArtisticVoteCast',
   performanceReopened: 'ArtisticPerformanceReopened',
   statusChanged: 'ArtisticPerformanceStatusChanged',
+  passageStatusChanged: 'ArtisticPassageStatusChanged',
   elementsDeclared: 'ArtisticElementsDeclared',
   tieDecided: 'ArtisticTieDecided',
   runningOrderSet: 'ArtisticRunningOrderSet',
@@ -46,6 +47,10 @@ export const PERFORMANCE_STATUSES = [
   'cancelled',
 ] as const;
 export type PerformanceStatus = (typeof PERFORMANCE_STATUSES)[number];
+
+/** États d'un passage, règlement à deux programmes (docs/adr/0127 § 6). */
+export const PASSAGE_STATUSES = ['called', 'running', 'interrupted', 'finished'] as const;
+export type PassageStatus = (typeof PASSAGE_STATUSES)[number];
 
 const FORWARD: readonly PerformanceStatus[] = [
   'planned',
@@ -95,12 +100,3 @@ export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null 
 export function nextOrderOf(orders: readonly number[]): number {
   return Math.max(0, ...orders) + 1;
 }
-
-/** « En cours » : appelée, prête, en cours ou interrompue ; première par ordre de passage. */
-const ON_FLOOR = new Set(['called', 'ready', 'running', 'interrupted']);
-
-/** Prestation sur la piste (« en cours » au sens de l'ADR-0093), null sinon. */
-export const currentPerformanceOf = <T extends { order: number; status: string }>(
-  performances: readonly T[]
-): T | null =>
-  [...performances].sort((a, b) => a.order - b.order).find(p => ON_FLOOR.has(p.status)) ?? null;

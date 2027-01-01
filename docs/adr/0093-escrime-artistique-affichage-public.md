@@ -1,6 +1,6 @@
 # ADR-0093 — Escrime artistique : affichage public (prestation en cours, suivante, résultats publiés)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2027-01-01 (§ 1 : passage en cours et passage suivant d'un règlement à deux programmes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 6, amendement B3, lot C10 ; validée par l'utilisateur : « Valide tout »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (troisième tranche : écran public) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md)
 
@@ -15,7 +15,10 @@ publication, distincte de la clôture interne (`validated`).
 
 1. **Vue pure** `publicViewOf(state)` (`src/shared/domain/artistic/publicView.ts`, ADR-0002) :
    `current` = première prestation, par ordre de passage, appelée, prête, en cours ou interrompue ;
-   `next` = première prestation prévue ; `results` = rapport de portée `published` (ADR-0091 §2),
+   à deux programmes, celle dont un passage est appelé, en cours ou interrompu
+   _(Amendé le 2027-01-01 : ajout ; [ADR-0127](0127-conduite-epreuve-artistique.md) § 6)_ ;
+   `next` = première prestation prévue ; à deux programmes, premier passage non appelé
+   _(Amendé le 2027-01-01 : ajout)_ ; `results` = rapport de portée `published` (ADR-0091 §2),
    reclassé entre prestations publiées. Aucune autre donnée n'en sort.
 2. **Résultat provisoire** : une prestation publiée dont le résultat est provisoire (règle non
    confirmée, ADR-0087) figure dans la liste sans note, avec l'indicateur `provisional` que la

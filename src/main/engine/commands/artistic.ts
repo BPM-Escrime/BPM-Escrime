@@ -8,7 +8,6 @@ import { randomUUID } from 'crypto';
 import type { z } from 'zod';
 import type { artisticOperations } from '../../../shared/api/contractArtistic';
 import {
-  canChangeStatus,
   judgeScoreOf,
   canMark,
   isValidTimeEntry,
@@ -31,7 +30,8 @@ import {
   thresholdOf,
   planChoreImport,
   TIMING_PENALTY_ROUNDING_UNCONFIRMED,
-  nextStatusOf,
+  nextPerformanceStatusOf,
+  nextPassageStatusOf,
   canReopenPerformance,
   isPerformanceOpen,
   isValidTieDecision,
@@ -92,6 +92,7 @@ import {
   requireIncident,
 } from './artisticVote';
 import { drawArtisticRunningOrder, setArtisticRunningOrder } from './artisticOrder';
+import { changeArtisticPassageStatus, changeArtisticPerformanceStatus } from './artisticStatus';
 import {
   isNetworkActor,
   keepJudges,
@@ -418,7 +419,9 @@ export function getArtisticState(
         format: p.format,
         canDeclareElements: canDeclareElements(p),
         declared: p.declared ? { ...p.declared } : null,
-        nextStatus: nextStatusOf(p.status),
+        nextStatus: nextPerformanceStatusOf(p),
+        byPassage: p.byPassage,
+        passages: p.passages.map(x => ({ ...x, nextStatus: nextPassageStatusOf(p, x.program) })),
         ballots: p.ballots.map(b => ({
           program: b.program,
           judgeId: b.judgeId,
@@ -1369,29 +1372,6 @@ export function getArtisticDeliberation(
   };
 }
 
-export function changeArtisticPerformanceStatus(
-  ctx: CommandContext,
-  input: WriteIn<'changeArtisticPerformanceStatus'>
-): Out<'changeArtisticPerformanceStatus'> {
-  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
-  const state = stateOf(ctx, id);
-  const perf = requirePerformance(state, input.performanceId);
-  if (!canChangeStatus(perf.status, input.status)) {
-    throw new CommandError(
-      'artistic_status_refused',
-      `Changement refusé : ${perf.status} → ${input.status}`
-    );
-  }
-  if (input.dryRun) return { dryRun: true };
-  recordEvents(ctx, id, [
-    {
-      type: EVENT.statusChanged,
-      payload: { performanceId: input.performanceId, status: input.status },
-    },
-  ]);
-  return { dryRun: false };
-}
-
 const strip =
   <I extends { expectedRevision?: unknown; commandId?: unknown }, O>(
     f: (ctx: CommandContext, input: Omit<I, 'expectedRevision' | 'commandId'>) => O
@@ -1471,4 +1451,8 @@ export const artisticHandlers = {
     In<'changeArtisticPerformanceStatus'>,
     Out<'changeArtisticPerformanceStatus'>
   >(changeArtisticPerformanceStatus),
+  changeArtisticPassageStatus: strip<
+    In<'changeArtisticPassageStatus'>,
+    Out<'changeArtisticPassageStatus'>
+  >(changeArtisticPassageStatus),
 };

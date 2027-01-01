@@ -63,6 +63,14 @@ export function requireFault(
   requireReason(state, reason);
 }
 
+/** Programme d'un passage (docs/adr/0127 § 6) : un règlement à un seul programme n'en a pas */
+export function requirePassageProgram(state: ArtisticState, program: string) {
+  const programs: string[] = programsOf(requireProfile(state).profile.scoreFormulaId);
+  if (programs.length < 2 || !programs.includes(program)) {
+    throw new CommandError('artistic_program_invalid', `Passage non prévu : ${program}`);
+  }
+}
+
 export function requireReason(state: ArtisticState, reason: string) {
   if (!requireProfile(state).reasons.some(r => r.code === reason)) {
     throw new CommandError('artistic_penalty_reason_invalid', `Motif inconnu : ${reason}`);

@@ -130,6 +130,8 @@ interface Case {
   connections?: boolean;
   /** Programmes à mesurer après le premier */
   programs?: string[];
+  /** Conduite par passage (ADR-0127 § 6) : la tablette change seule de programme */
+  passages?: boolean;
 }
 
 /** Six cellules de forme F1 à F6, chacune des cinq premières suivie d'une connexion */
@@ -156,7 +158,12 @@ const CASES: Case[] = [
     connections: true,
     programs: ['run2'],
   },
-  { profileId: 'classical-ffe-v4.1-r2', title: 'Classique', programs: ['free'] },
+  {
+    profileId: 'classical-ffe-v4.1-r2',
+    title: 'Classique',
+    programs: ['free'],
+    passages: true,
+  },
   { profileId: 'laser-art-proposal-2026', title: 'Élément /20', elements: true },
 ];
 
@@ -193,11 +200,26 @@ for (const c of CASES) {
         })),
       });
     }
-    await api(win, 'changeArtisticPerformanceStatus', {
-      competitionId,
-      performanceId,
-      status: 'called',
-    });
+    const passage = async (program: string, ...statuses: string[]) => {
+      for (const status of statuses) {
+        await api(win, 'changeArtisticPassageStatus', {
+          competitionId,
+          performanceId,
+          program,
+          status,
+        });
+        // Au rythme d'une personne : chaque étape fait relire la tablette, et le serveur coupe une
+        // connexion au-delà de 40 messages en rafale
+        await win.waitForTimeout(600);
+      }
+    };
+    if (c.passages) await passage('technique', 'called');
+    else
+      await api(win, 'changeArtisticPerformanceStatus', {
+        competitionId,
+        performanceId,
+        status: 'called',
+      });
     const port = 20000 + Math.floor(Math.random() * 20000);
     const server = await api<{ url: string }>(win, 'startRemoteServer', {
       competitionId,
@@ -260,7 +282,11 @@ for (const c of CASES) {
         await expectFits(page, `${c.title}, critères`);
       }
       for (const program of c.programs ?? []) {
-        await page.getByLabel('Programme').selectOption(program);
+        if (c.passages) {
+          await passage('technique', 'running', 'finished');
+          await passage(program, 'called', 'running', 'interrupted', 'running');
+          await expect(page.getByLabel('Programme')).toHaveValue(program);
+        } else await page.getByLabel('Programme').selectOption(program);
         await expect(sheet.getByRole('button', { name: /bulletin/i })).toBeVisible();
         // La rangée de connexion est bien à l'écran : sans elle, la mesure ne prouverait rien
         if (c.connections)

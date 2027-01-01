@@ -7,6 +7,7 @@
  */
 import type { Mark, PhraseDifficulty, PhraseMark } from './artistic.types';
 import type { DeclaredChoreography } from './choreImport';
+import { inPassageOrder, type InProgram, type Passage } from './passages';
 
 export const phraseIdOf = (index: number): string => `p${index + 1}`;
 
@@ -144,16 +145,27 @@ const NOTABLE_ORDER = ['running', 'finished', 'ready', 'called'] as const;
 /**
  * Prestation à noter par défaut : celle en cours, sinon la première terminée non délibérée, sinon
  * la prochaine prête puis appelée ; à égalité de priorité, le plus petit ordre de passage.
- * Rend `null` quand aucune prestation n'attend de note.
+ * Rend `null` quand aucune prestation n'attend de note. À deux programmes, c'est le passage qui est
+ * en cours, terminé ou appelé (`program`, docs/adr/0127 § 6) ; un passage terminé reste là jusqu'à la
+ * fin de l'autre programme : celui dont ce juge n'a pas clos le bulletin passe devant.
  */
 export function performanceToJudge<
-  T extends { performanceId: string; order: number; status: string },
->(performances: readonly T[]): T | null {
+  T extends {
+    performanceId: string;
+    order: number;
+    status: string;
+    byPassage?: boolean;
+    passages?: readonly Passage[];
+    ballots?: ReadonlyArray<{ program: string; judgeId: string; closed: boolean }>;
+  },
+>(performances: readonly T[], judgeId?: string): InProgram<T> | null {
+  const rows = inPassageOrder(performances);
+  const closed = (p: InProgram<T>) =>
+    p.byPassage &&
+    p.ballots?.some(b => b.program === p.program && b.judgeId === judgeId && b.closed);
   for (const status of NOTABLE_ORDER) {
-    const found = performances
-      .filter(p => p.status === status)
-      .sort((a, b) => a.order - b.order)[0];
-    if (found) return found;
+    const found = rows.filter(p => p.status === status);
+    if (found.length > 0) return found.find(p => !closed(p)) ?? found[0];
   }
   return null;
 }
