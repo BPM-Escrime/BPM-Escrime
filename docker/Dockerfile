@@ -1,6 +1,6 @@
 # BPM - Escrime : serveur du poste sans écran (ADR-0060, ADR-0029 « Serveur headless », #2457)
 # Construction : docker build -f docker/Dockerfile -t bpm-escrime-server .
-# Lancement    : docker run -p 8065:8065 -v bpm-data:/data bpm-escrime-server
+# Lancement    : docker compose -f docker/docker-compose.yml up -d --build (docs/DOCKER.md)
 
 # --- Compilation : dépendances complètes (electron-rebuild de better-sqlite3 inclus)
 FROM node:22-bookworm AS build
