@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0018--commandes-dinscription--tireurs-arbitres-épreuves-saison">ADR-0018 — Commandes d'inscription : tireurs, arbitres, épreuves, saison<a class="headerlink" href="#adr-0018--commandes-dinscription--tireurs-arbitres-épreuves-saison" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (noms validés le 2026-11-22)</li>
+<li><strong>Statut</strong> : Acceptée (noms validés le 2026-11-22) ; amendée le 2027-01-01 (refus <code>fencer_in_performance</code> de <code>unregisterFencers</code> ; texte validé par l'utilisateur : « Valide les cinq »)</li>
 <li><strong>Date</strong> : 2026-11-22</li>
 <li><strong>Tickets</strong> : #1981 (lot 2)</li>
 </ul>
@@ -3092,7 +3092,7 @@ le journal commence au tirage.</p>
 <tr>
 <td></td>
 <td><code>unregisterFencers</code></td>
-<td>Avant le tirage seulement ; après, c'est un retrait (<code>withdrawFencer</code>, <a href="../0016-retrait-reintegration-tireur/">ADR-0016</a>)</td>
+<td>Avant le tirage seulement ; après, c'est un retrait (<code>withdrawFencer</code>, <a href="../0016-retrait-reintegration-tireur/">ADR-0016</a>) ; refusé pour un tireur d'une prestation artistique non sortie (<code>fencer_in_performance</code>, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 4) <em>(Amendé le 2027-01-01 : ajout)</em></td>
 </tr>
 <tr>
 <td>Arbitres</td>

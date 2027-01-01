@@ -3432,7 +3432,7 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <tr>
 <td><code>artistic_elements_locked</code></td>
 <td>conflict</td>
-<td>Éléments figés : prestation commencée ou bulletin déjà enregistré</td>
+<td>Déclaration figée : prestation commencée, sortie ou bulletin déjà enregistré</td>
 </tr>
 <tr>
 <td><code>artistic_elements_invalid</code></td>
@@ -3663,6 +3663,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>license_ambiguous</code></td>
 <td>conflict</td>
 <td>Plusieurs tireurs de l’épreuve portent cette licence</td>
+</tr>
+<tr>
+<td><code>fencer_in_performance</code></td>
+<td>conflict</td>
+<td>Tireur d’une prestation artistique non sortie : désinscription refusée</td>
 </tr>
 <tr>
 <td><code>fencer_status_locked</code></td>
@@ -4304,7 +4309,7 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 </tr>
 <tr>
 <td><code>registerFencers</code> / <code>updateFencerDetails</code> / <code>setFencerRankings</code> / <code>unregisterFencers</code></td>
-<td>commandes (<code>fencers:write</code>) — inscription, identité (catégorie d'âge, ADR-0039 ; équipe en binôme : <code>members</code>, <code>level</code>, <code>handicap</code>, catégorie et sexe déduits des membres, ADR-0043), classement d'entrée (figé au tirage), désinscription avant le tirage ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
+<td>commandes (<code>fencers:write</code>) — inscription, identité (catégorie d'âge, ADR-0039 ; équipe en binôme : <code>members</code>, <code>level</code>, <code>handicap</code>, catégorie et sexe déduits des membres, ADR-0043), classement d'entrée (figé au tirage), désinscription avant le tirage, refusée pour un tireur d’une prestation artistique non sortie (ADR-0127 § 4) ; pas de journal (<a href="../adr/0018-commandes-inscription/">ADR-0018</a>)</td>
 <td><code>update_fencer_details</code>, <code>set_fencer_rankings</code>, <code>unregister_fencers</code></td>
 </tr>
 <tr>
@@ -4556,6 +4561,11 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>drawArtisticRunningOrder</code></td>
 <td>commande — tirage au sort de cet ordre par le moteur (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 5)</td>
 <td><code>draw_artistic_running_order</code></td>
+</tr>
+<tr>
+<td><code>declareArtisticChoreography</code></td>
+<td>commande — chorégraphie déclarée à la main ; <code>importArtisticChoreography</code> rattache un .chore avec <code>performanceId</code> (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 4)</td>
+<td><code>declare_artistic_choreography</code></td>
 </tr>
 <tr>
 <td><code>onCompetitionEvents</code></td>
