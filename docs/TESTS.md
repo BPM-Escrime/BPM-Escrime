@@ -122,11 +122,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 303 | 3159 |
+| `src/main/` | 304 | 3177 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 263 | 1837 |
-| E2E Playwright (`e2e/`) | 32 | 74 |
+| `src/renderer/components/` | 263 | 1842 |
+| E2E Playwright (`e2e/`) | 32 | 75 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 225 | 2740 |
+| `src/shared/domain/` | 225 | 2741 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1201** | **10684** |
+| **Total** | **1202** | **10709** |
 
-Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1170 fichiers, 10634 tests. E2E : 32 fichiers, 75 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -3828,10 +3828,11 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 22 tests</summary>
+<summary><code>src/main/engine/api/wsAdapter.test.ts</code> — 23 tests</summary>
 
 - refuse une poignée de main sans jeton valide
 - sert une requête de lecture de l’épreuve du serveur
+- Vue DT : pas le poste local, ni referees du jury artistique ni refereeIds du journal (ADR-0127 § 8)
 - refuse commandes, autres épreuves et entrées sans épreuve (permission\_denied)
 - même erreur que l’IPC : opération inconnue, entrée invalide
 - retire licence et date de naissance, masque les noms selon le réglage RGPD
@@ -4011,13 +4012,15 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 28 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 30 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
 - juge sans lien et compte non lié : seul le poste local saisit pour lui
 - signalement de carton : au nom de son juge seulement
 - chorégraphie déclarée (ADR-0127 § 4) : lue par un juge lié, sans nom ; écriture réservée au poste
+- jury nommé (ADR-0127 § 8) : aucun compte du réseau ne reçoit l’arbitre d’un juge par l’état, ni un nom par le journal
+- journal brut : refereeIds retiré pour tout compte, même révoqué ; poste local et reste inchangés (ADR-0097 § 3)
 - compte lié : ne lit que ses propres signalements (ADR-0127 § 10)
 - charge du journal : identifiants de compte seulement, jamais le login
 - Direction technique liée à un juge : saisit pour lui, jamais pour un autre
@@ -4131,6 +4134,23 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 - même juge, deux tablettes : la seconde écriture est une version suivante, visible au journal
 - accès révoqué : un compte supprimé ne saisit plus, même lié à un juge
 - reprise : le journal exporté seul reconstitue notes et classement, sans la base
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticNamedJury.test.ts</code> — 11 tests</summary>
+
+- journalise l’identifiant de l’arbitre, jamais son nom ni sa licence ; l’état le rend au poste
+- absent ou vide : juges sans nom, charge inchangée ; recomposer sans referees retire les noms
+- refus, simulation comprise, sans rien écrire : arbitre non inscrit, juge hors jury, doublons
+- la tablette du juré ne reçoit ni arbitre ni nom
+- sans bulletin à clore : notes des seuls juges clos, note finale une fois tous clos
+- deux programmes : un seul bulletin clos ne suffit pas
+- viewerJudgeId déclaré ignoré ; l’état ne lui donne aucune note
+- président qui note : règle inchangée, rien avant sa propre clôture même si un pair a clos
+- sans feuille de notes : ni bulletin ni signalement ; les autres jurés restent refusés
+- hors du seuil : compté sur les juges seuls ; il tranche, autorité à son nom
+- sa place : président ; président remplacé, son accès est révoqué
 
 </details>
 
@@ -7122,7 +7142,7 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remote/juryAccess.test.ts</code> — 17 tests</summary>
+<summary><code>src/main/remote/juryAccess.test.ts</code> — 20 tests</summary>
 
 - fermé par défaut : connexion refusée, statut
 - code faux refusé ; code juste : cookie lié au juge, statut, /api servi
@@ -7134,6 +7154,9 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 - cookie de 8 h ; débit limité par IP : 429 au-delà de 60 requêtes par minute
 - aucun code dans les journaux de logs
 - page /jury/ : coquille en mémoire avec CSP
+- il reçoit un code, entre, et lit la délibération : seules les notes des juges clos
+- président noteur ou absent : un code par juge, aucun de plus
+- présence lue des sockets ouverts : un juge une fois, retiré au dernier socket fermé, rien au journal
 - régénérer : l’ancien code, le jeton et le socket tombent ; le nouveau code ouvre
 - fermer l’espace : jetons et sockets tombent
 - jury recomposé : codes et sessions invalidés
@@ -7381,12 +7404,13 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 6 tests</summary>
+<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 7 tests</summary>
 
 - **artisticPublicPayload**
   - résultat publié et prochaine prestation, participants limités à nom, prénom, club
   - jamais de juge, de bulletin, de naissance ni de licence
   - jury lié à des comptes : ni identifiant de compte ni nom de connexion (ADR-0097 § 5)
+  - jury nommé : ni identifiant ni nom d’arbitre (ADR-0127 § 8)
   - épreuve sans profil artistique : artistic false ; inconnue : null
 - **route artistic-public**
   - identifiant invalide : 400 ; inconnu : 404 ; connu : charge utile
@@ -11248,12 +11272,13 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 12 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 13 tests</summary>
 
 - **ArtisticJudgeView**
   - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
   - président-juge : garde sa feuille, signalé comme président
   - page du jury par code : le président a la délibération en variante « président », autorité à son nom
+  - président qui ne note pas : la délibération sans feuille de notes (ADR-0127 § 8)
   - pas de délibération : juré non président, ou compte du réseau (hors page du jury)
   - président : signalé ; rien à noter : message, aucune feuille
   - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
@@ -11341,7 +11366,7 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 40 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 43 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11393,6 +11418,10 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
   - nom et révision figés avec l’épreuve, sans la bibliothèque, jamais « Officiel »
 - **ArtisticView : président qui ne note pas (ADR-0127 § 2)**
   - signalé à part, et recomposer le garde hors des juges
+- **ArtisticView : jury nommé et présence (ADR-0127 § 8)**
+  - un arbitre choisi est transmis par identifiant, pris par un seul juge
+  - nom résolu par l’écran ; juge sans arbitre : sans nom ; arbitre désinscrit : ni nom ni renvoi
+  - présence : jurés connectés signalés, président silencieux compris, relue sans action
 - **ArtisticView : tireurs de l’épreuve (ADR-0127 § 3)**
   - lus par listFencers, noms affichés à côté du titre
 
@@ -11415,9 +11444,10 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 10 tests</summary>
+<summary><code>src/renderer/components/artistic/DeliberationPanel.test.tsx</code> — 11 tests</summary>
 
 - **DeliberationPanel**
+  - notes masquées : message du juge, ou du président qui ne note pas (ADR-0127 § 8)
   - signale un carton par la commande, sans points
   - « 3 » désigne la phrase p3 de la tablette : un seul incident (ADR-0090 § 2)
   - le seuil compte les juges distincts, pas les signalements
@@ -13773,9 +13803,10 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>e2e/electron/jury-tablet.spec.ts</code> — 1 test</summary>
+<summary><code>e2e/electron/jury-tablet.spec.ts</code> — 2 tests</summary>
 
 - tablette du juge : ${c.title} sans défilement
+- poste : onglets artistiques en barre, case du président à côté du libellé
 
 </details>
 
@@ -16020,8 +16051,10 @@ Unitaires : 1169 fichiers, 10610 tests. E2E : 32 fichiers, 74 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/participants.test.ts</code> — 8 tests</summary>
+<summary><code>src/shared/domain/artistic/participants.test.ts</code> — 9 tests</summary>
 
+- **silentPresidentOf (docs/adr/0127 § 8)**
+  - président hors des juges ; null s’il note, sans président ou sans jury
 - **juryOfCount**
   - J1…Jn ; le président note : il est dans les juges
   - le président ne note pas : hors de judgeIds, le nombre de juges ne change pas
