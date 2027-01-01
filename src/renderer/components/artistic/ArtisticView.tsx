@@ -19,7 +19,6 @@ import {
   ClipboardList,
   Download,
   FileDown,
-  ListOrdered,
   Play,
   Printer,
   ShieldAlert,
@@ -48,6 +47,8 @@ import DeliberationPanel from './DeliberationPanel';
 import ArtisticNav, { type ArtisticTab } from './ArtisticNav';
 import ArtisticJournal from './ArtisticJournal';
 import ArtisticTieBreak from './ArtisticTieBreak';
+import ArtisticRunningOrder from './ArtisticRunningOrder';
+import { statusBadge } from './statusBadge';
 import {
   currentPerformanceOf,
   canCorrectPerformance,
@@ -204,41 +205,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           />
         )}
         {activeTab === 'order' && (
-          <section className="artistic-card" aria-labelledby="artistic-order">
-            <div className="artistic-card-head">
-              <h3 id="artistic-order">
-                <Icon icon={ListOrdered} size={20} />
-                {t('artistic.tab_order')}
-              </h3>
-            </div>
-            <div className="artistic-table-wrap">
-              <table className="table artistic-table">
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">{t('artistic.performance_title')}</th>
-                    <th scope="col">{t('artistic.status')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {perfs.map(p => (
-                    <tr key={p.performanceId}>
-                      <td className="artistic-num">{p.order}</td>
-                      <td>
-                        {p.title}
-                        {names(p)}
-                      </td>
-                      <td>
-                        <span className={`badge ${statusBadge(p.status)}`}>
-                          {t(`artistic.status_${p.status}`)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <ArtisticRunningOrder
+            competitionId={competition.id}
+            performances={perfs}
+            names={names}
+            run={run}
+          />
         )}
         {/* Toujours monté : le serveur distant garde son état d'un onglet à l'autre */}
         <div hidden={activeTab !== 'pairing'}>
@@ -743,18 +715,6 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
     </>
   );
 };
-
-/** Teinte de la pastille d'état d'une prestation (présentation seule). */
-const statusBadge = (status: string): string =>
-  status === 'running'
-    ? 'badge-info'
-    : ['called', 'ready', 'interrupted', 'deliberating'].includes(status)
-      ? 'badge-warning'
-      : ['finished', 'validated', 'published'].includes(status)
-        ? 'badge-success'
-        : ['withdrawn', 'excluded', 'cancelled'].includes(status)
-          ? 'badge-danger'
-          : 'artistic-badge-neutral';
 
 const SHEET_KINDS: readonly ArtisticSheetKind[] = ['order', 'ranking', 'detail', 'deliberation'];
 

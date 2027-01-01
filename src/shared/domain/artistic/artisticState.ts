@@ -36,6 +36,7 @@ import {
   type JudgeBallot,
 } from './performanceScore';
 import { rankPerformances } from './ranking';
+import { applyRunningOrder } from './runningOrder';
 import { applyTieDecisions, withTieDecision, type TieDecision } from './tieDecision';
 import { rulesOf, rulesStandingsOf } from './rules/rulesScoring';
 import type { RulesProfile } from './rules/rulesProfile.types';
@@ -161,7 +162,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
   let profile: ArtisticConfig | null = null;
   let jury: ArtisticState['jury'] = null;
   let tieDecisions: TieDecision[] = [];
-  const perfs = new Map<string, PerformanceState>();
+  let perfs = new Map<string, PerformanceState>();
   const patch = (id: string, f: (p: PerformanceState) => PerformanceState) => {
     const p = perfs.get(id);
     if (p) perfs.set(id, f(p));
@@ -343,6 +344,12 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
             },
           ],
         }));
+        break;
+      case ARTISTIC_EVENT.runningOrderSet:
+        // L'ordre du journal, tirage compris, est relu tel quel : aucun hasard au rejeu
+        perfs = new Map(
+          applyRunningOrder([...perfs.values()], p.performanceIds).map(x => [x.performanceId, x])
+        );
         break;
       case ARTISTIC_EVENT.tieDecided:
         tieDecisions = withTieDecision(tieDecisions, p.performanceIds);

@@ -600,6 +600,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   ),
   // Départage du jury (docs/adr/0127 § 12) : ordre voulu, identifiants seulement
   member(JOURNAL_EVENT.tieDecided, z.object({ performanceIds: z.array(Id), authorityId: Id })),
+  // Ordre de passage posé ou tiré au sort (docs/adr/0127 § 5) : ordre obtenu, identifiants seulement
+  member(JOURNAL_EVENT.runningOrderSet, z.object({ performanceIds: z.array(Id) })),
   member(
     JOURNAL_EVENT.penaltyDecided,
     z.object({

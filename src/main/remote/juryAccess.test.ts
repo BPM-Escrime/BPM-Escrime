@@ -310,6 +310,8 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
       ],
       ['reopenArtisticPerformance', { competitionId, performanceId: perf }],
       ['decideArtisticTie', { competitionId, performanceIds: [perf], authorityId: 'j1' }],
+      ['setArtisticRunningOrder', { competitionId, performanceIds: [perf] }],
+      ['drawArtisticRunningOrder', { competitionId }],
     ] as const) {
       expect(await invokeWs(s, name, input)).toMatchObject({
         ok: false,

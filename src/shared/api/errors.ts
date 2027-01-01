@@ -82,6 +82,10 @@ export const ERRORS = {
     'rule',
     'Départage refusé : la liste doit être exactement un groupe d’ex aequo, toutes validées, aucune publiée'
   ),
+  artistic_order_invalid: e(
+    'rule',
+    'Ordre de passage refusé : la liste doit nommer chaque prestation prévue, une fois et elle seule'
+  ),
   artistic_time_mark_invalid: e(
     'rule',
     'Relevé de temps hors séquence (début deux fois, fin avant début, opposition non ouverte…)'

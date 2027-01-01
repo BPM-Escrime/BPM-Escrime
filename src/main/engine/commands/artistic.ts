@@ -54,11 +54,9 @@ import {
   canDeclareElements,
   listArtisticProfiles as listProfiles,
   programsOf,
-  projectArtistic,
   standingsOf,
   type ArtisticConfig,
   type ArtisticProfile,
-  type ArtisticReplayEvent,
   type ClassicalProgramResult,
   type ArtisticState,
   type LabelledReason,
@@ -74,7 +72,9 @@ import { ChoreFormatError, readChoreFile } from '../../../shared/domain/choreogr
 import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
-import { EVENT, readJournal, recordEvents } from './eventLog';
+import { EVENT, recordEvents } from './eventLog';
+import { artisticStateOf as stateOf } from './artisticJournal';
+import { drawArtisticRunningOrder, setArtisticRunningOrder } from './artisticOrder';
 import {
   isNetworkActor,
   juryAuthorOf,
@@ -90,13 +90,6 @@ type Ops = typeof artisticOperations;
 type In<N extends keyof Ops> = z.output<Ops[N]['input']>;
 type Out<N extends keyof Ops> = z.output<Ops[N]['output']>;
 type WriteIn<N extends keyof Ops> = Omit<In<N>, 'expectedRevision' | 'commandId'>;
-
-const ARTISTIC_TYPES = new Set<string>(Object.values(ARTISTIC_EVENT));
-
-function stateOf(ctx: CommandContext, competitionId: string): ArtisticState {
-  const events = readJournal(ctx, competitionId).filter(e => ARTISTIC_TYPES.has(e.type));
-  return projectArtistic(events as unknown as ArtisticReplayEvent[]);
-}
 
 /** Juges du jury composé (vide : jury non composé) */
 export function juryOf(ctx: CommandContext, competitionId: string): string[] {
@@ -1422,6 +1415,12 @@ export const artisticHandlers = {
     Out<'reopenArtisticPerformance'>
   >(reopenArtisticPerformance),
   decideArtisticTie: strip<In<'decideArtisticTie'>, Out<'decideArtisticTie'>>(decideArtisticTie),
+  setArtisticRunningOrder: strip<In<'setArtisticRunningOrder'>, Out<'setArtisticRunningOrder'>>(
+    setArtisticRunningOrder
+  ),
+  drawArtisticRunningOrder: strip<In<'drawArtisticRunningOrder'>, Out<'drawArtisticRunningOrder'>>(
+    drawArtisticRunningOrder
+  ),
   getArtisticDeliberation,
   getArtisticResultsFile,
   getArtisticReport,
