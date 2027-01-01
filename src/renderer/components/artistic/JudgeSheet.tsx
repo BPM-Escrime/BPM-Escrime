@@ -26,7 +26,7 @@ import type {
   PhraseDifficulty,
   PhraseMark,
 } from '../../../shared/domain/artistic/artistic.types';
-import { fitsStep } from '../../../shared/domain/artistic/scoreMath';
+import { fitsStep, stepChoices } from '../../../shared/domain/artistic/scoreMath';
 import { Button } from '../common/Button';
 import CriteriaMarks from './CriteriaMarks';
 import ElementsJudgeSheet from './ElementsJudgeSheet';
@@ -466,8 +466,8 @@ const PhraseJudgeSheet: React.FC<Props> = ({
                   void commit(phrases, { ...criteria, [c]: v });
                 }}
               >
-                {/* Règlement sans pas : la note libre reste possible */}
-                {range.step === undefined && field}
+                {/* Sans pas, ou trop de notes pour des boutons : la saisie libre reste */}
+                {(range.step === undefined || !stepChoices(range.max, range.step)) && field}
               </CriteriaMarks>
             ) : (
               <label key={c} className="artistic-field">

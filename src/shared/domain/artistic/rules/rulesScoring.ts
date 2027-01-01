@@ -5,6 +5,7 @@
  * Licensed under GPL-3.0
  */
 
+import { MAX_CHOICES, stepChoices } from '../scoreMath';
 import type { PerformanceState, PerformanceStanding, StoredBallot } from '../artisticState';
 import type {
   ArtisticConfig,
@@ -68,8 +69,6 @@ const CATEGORIES: readonly string[] = [
   'battle',
   'ensemble',
 ] satisfies PerformanceCategory[];
-/** Au-delà, un critère de phrase ne tient plus en une rangée de boutons. */
-const MAX_CHOICES = 21;
 /** Bornes de la feuille d'un Kata : cellules, et passes par cellule. */
 const MAX_CELLS = 20;
 
@@ -83,11 +82,9 @@ export interface MarkChoice {
 export function markChoicesOf({ input, max }: RulesCriterion): readonly MarkChoice[] | null {
   if (input.kind === 'free' || max > MAX_MARK) return null;
   if (input.kind === 'levels') return input.levels.length <= MAX_CHOICES ? input.levels : null;
-  const step = input.kind === 'step' ? input.step : 1;
-  const count = Math.floor(max / step + 1e-9) + 1;
-  if (count > MAX_CHOICES) return null;
-  // Arrondi du seul produit : 3 × 0,1 doit rendre 0,3
-  return Array.from({ length: count }, (_, i) => ({ points: Number((i * step).toFixed(9)) }));
+  return (
+    stepChoices(max, input.kind === 'step' ? input.step : 1)?.map(points => ({ points })) ?? null
+  );
 }
 
 /** Une grille par cellule, notes en nombre fini, aucun chronométrage par passage à perdre. */

@@ -106,6 +106,27 @@ describe('phrase', () => {
     expect(sent().criteria).toEqual({ story: 7.5, space: null });
   });
 
+  it('pas 0,1 : notes arrondies, maximum gardé ; trop de notes : saisie libre seule', () => {
+    sheet({
+      ...laser,
+      criteria: [
+        { id: 'story', max: 0.3, step: 0.1 },
+        { id: 'space', max: 10, step: 0.1 },
+      ],
+    });
+    fireEvent.click(tab(/artistic.criteria/));
+    expect(
+      criterion('artistic.criterion_story /0.3')
+        .getAllByRole('button')
+        .map(b => b.textContent)
+    ).toEqual(['0', '0.1', '0.2', '0.3']);
+    expect(criterion('artistic.criterion_space /10').queryByRole('button')).toBeNull();
+    const free = screen.getByRole('textbox', { name: 'artistic.criterion_space /10' });
+    fireEvent.change(free, { target: { value: '7,3' } });
+    fireEvent.blur(free);
+    expect(sent().criteria).toEqual({ story: null, space: 7.3 });
+  });
+
   it('modifier une phrase notée ramène à la vue de la phrase', () => {
     ballot = {
       ballotVersion: 1,
@@ -117,6 +138,62 @@ describe('phrase', () => {
     fireEvent.click(button('artistic.edit_phrase'));
     expect(screen.getByText('artistic.sheet_editing:{"n":1}')).toBeVisible();
     expect(screen.queryByRole('table')).toBeNull();
+  });
+});
+
+describe('élément /20 (une phrase = un élément, ADR-0124)', () => {
+  const profile = {
+    scoreFormulaId: 'laser_elements_art20',
+    programs: ['single'],
+    artisticCriteria: ['composition'],
+    artisticCriterionMax: 3,
+    criterionStep: 0.5,
+    technicalMax: 5,
+  };
+  const element = (elementId: string) => ({
+    elementId,
+    type: 'full_cell',
+    cells: [4],
+    baseValue: 2,
+  });
+  const element1 = () => screen.queryByRole('group', { name: /^e1 ·/ });
+  const element2 = () => screen.queryByRole('group', { name: /^e2 ·/ });
+
+  it('un élément à la fois, le suivant s’affiche seul ; critères au doigt à part', async () => {
+    render(
+      <JudgeSheet
+        competitionId="c1"
+        performance={
+          {
+            performanceId: 'p1',
+            title: 'Solo',
+            order: 1,
+            elements: [element('e1'), element('e2')],
+            ballots: [],
+            score: null,
+          } as never
+        }
+        judgeId="J1"
+        program={'single' as never}
+        profile={profile as never}
+        run={run as never}
+        compact
+      />
+    );
+    expect(element1()).toBeInTheDocument();
+    expect(element2()).toBeNull();
+    fireEvent.click(button(/artistic.level_70/));
+    await waitFor(() => expect(element2()).toBeInTheDocument());
+    expect(element1()).toBeNull();
+    fireEvent.click(button(/^e1 ✓/));
+    expect(element1()).toBeInTheDocument();
+    fireEvent.click(tab(/artistic.criteria/));
+    expect(element1()).toBeNull();
+    const group = criterion('artistic.criterion_composition /3');
+    expect(group.getAllByRole('button')).toHaveLength(7);
+    await waitFor(() => expect(group.getByRole('button', { name: '2.5' })).toBeEnabled());
+    fireEvent.click(group.getByRole('button', { name: '2.5' }));
+    expect(sent().criteria).toEqual({ composition: 2.5 });
   });
 });
 

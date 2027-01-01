@@ -1,10 +1,11 @@
 /**
  * BPM - Escrime - Note d'un critère au doigt (docs/adr/0127 § 10) : un bouton par note possible du
- * profil (0 au maximum, au pas du règlement, 1 sans pas). Un second appui retire la note. Aucune
- * règle de calcul ici.
+ * profil (0 au maximum, au pas du règlement, 1 sans pas). Un second appui retire la note. Trop de
+ * notes pour des boutons : seule la saisie libre reste. Aucune règle de calcul ici.
  * Licensed under GPL-3.0
  */
 import React from 'react';
+import { stepChoices } from '../../../shared/domain/artistic/scoreMath';
 import { Button } from '../common/Button';
 
 interface Props {
@@ -24,20 +25,18 @@ const CriteriaMarks: React.FC<Props> = ({ name, max, step, value, busy, onPick, 
       {name}
     </span>
     <div className="artistic-marks">
-      {Array.from({ length: Math.floor(max / (step ?? 1)) + 1 }, (_, i) => i * (step ?? 1)).map(
-        v => (
-          <Button
-            key={v}
-            className="artistic-mark"
-            variant={value === v ? 'primary' : 'secondary'}
-            aria-pressed={value === v}
-            disabled={busy}
-            onClick={() => onPick(value === v ? null : v)}
-          >
-            {v}
-          </Button>
-        )
-      )}
+      {stepChoices(max, step ?? 1)?.map(v => (
+        <Button
+          key={v}
+          className="artistic-mark"
+          variant={value === v ? 'primary' : 'secondary'}
+          aria-pressed={value === v}
+          disabled={busy}
+          onClick={() => onPick(value === v ? null : v)}
+        >
+          {v}
+        </Button>
+      ))}
       {children}
     </div>
   </div>

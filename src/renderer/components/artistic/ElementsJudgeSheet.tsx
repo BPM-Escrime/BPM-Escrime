@@ -14,6 +14,7 @@ import { ELEMENT_LEVELS } from '../../../shared/domain/artistic/elements';
 import type { Mark, PhraseMark } from '../../../shared/domain/artistic/artistic.types';
 import { nextPhraseToMark, sameSheet } from '../../../shared/domain/artistic/judgeSheet';
 import { Button } from '../common/Button';
+import CriteriaMarks from './CriteriaMarks';
 import { elementLabel } from './elementLabel';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -28,6 +29,8 @@ interface Props {
   judgeId: string;
   profile: ArtisticProfileDTO;
   run: Run;
+  /** Tablette du juge (ADR-0127 § 10) : un élément à la fois, comme une phrase (ADR-0124) */
+  compact?: boolean;
 }
 
 const fmt = (n: number | null | undefined) => (n == null ? '—' : n.toFixed(2));
@@ -38,6 +41,7 @@ const ElementsJudgeSheet: React.FC<Props> = ({
   judgeId,
   profile,
   run,
+  compact = false,
 }) => {
   const { t } = useTranslation();
   const stored = performance.ballots.find(b => b.program === 'single' && b.judgeId === judgeId);
@@ -57,6 +61,9 @@ const ElementsJudgeSheet: React.FC<Props> = ({
   const [busy, setBusy] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const pending = useRef(false);
+  const [view, setView] = useState<'phrase' | 'criteria'>('phrase');
+  // Élément choisi à la tablette ; `null` : le premier non noté
+  const [chosen, setChosen] = useState<number | null>(null);
 
   useEffect(() => {
     if (!ballot) return;
@@ -79,6 +86,9 @@ const ElementsJudgeSheet: React.FC<Props> = ({
       mark: levels[el.elementId] ?? null,
     }))
   );
+
+  const at = chosen ?? Math.max(0, Math.min(next, performance.elements.length - 1));
+  const hidden = (v: typeof view) => compact && view !== v;
 
   const send = async (command: Parameters<Run>[0], input: Record<string, unknown>) => {
     if (pending.current) return false;
@@ -116,6 +126,7 @@ const ElementsJudgeSheet: React.FC<Props> = ({
     setLevels(nextLevels);
     setCriteria(nextCriteria);
     setMissing(nextMissing);
+    setChosen(null);
     const phrases = next;
     const ok = await send('submitArtisticBallot', {
       phrases,
@@ -141,8 +152,50 @@ const ElementsJudgeSheet: React.FC<Props> = ({
         <span className="badge badge-info">{judgeId}</span>
       </div>
 
+      {compact && (
+        <>
+          <div className="artistic-segmented" role="group" aria-label={t('artistic.views')}>
+            <Button
+              variant={view === 'phrase' ? 'primary' : 'ghost'}
+              aria-pressed={view === 'phrase'}
+              onClick={() => setView('phrase')}
+            >
+              {t('artistic.view_phrase')}
+            </Button>
+            <Button
+              variant={view === 'criteria' ? 'primary' : 'ghost'}
+              aria-pressed={view === 'criteria'}
+              onClick={() => setView('criteria')}
+            >
+              {t('artistic.criteria')}{' '}
+              {profile.artisticCriteria.filter(c => criteria[c] != null).length}/
+              {profile.artisticCriteria.length}
+            </Button>
+          </div>
+          {view === 'phrase' && (
+            <div className="artistic-segmented">
+              {performance.elements.map((el, i) => (
+                <Button
+                  key={el.elementId}
+                  variant={i === at ? 'primary' : 'secondary'}
+                  aria-pressed={i === at}
+                  onClick={() => {
+                    setChosen(i);
+                    setConfirmMissing(null);
+                  }}
+                >
+                  {el.elementId}
+                  {(levels[el.elementId] ?? null) !== null && ' ✓'}
+                </Button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
       {performance.elements.map((el, i) => (
         <fieldset
+          hidden={hidden('phrase') || (compact && i !== at)}
           key={el.elementId}
           className="artistic-element"
           aria-current={i === next ? 'true' : undefined}
@@ -216,32 +269,43 @@ const ElementsJudgeSheet: React.FC<Props> = ({
         </fieldset>
       ))}
 
-      <fieldset className="artistic-criteria">
+      <fieldset className="artistic-criteria" hidden={hidden('criteria')}>
         <legend>{t('artistic.criteria')}</legend>
-        {profile.artisticCriteria.map(c => (
-          <label key={c} className="artistic-field">
-            <span className="artistic-field-label">
-              {t(`artistic.criterion_${c}`)} /{profile.artisticCriterionMax}
-            </span>
-            <select
-              value={criteria[c] ?? ''}
-              disabled={busy}
-              onChange={e =>
-                void commit(levels, {
-                  ...criteria,
-                  [c]: e.target.value === '' ? null : Number(e.target.value),
-                })
-              }
-            >
-              <option value="">{t('artistic.not_marked')}</option>
-              {scale.map(v => (
-                <option key={v} value={v}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
+        {profile.artisticCriteria.map(c => {
+          const name = `${t(`artistic.criterion_${c}`)} /${profile.artisticCriterionMax}`;
+          return compact ? (
+            <CriteriaMarks
+              key={c}
+              name={name}
+              max={profile.artisticCriterionMax}
+              step={profile.criterionStep}
+              value={criteria[c] ?? null}
+              busy={busy}
+              onPick={v => void commit(levels, { ...criteria, [c]: v })}
+            />
+          ) : (
+            <label key={c} className="artistic-field">
+              <span className="artistic-field-label">{name}</span>
+              <select
+                value={criteria[c] ?? ''}
+                disabled={busy}
+                onChange={e =>
+                  void commit(levels, {
+                    ...criteria,
+                    [c]: e.target.value === '' ? null : Number(e.target.value),
+                  })
+                }
+              >
+                <option value="">{t('artistic.not_marked')}</option>
+                {scale.map(v => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        })}
       </fieldset>
 
       <p
