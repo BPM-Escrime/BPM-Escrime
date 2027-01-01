@@ -4470,6 +4470,7 @@
 <p>UTF-8. Racine <code>CompetitionIndividuelle</code> ou <code>CompetitionParEquipes</code>, structure de la spécification FIE reprise par BellePoule et Engarde.</p>
 <p>Spécification FIE 3.3 et schéma XSD de référence : <a href="../format-xml-fie/">docs/fie</a>.</p>
 <p>Deux profils, produits par le même écrivain (<a href="../../developpeurs/adr/0076-export-xml-profils-ffe-fie/">ADR-0076</a>) : <code>ffe</code>, décrit ci-dessous, et <code>fie</code> (plus bas). Le fichier est toujours construit par le moteur depuis la base : l'écran le demande par la requête <code>getResultsXml</code>, l'outil MCP <code>export_results</code> l'écrit, <code>publishResults</code> l'envoie (décision 5).</p>
+<p>Épreuve artistique : ni XML, ni FFF de résultats, ni GREG, ni FTP (<code>unsupported_format</code>, <a href="../../developpeurs/adr/0128-exports-ecran-public-artistique/">ADR-0128</a>). Aucun format fédéral ne porte ses notes ; ses résultats sortent en CSV, JSON et feuilles PDF depuis l'onglet Résultats.</p>
 <p>Attributs d'identification, restitués tels qu'ils ont été lus à l'import fédéral quand l'épreuve en vient :</p>
 <table>
 <thead>

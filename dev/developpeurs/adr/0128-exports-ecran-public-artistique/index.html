@@ -1,0 +1,3561 @@
+
+<!doctype html>
+<html lang="fr" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Logiciel libre de gestion de compétitions d&#x27;escrime — poules, tableaux, arbitrage sur tablette, appareils de piste.">
+      
+      
+      
+        <link rel="canonical" href="https://bpm-escrime.github.io/BPM-Escrime/dev/developpeurs/adr/0128-exports-ecran-public-artistique/">
+      
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/favicon.png">
+      <meta name="generator" content="zensical-0.1.1">
+    
+    
+      
+        <title>ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public - BPM - Escrime</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.ebb7f775.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Aller au contenu
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="En-tête">
+    <a href="../../.." title="BPM - Escrime" class="md-header__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            BPM - Escrime
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Thème du système"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Thème du système" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème sombre"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Thème sombre" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="amber"  aria-label="Thème clair"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Thème clair" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Recherche</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Recherche">
+  <button type="button" class="md-search__button">
+    Recherche
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Onglets" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  Accueil
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../demarrer/presentation/" class="md-tabs__link">
+          
+  
+  Démarrer
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../guides/formules/" class="md-tabs__link">
+          
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reference/commandes/" class="md-tabs__link">
+          
+  
+  Référence
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../" class="md-tabs__link">
+          
+  
+  Développeurs
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../projet/feuille-de-route/" class="md-tabs__link">
+          
+  
+  Projet
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="BPM - Escrime" class="md-nav__button md-logo" aria-label="BPM - Escrime" data-md-component="logo">
+      
+  <img src="../../../assets/logo.svg" alt="BPM - Escrime">
+
+    </a>
+    BPM - Escrime
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/BPM-Escrime/BPM-Escrime" title="Aller au dépôt" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    BPM-Escrime/BPM-Escrime
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Accueil
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Démarrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Démarrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/presentation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Présentation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/premiere-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ma première compétition
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Version macOS
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/captures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Captures d'écran
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/passer-de-bellepoule/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Passer de BellePoule
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/depannage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Dépannage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../demarrer/glossaire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossaire
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Organiser
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Organiser
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/sabre-laser/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sabre Laser
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/photos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Photos des tireurs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Préparer la salle
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/preparer-la-salle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Préparer la salle pas à pas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/appareils-de-piste/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Appareils de piste
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/telecommande-tv/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Télécommande TV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Arbitrer
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Arbitrer
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/arbitrage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Interface d'arbitrage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/scenarios-de-match/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Scénarios de match
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Le jour J
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Le jour J
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/jour-j/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Réagir en cas de problème
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/sauvegarder/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sauvegarder et restaurer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Après la compétition
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Après la compétition
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/apres-la-competition/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Résultats, publication, archivage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/exports-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exports PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/formats-de-fichiers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/analytique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tableau de bord analytique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Club
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Club
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/exercices-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bibliothèque d'exercices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Données et sécurité
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Données et sécurité
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/securite-saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécuriser la saisie distante
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../guides/agent-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Référence
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Référence
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/commandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commandes Ctrl+K
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/mises-a-jour/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mises à jour
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/formules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formules (contrôles, mode expert)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/equipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Compétitions par équipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/journee-multi-epreuves/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Journée multi-épreuves
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/saisie-distante/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Saisie distante (API, sécurité)
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Formats de fichiers
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/cyrano/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole Cyrano
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/opp2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Protocole OPP2
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/mode-club/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mode Club
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/rgpd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RGPD
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/agent-ia-outils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Outils de l'agent IA
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Développeurs
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Développeurs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stack-technique/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stack technique
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide de développement
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contrat-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contrat d'API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../evenements-socket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Événements Socket.IO
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../securite-electron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sécurité Electron
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../export-pdf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export PDF
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../primitives-interface/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Primitives d'interface
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../traduire/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduire l'application
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../traduction-pages-distantes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traduction des pages distantes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../versionnage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versionnage
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../contribuer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contribuer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Projet
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Projet
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projet/feuille-de-route/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Feuille de route
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projet/securite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Politique de sécurité
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../projet/partenaires/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Structures partenaires
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Table des matières">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table des matières
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#contexte" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Contexte
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#décision" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Décision
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Décision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exports" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Exports
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#écran-public" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Écran public
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#amendements-nécessaires" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Amendements nécessaires
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lots" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Lots
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conséquences" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Conséquences
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#alternatives-écartées" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Alternatives écartées
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="adr-0128--épreuve-artistique--exports-comme-les-épreuves-sportives-écran-public">ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public<a class="headerlink" href="#adr-0128--épreuve-artistique--exports-comme-les-épreuves-sportives-écran-public" title="Permanent link">&para;</a></h1>
+<ul>
+<li><strong>Statut</strong> : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré</li>
+<li><strong>Date</strong> : 2027-01-01</li>
+<li><strong>Tickets</strong> : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> ; s'appuie sur <a href="../0091-escrime-artistique-fichiers-resultats/">ADR-0091</a>, <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, <a href="../0076-export-xml-profils-ffe-fie/">ADR-0076</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
+</ul>
+<h2 id="contexte">Contexte<a class="headerlink" href="#contexte" title="Permanent link">&para;</a></h2>
+<p>L'auteur de #3081 demande « les mêmes exports que les compétitions classiques » et un écran public
+qui révèle la note. Le mainteneur a accepté d'ajouter les deux sujets au plan, l'ADR avant le code.</p>
+<p>État du code, sur <code>dev</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Demande</th>
+<th>Aujourd'hui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.bpm</code>, règlement et journal compris</td>
+<td><strong>Livré</strong> : liste des épreuves (<code>App.tsx:445</code>) et menu Enregistrer sous ; la copie ne retire que les lignes des autres épreuves, le journal reste (<code>competitionArchive.ts:180</code>)</td>
+</tr>
+<tr>
+<td>Liste des participants <code>.txt</code>, <code>.fff</code></td>
+<td>Générateurs livrés (<code>fencerExport.ts:98</code>, <code>:150</code>), sans bouton dans une épreuve artistique : <code>ArtisticGate.tsx</code> remplace l'écran qui ouvre <code>ExportCenterModal</code></td>
+</tr>
+<tr>
+<td>CSV, CSV par juge, JSON</td>
+<td><strong>Livré</strong> (ADR-0091)</td>
+</tr>
+<tr>
+<td><code>.xlsx</code></td>
+<td>Absent aussi des épreuves sportives ; un écrivain générique existe dans le main (<code>xlsxToCsv.ts:162</code>)</td>
+</tr>
+<tr>
+<td>HTML autonome</td>
+<td>Générateur livré (<code>artisticPdf.ts:215</code>), enregistré en PDF ou imprimé seulement</td>
+</tr>
+<tr>
+<td>Quatre feuilles, portée, mention provisoire</td>
+<td><strong>Livré</strong> (ADR-0092), sans logo</td>
+</tr>
+<tr>
+<td>Économie d'encre</td>
+<td><strong>Livré</strong> : appliquée par le main à toute impression et à tout PDF (<code>printInk.ts</code>)</td>
+</tr>
+<tr>
+<td>Dossier complet, feuilles vierges</td>
+<td>Absents</td>
+</tr>
+<tr>
+<td>XML FFE, XML FIE, <code>.fff</code> de résultats, GREG, FTP</td>
+<td>Écrits par le moteur pour les épreuves sportives seules ; rien ne dit « artistique » à ces commandes</td>
+</tr>
+<tr>
+<td>Codes de statut FFE réglables, « omettre » éliminés</td>
+<td>N'existent pas non plus en sportif : codes fixes (<code>multiFormatExport.ts:312</code>)</td>
+</tr>
+<tr>
+<td>Publier par un geste explicite</td>
+<td><strong>Livré</strong> : état <code>published</code> (ADR-0093)</td>
+</tr>
+<tr>
+<td>Écran public</td>
+<td>Une page de téléphone, <code>results.html</code>, relue toutes les 30 s ; pas de dernière note, pas de note maximale, pas de pages</td>
+</tr>
+</tbody>
+</table>
+<p>Trois défauts trouvés à la lecture, avant E1 (qui corrige le premier) :</p>
+<ul>
+<li><strong>Faux fichier fédéral.</strong> <code>export_results</code> (agent MCP, format <code>xml</code> ou <code>xml-fie</code>), <code>getResultsXml</code> et
+  <code>publishResults</code> vers un dépôt FTP acceptent une épreuve artistique. Le XML part avec les tireurs,
+  sans note ni classement artistique, sans erreur (<code>exportResults.ts:523</code>, <code>publishResults.ts:78</code>). GREG refuse, mais pour
+  l'arme seulement (<code>gregPublication.ts:133</code>).</li>
+<li><strong>Ordre de passage vide.</strong> La feuille <code>order</code> suit la portée <code>validated</code> ou <code>published</code> : une prestation
+  prévue n'y figure pas. Le jour J, elle s'imprime vide (<code>resultsReport.ts:21</code>, <code>artisticPdf.ts:71</code>).
+  Son statut s'y lit en code anglais (<code>artisticPdf.ts:81</code>).</li>
+<li><strong>Note presque jamais publique.</strong> Les officiels Kata, Chorégraphie et classique portent des règles non
+  confirmées, donc un résultat toujours provisoire (<code>officialRules.ts:96</code>, <code>:244</code>, <code>:383</code>,
+  <code>rulesScore.ts:141</code>), et une copie ne les lève pas (ADR-0125, A7 refusé). Seul le profil
+  publié <code>laser-asl-ffe-2026-2027</code>, sans retrait des extrêmes ni pénalité de durée, montre aujourd'hui une note au public.</li>
+</ul>
+<p><strong>Aucun format fédéral sourcé.</strong> Le schéma FIE du dépôt n'admet pour <code>Arme</code> que <code>E</code>, <code>F</code>, <code>S</code>, <code>X</code>, <code>M</code>
+(<code>docs/fie/competitionSchema-v20.xsd:13</code>) ; sa spécification ne cite aucune discipline artistique et
+donne à <code>X</code> et <code>M</code> le sens d'armes mixtes. Une note sur 10, 20 ou 30 n'y a pas de champ. La FFE ne publie
+aucun schéma (ADR-0076) et le dépôt n'a aucun fichier fédéral de résultats artistiques. Le <code>.fff</code> n'a que
+trois armes : un Kata y serait un classement de « sabre » (<code>fencerExport.ts:232</code>).</p>
+<h2 id="décision">Décision<a class="headerlink" href="#décision" title="Permanent link">&para;</a></h2>
+<p>Chaque point entre en vigueur avec la PR du lot qui le livre. Un point marqué <strong>(suspendu : Dn)</strong> attend
+le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni migration, ni événement, ni droit nouveau.</p>
+<h3 id="exports">Exports<a class="headerlink" href="#exports" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Refus des formats sportifs.</strong> On refuse une épreuve artistique dans <code>exportResults</code> (tous ses
+   formats), <code>getResultsXml</code> et <code>publishResults</code>, avant toute écriture ou tout envoi, par le code
+   existant <code>unsupported_format</code>. Le message renvoie à <code>getArtisticResultsFile</code> et <code>getArtisticReport</code>.
+   Une épreuve est artistique quand son journal porte un profil (ADR-0088).</li>
+<li><strong>Ni XML, ni <code>.fff</code> de résultats, ni GREG, ni FTP.</strong> On n'écrit aucun code d'arme, d'épreuve ou de
+   statut inventé. On rouvre le sujet avec une source : spécification fédérale, ou fichier artistique
+   réel accepté par l'extranet. Le formulaire de métadonnées fédérales et la table de statuts
+   attendent la même source : sans fichier fédéral, ils ne servent à rien.</li>
+<li><strong>Emplacement (suspendu : D1).</strong> On garde les exports dans l'onglet Résultats, près du classement
+   (ADR-0127 § 1). On n'ouvre pas <code>ExportCenterModal</code> : ses données sont des poules, un tableau et un
+   classement de poules. On réutilise ses fonctions et ses libellés (<code>exportCenter.*</code>).</li>
+<li>Un groupe « Tireurs » donne la liste <code>.txt</code> et <code>.fff</code>, par les générateurs existants : c'est une liste
+     d'engagés, sans résultat. L'arme y est celle de l'épreuve, comme en sportif : <code>sabre</code> au laser, vide
+     en classique.</li>
+<li>On ajoute le bouton <code>.bpm</code>, par <code>saveCompetitionFile</code>, avec le même refus sur un poste client.</li>
+<li>L'avertissement de données personnelles (<code>privacy.export_warning</code>) s'affiche comme en sportif.</li>
+<li><strong>Classeur (suspendu : D2).</strong> <code>getArtisticResultsFile</code> reçoit deux formats, <code>xlsx</code> et <code>xlsx_detail</code> :
+   mêmes lignes que <code>csv</code> et <code>csv_detail</code>, écrites par <code>rowsToXlsx</code> dans le main. Nombres natifs, textes en
+   ligne, donc sans formule. Une note absente est une cellule vide. Pas de « CSV Excel » : le CSV écrit
+   <code>7.55</code>, qu'un tableur en français lit comme du texte ; le classeur règle ce point.</li>
+<li><strong>HTML et logo (suspendu : D3).</strong> La feuille choisie s'enregistre aussi en HTML autonome, même
+   générateur. Les feuilles portent le logo du poste, s'il existe, comme les autres documents. L'éditeur
+   de modèles ne s'ouvre pas aux feuilles artistiques : ses colonnes décrivent poules, tableau et classement sportif.
+   Le HTML est un document du DT, noms complets compris, pas une page à mettre en ligne.</li>
+<li><strong>Ordre de passage réel (suspendu : D4).</strong> <code>getArtisticReport</code> reçoit la portée <code>order</code> : toutes les
+   prestations non sorties, dans l'ordre de passage. Chaque ligne n'y porte que le numéro, le titre, les
+   participants et l'état ; tout champ de note, de rang, de pénalité ou d'incident est vide. La feuille <code>order</code>
+   l'utilise toujours, quel que soit le choix de portée, et traduit l'état.</li>
+<li><strong>Fiche d'une prestation et dossier (suspendu : D5).</strong> La feuille <code>detail</code> se limite en option à une
+   prestation, avec son rang dans la portée : c'est la fiche individuelle ou d'équipe. Une sortie « Dossier
+   complet » réunit <code>order</code>, <code>ranking</code>, <code>detail</code> et <code>deliberation</code> par l'assembleur existant
+   (<code>bookAssembly.ts</code>), dans la portée choisie.</li>
+<li><strong>Feuilles vierges (suspendu : D6).</strong> Une feuille <code>blank</code> donne la feuille papier du juge, tirée du
+   règlement de l'épreuve : cellules et passes en Kata, phrases et critères ailleurs, maximum de chaque
+   note, lignes juge et signature. Une par prestation, ou sans prestation. Aucune note ni
+   règle dans le générateur. La saisie se reporte par la feuille de juge du poste.</li>
+</ol>
+<h3 id="écran-public">Écran public<a class="headerlink" href="#écran-public" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Page dédiée (suspendu : D7).</strong> On sert <code>/competition/:id/ecran</code> sur le serveur distant, en HTTPS, à
+   côté de <code>results.html</code>, qui reste la page des téléphones. En haut la prestation ; en bas le classement publié,
+   par pages de 10 lignes, 8 s chacune ; en coin l'état de la connexion, lu de la dernière réponse. Lecture seule, aucun socket, aucune
+   commande. L'adresse se copie depuis le volet de la saisie distante.</li>
+<li>Données : la route publique existante, seule source. Elle est relue toutes les 5 s par cette page.
+     Le serveur garde l'état rejoué tant que la révision du journal ne change pas.</li>
+<li>Textes posés par <code>textContent</code>, libellés <code>results.artistic_*</code> des dix langues.</li>
+<li><strong>Dernière note (suspendu : D8).</strong> La vue publique ajoute <code>revealed</code> : la dernière prestation publiée,
+    jusqu'au prochain départ d'une prestation (<code>running</code>, hors reprise après <code>interrupted</code>). L'ordre du
+    journal suffit. La fin de saisie et la validation ne révèlent rien.<ul>
+<li>Une nouvelle <code>revealed</code> joue une animation, jamais sous <code>prefers-reduced-motion</code>. Au premier chargement de
+  la page, pas d'animation.</li>
+<li>Provisoire : « Provisoire », sans chiffre ni rang, selon l'ADR-0093 § 2, <strong>inchangé</strong>.</li>
+</ul>
+</li>
+<li><strong>Contexte de la note (suspendu : D8).</strong> La vue ajoute la note maximale du règlement (<code>max</code>, calculée
+    par le domaine, <code>null</code> si le règlement n'en fixe pas) et la catégorie de la prestation. Le tour ou le programme en cours
+    ne s'affiche qu'avec les passages (ADR-0127, lot C10) : le journal ne le connaît pas avant.</li>
+<li><strong>Confidentialité.</strong> ADR-0093 § 3 reste entier : ni bulletin, ni juge, ni signalement, ni motif
+    de carton, ni note d'une prestation non publiée. Un test vérifie les clés exactes de la réponse. Les noms suivent le réglage RGPD ; le titre, lui, n'est pas masqué :
+    il ne doit pas contenir de nom (ADR-0127 § 3).</li>
+</ol>
+<h2 id="amendements-nécessaires">Amendements nécessaires<a class="headerlink" href="#amendements-nécessaires" title="Permanent link">&para;</a></h2>
+<p>D0 à D9 sont acceptés. Chacun s'écrit à sa place dans la PR du lot qui le livre (ADR-0001) ; D0 est
+écrit avec E1.</p>
+<table>
+<thead>
+<tr>
+<th>N°</th>
+<th>ADR</th>
+<th>Phrase en vigueur</th>
+<th>Phrase proposée</th>
+<th>Coût</th>
+<th>Avis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D0</td>
+<td>0076 § 5</td>
+<td>« <code>publishResults</code> (GREG, FTP) publie toujours le profil <code>ffe</code> »</td>
+<td>Ajout : « ; une épreuve artistique est refusée (<code>unsupported_format</code>), comme par <code>getResultsXml</code> et <code>export_results</code> »</td>
+<td>Une garde, trois appels</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>0091 § 7</td>
+<td>« choix de la portée et trois boutons d'export près du classement. »</td>
+<td>« choix de la portée, fichiers de résultats, liste des tireurs (<code>.txt</code>, <code>.fff</code>) et <code>.bpm</code>, près du classement. »</td>
+<td>Écran seul</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>0127 § 14</td>
+<td>« L'onglet Résultats garde fichiers et feuilles existants près du classement. »</td>
+<td>Ajout : « L'ADR-0128 y ajoute ses formats, la liste des tireurs et le <code>.bpm</code>. »</td>
+<td>Aucun</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>0091 § 5</td>
+<td>« <code>format</code> (<code>csv</code> : une ligne par prestation ; <code>csv_detail</code> : une ligne par juge et programme ; <code>json</code> : rapport complet »</td>
+<td>Ajout : « <code>xlsx</code> et <code>xlsx_detail</code> : mêmes lignes, en classeur »</td>
+<td>2 valeurs d'énumération ; écrivain déjà dans le main</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>0088</td>
+<td>« fichier CSV ou JSON des résultats d'une portée, décisions appliquées seulement »</td>
+<td>« fichier CSV, classeur ou JSON des résultats d'une portée, décisions appliquées seulement »</td>
+<td>Aucun</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>0092 § 6</td>
+<td>« choix de la feuille, boutons « Imprimer » (<code>platform.print</code>) et « Exporter en PDF » (<code>platform.exportPdf</code>) près du classement, mêmes portées que les fichiers. »</td>
+<td>« choix de la feuille, boutons « Imprimer », « Exporter en PDF » et « HTML » (<code>platform.saveFile</code>), logo du poste ; mêmes portées que les fichiers, sauf <code>order</code> »</td>
+<td>Faible</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>0092 § 1</td>
+<td>« rend les lignes du rapport du domaine (ADR-0091 §1), classées et limitées à la portée (<code>validated</code> par défaut, ou <code>published</code>) »</td>
+<td>Ajout : « ; la portée <code>order</code>, propre à l'ordre de passage, rend toutes les prestations non sorties, sans note, rang, pénalité ni incident »</td>
+<td>1 valeur d'énumération ; corrige une feuille inutile le jour J</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>0092 § 3</td>
+<td>« générateurs HTML purs, quatre sortes »</td>
+<td>Ajout : « <code>detail</code> se limite en option à une prestation ; un dossier réunit les quatre »</td>
+<td>Environ 2 Kio de code et 2 clés</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D6</td>
+<td>0092 § 3</td>
+<td>« générateurs HTML purs, quatre sortes »</td>
+<td>Une sorte de plus, <code>blank</code>, feuille papier du juge ; compte à accorder avec <code>ballot</code> (ADR-0127, B11)</td>
+<td>Le plus lourd : générateur et 8 à 10 clés, budget du bundle</td>
+<td>Accepter, après C11</td>
+</tr>
+<tr>
+<td>D7</td>
+<td>0093 § 5, § 6, Limite</td>
+<td>« <strong>Page</strong> : <code>results.html</code> (<code>/competition/:id/results</code>) affiche cette vue quand l'épreuve est artistique » ; « <strong>Hors lot</strong> : kiosque et projecteur dédiés, notification de passage, cas de référence EA-01. » ; « la vue se rafraîchit par interrogation (30 s), pas par diffusion. »</td>
+<td>Ajout : « et <code>/competition/:id/ecran</code>, page de projecteur » ; « Hors lot : kiosque, notification de passage, cas de référence EA-01. » ; « 30 s sur <code>results.html</code>, 5 s sur l'écran ; jamais par diffusion »</td>
+<td>1 page, 1 route de page, 1 mémoire par révision ; hors du bundle</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>0093 § 1</td>
+<td>« <code>results</code> = rapport de portée <code>published</code> (ADR-0091 §2), reclassé entre prestations publiées. Aucune autre donnée n'en sort. »</td>
+<td>« […] ; <code>revealed</code> = dernière prestation publiée, jusqu'au prochain départ ; catégorie de chaque prestation ; note maximale du règlement. Aucune autre donnée n'en sort. »</td>
+<td>Champ d'état rejoué, aucun événement</td>
+<td>Accepter</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>0127, Contexte</td>
+<td>« La suite annoncée « dans le commentaire ci-dessous » n'a jamais été publiée »</td>
+<td>« […] n'était pas publiée à la rédaction ; elle l'est depuis, en commentaire de #3081 : § 4.8 et § 7 traités par l'ADR-0128 »</td>
+<td>Aucun ; les autres écarts restent à poser</td>
+<td>Accepter</td>
+</tr>
+</tbody>
+</table>
+<p>Phrases contestées par la demande, à <strong>garder</strong> :</p>
+<table>
+<thead>
+<tr>
+<th>ADR</th>
+<th>Phrase en vigueur</th>
+<th>Demande</th>
+<th>Pourquoi garder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0091</td>
+<td>« Le XML sportif de la FIE ne sait pas représenter ce format : il n'est pas utilisé. »</td>
+<td>XML FFE et FIE (E-04)</td>
+<td>Ni arme, ni note : tout champ serait inventé</td>
+</tr>
+<tr>
+<td>0127 § 1</td>
+<td>« Pas d'onglet Exports »</td>
+<td>Onglet « Exports »</td>
+<td>Deux endroits pour un même classement</td>
+</tr>
+<tr>
+<td>0093 § 2</td>
+<td>« le public ne voit jamais un résultat provisoire chiffré »</td>
+<td>Note <code>/20</code>, <code>/30</code>, <code>/10</code> (E-01)</td>
+<td>L'auteur la confirme (E-02) ; E-01 n'est donc vérifiable qu'avec un règlement confirmé par un référent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="lots">Lots<a class="headerlink" href="#lots" title="Permanent link">&para;</a></h2>
+<p>Une PR par lot, dans cet ordre. E1 est livré tout de suite ; E2 à E6 viennent après les lots C3 à C11
+d'<a href="../0127-conduite-epreuve-artistique/">ADR-0127</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Lot</th>
+<th>Contenu</th>
+<th>Préalable</th>
+<th>Bundle du poste</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>Refus des formats sportifs (§ 1, § 2)</td>
+<td>D0</td>
+<td>nul</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>Ordre de passage réel (§ 6)</td>
+<td>D4, D9</td>
+<td>&lt; 1 Kio, libellés d'état existants</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>Écran public (§ 9 à § 12)</td>
+<td>D7, D8</td>
+<td>≈ 1 Kio (lien à copier)</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>Tireurs, <code>.bpm</code>, classeur, HTML, logo (§ 3 à § 5)</td>
+<td>D1, D2, D3</td>
+<td>≈ 3 Kio</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>Fiche d'une prestation, dossier complet (§ 7)</td>
+<td>D5</td>
+<td>≈ 3 Kio</td>
+</tr>
+<tr>
+<td>E6</td>
+<td>Feuilles vierges (§ 8)</td>
+<td>D6 ; C11</td>
+<td>≈ 8 à 10 Kio</td>
+</tr>
+</tbody>
+</table>
+<p>Les tailles sont des estimations : chaque PR mesure la sienne.</p>
+<h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Budget</strong> : le bundle du poste est à environ 11 Kio de ses 12,2 Mio (<code>check-bundle-size.js:77</code>). Une clé
+  d'interface dans dix langues pèse environ 0,4 Kio. E1 à E3 tiennent ; E4 et E5 seulement si les lots
+  d'ADR-0127 laissent la marge. E6 demande sans doute un relèvement, accordé par le mainteneur, ou un
+  gain ailleurs. La page du § 9 et ses traductions sont hors de ce budget.</li>
+<li>E1 retire un comportement : l'agent MCP ne produit plus de XML pour une épreuve artistique.</li>
+<li>L'organisateur transmet ses résultats à la fédération en PDF, CSV ou classeur, pas en fichier fédéral.</li>
+<li>Avec les règlements officiels actuels, l'écran affichera « Provisoire » à chaque publication.</li>
+<li>Une prestation publiée ne se rouvre pas (ADR-0090 § 7) : on publie après le délai de réclamation.</li>
+<li><code>docs/MCP.md</code>, <code>docs/API_CONTRACT.md</code> et <code>docs/I18N.md</code> suivent leurs lots.</li>
+</ul>
+<h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>XML avec <code>Arme="X"</code></strong> : « X » veut dire armes mixtes ; le fichier serait valide et faux.</li>
+<li><strong><code>.fff</code> d'un Kata en « sabre »</strong> : l'extranet pourrait l'enregistrer comme un classement sportif.</li>
+<li><strong>Ouvrir <code>ExportCenterModal</code></strong> : presque chaque section y serait vide ou fausse.</li>
+<li><strong>Agrandir <code>results.html</code></strong> : une page de téléphone et un projecteur n'ont pas la même mise en page.</li>
+<li><strong>Diffusion par socket</strong> : un rôle public de plus à filtrer, pour gagner moins de 5 s.</li>
+<li><strong>Chiffrer une note provisoire avec un avertissement</strong> : interdit par l'ADR-0093.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Retour en haut de la page
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      BPM - Escrime — logiciel libre
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/BPM-Escrime/BPM-Escrime" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5v52c0 15 12.5 23.5 27.5 17.5C441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5v-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.tabs","navigation.sections","navigation.top","navigation.indexes","navigation.footer","search.highlight","search.suggest","content.code.copy","toc.follow"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copié dans le presse-papier","clipboard.copy":"Copier dans le presse-papier","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 de plus sur cette page","search.result.more.other":"# de plus sur cette page","search.result.none":"Aucun document trouvé","search.result.one":"1 document trouvé","search.result.other":"# documents trouvés","search.result.placeholder":"Taper pour démarrer la recherche","search.result.term.missing":"Non trouvé","select.version":"Sélectionner la version"},"version":{"default":"stable","provider":"mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.3cb411a8.min.js"></script>
+      
+    
+  </body>
+</html>
