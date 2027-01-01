@@ -457,6 +457,16 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(projectCompetition([...journal, order] as never)).toEqual(
       projectCompetition(journal as never)
     );
+    // Vote collégial (docs/adr/0127 § 11) : de même
+    const fault = { performanceId: p, program: 'single', phraseId: null, reason: 'other' };
+    const voice = { incidentId: 'inc:single:-:other', judgeId: 'j1', choice: 'for' };
+    const voted = [
+      { ...tie, type: ARTISTIC_EVENT.voteOpened, payload: fault },
+      { ...tie, type: ARTISTIC_EVENT.voteCast, payload: { performanceId: p, ...voice } },
+    ];
+    expect(projectCompetition([...journal, ...voted] as never)).toEqual(
+      projectCompetition(journal as never)
+    );
     // Chorégraphie déclarée (docs/adr/0127 § 4) : de même
     const declared = {
       ...tie,
@@ -472,7 +482,7 @@ d('escrime artistique (docs/adr/0088)', () => {
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(18);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(20);
     expect(facts.rounds).toHaveLength(0);
   });
 
@@ -526,6 +536,7 @@ d('escrime artistique (docs/adr/0088)', () => {
       phrases: [],
       criteria: {},
       reports: [],
+      votes: [],
     });
     await call('submitArtisticBallot', {
       ...q,

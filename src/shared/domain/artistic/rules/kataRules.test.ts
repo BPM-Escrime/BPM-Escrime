@@ -196,12 +196,9 @@ describe('règlement notable (§ 6)', () => {
   });
 
   it('majorité stricte du jury (docs/adr/0090 § 3)', () => {
-    const incident = (...authors: string[]) => ({
-      reports: authors.map(authorId => ({ authorId })),
-      authors,
-    });
+    const incident = (...supporters: string[]) => ({ supporters });
     const jury = ['J1', 'J2', 'J3', 'J4'];
-    const met = (...a: string[]) => thresholdMet(incident(...a) as never, jury, 'kata_two_runs');
+    const met = (...a: string[]) => thresholdMet(incident(...a), jury, 'kata_two_runs');
     expect([met('J1', 'J2'), met('J1', 'J2', 'J3')]).toEqual([false, true]);
   });
 });

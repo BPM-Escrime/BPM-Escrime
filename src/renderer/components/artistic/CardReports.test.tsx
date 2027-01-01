@@ -28,6 +28,7 @@ import JudgeSheet from './JudgeSheet';
 
 const run = vi.fn(async (): Promise<unknown> => ({}));
 let reports: object[] = [];
+let votes: object[] = [];
 const laser = {
   programs: ['single'],
   artisticCriteria: [],
@@ -75,12 +76,14 @@ beforeEach(() => {
   run.mockClear();
   run.mockResolvedValue({});
   reports = [];
+  votes = [];
   client.query.mockImplementation(async () => ({
     ballotVersion: 1,
     closed: false,
     phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: 5 }],
     criteria: {},
     reports,
+    votes,
   }));
 });
 
@@ -229,6 +232,57 @@ describe('carton signalé depuis la feuille (ADR-0127 § 10)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'e2' }));
     open();
     expect(dialog().getByLabelText('artistic.report_phrase')).toHaveValue('e2');
+  });
+
+  it('vote ouvert (§ 11) : bouton à part, voix du juge, remplacée par la dernière ; aucun décompte', async () => {
+    const vote = (o: object) => ({
+      incidentId: 'inc:single:p1:late_call',
+      program: 'single',
+      phraseId: 'p1',
+      reason: 'late_call',
+      choice: null,
+      ...o,
+    });
+    votes = [vote({}), vote({ incidentId: 'i2', program: 'technique', phraseId: null })];
+    const { rerender } = render(element());
+    fireEvent.click(await screen.findByRole('button', { name: 'artistic.vote (2)' }));
+    const box = () => within(screen.getByRole('dialog', { name: 'artistic.vote' }));
+    const row = () =>
+      within(
+        box().getByRole('group', { name: 'artistic.reason_late_call (artistic.phrase_short 1)' })
+      );
+    // Vote d'un autre programme que la feuille : nommé
+    expect(
+      box().getByRole('group', {
+        name: 'artistic.reason_late_call (artistic.program_technique, artistic.report_phrase_off)',
+      })
+    ).toBeInTheDocument();
+    for (const b of row().getAllByRole('button'))
+      expect(b).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(row().getByRole('button', { name: 'artistic.vote_against' }));
+    expect(sent()).toEqual([
+      'castArtisticVote',
+      {
+        competitionId: 'c1',
+        performanceId: 'perf',
+        judgeId: 'j2',
+        incidentId: 'inc:single:p1:late_call',
+        choice: 'against',
+      },
+    ]);
+    votes = [vote({ choice: 'against' })];
+    rerender(element());
+    await waitFor(() =>
+      expect(row().getByRole('button', { name: 'artistic.vote_against' })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
+    );
+    // Décision prise : le vote disparaît
+    votes = [];
+    rerender(element());
+    expect(await box().findByText('artistic.vote_none')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^artistic.vote \(/ })).toBeNull();
   });
 
   it('écran du poste (hors tablette) : le carton reste à la délibération', () => {

@@ -195,9 +195,10 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     expect(seat).toMatchObject({ ok: true, data: { kind: 'judge', judgeId: 'j2' } });
   });
 
-  it('liste blanche : les 11 opérations (9 du juré, 2 du président), et seulement elles', async () => {
+  it('liste blanche : les 13 opérations (10 du juré, 3 du président), et seulement elles', async () => {
     expect([...JURY_OPERATIONS].sort()).toEqual(
       [
+        'castArtisticVote',
         'closeArtisticBallot',
         'correctArtisticPenaltyReport',
         'decideArtisticIncident',
@@ -207,6 +208,7 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
         'getArtisticState',
         'listArtisticProfiles',
         'onCompetitionEvents',
+        'openArtisticVote',
         'reportArtisticPenalty',
         'submitArtisticBallot',
       ].sort()
@@ -335,6 +337,46 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
     expect(await sub({})).toMatchObject({ ok: false, error: { code: 'permission_denied' } });
     expect(await sub({ competitionId: 'autre' })).toMatchObject({ ok: false });
     expect(await sub({ competitionId })).toMatchObject({ ok: true });
+  });
+
+  it('vote : voix à tout juré pour lui seul, ouverture au président seul (ADR-0098 § 4, 0127 § 11)', async () => {
+    const codes = await openCodes();
+    const [j1, j2] = [
+      await connect(await cookieOf(codes.j1)),
+      await connect(await cookieOf(codes.j2)),
+    ];
+    const at = { competitionId, performanceId: perf };
+    const fault = { ...at, program: 'single', reason: 'late_call' };
+    expect(await invokeWs(j2, 'openArtisticVote', fault)).toMatchObject({
+      ok: false,
+      error: { code: 'artistic_judge_forbidden' },
+    });
+    const opened = (await invokeWs(j1, 'openArtisticVote', fault)) as any;
+    expect(opened).toMatchObject({ ok: true });
+    const { incidentId } = opened.data;
+    const voice = (judgeId: string, over = {}) => ({
+      ...at,
+      incidentId,
+      judgeId,
+      choice: 'against',
+      ...over,
+    });
+    expect(await invokeWs(j1, 'castArtisticVote', voice('j1'))).toMatchObject({ ok: true });
+    expect(await invokeWs(j2, 'castArtisticVote', voice('j1'))).toMatchObject({
+      ok: false,
+      error: { code: 'artistic_judge_forbidden' },
+    });
+    // Le vote lui est annoncé sans la voix du pair, comme les événements d'un conflit de révision
+    const sheet = await invokeWs(j2, 'getArtisticBallot', {
+      ...at,
+      program: 'single',
+      judgeId: 'j2',
+    });
+    const stale = await invokeWs(j2, 'castArtisticVote', voice('j2', { expectedRevision: 0 }));
+    expect(stale).toMatchObject({ ok: false, error: { code: 'revision_conflict' } });
+    expect(JSON.stringify(stale)).toContain('ArtisticVoteCast');
+    expect(JSON.stringify(sheet)).toContain(incidentId);
+    expect(JSON.stringify([sheet, stale])).not.toContain('against');
   });
 
   it('écrit au nom de son juge seulement ; journal : auteur jury:<juge>, aucune note des pairs lue', async () => {

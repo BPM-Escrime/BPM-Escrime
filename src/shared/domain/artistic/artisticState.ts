@@ -16,9 +16,13 @@ import type { DeclaredChoreography } from './choreImport';
 import {
   groupIncidents,
   validatedPenaltiesOf,
+  incidentIdOf,
   type CardColor,
+  type Incident,
   type IncidentRuling,
+  type IncidentVote,
   type PenaltyReport,
+  type VoteChoice,
 } from './incidents';
 import type {
   ArtisticConfig,
@@ -89,6 +93,8 @@ export interface PerformanceState {
   readonly penaltyReports: readonly PenaltyReport[];
   /** Décisions sur les incidents, dernière décision par incident. */
   readonly incidentRulings: ReadonlyArray<IncidentRuling & { readonly incidentId: string }>;
+  /** Votes ouverts sur des incidents, dernière ouverture par incident (docs/adr/0127 § 11). */
+  readonly votes: readonly IncidentVote[];
 }
 
 export interface ArtisticState {
@@ -162,6 +168,7 @@ interface EventPayload {
   withdrawn?: boolean;
   incidentId: string;
   outcome: 'accepted' | 'rejected';
+  choice: VoteChoice;
   authorityId: string;
 }
 
@@ -212,6 +219,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           penalties: [],
           penaltyReports: [],
           incidentRulings: [],
+          votes: [],
         });
         break;
       case ARTISTIC_EVENT.choreographyDeclared:
@@ -361,6 +369,44 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
               authorityId: p.authorityId,
             },
           ],
+          // Rejet : le vote est annulé, l'incident reste
+          votes:
+            p.outcome === 'accepted'
+              ? x.votes
+              : x.votes.map(v => (incidentIdOf(v) === p.incidentId ? { ...v, voices: [] } : v)),
+        }));
+        break;
+      case ARTISTIC_EVENT.voteOpened:
+        patch(p.performanceId, x => {
+          const vote = {
+            program: p.program,
+            phraseId: p.phraseId ?? null,
+            reason: p.reason as string,
+            voices: [],
+          };
+          const id = incidentIdOf(vote);
+          return {
+            ...x,
+            votes: [...x.votes.filter(v => incidentIdOf(v) !== id), vote],
+            // L'incident est de nouveau à décider : un rejet passé ne déduisait rien
+            incidentRulings: x.incidentRulings.filter(d => d.incidentId !== id),
+          };
+        });
+        break;
+      case ARTISTIC_EVENT.voteCast:
+        patch(p.performanceId, x => ({
+          ...x,
+          votes: x.votes.map(v =>
+            incidentIdOf(v) === p.incidentId
+              ? {
+                  ...v,
+                  voices: [
+                    ...v.voices.filter(y => y.judgeId !== p.judgeId),
+                    { judgeId: p.judgeId, choice: p.choice },
+                  ],
+                }
+              : v
+          ),
         }));
         break;
       case ARTISTIC_EVENT.runningOrderSet:
@@ -393,18 +439,19 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
   };
 }
 
-/** Rulings par incident, pour regrouper les signalements (docs/adr/0090). */
-export const rulingsMapOf = (p: Pick<PerformanceState, 'incidentRulings'>) =>
-  new Map(p.incidentRulings.map(r => [r.incidentId, r]));
+/** Incidents d'une prestation : signalements et votes regroupés, décisions comprises (docs/adr/0090). */
+export const incidentsOf = (
+  p: Pick<PerformanceState, 'penaltyReports' | 'incidentRulings' | 'votes'>
+): Incident[] =>
+  groupIncidents(p.penaltyReports, new Map(p.incidentRulings.map(r => [r.incidentId, r])), p.votes);
 
 /**
- * Incidents acceptés ajoutés aux décisions manuelles : un incident sans signalement actif ne
- * déduit rien, un incident rejeté ou en attente non plus.
+ * Incidents acceptés ajoutés aux décisions manuelles : un incident sans signalement actif ni voix
+ * pour ne déduit rien, un incident rejeté ou en attente non plus.
  */
 function withIncidentPenalties(p: PerformanceState): PerformanceState {
   if (p.penaltyReports.length === 0 && p.incidentRulings.length === 0) return p;
-  const incidents = groupIncidents(p.penaltyReports, rulingsMapOf(p));
-  return { ...p, penalties: [...p.penalties, ...validatedPenaltiesOf(incidents)] };
+  return { ...p, penalties: [...p.penalties, ...validatedPenaltiesOf(incidentsOf(p))] };
 }
 
 export interface PerformanceStanding {

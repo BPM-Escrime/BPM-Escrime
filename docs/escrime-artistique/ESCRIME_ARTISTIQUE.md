@@ -92,6 +92,12 @@ quelles, sans les 5 s de respiration. Une pénalité déjà décidée ne change 
 - Les signalements d'une même phrase et d'un même motif forment un **incident**. Le seuil est la
   majorité stricte des juges (laser) ou la moitié (classique). Sous le seuil, l'incident ne peut pas être
   accepté, il peut être rejeté.
+- **Ouvrir un vote** (DT, ou président du jury connecté par code) demande l'avis des juges sur un incident,
+  même sans signalement : chacun répond _pour_, _contre_ ou _abstention_, et sa dernière voix remplace la
+  précédente et son signalement. Le seuil compte les juges qui ont signalé ou voté pour. Un juge ne voit
+  que sa voix ; le président et la Direction voient le décompte, après avoir voté s'ils sont juges. La décision clôt le vote ; rouvrir un vote
+  efface les voix. Un incident accepté se rejette avant d'être remis au vote. Le DT porte la voix d'un juge
+  sans tablette en le choisissant dans la liste « Juge ».
 - L'autorité (DT) **accepte ou rejette** chaque incident. Seules les décisions acceptées deviennent des
   pénalités validées. Motif libre : les points sont fixés par le DT.
 - Tant qu'un juge n'a pas clôturé ses bulletins, il ne voit pas les notes de ses pairs. En
@@ -113,7 +119,7 @@ Règles de classement : une prestation incomplète ou éliminée n'est pas class
 suit, dans l'ordre : absence de pénalité, meilleur N1, meilleur N2, puis décision du jury (« décision du
 jury requise » à l'écran). Les fichiers n'utilisent que les **décisions** appliquées.
 
-L'écran public ne montre jamais : un bulletin, un nom de juge, un signalement, une note provisoire.
+L'écran public ne montre jamais : un bulletin, un nom de juge, un signalement, un vote, une note provisoire.
 
 ## Comptes et tablettes
 
@@ -152,8 +158,8 @@ Le juré n'a pas besoin d'un compte BPM : la saisie distante du poste du DT sert
    codes et ferme les pages ouvertes. Les codes ne survivent pas à un redémarrage du serveur.
 
 5. **Président du jury** : une fois sa feuille ouverte, il voit aussi le panneau « Délibération »
-   (incidents de cartons ; notes des pairs seulement après la clôture de ses bulletins) et **accepte ou
-   rejette** les incidents. La décision est journalisée à son nom (`jury:<juge>`). La **validation finale** et
+   (incidents de cartons ; notes des pairs seulement après la clôture de ses bulletins) **ouvre un
+   vote** et **accepte ou rejette** les incidents. La décision est journalisée à son nom (`jury:<juge>`). La **validation finale** et
    la **réouverture** restent au DT sur le poste ; un juré qui n'est pas président n'a pas ce panneau.
    Un président **qui ne note pas** n'a pas de feuille et ne compte pas dans le seuil : il voit les notes
    de chaque juge dès que ce juge a clos tous ses bulletins, et la note finale quand tous les ont clos.

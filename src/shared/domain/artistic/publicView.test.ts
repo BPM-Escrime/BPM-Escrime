@@ -64,6 +64,22 @@ describe('vue publique', () => {
     expect(text).not.toContain('ballot');
     expect(text).not.toContain('penalt');
   });
+  it('vote collégial : ni vote, ni voix, ni juge dans la vue (ADR-0093 § 3)', () => {
+    const fault = { performanceId: 'c', program: 'single', phraseId: 'p1', reason: 'late_call' };
+    const voted = projectArtistic([
+      ...head,
+      ...perf('c', 3, 5, 'running'),
+      ev(E.voteOpened, fault),
+      ev(E.voteCast, {
+        performanceId: 'c',
+        incidentId: 'inc:single:p1:late_call',
+        judgeId: 'j1',
+        choice: 'for',
+      }),
+    ]);
+    expect(voted.performances[0].votes).toHaveLength(1);
+    expect(JSON.stringify(publicViewOf(voted))).not.toMatch(/j1|vote|late_call/);
+  });
   it('en cours : appelée, prête, interrompue comptent ; première par ordre de passage', () => {
     for (const status of ['called', 'ready', 'running'])
       expect(

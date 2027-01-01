@@ -14,6 +14,7 @@ import {
   ARTISTIC_PROGRAMS,
   PERFORMANCE_STATUSES,
 } from '../domain/artistic/artisticState';
+import { VOTE_CHOICES } from '../domain/artistic/incidents';
 import { DeclaredChoreographySchema } from './declaredChoreographySchema';
 import { KataCellSchema } from './kataCellSchema';
 import { RulesProfileSchema } from './rulesProfileSchema';
@@ -602,6 +603,26 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       points: z.number(),
       eliminated: z.boolean().optional(),
       authorityId: Id,
+    })
+  ),
+  // Vote collégial (docs/adr/0127 § 11) : identifiants et codes fermés
+  member(
+    JOURNAL_EVENT.voteOpened,
+    z.object({
+      performanceId: Id,
+      program: z.enum(ARTISTIC_PROGRAMS),
+      phraseId: Id.nullable(),
+      reason: z.string(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.voteCast,
+    z.object({
+      performanceId: Id,
+      incidentId: z.string(),
+      judgeId: Id,
+      /** Toujours écrit ; retiré de la lecture hors du poste local (docs/adr/0097 § 3) */
+      choice: z.enum(VOTE_CHOICES).optional(),
     })
   ),
   member(
