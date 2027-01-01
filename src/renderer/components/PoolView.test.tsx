@@ -507,6 +507,38 @@ describe('PoolView - fenêtre de saisie du score (validatePoolScore, #1979 lot 4
     expect(args(onScoreUpdate)).toEqual([0, 3, 3, 'A']);
   });
 
+  /** Ouvre la fenêtre et tape les touches dans les deux champs (#3098) */
+  const typeKeys = (left: string[], right: string) => {
+    fireEvent.click(screen.getByLabelText(DUPONT_VS_MARTIN));
+    const [a, b] = screen.getAllByRole('spinbutton');
+    for (const key of left) fireEvent.keyDown(a, { key });
+    fireEvent.change(b, { target: { value: right } });
+    fireEvent.click(screen.getByRole('button', { name: 'actions.validate' }));
+  };
+
+  it('V puis 3 : victoire au score maximum (#3098)', () => {
+    const onScoreUpdate = vi.fn();
+    render(<PoolView pool={pendingPool} onScoreUpdate={onScoreUpdate} maxScore={5} />);
+    typeKeys(['v'], '3');
+    expect(args(onScoreUpdate).slice(0, 3)).toEqual([0, 5, 3]);
+  });
+
+  it('W4 puis 4 : égalité gagnée par le tireur W (#3098)', () => {
+    const onScoreUpdate = vi.fn();
+    render(
+      <PoolView pool={pendingPool} onScoreUpdate={onScoreUpdate} maxScore={5} tieBreakByVictory />
+    );
+    typeKeys(['w', '4'], '4');
+    expect(args(onScoreUpdate)).toEqual([0, 4, 4, 'A']);
+  });
+
+  it('W4 face à 5 : refusé (#3098)', () => {
+    const onScoreUpdate = vi.fn();
+    render(<PoolView pool={pendingPool} onScoreUpdate={onScoreUpdate} maxScore={5} />);
+    typeKeys(['w', '4'], '5');
+    expect(onScoreUpdate).not.toHaveBeenCalled();
+  });
+
   it('vue inversée, égalité + V à gauche : vainqueur B (tireur affiché à gauche)', () => {
     const onScoreUpdate = vi.fn();
     render(

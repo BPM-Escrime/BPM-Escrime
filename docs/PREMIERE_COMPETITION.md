@@ -171,7 +171,7 @@ Le résultat apparaît dans les deux cases du match : vert pour la victoire, rou
 
 Quand l'épreuve prévoit un départage à la victoire (Sabre Laser notamment), un bouton **V** apparaît à côté du score. Il désigne le vainqueur en cas d'égalité.
 
-En saisie au clavier dans la case, **V** marque une victoire au score maximum et **W** suivi d'un chiffre une victoire au score indiqué : **W4** face à 2 donne 4-2, **W4** face à 4 départage une égalité, **W** suivi du score maximum vaut **V**. L'application refuse un **W** si l'adversaire a un score plus élevé. En Sabre Laser, **W** reste réservé au départage d'une égalité.
+En saisie au clavier, dans la case comme dans la fenêtre de score (poule et tableau), **V** marque une victoire au score maximum et **W** suivi d'un chiffre une victoire au score indiqué : **W4** face à 2 donne 4-2, **W4** face à 4 départage une égalité, **W** suivi du score maximum vaut **V**. L'application refuse un **W** si l'adversaire a un score plus élevé. En Sabre Laser, **W** reste réservé au départage d'une égalité.
 
 Dans cette même fenêtre, les boutons **Médical**, **Forfait**, **Exclusion** et **Annuler match** traitent un tireur qui ne peut pas finir son match.
 
@@ -197,14 +197,14 @@ Quand toutes les poules sont terminées, cliquez sur **Voir le classement →** 
 
 Les colonnes :
 
-| Colonne | Sens |
-|---|---|
-| **V** | Victoires |
-| **M** | Matchs |
-| **V/M** | Ratio victoires sur matchs |
-| **TD** | Touches données |
-| **TR** | Touches reçues |
-| **Indice** | TD moins TR |
+| Colonne    | Sens                       |
+| ---------- | -------------------------- |
+| **V**      | Victoires                  |
+| **M**      | Matchs                     |
+| **V/M**    | Ratio victoires sur matchs |
+| **TD**     | Touches données            |
+| **TR**     | Touches reçues             |
+| **Indice** | TD moins TR                |
 
 À l'épée, au fleuret et au sabre, le classement se fait d'abord au ratio V/M, puis à l'indice, puis au nombre de touches données. Le bouton **Critères de classement** affiche l'ordre appliqué, y compris pour les ex aequo. Le Sabre Laser a son propre barème (voir [PROCEDURE_SABRE_LASER.md](PROCEDURE_SABRE_LASER.md)).
 
@@ -291,24 +291,24 @@ L'application enregistre aussi la compétition en cours de route : **Fichier**, 
 
 Sur Mac, **Cmd** remplace **Ctrl**.
 
-| Raccourci | Action |
-|---|---|
-| **Ctrl+N** | Nouvelle compétition |
-| **Ctrl+O** | Ouvrir un fichier |
-| **Ctrl+S** | Enregistrer |
-| **Ctrl+Maj+S** | Enregistrer sous... |
-| **Ctrl+T** | Ajouter un tireur |
-| **Ctrl+→** | Phase suivante |
-| **Ctrl+K** | Palette de commandes |
-| **Ctrl+Z** / **Ctrl+Y** | Annuler / rétablir une saisie de poule |
-| **Ctrl+P** | Imprimer les feuilles de poule (écran des poules) ou de match (tableau) |
-| **Ctrl+F** ou **/** | Poules : champ **Poule (P3…)** ; tableau : champ **Code (Q3…)** |
-| **Ctrl+,** | Paramètres |
+| Raccourci                            | Action                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| **Ctrl+N**                           | Nouvelle compétition                                                                   |
+| **Ctrl+O**                           | Ouvrir un fichier                                                                      |
+| **Ctrl+S**                           | Enregistrer                                                                            |
+| **Ctrl+Maj+S**                       | Enregistrer sous...                                                                    |
+| **Ctrl+T**                           | Ajouter un tireur                                                                      |
+| **Ctrl+→**                           | Phase suivante                                                                         |
+| **Ctrl+K**                           | Palette de commandes                                                                   |
+| **Ctrl+Z** / **Ctrl+Y**              | Annuler / rétablir une saisie de poule                                                 |
+| **Ctrl+P**                           | Imprimer les feuilles de poule (écran des poules) ou de match (tableau)                |
+| **Ctrl+F** ou **/**                  | Poules : champ **Poule (P3…)** ; tableau : champ **Code (Q3…)**                        |
+| **Ctrl+,**                           | Paramètres                                                                             |
 | **Ctrl++** / **Ctrl+-** / **Ctrl+0** | Zoomer / dézoomer / taille réelle (rangée de chiffres ou pavé numérique, tout clavier) |
-| **F11** | Plein écran |
-| **?** | Aide des raccourcis |
-| **F1** | À propos de BPM - Escrime |
-| **Ctrl+Maj+I** | Signaler un bug / Suggestion |
+| **F11**                              | Plein écran                                                                            |
+| **?**                                | Aide des raccourcis                                                                    |
+| **F1**                               | À propos de BPM - Escrime                                                              |
+| **Ctrl+Maj+I**                       | Signaler un bug / Suggestion                                                           |
 
 ## Pour aller plus loin
 
