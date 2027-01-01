@@ -309,6 +309,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   registerArtisticPerformance: 'competition:write',
   importArtisticChoreography: 'competition:write',
   declareArtisticElements: 'competition:write',
+  declareArtisticChoreography: 'competition:write',
   composeArtisticJury: 'competition:write',
   submitArtisticBallot: 'score:write',
   closeArtisticBallot: 'score:write',

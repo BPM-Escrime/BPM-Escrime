@@ -27,6 +27,7 @@ import { Icon } from '../common/Icon';
 import { useConfirm } from '../ConfirmDialog';
 import { useToast } from '../Toast';
 import { formsText, type useChoreImport } from './choreImport';
+import ChoreographyDeclaration from './ChoreographyDeclaration';
 
 const ImportModal = React.lazy(() => import('../ImportModal'));
 
@@ -68,6 +69,7 @@ const ArtisticParticipants: React.FC<{
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<'' | Category>('');
+  const [declaringId, setDeclaringId] = useState('');
   const [importData, setImportData] = useState<ImportData | null>(null);
 
   const kata = profile.kata !== undefined;
@@ -81,6 +83,9 @@ const ArtisticParticipants: React.FC<{
     withCategory ? category : null,
     profile.categories
   );
+
+  // Figée par le moteur entre-temps : le formulaire se ferme
+  const declaring = performances.find(p => p.performanceId === declaringId && p.canDeclareElements);
 
   const register = async (input: Partial<Fencer>[]) => {
     const out = await run('registerFencers', {
@@ -382,6 +387,24 @@ const ArtisticParticipants: React.FC<{
                       </td>
                       <td>{t(`artistic.status_${p.status}`)}</td>
                       <td className="artistic-actions">
+                        {p.canDeclareElements && (
+                          <>
+                            <Button
+                              size="sm"
+                              aria-label={`${t('artistic.declare_choreography')} ${p.title}`}
+                              onClick={() => setDeclaringId(p.performanceId)}
+                            >
+                              {t('artistic.declare_choreography')}
+                            </Button>
+                            <Button
+                              size="sm"
+                              icon={<Icon icon={Upload} />}
+                              aria-label={`${t('artistic.attach_chore')} ${p.title}`}
+                              disabled={chore.busy}
+                              onClick={() => void chore.importFiles(p.performanceId)}
+                            />
+                          </>
+                        )}
                         {PERFORMANCE_EXITS.filter(x => canChangeStatus(p.status, x.status)).map(
                           x => (
                             <Button
@@ -401,6 +424,17 @@ const ArtisticParticipants: React.FC<{
               </tbody>
             </table>
           </div>
+        )}
+        {declaring && (
+          <ChoreographyDeclaration
+            key={JSON.stringify([declaringId, declaring.declared])}
+            competitionId={competitionId}
+            performance={declaring}
+            profile={profile}
+            chosen={chosen}
+            run={run}
+            onClose={() => setDeclaringId('')}
+          />
         )}
       </section>
 
