@@ -165,9 +165,13 @@ function requireOpen(status: PerformanceStatus) {
 
 type KataDefinition = NonNullable<Out<'listArtisticProfiles'>[number]['kata']>;
 
-/** Barème de saisie rendu aux écrans : profil publié ou règlement générique (ADR-0125 § 5) */
+/**
+ * Barème de saisie rendu aux écrans : profil publié ou règlement générique (ADR-0125 § 5), avec ses
+ * motifs de carton (ADR-0127 § 10)
+ */
 function definitionOf(
-  p: ArtisticProfile | RulesScale
+  p: ArtisticProfile | RulesScale,
+  reasons: readonly LabelledReason[]
 ): NonNullable<Out<'listArtisticProfiles'>>[number] {
   return {
     id: p.id,
@@ -185,6 +189,7 @@ function definitionOf(
     ...(p.criterionStep === undefined ? {} : { criterionStep: p.criterionStep }),
     ...(p.technicalMax === undefined ? {} : { technicalMax: p.technicalMax }),
     unconfirmed: [...p.unconfirmed],
+    reasons: reasons.map(r => ({ ...r })),
     ...('criteria' in p
       ? {
           ...(p.phraseMarks
@@ -215,9 +220,10 @@ function definitionOf(
 }
 
 export function listArtisticProfiles(): Out<'listArtisticProfiles'> {
-  return [...listProfiles(), ...scorableOfficialRules().map(r => rulesScaleOf(r))].map(
-    definitionOf
-  );
+  return [
+    ...listProfiles().map(p => definitionOf(p, penaltyReasonsOf(p.scoreFormulaId))),
+    ...scorableOfficialRules().map(r => definitionOf(rulesScaleOf(r), rulesReasonsOf(r))),
+  ];
 }
 
 type Visible = ReturnType<typeof visibleJudgeIds>;
@@ -386,7 +392,7 @@ export function getArtisticState(
           profileId: state.profile.profileId,
           n3Enabled: state.profile.n3Enabled,
           dropExtremes: state.profile.dropExtremes,
-          ...(generic ? { definition: definitionOf(generic.profile) } : {}),
+          ...(generic ? { definition: definitionOf(generic.profile, generic.reasons) } : {}),
         }
       : null,
     jury: state.jury
@@ -475,6 +481,16 @@ export function getArtisticBallot(
     phrases: (b?.phrases ?? []).map(p => ({ ...p })),
     criteria: { ...(b?.criteria ?? {}) },
     ...(b?.cells ? { cells: structuredClone(b.cells) as BallotCells } : {}),
+    // Ce juge et ce programme seulement : jamais le signalement d'un pair (ADR-0127 § 10)
+    reports: perf.penaltyReports
+      .filter(r => r.authorId === input.judgeId && r.program === input.program && !r.withdrawn)
+      .map(({ reportId, phraseId, elapsedMs, color, reason }) => ({
+        reportId,
+        phraseId,
+        elapsedMs,
+        color,
+        reason,
+      })),
   };
 }
 

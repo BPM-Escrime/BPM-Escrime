@@ -19,6 +19,7 @@ import {
   nextPhraseToMark,
   patchPhrase,
   patchPhraseMarks,
+  phraseIdOf,
   sameSheet,
 } from '../../../shared/domain/artistic/judgeSheet';
 import type {
@@ -28,6 +29,7 @@ import type {
 } from '../../../shared/domain/artistic/artistic.types';
 import { fitsStep, stepChoices } from '../../../shared/domain/artistic/scoreMath';
 import { Button } from '../common/Button';
+import CardReports from './CardReports';
 import CriteriaMarks from './CriteriaMarks';
 import ElementsJudgeSheet from './ElementsJudgeSheet';
 import PhraseGrid from './PhraseGrid';
@@ -116,6 +118,7 @@ const PhraseJudgeSheet: React.FC<Props> = ({
 
   const next = nextPhraseToMark(phrases);
   const current = editing ?? next;
+  const idAt = (i: number) => phrases[i]?.phraseId ?? phraseIdOf(i);
   const showCriteria = program !== 'technique';
   const scores = program === 'single' ? performance.score?.judges : performance[program]?.judges;
   const mine = scores?.find(j => j.judgeId === judgeId);
@@ -262,6 +265,23 @@ const PhraseJudgeSheet: React.FC<Props> = ({
         <span className="badge badge-info">{judgeId}</span>
         {profile.programs.length > 1 && (
           <span className="badge artistic-badge-neutral">{t(`artistic.program_${program}`)}</span>
+        )}
+        {compact && (
+          <CardReports
+            competitionId={competitionId}
+            performance={performance}
+            judgeId={judgeId}
+            program={program}
+            reasons={profile.reasons}
+            targets={Array.from({ length: Math.max(phrases.length, current + 1) }, (_, i) => ({
+              id: idAt(i),
+              label: `${t('artistic.phrase_short')} ${i + 1}`,
+            }))}
+            current={idAt(current)}
+            targetName={t('artistic.report_phrase')}
+            offTarget={t('artistic.report_phrase_off')}
+            run={run as never}
+          />
         )}
       </div>
 

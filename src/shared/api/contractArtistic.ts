@@ -48,6 +48,19 @@ const ChoiceCriteria = z.array(
   })
 );
 
+const CardColor = z.enum(['yellow', 'red', 'black']);
+
+/** Motif de carton du barème */
+const PenaltyReasonSchema = z.object({
+  code: z.string(),
+  color: CardColor,
+  /** null : élimination, ou montant fixé à la décision (« other ») */
+  points: z.number().nullable(),
+  eliminates: z.boolean(),
+  /** Libellé d'un règlement personnalisé ; absent : libellé traduit */
+  label: z.string().optional(),
+});
+
 const ProfileSchema = z.object({
   id: z.string(),
   version: z.string(),
@@ -69,6 +82,8 @@ const ProfileSchema = z.object({
   criterionStep: z.number().optional(),
   technicalMax: z.number().optional(),
   unconfirmed: z.array(z.string()),
+  /** Motifs de carton qu'un juge peut signaler (ADR-0127 § 10) */
+  reasons: z.array(PenaltyReasonSchema),
   /** Règlement générique (ADR-0125) : barème des phrases par programme et de chaque critère */
   phraseMarks: z.object({ technique: z.object(MarkScale), free: z.object(MarkScale) }).optional(),
   /** Règlement à grille de phrase (chorégraphie) : critères de chaque phrase et notes possibles */
@@ -338,7 +353,7 @@ export const artisticOperations = {
   }),
   listArtisticProfiles: query({
     description:
-      'Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).',
+      'Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, motifs de carton (« reasons »), règles non confirmées (résultat provisoire).',
     input: z.object({}),
     output: z.array(ProfileSchema),
     permissions: ['competition:read'],
@@ -612,7 +627,7 @@ export const artisticOperations = {
   }),
   getArtisticBallot: query({
     description:
-      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.',
+      'Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), jamais ceux d’un autre juge.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -626,6 +641,16 @@ export const artisticOperations = {
       criteria: z.record(z.string(), Mark),
       /** Kata seulement */
       cells: z.array(KataCellSchema).optional(),
+      /** Cartons signalés par ce juge dans ce programme, non retirés (ADR-0127 § 10) */
+      reports: z.array(
+        z.object({
+          reportId: z.string(),
+          phraseId: z.string().nullable(),
+          elapsedMs: z.number().nullable(),
+          color: CardColor,
+          reason: z.string(),
+        })
+      ),
     }),
     permissions: ['competition:read'],
     mcp: { name: 'get_artistic_ballot', title: 'Bulletin d’un juge artistique' },
@@ -810,16 +835,7 @@ export const artisticOperations = {
       viewerRestricted: z.boolean(),
       open: z.boolean(),
       canReopen: z.boolean(),
-      reasons: z.array(
-        z.object({
-          code: z.string(),
-          color: z.enum(['yellow', 'red', 'black']),
-          points: z.number().nullable(),
-          eliminates: z.boolean(),
-          /** Libellé d'un règlement personnalisé ; absent : libellé traduit */
-          label: z.string().optional(),
-        })
-      ),
+      reasons: z.array(PenaltyReasonSchema),
       judges: z.array(
         z.object({
           judgeId: z.string(),

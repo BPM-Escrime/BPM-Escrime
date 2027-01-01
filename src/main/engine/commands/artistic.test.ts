@@ -513,6 +513,7 @@ d('escrime artistique (docs/adr/0088)', () => {
       closed: false,
       phrases: [],
       criteria: {},
+      reports: [],
     });
     await call('submitArtisticBallot', {
       ...q,
