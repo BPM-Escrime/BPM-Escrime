@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Actuació reoberta",
     "event_ArtisticPerformanceStatusChanged": "Estat de l’actuació",
     "event_ArtisticElementsDeclared": "Elements declarats",
-    "journal_unknown_account": "Compte desconegut"
+    "journal_unknown_account": "Compte desconegut",
+    "president_scores": "El president també puntua",
+    "president_silent": "President (no puntua)",
+    "no_fencers": "Cap tirador inscrit.",
+    "fencers_duplicates": "Duplicats assenyalats: {{n}}",
+    "add_each": "Una actuació per tirador marcat",
+    "check_fencers": "Marqueu almenys un tirador.",
+    "solo_use_each": "Un sol tirador: feu servir «Una actuació per tirador marcat».",
+    "fighters_too_few": "Menys participants que el mínim de la categoria",
+    "fighters_too_many": "Més participants que el màxim de la categoria",
+    "exit_withdrawal": "Baixa / abandó",
+    "exit_exclusion": "Exclusió",
+    "exit_mistake": "Error d'inscripció",
+    "exit_confirm": "{{title}}: {{reason}}. Definitiu. Voleu continuar?"
   },
   "juryPage": {
     "title": "Introducció del jurat",

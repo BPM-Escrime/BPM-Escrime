@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Darbietung wieder geöffnet",
     "event_ArtisticPerformanceStatusChanged": "Status der Darbietung",
     "event_ArtisticElementsDeclared": "Elemente angemeldet",
-    "journal_unknown_account": "Unbekanntes Konto"
+    "journal_unknown_account": "Unbekanntes Konto",
+    "president_scores": "Der Präsident wertet auch",
+    "president_silent": "Präsident (wertet nicht)",
+    "no_fencers": "Kein Fechter angemeldet.",
+    "fencers_duplicates": "Gemeldete Duplikate: {{n}}",
+    "add_each": "Eine Darbietung je ausgewähltem Fechter",
+    "check_fencers": "Mindestens einen Fechter auswählen.",
+    "solo_use_each": "Nur ein Fechter: „Eine Darbietung je ausgewähltem Fechter“ verwenden.",
+    "fighters_too_few": "Weniger Teilnehmer als das Minimum der Kategorie",
+    "fighters_too_many": "Mehr Teilnehmer als das Maximum der Kategorie",
+    "exit_withdrawal": "Aufgabe / Nichtantritt",
+    "exit_exclusion": "Ausschluss",
+    "exit_mistake": "Anmeldefehler",
+    "exit_confirm": "{{title}}: {{reason}}. Endgültig. Fortfahren?"
   },
   "juryPage": {
     "title": "Wertung der Jury",

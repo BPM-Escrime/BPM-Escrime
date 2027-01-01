@@ -5,6 +5,7 @@
  */
 
 import React, { useCallback, useRef } from 'react';
+import { juryOfCount } from '../../shared/domain/artistic/participants';
 import { Category, Gender, Weapon, type Competition } from '../../shared/types';
 import { logger, LogCategory } from '@shared/services/logger';
 import type { AppState, AppStateActions } from './useAppState';
@@ -43,12 +44,17 @@ interface CompetitionTabsParams
  * Rappel de la fenêtre de création (#2369) : données et import fédéral transmis tels quels
  * (formule proposée comprise), journée d'origine ajoutée ; `done` une fois la création finie
  */
+export interface ArtisticCreationOptions {
+  artisticProfileId?: string;
+  artisticJury?: { count: number; presidentScores: boolean };
+}
+
 export const creationHandler =
   (
     create: (
       data: Partial<Competition>,
       imported?: FederalCreationPayload,
-      options?: { dayId?: string; artisticProfileId?: string }
+      options?: { dayId?: string } & ArtisticCreationOptions
     ) => Promise<void>,
     dayId: string | null,
     done: () => void
@@ -56,7 +62,7 @@ export const creationHandler =
   (
     data: Partial<Competition>,
     imported?: FederalCreationPayload,
-    extra?: { artisticProfileId?: string }
+    extra?: ArtisticCreationOptions
   ): void => {
     const options = { ...(dayId ? { dayId } : {}), ...extra };
     void create(data, imported, Object.keys(options).length > 0 ? options : undefined).finally(
@@ -92,7 +98,7 @@ export function useCompetitionTabs({
        * Création depuis une Journée (#2369) : épreuve rattachée à la journée, onglet non ouvert
        * (le DT reste dans la Journée pour créer les suivantes)
        */
-      options?: { dayId?: string; artisticProfileId?: string }
+      options?: { dayId?: string } & ArtisticCreationOptions
     ) => {
       try {
         const created = await client.call('createCompetition', {
@@ -114,6 +120,13 @@ export function useCompetitionTabs({
             competitionId: created.competitionId!,
             profileId: options.artisticProfileId,
           });
+          // Jury composé après le règlement (docs/adr/0127 § 2)
+          if (options.artisticJury) {
+            await client.call('composeArtisticJury', {
+              competitionId: created.competitionId!,
+              ...juryOfCount(options.artisticJury.count, options.artisticJury.presidentScores),
+            });
+          }
         }
         // Journée : rattachement avant la mise à jour de la liste (la Journée la relit)
         if (options?.dayId) {

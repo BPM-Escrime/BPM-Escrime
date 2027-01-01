@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Atuação reaberta",
     "event_ArtisticPerformanceStatusChanged": "Estado da atuação",
     "event_ArtisticElementsDeclared": "Elementos declarados",
-    "journal_unknown_account": "Conta desconhecida"
+    "journal_unknown_account": "Conta desconhecida",
+    "president_scores": "O presidente também pontua",
+    "president_silent": "Presidente (não pontua)",
+    "no_fencers": "Nenhum atirador inscrito.",
+    "fencers_duplicates": "Duplicados assinalados: {{n}}",
+    "add_each": "Uma atuação por atirador marcado",
+    "check_fencers": "Marque pelo menos um atirador.",
+    "solo_use_each": "Um só atirador: use «Uma atuação por atirador marcado».",
+    "fighters_too_few": "Menos participantes do que o mínimo da categoria",
+    "fighters_too_many": "Mais participantes do que o máximo da categoria",
+    "exit_withdrawal": "Falta / abandono",
+    "exit_exclusion": "Exclusão",
+    "exit_mistake": "Erro de inscrição",
+    "exit_confirm": "{{title}}: {{reason}}. Definitivo. Continuar?"
   },
   "juryPage": {
     "title": "Introdução do júri",

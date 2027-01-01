@@ -18,4 +18,5 @@ export * from './choreImport';
 export * from './incidents';
 export * from './resultsReport';
 export * from './publicView';
+export * from './participants';
 export * from './rules';

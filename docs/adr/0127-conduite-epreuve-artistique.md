@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide »)
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -61,8 +61,9 @@ Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son poin
 3. **Participants.** On inscrit les tireurs par les opérations existantes (`registerFencers`,
    `updateFencerDetails`, `listFencers`) et les lecteurs d'import existants (`ImportModal`), puis les
    prestations avec leurs `fencerIds`.
-   - Kata et solo : une action inscrit une prestation par tireur coché. Son titre est « Kata » et son
-     numéro, jamais un nom (ADR-0088) ; l'écran du poste affiche le nom à côté.
+   - Kata et solo : une action inscrit une prestation par tireur coché. Son titre est « Kata » (Kata) ou
+     « Solo » (solo, dans la langue du poste) et son numéro, jamais un nom (ADR-0088) _(Amendé le
+     2027-01-01 : remplace « Son titre est « Kata » et son numéro, jamais un nom (ADR-0088) »)_ ; l'écran du poste affiche le nom à côté.
    - Une équipe est une prestation : son titre est le nom de l'équipe. On n'ouvre pas les tables
      `teams`, réservées aux épreuves par équipes (ADR-0024).
    - Un effectif hors des bornes de la catégorie est un avertissement, pas un refus

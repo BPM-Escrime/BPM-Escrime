@@ -218,7 +218,13 @@ export interface RulesScale extends Omit<ArtisticProfile, 'unconfirmed' | 'tieBr
   readonly phraseCriteria?: readonly PhraseCriterionScale[];
   readonly kata?: KataScale;
   /** Chorégraphie : catégories chronométrées du règlement ; Kata : aucune. */
-  readonly categories?: readonly { readonly id: PerformanceCategory; readonly label?: string }[];
+  readonly categories?: readonly {
+    readonly id: PerformanceCategory;
+    readonly label?: string;
+    /** Bornes d'effectif, repères hors calcul (`category_limits`). */
+    readonly minFighters?: number;
+    readonly maxFighters?: number;
+  }[];
   /** Chorégraphie et Kata : maximum de N1 et de N2 dans la note combinée. */
   readonly componentMax?: { readonly n1: number; readonly n2: number };
   readonly criteria: readonly CriterionScale[];
@@ -298,6 +304,8 @@ function choreoScaleOf(rules: RulesProfile, own: boolean) {
     phraseCriteria: choiceScalesOf(phrases.criteria, own),
     categories: rules.categories.map(c => ({
       id: c.id as PerformanceCategory,
+      minFighters: c.minFighters,
+      maxFighters: c.maxFighters,
       ...(own ? { label: c.label } : {}),
     })),
     componentMax: { n1: phrases.weight, n2: artisticGrid(rules)!.weight },

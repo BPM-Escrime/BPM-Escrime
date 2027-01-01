@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Abadenn addigoret",
     "event_ArtisticPerformanceStatusChanged": "Stad an abadenn",
     "event_ArtisticElementsDeclared": "Elfennoù disklêriet",
-    "journal_unknown_account": "Kont dianav"
+    "journal_unknown_account": "Kont dianav",
+    "president_scores": "Notenniñ a ra ar prezidant ivez",
+    "president_silent": "Prezidant (ne noten ket)",
+    "no_fencers": "Klezeier ebet enskrivet.",
+    "fencers_duplicates": "Doubloù merket : {{n}}",
+    "add_each": "Ur pourchas dre glezeier diuzet",
+    "check_fencers": "Diuzit ur c'hlezeier da nebeutañ.",
+    "solo_use_each": "Ur c'hlezeier hepken : implijit « Ur pourchas dre glezeier diuzet ».",
+    "fighters_too_few": "Nebeutoc'h a dud eget minimom ar rummad",
+    "fighters_too_many": "Muioc'h a dud eget maksimom ar rummad",
+    "exit_withdrawal": "Dilez / forfed",
+    "exit_exclusion": "Skarzhadur",
+    "exit_mistake": "Fazi enskrivañ",
+    "exit_confirm": "{{title}} : {{reason}}. Da viken. Kenderc'hel ?"
   },
   "juryPage": {
     "title": "Notennadur ar jury",

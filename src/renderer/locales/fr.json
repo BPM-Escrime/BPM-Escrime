@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Prestation rouverte",
     "event_ArtisticPerformanceStatusChanged": "État de la prestation",
     "event_ArtisticElementsDeclared": "Éléments déclarés",
-    "journal_unknown_account": "Compte inconnu"
+    "journal_unknown_account": "Compte inconnu",
+    "president_scores": "Le président note aussi",
+    "president_silent": "Président (ne note pas)",
+    "no_fencers": "Aucun tireur inscrit.",
+    "fencers_duplicates": "Doublons signalés : {{n}}",
+    "add_each": "Une prestation par tireur coché",
+    "check_fencers": "Cochez au moins un tireur.",
+    "solo_use_each": "Un seul tireur : utilisez « Une prestation par tireur coché ».",
+    "fighters_too_few": "Effectif sous le minimum de la catégorie",
+    "fighters_too_many": "Effectif au-dessus du maximum de la catégorie",
+    "exit_withdrawal": "Forfait / abandon",
+    "exit_exclusion": "Exclusion",
+    "exit_mistake": "Erreur d'inscription",
+    "exit_confirm": "{{title}} : {{reason}}. Définitif. Continuer ?"
   },
   "juryPage": {
     "title": "Saisie du jury",

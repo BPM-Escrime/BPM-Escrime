@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Выступление открыто снова",
     "event_ArtisticPerformanceStatusChanged": "Статус выступления",
     "event_ArtisticElementsDeclared": "Элементы заявлены",
-    "journal_unknown_account": "Неизвестная учётная запись"
+    "journal_unknown_account": "Неизвестная учётная запись",
+    "president_scores": "Председатель тоже оценивает",
+    "president_silent": "Председатель (не оценивает)",
+    "no_fencers": "Нет зарегистрированных фехтовальщиков.",
+    "fencers_duplicates": "Обнаружены дубликаты: {{n}}",
+    "add_each": "По выступлению на каждого отмеченного",
+    "check_fencers": "Отметьте хотя бы одного фехтовальщика.",
+    "solo_use_each": "Один фехтовальщик: используйте «По выступлению на каждого отмеченного».",
+    "fighters_too_few": "Участников меньше минимума категории",
+    "fighters_too_many": "Участников больше максимума категории",
+    "exit_withdrawal": "Неявка / отказ",
+    "exit_exclusion": "Исключение",
+    "exit_mistake": "Ошибка регистрации",
+    "exit_confirm": "{{title}}: {{reason}}. Это окончательно. Продолжить?"
   },
   "juryPage": {
     "title": "Ввод оценок жюри",

@@ -39,6 +39,8 @@ function mockFederalFiles(fileName: string, files: Array<{ name: string; content
   };
 }
 
+const DEFAULT_JURY = { count: 5, presidentScores: true };
+
 describe('NewCompetitionModal', () => {
   it('crée une compétition avec le titre saisi', () => {
     const { onCreate, container } = setup();
@@ -157,7 +159,27 @@ describe('NewCompetitionModal', () => {
     fireEvent.submit(container.querySelector('form')!);
     expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.LASER);
     expect(document.getElementById('new-competition-weapon')).toBeDisabled();
-    expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'laser-asl-ffe-2026-2027' });
+    expect(onCreate.mock.calls[0][2]).toEqual({
+      artisticProfileId: 'laser-asl-ffe-2026-2027',
+      artisticJury: DEFAULT_JURY,
+    });
+  });
+
+  it('format artistique : nombre de juges et président noteur transmis (ADR-0127 § 2)', () => {
+    const { onCreate, container } = setup();
+    expect(screen.queryByLabelText('artistic.judge_count')).toBeNull();
+    fireEvent.change(screen.getByLabelText('artistic.format'), {
+      target: { value: 'laser-asl-ffe-2026-2027' },
+    });
+    fireEvent.change(screen.getByLabelText('artistic.judge_count'), { target: { value: '3' } });
+    fireEvent.click(screen.getByLabelText('artistic.president_scores'));
+    fireEvent.submit(container.querySelector('form')!);
+    expect(onCreate.mock.calls[0][2]).toEqual({
+      artisticProfileId: 'laser-asl-ffe-2026-2027',
+      artisticJury: { count: 3, presidentScores: false },
+    });
+    // Ni niveau ni catégorie de prestation transmis : rien de tel n'est enregistré
+    expect(JSON.stringify(onCreate.mock.calls[0][2])).not.toMatch(/level|category/i);
   });
 
   it('format classique : arme à la carte ; sportif : aucun profil transmis', () => {
@@ -167,7 +189,10 @@ describe('NewCompetitionModal', () => {
     });
     fireEvent.submit(a.container.querySelector('form')!);
     expect(a.onCreate.mock.calls[0][0].weapon).toBe(Weapon.CUSTOM);
-    expect(a.onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'classical-ffe-2024-v4.1' });
+    expect(a.onCreate.mock.calls[0][2]).toEqual({
+      artisticProfileId: 'classical-ffe-2024-v4.1',
+      artisticJury: DEFAULT_JURY,
+    });
   });
 
   it('format SL artistique /20 : arme laser, profil transmis (docs/adr/0124)', () => {
@@ -177,7 +202,10 @@ describe('NewCompetitionModal', () => {
     });
     fireEvent.submit(container.querySelector('form')!);
     expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.LASER);
-    expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'laser-art-proposal-2026' });
+    expect(onCreate.mock.calls[0][2]).toEqual({
+      artisticProfileId: 'laser-art-proposal-2026',
+      artisticJury: DEFAULT_JURY,
+    });
   });
 
   it('règlements génériques : officiel notable et personnalisés notables seulement (ADR-0125 § 6)', async () => {
@@ -245,7 +273,10 @@ describe('NewCompetitionModal', () => {
     onCreate.mockClear();
     expect(weaponOf('club')).toBe(Weapon.CUSTOM);
     expect(onCreate.mock.calls[0][0].weapon).toBe(Weapon.CUSTOM);
-    expect(onCreate.mock.calls[0][2]).toEqual({ artisticProfileId: 'club' });
+    expect(onCreate.mock.calls[0][2]).toEqual({
+      artisticProfileId: 'club',
+      artisticJury: DEFAULT_JURY,
+    });
     delete (window as unknown as { electronAPI?: unknown }).electronAPI;
   });
 

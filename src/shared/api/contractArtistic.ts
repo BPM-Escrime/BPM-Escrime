@@ -94,7 +94,17 @@ const ProfileSchema = z.object({
     })
     .optional(),
   /** Catégories du règlement ; absent : duel, bataille, ensemble ; vide : aucune (Kata) */
-  categories: z.array(z.object({ id: Category, label: z.string().optional() })).optional(),
+  categories: z
+    .array(
+      z.object({
+        id: Category,
+        label: z.string().optional(),
+        /** Bornes d'effectif du règlement : repères d'avertissement, jamais un refus */
+        minFighters: z.number().int().optional(),
+        maxFighters: z.number().int().optional(),
+      })
+    )
+    .optional(),
   /** Maximum de N1 et de N2 dans la note combinée (somme pondérée) */
   componentMax: ComponentMax.optional(),
   criteria: z

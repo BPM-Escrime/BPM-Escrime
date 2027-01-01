@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "表演已重開",
     "event_ArtisticPerformanceStatusChanged": "表演狀態",
     "event_ArtisticElementsDeclared": "已申報元素",
-    "journal_unknown_account": "未知帳戶"
+    "journal_unknown_account": "未知帳戶",
+    "president_scores": "主席亦評分",
+    "president_silent": "主席（不評分）",
+    "no_fencers": "未有劍手報名。",
+    "fencers_duplicates": "發現重複項目：{{n}}",
+    "add_each": "每名已選劍手一個表演",
+    "check_fencers": "請至少選擇一名劍手。",
+    "solo_use_each": "只有一名劍手：請使用「每名已選劍手一個表演」。",
+    "fighters_too_few": "人數少於組別下限",
+    "fighters_too_many": "人數多於組別上限",
+    "exit_withdrawal": "棄權／退出",
+    "exit_exclusion": "取消資格",
+    "exit_mistake": "報名錯誤",
+    "exit_confirm": "{{title}}：{{reason}}。此操作無法復原。是否繼續？"
   },
   "juryPage": {
     "title": "評判團輸入",

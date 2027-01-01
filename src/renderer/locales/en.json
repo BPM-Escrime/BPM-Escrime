@@ -6137,7 +6137,20 @@
     "event_ArtisticPerformanceReopened": "Performance reopened",
     "event_ArtisticPerformanceStatusChanged": "Performance status",
     "event_ArtisticElementsDeclared": "Elements declared",
-    "journal_unknown_account": "Unknown account"
+    "journal_unknown_account": "Unknown account",
+    "president_scores": "The president also scores",
+    "president_silent": "President (does not score)",
+    "no_fencers": "No fencer registered.",
+    "fencers_duplicates": "Duplicates reported: {{n}}",
+    "add_each": "One performance per selected fencer",
+    "check_fencers": "Select at least one fencer.",
+    "solo_use_each": "Only one fencer: use “One performance per selected fencer”.",
+    "fighters_too_few": "Fewer performers than the category minimum",
+    "fighters_too_many": "More performers than the category maximum",
+    "exit_withdrawal": "Withdrawal",
+    "exit_exclusion": "Exclusion",
+    "exit_mistake": "Registration error",
+    "exit_confirm": "{{title}}: {{reason}}. This is final. Continue?"
   },
   "juryPage": {
     "title": "Jury scoring",
