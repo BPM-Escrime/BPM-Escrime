@@ -54,10 +54,8 @@ import ArtisticJournal from './ArtisticJournal';
 import ArtisticTieBreak from './ArtisticTieBreak';
 import ArtisticRunningOrder from './ArtisticRunningOrder';
 import { statusBadge } from './statusBadge';
-import {
-  currentPerformanceOf,
-  canCorrectPerformance,
-} from '../../../shared/domain/artistic/performanceStatus';
+import { canCorrectPerformance } from '../../../shared/domain/artistic/performanceStatus';
+import { currentPerformanceOf } from '../../../shared/domain/artistic/passages';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = ArtisticProfileDTO['programs'][number];
@@ -309,8 +307,15 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                 {current ? (
                   <>
                     {t('artistic.current_performance')} <strong>{current.title}</strong> —{' '}
+                    {current.byPassage && `${t(`artistic.program_${current.program}`)} — `}
                     {t(`artistic.status_${current.status}`)}{' '}
-                    <Button size="sm" onClick={() => setPerfId(current.performanceId)}>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setPerfId(current.performanceId);
+                        if (current.byPassage && current.program) setProgram(current.program);
+                      }}
+                    >
                       {t('artistic.select_current')}
                     </Button>
                   </>
@@ -358,6 +363,15 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                             <span className={`badge ${statusBadge(p.status)}`}>
                               {t(`artistic.status_${p.status}`)}
                             </span>
+                            {p.byPassage &&
+                              p.passages.some(x => x.nextStatus) &&
+                              p.passages.map(x => (
+                                <small key={x.program} className="artistic-muted">
+                                  {' '}
+                                  {t(`artistic.program_${x.program}`)} :{' '}
+                                  {t(`artistic.status_${x.status}`)}
+                                </small>
+                              ))}
                           </td>
                           <td className="artistic-num">
                             {p.ballots.length}
@@ -380,7 +394,28 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                             )}
                           </td>
                           <td className="artistic-actions">
-                            {p.nextStatus && (
+                            {/* Deux programmes : on appelle un passage, pas la prestation (ADR-0127 § 6) */}
+                            {p.passages?.map(
+                              x =>
+                                x.nextStatus && (
+                                  <Button
+                                    key={x.program}
+                                    size="sm"
+                                    onClick={() =>
+                                      void run('changeArtisticPassageStatus', {
+                                        competitionId: competition.id,
+                                        performanceId: p.performanceId,
+                                        program: x.program,
+                                        status: x.nextStatus as never,
+                                      })
+                                    }
+                                  >
+                                    {t(`artistic.program_${x.program}`)} :{' '}
+                                    {t(`artistic.status_${x.nextStatus}`)}
+                                  </Button>
+                                )
+                            )}
+                            {p.nextStatus && !p.passages?.some(x => x.nextStatus) && (
                               <Button
                                 size="sm"
                                 onClick={() =>

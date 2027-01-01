@@ -12,6 +12,7 @@ import { z } from 'zod';
 import {
   ARTISTIC_EVENT,
   ARTISTIC_PROGRAMS,
+  PASSAGE_STATUSES,
   PERFORMANCE_STATUSES,
 } from '../domain/artistic/artisticState';
 import { VOTE_CHOICES } from '../domain/artistic/incidents';
@@ -636,7 +637,22 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
   // Départage du jury (docs/adr/0127 § 12) : ordre voulu, identifiants seulement
   member(JOURNAL_EVENT.tieDecided, z.object({ performanceIds: z.array(Id), authorityId: Id })),
   // Ordre de passage posé ou tiré au sort (docs/adr/0127 § 5) : ordre obtenu, identifiants seulement
-  member(JOURNAL_EVENT.runningOrderSet, z.object({ performanceIds: z.array(Id) })),
+  member(
+    JOURNAL_EVENT.runningOrderSet,
+    z.object({
+      performanceIds: z.array(Id),
+      /** Ordre d'un seul programme (§ 6) ; absent : ordre de la prestation, qui vaut pour les deux */
+      program: z.enum(ARTISTIC_PROGRAMS).optional(),
+    })
+  ),
+  member(
+    JOURNAL_EVENT.passageStatusChanged,
+    z.object({
+      performanceId: Id,
+      program: z.enum(ARTISTIC_PROGRAMS),
+      status: z.enum(PASSAGE_STATUSES),
+    })
+  ),
   member(
     JOURNAL_EVENT.penaltyDecided,
     z.object({

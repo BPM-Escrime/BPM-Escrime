@@ -5,7 +5,11 @@
  */
 import { z } from 'zod';
 import { TIE_REASONS } from '../domain/artistic/artistic.types';
-import { ARTISTIC_PROGRAMS, PERFORMANCE_STATUSES } from '../domain/artistic/artisticState';
+import {
+  ARTISTIC_PROGRAMS,
+  PASSAGE_STATUSES,
+  PERFORMANCE_STATUSES,
+} from '../domain/artistic/artisticState';
 import { VOTE_CHOICES } from '../domain/artistic/incidents';
 import {
   CommandId,
@@ -26,6 +30,7 @@ import {
 import { KataCellSchema } from './kataCellSchema';
 
 const Status = z.enum(PERFORMANCE_STATUSES);
+const PassageStatus = z.enum(PASSAGE_STATUSES);
 const Program = z.enum(ARTISTIC_PROGRAMS);
 const Choice = z.enum(VOTE_CHOICES);
 const Mark = z.number().min(0).max(100).nullable();
@@ -224,6 +229,20 @@ const PerformanceStateSchema = z.object({
   declared: DeclaredChoreographySchema.nullable(),
   /** Étape suivante permise (règle du moteur) ; null : aucune */
   nextStatus: Status.nullable(),
+  /** Conduite par passage : l’état de la prestation en est déduit (ADR-0127 § 6) */
+  byPassage: z.boolean(),
+  /** Règlement à deux programmes : un passage par programme ; vide : un seul programme */
+  passages: z.array(
+    z.object({
+      program: Program,
+      /** Numéro dans l’ordre du programme ; « rank » départage deux numéros égaux */
+      order: z.number().int(),
+      rank: z.number().int(),
+      /** « planned » : pas encore appelé */
+      status: Status,
+      nextStatus: PassageStatus.nullable(),
+    })
+  ),
   ballots: z.array(
     z.object({
       program: Program,
@@ -871,10 +890,11 @@ export const artisticOperations = {
   }),
   setArtisticRunningOrder: command({
     description:
-      'Pose l’ordre de passage. « performanceIds » nomme chaque prestation « planned », une fois et elle seule, dans l’ordre voulu ; sinon artistic_order_invalid. Ces prestations se partagent les numéros qu’elles occupaient : une prestation appelée garde le sien.',
+      'Pose l’ordre de passage. « performanceIds » nomme chaque prestation « planned », une fois et elle seule, dans l’ordre voulu ; sinon artistic_order_invalid. Ces prestations se partagent les numéros qu’elles occupaient : une prestation appelée garde le sien. Avec « program » (règlement à deux programmes) : ordre de ce programme seul, prestations dont ce passage n’est pas appelé ; sans : l’ordre vaut pour les deux.',
     input: z.object({
       competitionId: CompetitionId,
       performanceIds: z.array(Id).max(1000),
+      program: Program.optional(),
       ...Write,
     }),
     output: WriteOut,
@@ -883,8 +903,8 @@ export const artisticOperations = {
   }),
   drawArtisticRunningOrder: command({
     description:
-      'Tire au sort l’ordre de passage des prestations « planned » : tirage fait par le moteur, ordre obtenu gardé au journal. Une prestation appelée garde son numéro. Aucune prestation « planned » : artistic_order_invalid.',
-    input: z.object({ competitionId: CompetitionId, ...Write }),
+      'Tire au sort l’ordre de passage des prestations « planned » : tirage fait par le moteur, ordre obtenu gardé au journal. Une prestation appelée garde son numéro. Aucune prestation « planned » : artistic_order_invalid. Avec « program » (règlement à deux programmes) : ordre de ce programme seul, prestations dont ce passage n’est pas appelé.',
+    input: z.object({ competitionId: CompetitionId, program: Program.optional(), ...Write }),
     output: WriteOut.extend({
       performanceIds: z.array(Id).nullable().describe('Ordre tiré ; null en essai (dryRun)'),
     }),
@@ -1000,7 +1020,7 @@ export const artisticOperations = {
   }),
   changeArtisticPerformanceStatus: command({
     description:
-      'Change l’état d’une prestation : planned, called, ready, running (interrupted puis reprise), finished, deliberating, validated, published ; withdrawn, excluded, cancelled depuis tout état non publié. Une étape à la fois.',
+      'Change l’état d’une prestation : planned, called, ready, running (interrupted puis reprise), finished, deliberating, validated, published ; withdrawn, excluded, cancelled depuis tout état non publié. Une étape à la fois. Dès qu’un passage est appelé (changeArtisticPassageStatus), les états de called à finished en sont déduits et refusés ici.',
     input: z.object({
       competitionId: CompetitionId,
       performanceId: Id,
@@ -1012,6 +1032,23 @@ export const artisticOperations = {
     mcp: {
       name: 'change_artistic_performance_status',
       title: 'Changer l’état d’une prestation artistique',
+    },
+  }),
+  changeArtisticPassageStatus: command({
+    description:
+      'Change l’état d’un passage, règlement à deux programmes (classique : technique, free ; Kata : run1, run2) : called, running (interrupted puis reprise), finished. Un passage à la fois par prestation ; l’état de la prestation s’en déduit dès le premier : called, puis running, finished quand les deux sont finis. Refusé (artistic_status_refused) si la prestation a déjà été appelée par changeArtisticPerformanceStatus. Programme absent du règlement, ou règlement à un seul programme : artistic_program_invalid.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      program: Program,
+      status: PassageStatus,
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: {
+      name: 'change_artistic_passage_status',
+      title: 'Changer l’état d’un passage artistique',
     },
   }),
 };

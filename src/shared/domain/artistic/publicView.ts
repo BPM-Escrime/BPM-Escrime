@@ -5,7 +5,8 @@
  * Licensed under GPL-3.0
  */
 
-import { currentPerformanceOf, type ArtisticState } from './artisticState';
+import type { ArtisticState } from './artisticState';
+import { currentPerformanceOf, inPassageOrder } from './passages';
 import { resultsReportOf } from './resultsReport';
 
 export interface PublicPerformance {
@@ -43,9 +44,9 @@ const pick = (p: {
 });
 
 export function publicViewOf(state: ArtisticState): PublicArtisticView {
-  const byOrder = [...state.performances].sort((a, b) => a.order - b.order);
-  const current = currentPerformanceOf(byOrder);
-  const next = byOrder.find(p => p.status === 'planned') ?? null;
+  // À deux programmes, c'est le passage qui est en cours ou suivant (docs/adr/0127 § 6)
+  const current = currentPerformanceOf(state.performances);
+  const next = inPassageOrder(state.performances).find(p => p.status === 'planned') ?? null;
   const report = resultsReportOf(state, 'published');
   // Un rang définitif compte aussi les prestations provisoires : tant qu'il en existe une, aucun rang
   const anyProvisional = report.rows.some(r => r.provisional);

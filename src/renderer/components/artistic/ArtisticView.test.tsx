@@ -273,6 +273,40 @@ describe('ArtisticView', () => {
     });
   });
 
+  it('deux programmes : appelle un passage, pas la prestation ; suit le passage en cours (ADR-0127 § 6)', () => {
+    const passages = (free: string, nextStatus: string | null) => [
+      { program: 'technique', order: 1, rank: 0, status: 'finished', nextStatus: null },
+      { program: 'free', order: 1, rank: 0, status: free, nextStatus },
+    ];
+    const show = (over: object) => {
+      const s = stateOf({ performances: [perf(over)] });
+      s.profiles[0].programs = ['technique', 'free'];
+      useArtisticState.mockReturnValue(s);
+    };
+    show({ passages: passages('planned', 'called') });
+    const { rerender } = renderOn('conduct');
+    expect(screen.queryByText('artistic.status_called')).toBeNull();
+    fireEvent.click(screen.getByText('artistic.program_free : artistic.status_called'));
+    expect(run).toHaveBeenCalledWith('changeArtisticPassageStatus', {
+      competitionId: 'c1',
+      performanceId: 'p1',
+      program: 'free',
+      status: 'called',
+    });
+    show({
+      status: 'running',
+      nextStatus: null,
+      byPassage: true,
+      passages: passages('called', 'running'),
+    });
+    rerender(<ArtisticView competition={competition} />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'artistic.program_free — artistic.status_called'
+    );
+    fireEvent.click(screen.getByText('artistic.select_current'));
+    expect(screen.getByLabelText('artistic.program')).toHaveValue('free');
+  });
+
   it('feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic', async () => {
     renderOn('conduct');
     expect(screen.queryByText('artistic.sheet_next')).not.toBeInTheDocument();

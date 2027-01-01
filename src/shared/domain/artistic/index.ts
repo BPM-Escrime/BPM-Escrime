@@ -11,6 +11,7 @@ export * from './performanceScore';
 export * from './ranking';
 export * from './tieDecision';
 export * from './runningOrder';
+export * from './passages';
 export { mean, extremeIndexes, fitsStep, sumPenalties } from './scoreMath';
 export * from './artisticState';
 export * from './judgeSheet';

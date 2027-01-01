@@ -133,6 +133,57 @@ describe('ArtisticJudgeView', () => {
     );
   });
 
+  describe('deux programmes : suit le passage (ADR-0127 § 6, ADR-0097 § 7)', () => {
+    const two = (id: string, order: number, technique: string, free: string, byPassage = true) => ({
+      ...perf(id, order, byPassage ? 'running' : technique),
+      byPassage,
+      passages: [
+        { program: 'technique', order, rank: order, status: technique },
+        { program: 'free', order, rank: order, status: free },
+      ],
+    });
+    const show = (...performances: unknown[]) => {
+      useArtisticState.mockReturnValue({
+        ...stateOf(performances),
+        profiles: [{ ...profile, programs: ['technique', 'free'] }],
+      });
+      return <ArtisticJudgeView competition={competition} judgeId="j2" president={false} />;
+    };
+    const shown = () => {
+      const p = sheet.mock.lastCall![0];
+      return `${p.performance.performanceId}:${p.program}`;
+    };
+
+    it('la prestation et le programme du passage en cours, puis du suivant', () => {
+      const { rerender } = render(show(two('a', 1, 'finished', 'running'), perf('b', 2, 'x')));
+      expect(shown()).toBe('a:free');
+      rerender(show(two('a', 1, 'finished', 'finished'), two('b', 2, 'running', 'planned')));
+      expect(shown()).toBe('b:technique');
+    });
+
+    it('un passage choisi par le juge n’est plus remplacé', () => {
+      const { rerender } = render(show(two('a', 1, 'finished', 'running')));
+      fireEvent.change(screen.getByLabelText('artistic.program'), {
+        target: { value: 'technique' },
+      });
+      expect(shown()).toBe('a:technique');
+      rerender(show(two('a', 1, 'finished', 'finished'), two('b', 2, 'finished', 'running')));
+      expect(shown()).toBe('a:technique');
+      fireEvent.change(screen.getByLabelText('artistic.performances'), { target: { value: 'b' } });
+      expect(shown()).toBe('b:free');
+    });
+
+    it('sans passage conduit : le programme choisi reste quand la prestation suivante s’ouvre', () => {
+      const { rerender } = render(show(two('a', 1, 'running', 'running', false)));
+      expect(shown()).toBe('a:technique');
+      fireEvent.change(screen.getByLabelText('artistic.program'), { target: { value: 'free' } });
+      rerender(
+        show(two('a', 1, 'validated', 'validated', false), two('b', 2, 'running', 'running', false))
+      );
+      expect(shown()).toBe('b:free');
+    });
+  });
+
   it('pas de délibération : juré non président, ou compte du réseau (hors page du jury)', () => {
     useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'running')]));
     const { unmount } = render(

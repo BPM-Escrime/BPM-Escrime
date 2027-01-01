@@ -71,6 +71,17 @@ N3 (mouvements imposés notés) n'existe dans aucun des deux profils : il est re
 Laser : `N1` = moyenne des notes de phrases pondérées, `N2` = moyenne des cinq critères sur 10,
 `NFJ = 2 × N1 + N2` sur 30. Aucun arrondi intermédiaire.
 
+## Deux programmes (classique, Kata) : les passages
+
+Chaque prestation passe deux fois (technique et libre, ou passage 1 et passage 2). Le DT appelle, lance et
+termine **chaque passage** ; l'état de la prestation suit tout seul, et la délibération s'ouvre quand les
+deux passages sont finis. Un seul passage à la fois par prestation. La feuille du juge ouvre la prestation
+et le programme du passage en cours ; l'écran public suit aussi le passage.
+
+**Ordre de passage** : le même pour les deux programmes, ou un ordre propre à un programme (liste
+_Programme_). Un passage déjà appelé garde son numéro. La feuille imprimée donne l'ordre des prestations,
+pas celui de chaque programme.
+
 ## Chronométrage (laser)
 
 Le chronométreur relève début et fin de prestation, début et fin d'opposition. L'heure est celle du

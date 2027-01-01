@@ -22,6 +22,8 @@ interface Shown {
   performanceIds?: string[];
   judgeId?: string;
   timekeeperId?: string;
+  /** Programme d'un passage ou d'un ordre de passage (docs/adr/0127 § 6) */
+  program?: string;
   status?: string;
 }
 
@@ -85,11 +87,16 @@ const ArtisticJournal: React.FC<{
     const details = judgeDetails(judgeId).join(', ');
     return details ? `${judgeId} (${details})` : judgeId;
   };
-  const detail = ({ judgeId, timekeeperId, status }: Shown): string => {
-    return [judgeId && judgeName(judgeId), timekeeperId, status && t(`artistic.status_${status}`)]
+  const detail = ({ judgeId, timekeeperId, program, status }: Shown): string =>
+    [
+      judgeId && judgeName(judgeId),
+      timekeeperId,
+      // « single » : un seul programme, rien à dire
+      program && program !== 'single' && t(`artistic.program_${program}`),
+      status && t(`artistic.status_${status}`),
+    ]
       .filter(Boolean)
       .join(' · ');
-  };
 
   /**
    * Auteur : compte du réseau « compte@session » (wsAdapter) rendu par son nom de connexion, jamais
