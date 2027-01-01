@@ -2,8 +2,9 @@
  * Jury de la création et participants (docs/adr/0127 § 2, § 3).
  */
 import { describe, expect, it } from 'vitest';
-import { canChangeStatus } from './performanceStatus';
+import { canChangeStatus, PERFORMANCE_STATUSES, type PerformanceStatus } from './performanceStatus';
 import {
+  engagedFencerIds,
   fencerCountIssue,
   individualPerformances,
   juryOfCount,
@@ -57,5 +58,16 @@ describe('sorties d’une prestation', () => {
     ]);
     expect(PERFORMANCE_EXITS.every(x => canChangeStatus('planned', x.status))).toBe(true);
     expect(PERFORMANCE_EXITS.some(x => canChangeStatus('published', x.status))).toBe(false);
+  });
+});
+
+describe('tireurs engagés (docs/adr/0127 § 4)', () => {
+  it('ceux des prestations non sorties, publiées comprises', () => {
+    const of = (status: PerformanceStatus) => [
+      ...engagedFencerIds([{ status, fencerIds: [status] }]),
+    ];
+    expect(PERFORMANCE_STATUSES.flatMap(of)).toEqual(
+      PERFORMANCE_STATUSES.filter(s => !['withdrawn', 'excluded', 'cancelled'].includes(s))
+    );
   });
 });

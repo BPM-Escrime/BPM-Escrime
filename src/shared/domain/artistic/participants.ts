@@ -5,7 +5,7 @@
  */
 
 // Import du seul module sans dépendance : l'écran et main.js n'embarquent pas le moteur de notation
-import { nextOrderOf, type PerformanceStatus } from './performanceStatus';
+import { hasLeft, nextOrderOf, type PerformanceStatus } from './performanceStatus';
 
 /** Bornes du nombre de juges (contrat : composeArtisticJury). */
 export const MAX_JUDGES = 20;
@@ -56,6 +56,11 @@ export function individualPerformances(
     fencerIds: [id],
   }));
 }
+
+/** Tireurs d'une prestation non sortie : ils ne se désinscrivent pas (docs/adr/0127 § 4). */
+export const engagedFencerIds = (
+  performances: ReadonlyArray<{ status: PerformanceStatus; fencerIds: readonly string[] }>
+): Set<string> => new Set(performances.filter(p => !hasLeft(p.status)).flatMap(p => p.fencerIds));
 
 /** Sorties d'une prestation, qui n'est jamais supprimée du journal. */
 export const PERFORMANCE_EXITS = [

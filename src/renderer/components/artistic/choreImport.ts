@@ -1,10 +1,11 @@
 /**
  * BPM - Escrime - Import de fichiers .chore (docs/adr/0089) : une commande par fichier, dans
- * l'ordre choisi. Un fichier : avis à l'écran ; plusieurs : une ligne par fichier.
+ * l'ordre choisi. Un fichier : avis à l'écran ; plusieurs : une ligne par fichier. Avec une prestation :
+ * un seul fichier, qui la met à jour (docs/adr/0127 § 4).
  * Licensed under GPL-3.0
  */
 import { useState } from 'react';
-import { DATA_FILE_FILTERS, openDataFiles } from '../../api/filesApi';
+import { DATA_FILE_FILTERS, openDataFile, openDataFiles } from '../../api/filesApi';
 import type { ArtisticStateDTO, useArtisticState } from '../../hooks/useArtisticState';
 import { useTranslation } from '../../hooks/useTranslation';
 import { usePlatform } from '../../platform/PlatformContext';
@@ -30,17 +31,24 @@ export function useChoreImport(
   const [report, setReport] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
-  const importFiles = async () => {
-    const files = await openDataFiles(platform, {
-      title: t('artistic.import_chore'),
+  const importFiles = async (performanceId?: string) => {
+    const options = {
+      title: t(performanceId ? 'artistic.attach_chore' : 'artistic.import_chore'),
       filters: DATA_FILE_FILTERS.chore,
-    });
+    };
+    const files = performanceId
+      ? [await openDataFile(platform, options)].filter(f => f !== null)
+      : await openDataFiles(platform, options);
     if (!files?.length) return;
     const lines: string[] = [];
     setReport([]);
     setBusy(true);
     for (const { name, content } of files) {
-      const out = await run('importArtisticChoreography', { competitionId, content });
+      const out = await run('importArtisticChoreography', {
+        competitionId,
+        content,
+        ...(performanceId ? { performanceId } : {}),
+      });
       if (!out) {
         lines.push(t('artistic.chore_refused', { name }));
         continue;

@@ -48,7 +48,10 @@ export const FORMAT_GUIDES: Readonly<
 const isStep = (value: number, step: number) =>
   Number.isInteger(Math.round((value / step) * 1e6) / 1e6);
 
-/** « Avant la prestation » (ADR-0124) : plus de déclaration une fois commencée ou notée. */
+/**
+ * « Avant la prestation » (ADR-0124, ADR-0127 § 4) : plus de déclaration, d'éléments ou de
+ * chorégraphie, une fois commencée, sortie ou notée.
+ */
 export function canDeclareElements(performance: {
   readonly status: string;
   readonly ballots: readonly unknown[];

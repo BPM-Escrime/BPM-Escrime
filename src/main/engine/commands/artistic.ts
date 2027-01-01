@@ -73,7 +73,8 @@ import { exportFileName } from '../../../shared/utils/fileNames';
 import { getCompetitionOrThrow } from './competitions';
 import { CommandError, type CommandContext } from './context';
 import { EVENT, recordEvents } from './eventLog';
-import { artisticStateOf as stateOf } from './artisticJournal';
+import { declareArtisticChoreography, recordDeclaration } from './artisticDeclaration';
+import { artisticStateOf as stateOf, requirePerformance } from './artisticJournal';
 import { drawArtisticRunningOrder, setArtisticRunningOrder } from './artisticOrder';
 import {
   isNetworkActor,
@@ -144,17 +145,6 @@ function requireProfile(state: ArtisticState) {
   }
   const reasons: readonly LabelledReason[] = penaltyReasonsOf(profile.scoreFormulaId);
   return { profile, rules: null, reasons };
-}
-
-function requirePerformance(state: ArtisticState, performanceId: string) {
-  const perf = state.performances.find(p => p.performanceId === performanceId);
-  if (!perf) {
-    throw new CommandError(
-      'artistic_performance_not_found',
-      `Prestation introuvable : ${performanceId}`
-    );
-  }
-  return perf;
 }
 
 function requireOpen(status: PerformanceStatus) {
@@ -632,6 +622,10 @@ export function importArtisticChoreography(
   const comp = getCompetitionOrThrow(ctx, input.competitionId);
   const state = stateOf(ctx, comp.id);
   const { profile } = requireProfile(state);
+  const target = input.performanceId ? requirePerformance(state, input.performanceId) : undefined;
+  if (target && input.title !== undefined) {
+    throw new CommandError('invalid_input', 'Une prestation déjà inscrite garde son titre');
+  }
   let file;
   try {
     file = readChoreFile(decodeChoreContent(input.content));
@@ -650,6 +644,7 @@ export function importArtisticChoreography(
       discipline: profile.discipline,
       ...('kata' in profile ? { cellIds: profile.kata?.cells.map(c => c.id) } : {}),
       categories: categoriesOf(profile),
+      target,
     }
   );
   const summary = {
@@ -660,6 +655,13 @@ export function importArtisticChoreography(
     unmatchedFighters: plan.unmatched,
     warnings: [...plan.warnings],
   };
+  if (target) {
+    // Aucun tireur retrouvé : participants inchangés
+    const fencerIds = plan.fencerIds.length > 0 ? plan.fencerIds : undefined;
+    recordDeclaration(ctx, comp.id, target, plan.declared, fencerIds, input.dryRun);
+    const performanceId = input.dryRun ? null : target.performanceId;
+    return { dryRun: input.dryRun === true, performanceId, ...summary };
+  }
   if (input.dryRun) return { dryRun: true, performanceId: null, ...summary };
   const performanceId = `perf_${randomUUID()}`;
   recordEvents(ctx, comp.id, [
@@ -1443,6 +1445,10 @@ export const artisticHandlers = {
   declareArtisticElements: strip<In<'declareArtisticElements'>, Out<'declareArtisticElements'>>(
     declareArtisticElements
   ),
+  declareArtisticChoreography: strip<
+    In<'declareArtisticChoreography'>,
+    Out<'declareArtisticChoreography'>
+  >(declareArtisticChoreography),
   composeArtisticJury: strip<In<'composeArtisticJury'>, Out<'composeArtisticJury'>>(
     composeArtisticJury
   ),

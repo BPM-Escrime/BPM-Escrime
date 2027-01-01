@@ -101,6 +101,8 @@ export function planChoreImport(
     readonly cellIds?: readonly string[];
     /** Catégories du règlement de l'épreuve ; absent : toutes */
     readonly categories?: readonly PerformanceCategory[];
+    /** Prestation déjà inscrite : garde son titre et sa catégorie (docs/adr/0127 § 4) */
+    readonly target?: { readonly title: string; readonly category: PerformanceCategory | null };
   } = {}
 ): ChoreImportPlan {
   const warnings: ChoreImportWarning[] = [];
@@ -151,9 +153,10 @@ export function planChoreImport(
     warnings.push('fighters_truncated');
   }
 
+  const { target } = context;
   return {
-    title: title || UNTITLED_PERFORMANCE,
-    category,
+    title: target?.title ?? (title || UNTITLED_PERFORMANCE),
+    category: target ? target.category : category,
     declared: {
       durationMs: project.declaredDurationMs,
       oppositionMs: project.declaredOppositionMs,
@@ -163,6 +166,8 @@ export function planChoreImport(
     },
     fencerIds: ids,
     unmatched,
-    warnings,
+    warnings: target
+      ? warnings.filter(w => w !== 'title_missing' && w !== 'category_unknown')
+      : warnings,
   };
 }

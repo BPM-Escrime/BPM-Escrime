@@ -475,6 +475,15 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       declared: DeclaredChoreographySchema.optional(),
     })
   ),
+  // Déclaration à la main ou .chore rattaché (docs/adr/0127 § 4) ; sans tireurs : inchangés
+  member(
+    JOURNAL_EVENT.choreographyDeclared,
+    z.object({
+      performanceId: Id,
+      declared: DeclaredChoreographySchema,
+      fencerIds: z.array(Id).optional(),
+    })
+  ),
   member(
     JOURNAL_EVENT.elementsDeclared,
     z.object({

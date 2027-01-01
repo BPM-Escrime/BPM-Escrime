@@ -25,6 +25,7 @@ vi.mock('../ImportModal', () => ({
   ),
 }));
 
+const importFiles = vi.fn();
 import ArtisticParticipants from './ArtisticParticipants';
 
 const run = vi.fn(async (..._a: unknown[]) => ({}) as object | null);
@@ -57,6 +58,7 @@ const perf = (over: object = {}) =>
 
 const LASER = {
   discipline: 'laser_choreography',
+  programs: ['single'],
   categories: [{ id: 'duel', minFighters: 2, maxFighters: 2 }],
 } as never;
 const KATA = { discipline: 'laser_choreography', kata: {}, categories: [] } as never;
@@ -70,7 +72,7 @@ const view = (over: { profile?: never; performances?: never[] } = {}) =>
       fencers={[fencer('a', 'Martin'), fencer('b', 'Petit')]}
       reloadFencers={reloadFencers}
       run={run as never}
-      chore={{ importFiles: vi.fn(), busy: false, report: [] }}
+      chore={{ importFiles, busy: false, report: [] }}
     />
   );
 
@@ -222,5 +224,85 @@ describe('prestations', () => {
     expect(run).not.toHaveBeenCalled();
     view({ performances: [perf({ performanceId: 'p2', title: 'Publiée', status: 'published' })] });
     expect(screen.queryByRole('button', { name: 'artistic.exit_mistake Publiée' })).toBeNull();
+  });
+});
+
+describe('chorégraphie déclarée (docs/adr/0127 § 4)', () => {
+  const open = async (over: object = {}, profile?: never) => {
+    view({
+      ...(profile ? { profile } : {}),
+      performances: [perf({ canDeclareElements: true, ...over })],
+    });
+    await click('artistic.declare_choreography Les Sabres');
+  };
+  const sent = () => run.mock.calls[0][1] as { declared: object; fencerIds?: string[] };
+
+  it('prestation figée par le moteur : ni déclaration, ni fichier', () => {
+    view({ performances: [perf({ canDeclareElements: false })] });
+    expect(screen.queryByRole('button', { name: /declare_choreography|attach_chore/ })).toBeNull();
+  });
+
+  it('fichier rattaché à la prestation de la ligne', async () => {
+    view({ performances: [perf({ canDeclareElements: true })] });
+    await click('artistic.attach_chore Les Sabres');
+    expect(importFiles).toHaveBeenCalledWith('p1');
+  });
+
+  it('durées, phrases, difficulté et programme ; participants envoyés seulement si demandé', async () => {
+    await open({}, { ...(LASER as object), programs: ['technique', 'free'] } as never);
+    type('artistic.time_manual_duration', '3:05');
+    type('artistic.declared_phrases', '2');
+    type('artistic.difficulty 2', 'complex');
+    type('artistic.program 1', 'free');
+    await click('artistic.declare_elements');
+    expect(run).toHaveBeenCalledWith('declareArtisticChoreography', {
+      competitionId: 'c1',
+      performanceId: 'p1',
+      declared: {
+        durationMs: 185_000,
+        oppositionMs: null,
+        phrases: 2,
+        fighters: 2,
+        phraseList: [
+          { difficulty: null, program: 'free' },
+          { difficulty: 'complex', program: null },
+        ],
+      },
+    });
+  });
+
+  it('participants remplacés par les tireurs cochés', async () => {
+    await open();
+    check('Martin Lou');
+    fireEvent.click(screen.getByLabelText('artistic.declared_use_checked'));
+    await click('artistic.declare_elements');
+    expect(sent().fencerIds).toEqual(['a']);
+  });
+
+  it('valeur déjà déclarée : gardée exacte si elle n’est pas touchée ; temps illisible : rien ne part', async () => {
+    const declared = { durationMs: 90_400, oppositionMs: null, phrases: 250, fighters: 3 };
+    await open({ declared });
+    type('artistic.time_manual_opposition', 'abc');
+    expect(screen.getByRole('button', { name: 'artistic.declare_elements' })).toBeDisabled();
+    type('artistic.time_manual_opposition', '');
+    await click('artistic.declare_elements');
+    expect(sent().declared).toEqual(declared);
+  });
+
+  it('Kata : ordre des formes et connexions, sans phrase', async () => {
+    const cells = ['c1', 'c2', 'c3'].map(id => ({ id, label: id.toUpperCase() }));
+    await open({}, { ...(KATA as object), programs: ['run1', 'run2'], kata: { cells } } as never);
+    expect(screen.queryByLabelText('artistic.declared_phrases')).toBeNull();
+    await click('artistic.tie_up C2');
+    fireEvent.click(screen.getAllByLabelText('artistic.kata_connection')[0]);
+    await click('artistic.declare_elements');
+    expect(sent().declared).toMatchObject({
+      phrases: 0,
+      cells: [
+        { form: 'F2', connected: true },
+        { form: 'F1', connected: false },
+        { form: 'F3', connected: false },
+      ],
+    });
   });
 });

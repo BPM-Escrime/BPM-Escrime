@@ -4,7 +4,12 @@
  * Licensed under GPL-3.0
  */
 
-import { ARTISTIC_EVENT, type ArtisticProgram, type PerformanceStatus } from './performanceStatus';
+import {
+  ARTISTIC_EVENT,
+  hasLeft,
+  type ArtisticProgram,
+  type PerformanceStatus,
+} from './performanceStatus';
 export * from './performanceStatus';
 import type { TimeEntry, TimeMark } from './timing';
 import type { DeclaredChoreography } from './choreImport';
@@ -68,7 +73,7 @@ export interface PerformanceState {
   readonly status: PerformanceStatus;
   /** Catégorie laser (duel, bataille, ensemble) ; absente : aucun contrôle de chronométrage. */
   readonly category: PerformanceCategory | null;
-  /** Valeurs déclarées par une chorégraphie importée (.chore) ; null : prestation saisie à la main. */
+  /** Valeurs déclarées, par un .chore ou à la main (docs/adr/0127 § 4) ; null : aucune. */
   readonly declared: DeclaredChoreography | null;
   /** Éléments techniques annoncés (docs/adr/0124) ; vide pour les autres formules. */
   readonly elements: readonly DeclaredElement[];
@@ -203,6 +208,14 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
           penaltyReports: [],
           incidentRulings: [],
         });
+        break;
+      case ARTISTIC_EVENT.choreographyDeclared:
+        // Valeurs remplacées en entier ; sans `fencerIds`, participants inchangés
+        patch(p.performanceId, x => ({
+          ...x,
+          declared: p.declared ?? null,
+          fencerIds: (p.fencerIds as string[] | undefined) ?? x.fencerIds,
+        }));
         break;
       case ARTISTIC_EVENT.elementsDeclared:
         patch(p.performanceId, x => ({ ...x, elements: p.elements, format: p.format ?? null }));
@@ -412,9 +425,6 @@ const toJudgeBallot = (b: StoredBallot): JudgeBallot => ({
   criteria: b.criteria,
 });
 
-/** Prestations sorties : ni note, ni rang. */
-const LEFT = new Set<PerformanceStatus>(['withdrawn', 'excluded', 'cancelled']);
-
 /**
  * Notes et classement de toutes les prestations ; vide tant que le profil n'est pas posé. Les
  * décisions du jury s'appliquent après la cascade du règlement (docs/adr/0127 § 12).
@@ -426,7 +436,7 @@ export function standingsOf(state: ArtisticState): ArtisticStandings {
 
 function cascadeStandingsOf(state: ArtisticState): ArtisticStandings {
   const config = state.profile;
-  const active = state.performances.filter(p => !LEFT.has(p.status));
+  const active = state.performances.filter(p => !hasLeft(p.status));
   const rules = config ? rulesOf(config) : undefined;
   if (config && rules) return rulesStandingsOf(rules, config, active);
   const profile = config && !config.rules ? getArtisticProfile(config.profileId) : undefined;
