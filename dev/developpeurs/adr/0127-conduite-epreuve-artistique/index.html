@@ -3100,7 +3100,7 @@
 
 <h1 id="adr-0127--conduite-dune-épreuve-artistique--onglets-participants-ordres-de-passage-jury-vote-départage">ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage<a class="headerlink" href="#adr-0127--conduite-dune-épreuve-artistique--onglets-participants-ordres-de-passage-jury-vote-départage" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page <code>/jury/</code> ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide »)</li>
+<li><strong>Statut</strong> : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page <code>/jury/</code> ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois »)</li>
 <li><strong>Date</strong> : 2027-01-01</li>
 <li><strong>Tickets</strong> : #3081 (hors socle) ; épique #2302 ; suite de <a href="../0125-reglements-artistiques-generiques/">ADR-0125</a> § 11 ; s'appuie sur <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a> à <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, <a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a>, <a href="../0098-escrime-artistique-saisie-distante-juges/">ADR-0098</a></li>
 </ul>
@@ -3204,10 +3204,12 @@ Un point marqué <strong>(suspendu : Bn)</strong> attend ce lot ; B12 est report
      une note, la feuille ne change pas sous la main du juge.</li>
 <li><code>unregisterFencers</code> refuse un tireur d'une prestation non sortie.</li>
 <li><strong>Ordre de passage.</strong> Commandes <code>setArtisticRunningOrder</code> <code>{ performanceIds }</code> et
-   <code>drawArtisticRunningOrder</code> ; un seul événement, <code>ArtisticRunningOrderSet { performanceIds }</code>.</li>
-<li>La liste nomme chaque prestation <code>planned</code>, une fois et elle seule, sinon <code>artistic_order_invalid</code> (nouveau code, ADR-0009). Ces
+   <code>drawArtisticRunningOrder</code> (<code>competition:write</code>) <em>(Amendé le 2027-01-01 : ajout)</em> ; un seul événement, <code>ArtisticRunningOrderSet { performanceIds }</code>.</li>
+<li>La liste nomme chaque prestation <code>planned</code>, une fois et elle seule, sinon <code>artistic_order_invalid</code> (nouveau code, ADR-0009). Sans prestation <code>planned</code>, les deux commandes
+     sont refusées (<code>artistic_order_invalid</code>) <em>(Amendé le 2027-01-01 : ajout)</em>. Ces
      prestations se partagent, dans l'ordre de la liste, les numéros qu'elles occupaient : une
-     prestation appelée garde le sien.</li>
+     prestation appelée garde le sien. À numéro égal, l'ordre de la liste départage <em>(Amendé le
+     2027-01-01 : ajout)</em>.</li>
 <li>Le tirage est fait par le moteur, hasard injecté (ADR-0002) ; le journal garde l'ordre obtenu, le
      rejeu ne retire jamais.</li>
 <li><strong>Passages (suspendu : B2, B3, B4).</strong> Dans un règlement à deux programmes, un <strong>passage</strong> est le
