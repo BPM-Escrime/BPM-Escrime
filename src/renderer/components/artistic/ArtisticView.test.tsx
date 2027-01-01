@@ -511,10 +511,8 @@ describe('ArtisticView : onglets (ADR-0127 § 1)', () => {
   });
 
   it('Résultats : prestation validée sans rang, « Corriger » présent', () => {
-    useArtisticState.mockReturnValue({
-      ...stateOf({ performances: [perf({ status: 'validated' })] }),
-      ranking: [],
-    });
+    const base = stateOf({ performances: [perf({ status: 'validated' })] });
+    useArtisticState.mockReturnValue({ ...base, state: { ...base.state, ranking: [] } });
     renderOn('results');
     fireEvent.click(screen.getByRole('button', { name: 'artistic.correct Duel des sabres' }));
     expect(tabStep('conduct')).toHaveAttribute('aria-current', 'step');
