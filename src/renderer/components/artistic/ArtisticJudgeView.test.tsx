@@ -173,6 +173,13 @@ describe('ArtisticJudgeView', () => {
       expect(shown()).toBe('b:free');
     });
 
+    it('sans passage conduit : le bulletin clos laisse la place à l’autre programme', () => {
+      const done = two('a', 1, 'finished', 'finished', false);
+      const ballots = [{ program: 'technique', judgeId: 'j2', closed: true }];
+      render(show({ ...done, ballots }));
+      expect(shown()).toBe('a:free');
+    });
+
     it('sans passage conduit : le programme choisi reste quand la prestation suivante s’ouvre', () => {
       const { rerender } = render(show(two('a', 1, 'running', 'running', false)));
       expect(shown()).toBe('a:technique');

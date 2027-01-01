@@ -56,7 +56,8 @@ const ArtisticJudgeView: React.FC<Props> = ({
   // Suit la prestation à noter, ou le passage (ADR-0127 § 6), tant que le juge n'a pas choisi lui-même
   const [manual, setManual] = useState(false);
   const perfId = manual ? pickedId : (suggested?.performanceId ?? '');
-  const followed = !manual && suggested?.byPassage ? suggested.program : undefined;
+  // Sans passage conduit, le programme que le juge a choisi reste
+  const followed = !manual && (suggested?.byPassage || !program) ? suggested?.program : undefined;
   const pick = (id: string) => {
     setManual(true);
     setPickedId(id);
@@ -135,7 +136,7 @@ const ArtisticJudgeView: React.FC<Props> = ({
                 onChange={e => {
                   setProgram(e.target.value as Program);
                   // Autre passage choisi : le suivant ne le remplace plus
-                  if (followed) pick(perfId);
+                  if (followed && suggested?.byPassage) pick(perfId);
                 }}
               >
                 {profile.programs.map(p => (
