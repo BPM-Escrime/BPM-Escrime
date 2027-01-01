@@ -230,3 +230,36 @@ for (const c of CASES) {
     }
   });
 }
+
+// Poste (#3081) : onglets en barre sur une ligne au-dessus du contenu, case à côté de son libellé
+test('poste : onglets artistiques en barre, case du président à côté du libellé', async ({
+  win,
+}) => {
+  await win
+    .getByRole('button', { name: /nouvelle comp[eé]tition/i })
+    .first()
+    .click();
+  await win.getByLabel('Titre').fill('Poste artistique');
+  await win.locator('#new-competition-artistic').selectOption('laser-asl-ffe-2026-2027');
+  const checkbox = win.getByRole('checkbox', { name: 'Le président note aussi' });
+  const expectBeside = async () => {
+    const box = (await checkbox.boundingBox())!;
+    const label = (await win.getByText('Le président note aussi', { exact: true }).boundingBox())!;
+    expect(box.width).toBeLessThan(24);
+    expect(box.x + box.width).toBeLessThanOrEqual(label.x);
+    expect(Math.abs(box.y + box.height / 2 - (label.y + label.height / 2))).toBeLessThan(4);
+  };
+  await expectBeside();
+  await win.getByRole('button', { name: /cr[eé]er la comp[eé]tition/i }).click();
+  const nav = win.getByRole('navigation', { name: 'Poste artistique' });
+  await expect(nav.getByRole('button').first()).toBeVisible();
+  const tops = await nav
+    .getByRole('button')
+    .evaluateAll(tabs => tabs.map(tab => Math.round(tab.getBoundingClientRect().top)));
+  expect(new Set(tops).size).toBe(1);
+  const bar = (await nav.boundingBox())!;
+  const content = (await win.locator('.artistic-view').boundingBox())!;
+  expect(bar.y + bar.height).toBeLessThanOrEqual(content.y);
+  await nav.getByRole('button', { name: /appairage/i }).click();
+  await expectBeside();
+});
