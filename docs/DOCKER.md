@@ -99,13 +99,13 @@ docker compose -f docker/docker-compose.yml down -v    # efface aussi le volume 
 
 ## Dépannage
 
-| Symptôme                                        | Cause et solution                                                                                           |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| La page ne s'ouvre que sur la machine           | Port publié au lieu du réseau de l'hôte (voir « Réseau »), ou pare-feu, ou plage de l'assistant trop étroite. |
-| L'adresse change de port (8066…)                | 8065 était occupé : le serveur a pris le suivant. Voir le journal.                                          |
-| État `unhealthy`                                | Le port 8065 ne répond pas : lire `docker compose -f docker/docker-compose.yml logs`.                       |
-| `429` à la connexion                            | 5 échecs : attendre 15 minutes.                                                                             |
-| Mot de passe `admin` perdu, aucun autre compte utilisable | Réinitialiser les comptes (ci-dessous).                                                           |
+| Symptôme                                                  | Cause et solution                                                                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| La page ne s'ouvre que sur la machine                     | Port publié au lieu du réseau de l'hôte (voir « Réseau »), ou pare-feu, ou plage de l'assistant trop étroite. |
+| L'adresse change de port (8066…)                          | 8065 était occupé : le serveur a pris le suivant. Voir le journal.                                            |
+| État `unhealthy`                                          | Le port 8065 ne répond pas : lire `docker compose -f docker/docker-compose.yml logs`.                         |
+| `429` à la connexion                                      | 5 échecs : attendre 15 minutes.                                                                               |
+| Mot de passe `admin` perdu, aucun autre compte utilisable | Réinitialiser les comptes (ci-dessous).                                                                       |
 
 Réinitialiser les comptes supprime **tous les comptes** (pas les épreuves) ; `admin` / `admin` est recréé au démarrage.
 
