@@ -317,6 +317,8 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   correctArtisticPenaltyReport: 'score:write',
   decideArtisticIncident: 'competition:write',
   reopenArtisticPerformance: 'competition:write',
+  openArtisticVote: 'competition:write',
+  castArtisticVote: 'score:write',
   decideArtisticTie: 'competition:write',
   setArtisticRunningOrder: 'competition:write',
   drawArtisticRunningOrder: 'competition:write',

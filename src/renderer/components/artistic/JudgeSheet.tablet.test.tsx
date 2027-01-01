@@ -17,7 +17,7 @@ vi.mock('../../hooks/useTranslation', () => ({
 let ballot: unknown = null;
 vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticBallot: () => ballot,
-  useArtisticReports: () => [],
+  useArtisticReports: () => ({ reports: [], votes: [] }),
 }));
 
 import { KATA_LASER_2026_2027 as KATA, rulesScaleOf } from '../../../shared/domain/artistic';

@@ -99,6 +99,15 @@ export interface IncidentRuling {
   readonly authorityId: string;
 }
 
+/** Avis d'un juge sur un incident soumis au vote (docs/adr/0127 § 11). */
+export const VOTE_CHOICES = ['for', 'against', 'abstain'] as const;
+export type VoteChoice = (typeof VOTE_CHOICES)[number];
+
+/** Vote ouvert sur un incident, même sans signalement ; au plus une voix par juge, la dernière. */
+export interface IncidentVote extends Pick<PenaltyReport, 'program' | 'phraseId' | 'reason'> {
+  readonly voices: ReadonlyArray<{ readonly judgeId: string; readonly choice: VoteChoice }>;
+}
+
 export type IncidentStatus = 'proposed' | 'accepted' | 'rejected';
 
 export interface Incident {
@@ -109,8 +118,12 @@ export interface Incident {
   readonly reports: readonly PenaltyReport[];
   /** Juges distincts ayant signalé (un juge qui signale deux fois compte une fois). */
   readonly authors: readonly string[];
-  /** Sanction la plus faible parmi les signalements. */
-  readonly color: CardColor;
+  /** Juges comptés au seuil : ont signalé ou voté pour, la voix primant sur le signalement. */
+  readonly supporters: readonly string[];
+  /** Vote de l'incident, ouvert jusqu'à la décision ; null : aucun. */
+  readonly vote: (IncidentVote & { readonly open: boolean }) | null;
+  /** Sanction la plus faible parmi les signalements ; null : incident né d'un vote, sans signalement. */
+  readonly color: CardColor | null;
   readonly elapsedMs: number | null;
   readonly status: IncidentStatus;
   readonly ruling: IncidentRuling | null;
@@ -125,9 +138,11 @@ const severity = (c: CardColor) => CARD_COLORS.indexOf(c);
 
 export function groupIncidents(
   reports: readonly PenaltyReport[],
-  rulings: ReadonlyMap<string, IncidentRuling>
+  rulings: ReadonlyMap<string, IncidentRuling>,
+  votes: readonly IncidentVote[] = []
 ): Incident[] {
-  const groups = new Map<string, PenaltyReport[]>();
+  const ballots = new Map(votes.map(v => [incidentIdOf(v), v]));
+  const groups = new Map<string, PenaltyReport[]>([...ballots.keys()].map(id => [id, []]));
   for (const rep of reports) {
     if (rep.withdrawn) continue;
     const id = incidentIdOf(rep);
@@ -135,17 +150,29 @@ export function groupIncidents(
   }
   const out: Incident[] = [];
   for (const [incidentId, list] of groups) {
-    const first = list[0];
+    const vote = ballots.get(incidentId) ?? null;
+    const voices = vote?.voices ?? [];
+    const inFavour = voices.filter(v => v.choice === 'for').map(v => v.judgeId);
+    const { program, phraseId, reason } = vote ?? list[0];
     const times = list.map(x => x.elapsedMs).filter((t): t is number => t !== null);
     const ruling = rulings.get(incidentId) ?? null;
+    // Ni signalement actif ni voix pour : une décision acceptée ne déduit rien (docs/adr/0090 § 2)
+    if (ruling?.outcome === 'accepted' && list.length + inFavour.length === 0) continue;
+    const authors = [...new Set(list.map(x => x.authorId))];
+    const silent = authors.filter(a => !voices.some(v => v.judgeId === a));
     out.push({
       incidentId,
-      program: first.program,
-      phraseId: first.phraseId,
-      reason: first.reason,
+      program,
+      phraseId,
+      reason,
       reports: list,
-      authors: [...new Set(list.map(x => x.authorId))],
-      color: list.reduce((c, x) => (severity(x.color) < severity(c) ? x.color : c), list[0].color),
+      authors,
+      supporters: [...silent, ...inFavour],
+      vote: vote && { ...vote, open: ruling === null },
+      color: list.reduce<CardColor | null>(
+        (c, x) => (c === null || severity(x.color) < severity(c) ? x.color : c),
+        null
+      ),
       elapsedMs: times.length > 0 ? Math.min(...times) : null,
       status: ruling ? ruling.outcome : 'proposed',
       ruling,
@@ -167,13 +194,20 @@ export function thresholdOf(formula: ScoreFormulaId, judgeCount: number): number
 
 /** Seuls les juges du jury comptent : un auteur hors jury ne fait pas nombre. */
 export function thresholdMet(
-  incident: Pick<Incident, 'authors'>,
+  incident: Pick<Incident, 'supporters'>,
   juryIds: readonly string[],
   formula: ScoreFormulaId
 ): boolean {
-  const n = incident.authors.filter(a => juryIds.includes(a)).length;
+  const n = incident.supporters.filter(a => juryIds.includes(a)).length;
   return n >= thresholdOf(formula, juryIds.length);
 }
+
+/** Couleur d'un incident : celle de ses signalements, sinon celle du motif au catalogue. */
+export const incidentColorOf = (
+  reasons: readonly PenaltyReason[],
+  incident: Pick<Incident, 'color' | 'reason'>
+): CardColor =>
+  incident.color ?? reasons.find(x => x.code === incident.reason)?.color ?? CARD_COLORS[0];
 
 export interface IncidentPenalty {
   readonly points: number;

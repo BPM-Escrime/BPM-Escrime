@@ -169,6 +169,7 @@ describe('droits du contrat (ADR-0054)', () => {
         'configureArtisticJuryAccess',
         'decideArtisticPenalty',
         'decideArtisticIncident',
+        'openArtisticVote',
         'reopenArtisticPerformance',
         'decideArtisticTie',
         'setArtisticRunningOrder',
@@ -279,6 +280,7 @@ describe('droits du contrat (ADR-0054)', () => {
         'voidArtisticTimeMarks',
         'setArtisticTime',
         'reportArtisticPenalty',
+        'castArtisticVote',
         'correctArtisticPenaltyReport',
       ].sort()
     );

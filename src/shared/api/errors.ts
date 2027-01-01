@@ -68,7 +68,10 @@ export const ERRORS = {
   artistic_penalty_reason_invalid: e('rule', 'Motif de pénalité absent du tableau du profil'),
   artistic_report_not_found: e('not_found', 'Signalement de pénalité introuvable'),
   artistic_report_forbidden: e('rule', 'Seul l’auteur d’un signalement peut le rectifier'),
-  artistic_incident_not_found: e('not_found', 'Incident introuvable : aucun signalement actif'),
+  artistic_incident_not_found: e(
+    'not_found',
+    'Incident introuvable : ni signalement actif, ni vote'
+  ),
   artistic_incident_threshold_not_met: e(
     'rule',
     'Seuil de juges non atteint : l’incident ne peut pas être accepté'
@@ -76,6 +79,10 @@ export const ERRORS = {
   artistic_incident_points_required: e(
     'rule',
     'Motif libre : les points de la pénalité doivent être fixés par l’autorité'
+  ),
+  artistic_vote_refused: e(
+    'rule',
+    'Vote refusé : incident déjà accepté (le rejeter d’abord), aucun vote ouvert, ou propre voix à donner avant d’accepter'
   ),
   artistic_reopen_refused: e('rule', 'Seule une prestation validée peut être rouverte'),
   artistic_tie_invalid: e(

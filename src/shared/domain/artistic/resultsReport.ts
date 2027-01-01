@@ -7,13 +7,14 @@
  */
 
 import {
-  rulingsMapOf,
+  incidentsOf,
   standingsOf,
   type ArtisticProgram,
   type ArtisticState,
 } from './artisticState';
-import { groupIncidents, type CardColor } from './incidents';
-import { rulesOf } from './rules/rulesScoring';
+import { incidentColorOf, penaltyReasonsOf, type CardColor } from './incidents';
+import { getArtisticProfile } from './profiles';
+import { rulesOf, rulesReasonsOf } from './rules/rulesScoring';
 
 export type ResultsScope = 'validated' | 'published';
 
@@ -104,6 +105,12 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
   const rules = state.profile ? rulesOf(state.profile) : undefined;
   const colorOf = (reason: string | undefined) =>
     rules?.formulaPenalties.find(f => f.id === reason)?.color;
+  const published = state.profile && getArtisticProfile(state.profile.profileId);
+  const reasons = rules
+    ? rulesReasonsOf(rules)
+    : published
+      ? penaltyReasonsOf(published.scoreFormulaId)
+      : [];
   const rows: ReportRow[] = scoped.performances.map(p => {
     const s = standings.performances.find(x => x.performanceId === p.performanceId);
     const r = standings.ranking.find(x => x.id === p.performanceId);
@@ -156,7 +163,7 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
       tieReason: r?.tieReason ?? null,
       juryRequired: r?.juryRequired ?? false,
       programs,
-      incidents: groupIncidents(p.penaltyReports, rulingsMapOf(p)).flatMap(i =>
+      incidents: incidentsOf(p).flatMap(i =>
         i.ruling
           ? [
               {
@@ -164,7 +171,7 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
                 program: i.program,
                 phraseId: i.phraseId,
                 reason: i.reason,
-                color: i.color,
+                color: incidentColorOf(reasons, i),
                 elapsedMs: i.elapsedMs,
                 reporters: i.authors.length,
                 outcome: i.ruling.outcome,

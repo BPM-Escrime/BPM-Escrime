@@ -179,21 +179,22 @@ export function useArtisticBallot(
   return ballot;
 }
 
-export type ArtisticReportDTO = ArtisticBallotDTO['reports'][number];
-
 /**
- * Cartons signalés par ce juge (ADR-0127 § 10) : relus à chaque relecture de l'état (`performance`),
- * car un signalement ne change pas la version du bulletin. Lecture à part : la feuille en cours de
- * saisie ne se recharge pas.
+ * Cartons signalés par ce juge et votes ouverts avec sa voix (ADR-0127 §§ 10 et 11) : relus à chaque
+ * relecture de l'état (`performance`), car ni l'un ni l'autre ne change la version du bulletin.
+ * Lecture à part : la feuille en cours de saisie ne se recharge pas.
  */
 export function useArtisticReports(
   competitionId: string,
   performance: ArtisticStateDTO['performances'][number],
   program: ArtisticProfileDTO['programs'][number],
   judgeId: string
-): readonly ArtisticReportDTO[] {
+): Pick<ArtisticBallotDTO, 'reports' | 'votes'> {
   const client = useBpmClient();
-  const [reports, setReports] = useState<readonly ArtisticReportDTO[]>([]);
+  const [own, setOwn] = useState<Pick<ArtisticBallotDTO, 'reports' | 'votes'>>({
+    reports: [],
+    votes: [],
+  });
   useEffect(() => {
     let alive = true;
     client
@@ -203,14 +204,14 @@ export function useArtisticReports(
         program,
         judgeId,
       })
-      .then(b => alive && setReports(b.reports))
+      .then(b => alive && setOwn(b))
       // Coupure : les derniers signalements lus restent
       .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, [client, competitionId, performance, program, judgeId]);
-  return reports;
+  return own;
 }
 
 export type ArtisticTimingDTO = Output<'getArtisticTiming'>;

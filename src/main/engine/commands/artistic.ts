@@ -8,7 +8,6 @@ import { randomUUID } from 'crypto';
 import type { z } from 'zod';
 import type { artisticOperations } from '../../../shared/api/contractArtistic';
 import {
-  ARTISTIC_EVENT,
   canChangeStatus,
   judgeScoreOf,
   canMark,
@@ -16,7 +15,8 @@ import {
   divergenceOf,
   sheetOf,
   timingRulesOf,
-  groupIncidents,
+  incidentColorOf,
+  incidentsOf,
   resultsCsvOf,
   resultsDetailCsvOf,
   resultsReportOf,
@@ -27,7 +27,6 @@ import {
   incidentIdOf,
   penaltyReasonsOf,
   proposedPenaltyOf,
-  rulingsMapOf,
   thresholdMet,
   thresholdOf,
   planChoreImport,
@@ -36,7 +35,6 @@ import {
   canReopenPerformance,
   isPerformanceOpen,
   isValidTieDecision,
-  type PerformanceStatus,
   nextOrderOf,
   silentPresidentOf,
   getArtisticProfile,
@@ -77,11 +75,25 @@ import { CommandError, type CommandContext } from './context';
 import { EVENT, recordEvents } from './eventLog';
 import { declareArtisticChoreography, recordDeclaration } from './artisticDeclaration';
 import { artisticStateOf as stateOf, requirePerformance } from './artisticJournal';
+import {
+  juryAuthority,
+  requireFault,
+  requireJuror,
+  requireOpen,
+  requireProfile,
+  requireReason,
+  genericRulesOf,
+} from './artisticGuards';
+import {
+  castArtisticVote,
+  openArtisticVote,
+  mustVoteFirst,
+  openVotesOf,
+  requireIncident,
+} from './artisticVote';
 import { drawArtisticRunningOrder, setArtisticRunningOrder } from './artisticOrder';
 import {
   isNetworkActor,
-  juryAuthorOf,
-  juryJudgeOf,
   keepJudges,
   requireOwnJudge,
   viewerOf,
@@ -105,20 +117,30 @@ function withoutRefereeIds<E extends { type: string; payload: Record<string, unk
 /**
  * Événements du journal lus par un compte du réseau (`getCompetitionEvents`, événements joints à
  * `revision_conflict`) : le bulletin d'un autre juge perd ses notes (phrases, critères, cellules), comme
- * dans l'état (ADR-0097 § 3) ; la composition du jury perd `refereeIds`, que seul le poste local lit
- * (ADR-0127 § 8) ; le reste du journal est inchangé.
+ * dans l'état (ADR-0097 § 3) ; hors du poste local, la composition du jury perd `refereeIds` (ADR-0127
+ * § 8) et la voix d'un autre juge son choix, Direction et Vue DT comprises (§ 11) ; le reste du journal
+ * est inchangé.
  */
 export function redactArtisticEvents<E extends { type: string; payload: Record<string, unknown> }>(
   ctx: CommandContext,
   competitionId: string,
   journal: readonly E[]
 ): E[] {
-  const events = seesJuryReferees(ctx) ? journal : journal.map(withoutRefereeIds);
-  if (!isNetworkActor(ctx) || !events.some(e => e.type === EVENT.ballotSubmitted)) {
-    return [...events];
-  }
-  const visible = visibleJudgeIds(viewerOf(ctx, competitionId, stateOf(ctx, competitionId)));
-  if (visible === 'all') return [...events];
+  if (seesJuryReferees(ctx)) return [...journal];
+  const secret = journal.some(e => e.type === EVENT.ballotSubmitted || e.type === EVENT.voteCast);
+  // Vue DT : sans compte ni juge, aucune voix
+  const viewer =
+    secret && isNetworkActor(ctx)
+      ? viewerOf(ctx, competitionId, stateOf(ctx, competitionId))
+      : null;
+  const own = viewer && viewer.kind !== 'station' ? viewer.judgeId : null;
+  const events = journal.map(withoutRefereeIds).map(e => {
+    if (e.type !== EVENT.voteCast || (own !== null && e.payload.judgeId === own)) return e;
+    const { choice: _, ...payload } = e.payload;
+    return { ...e, payload };
+  });
+  const visible = viewer ? visibleJudgeIds(viewer) : 'all';
+  if (visible === 'all') return events;
   return events.map(e =>
     e.type === EVENT.ballotSubmitted && !visible.has(String(e.payload.judgeId))
       ? {
@@ -132,32 +154,6 @@ export function redactArtisticEvents<E extends { type: string; payload: Record<s
         }
       : e
   );
-}
-
-/** Règlement générique de l'épreuve ; null : profil publié ou aucun profil */
-function genericRulesOf({ profile: config }: ArtisticState) {
-  const rules = config ? rulesOf(config) : undefined;
-  if (!config || !rules) return null;
-  const profile = rulesScaleOf(rules, config.rulesRevision);
-  return { profile, rules, reasons: rulesReasonsOf(rules) };
-}
-
-function requireProfile(state: ArtisticState) {
-  const generic = genericRulesOf(state);
-  if (generic) return generic;
-  const config = state.profile;
-  const profile = config && !config.rules ? getArtisticProfile(config.profileId) : undefined;
-  if (!profile) {
-    throw new CommandError('artistic_profile_not_set', 'Profil de notation non posé');
-  }
-  const reasons: readonly LabelledReason[] = penaltyReasonsOf(profile.scoreFormulaId);
-  return { profile, rules: null, reasons };
-}
-
-function requireOpen(status: PerformanceStatus) {
-  if (!isPerformanceOpen(status)) {
-    throw new CommandError('artistic_performance_closed', 'Prestation validée, publiée ou sortie');
-  }
 }
 
 type KataDefinition = NonNullable<Out<'listArtisticProfiles'>[number]['kata']>;
@@ -495,6 +491,7 @@ export function getArtisticBallot(
         color,
         reason,
       })),
+    votes: openVotesOf(perf, input.judgeId),
   };
 }
 
@@ -1067,33 +1064,17 @@ export function decideArtisticPenalty(
   return { dryRun: false, decisionId };
 }
 
-/** Juge du jury : seul un juge composé signale (docs/adr/0090) */
-function requireJuror(state: ArtisticState, judgeId: string) {
-  if (!state.jury?.judgeIds.includes(judgeId)) {
-    throw new CommandError('artistic_judge_not_in_jury', `Juge absent du jury : ${judgeId}`);
-  }
-}
-
-function requireReason(state: ArtisticState, reason: string) {
-  if (!requireProfile(state).reasons.some(r => r.code === reason)) {
-    throw new CommandError('artistic_penalty_reason_invalid', `Motif inconnu : ${reason}`);
-  }
-}
-
 export function reportArtisticPenalty(
   ctx: CommandContext,
   input: WriteIn<'reportArtisticPenalty'>
 ): Out<'reportArtisticPenalty'> {
   const id = getCompetitionOrThrow(ctx, input.competitionId).id;
   const state = stateOf(ctx, id);
-  const { profile } = requireProfile(state);
+  requireProfile(state);
   requireOpen(requirePerformance(state, input.performanceId).status);
   requireJuror(state, input.authorId);
   requireOwnJudge(ctx, id, state, input.authorId);
-  if (!programsOf(profile.scoreFormulaId).includes(input.program)) {
-    throw new CommandError('artistic_program_invalid', `Programme non prévu : ${input.program}`);
-  }
-  requireReason(state, input.reason);
+  requireFault(state, input);
   const phraseId = input.phraseId ?? null;
   const incidentId = incidentIdOf({ program: input.program, phraseId, reason: input.reason });
   if (input.dryRun) return { dryRun: true, reportId: null, incidentId };
@@ -1160,23 +1141,6 @@ export function correctArtisticPenaltyReport(
   return { dryRun: false, incidentId };
 }
 
-/**
- * Autorité d'une décision d'incident. Juré connecté par code : seul le président du jury tranche
- * et lit la délibération ; l'autorité journalisée est son auteur `jury:<judgeId>`, jamais la valeur
- * envoyée (ADR-0098 §§ 4 et 5). Poste et comptes : l'autorité déclarée.
- */
-function juryAuthority(ctx: CommandContext, state: ArtisticState, declared: string): string {
-  const judge = juryJudgeOf(ctx);
-  if (judge === null) return declared;
-  if (!state.jury || state.jury.presidentId !== judge) {
-    throw new CommandError(
-      'artistic_judge_forbidden',
-      'Seul le président du jury voit la délibération et tranche les incidents'
-    );
-  }
-  return juryAuthorOf(judge);
-}
-
 export function decideArtisticIncident(
   ctx: CommandContext,
   input: WriteIn<'decideArtisticIncident'>
@@ -1187,18 +1151,17 @@ export function decideArtisticIncident(
   const { profile, reasons } = requireProfile(state);
   const perf = requirePerformance(state, input.performanceId);
   requireOpen(perf.status);
-  const incident = groupIncidents(perf.penaltyReports, rulingsMapOf(perf)).find(
-    i => i.incidentId === input.incidentId
-  );
-  if (!incident) {
-    throw new CommandError(
-      'artistic_incident_not_found',
-      `Incident introuvable : ${input.incidentId}`
-    );
-  }
+  const incident = requireIncident(perf, input.incidentId);
   let points = 0;
   let eliminated = false;
   if (input.accepted) {
+    // Accepter, même en simulation, dirait si le seuil est atteint : sa propre voix d'abord
+    if (
+      incident.vote?.open &&
+      mustVoteFirst(viewerOf(ctx, id, state), state.jury?.judgeIds ?? [], incident.vote)
+    ) {
+      throw new CommandError('artistic_vote_refused', 'Donner sa voix avant d’accepter l’incident');
+    }
     if (!thresholdMet(incident, state.jury?.judgeIds ?? [], profile.scoreFormulaId)) {
       throw new CommandError(
         'artistic_incident_threshold_not_met',
@@ -1321,7 +1284,18 @@ export function getArtisticDeliberation(
     who.kind === 'account'
       ? viewerDone && who.judgeId !== null && who.judgeId === state.jury?.presidentId
       : viewerDone;
-  const incidents = groupIncidents(perf.penaltyReports, rulingsMapOf(perf));
+  const incidents = incidentsOf(perf);
+  // Décompte d'un vote (ADR-0127 § 11) : président et Direction, après leur propre voix s'ils sont
+  // juges ; un autre juge n'a que sa voix
+  const presides = (judgeId: string | null) =>
+    judgeId !== null && judgeId === state.jury?.presidentId;
+  const readsTallies =
+    who.kind === 'account'
+      ? presides(who.judgeId)
+      : who.kind === 'directorate' ||
+        viewer === undefined ||
+        !jury.includes(viewer) ||
+        presides(viewer);
   const scoresVisible = (judgeId: string) =>
     silent ? hasClosed(judgeId) : peersVisible || judgeId === viewer;
   return {
@@ -1349,17 +1323,34 @@ export function getArtisticDeliberation(
     })),
     incidents: incidents.map(i => {
       const proposed = proposedPenaltyOf(reasons, i);
+      const { vote } = i;
+      const seesTally = readsTallies && !mustVoteFirst(who, jury, vote);
+      const counted = !vote || seesTally;
+      const votes = (choice: string) =>
+        vote!.voices.filter(v => v.choice === choice && jury.includes(v.judgeId)).length;
       return {
         incidentId: i.incidentId,
         program: i.program,
         phraseId: i.phraseId,
         reason: i.reason,
-        color: i.color,
+        color: incidentColorOf(reasons, i),
         elapsedMs: i.elapsedMs,
         status: i.status,
         authors: [...i.authors],
         reports: i.reports.length,
-        thresholdMet: thresholdMet(i, jury, formula),
+        supporters: counted ? i.supporters.filter(j => jury.includes(j)).length : null,
+        vote: vote && {
+          open: vote.open,
+          tally: seesTally
+            ? { for: votes('for'), against: votes('against'), abstain: votes('abstain') }
+            : null,
+        },
+        // Compte du réseau sans décompte : signalements seuls, le seuil trahirait les voix
+        thresholdMet: thresholdMet(
+          counted || who.kind === 'station' ? i : { supporters: i.authors },
+          jury,
+          formula
+        ),
         proposed: proposed ? { ...proposed } : null,
         ruling: i.ruling ? { ...i.ruling } : null,
       };
@@ -1434,6 +1425,8 @@ export const artisticHandlers = {
   decideArtisticIncident: strip<In<'decideArtisticIncident'>, Out<'decideArtisticIncident'>>(
     decideArtisticIncident
   ),
+  openArtisticVote: strip<In<'openArtisticVote'>, Out<'openArtisticVote'>>(openArtisticVote),
+  castArtisticVote: strip<In<'castArtisticVote'>, Out<'castArtisticVote'>>(castArtisticVote),
   reopenArtisticPerformance: strip<
     In<'reopenArtisticPerformance'>,
     Out<'reopenArtisticPerformance'>

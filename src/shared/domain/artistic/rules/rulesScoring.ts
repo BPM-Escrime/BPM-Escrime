@@ -492,7 +492,7 @@ function toBallot(rules: RulesProfile, b: StoredBallot): RulesBallot {
 /** Décisions du jury : motif de l'incident, ou motif libre pour une décision manuelle. */
 function sanctionsOf(perf: PerformanceState): RulesSanction[] {
   const reasons = new Map(
-    groupIncidents(perf.penaltyReports, new Map()).map(i => [i.incidentId, i.reason])
+    groupIncidents(perf.penaltyReports, new Map(), perf.votes).map(i => [i.incidentId, i.reason])
   );
   return perf.penalties.map(d => ({
     decisionId: d.id,

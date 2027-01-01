@@ -120,6 +120,19 @@ describe('ArtisticJudgeView', () => {
     expect(screen.getByText('artistic.president_silent')).toBeInTheDocument();
   });
 
+  it('président qui ne note pas : choisit le programme où il ouvre un vote (ADR-0127 § 11)', () => {
+    const s = stateOf([perf('a', 1, 'finished')], { judgeIds: ['j1'], presidentId: 'P' });
+    useArtisticState.mockReturnValue({
+      ...s,
+      profiles: [{ ...profile, programs: ['technique', 'free'] }],
+    });
+    render(<ArtisticJudgeView competition={competition} judgeId="P" president deliberation />);
+    fireEvent.change(screen.getByLabelText('artistic.program'), { target: { value: 'free' } });
+    expect(deliberationPanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ program: 'free' })
+    );
+  });
+
   it('pas de délibération : juré non président, ou compte du réseau (hors page du jury)', () => {
     useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'running')]));
     const { unmount } = render(
