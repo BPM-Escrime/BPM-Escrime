@@ -1,6 +1,7 @@
 /**
  * BPM - Escrime - E2E de la feuille du juge sur tablette (#3081, docs/adr/0127 § 10) : à 768 × 1024,
- * la feuille d'une phrase ou d'une cellule tient sans défilement, cibles d'au moins 44 × 44 px.
+ * la feuille d'une phrase ou d'une cellule tient sans défilement, cibles d'au moins 44 × 44 px ; le
+ * juge y signale un carton et le retire (lot C6).
  * Application réelle (épreuve, jury, saisie distante) ; la vraie page /jury/ ouverte dans Chromium,
  * le juge y entre par son code. Aucune mesure n'est possible sous jsdom (aucune mise en page).
  */
@@ -45,6 +46,49 @@ async function expectFits(page: Page, label: string): Promise<void> {
   expect(measured.height, `${label} : hauteur`).toBeLessThanOrEqual(VIEWPORT.height);
   expect(measured.width, `${label} : largeur`).toBeLessThanOrEqual(VIEWPORT.width);
   expect(measured.small, `${label} : cibles`).toEqual([]);
+}
+
+/**
+ * Carton signalé depuis la feuille, puis retiré : la boîte tient entière à l'écran, la feuille tient
+ * toujours avec son compteur. Cinq signalements du même juge sont déjà là (écrits par le poste).
+ */
+async function reportAndWithdraw(page: Page, label: string): Promise<void> {
+  const sheet = page.locator('.artistic-sheet');
+  await sheet.getByRole('button', { name: 'Signaler un carton (5)' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Signaler un carton' });
+  // Motifs du barème : le dernier est toujours « Autre motif »
+  await dialog.getByLabel('Motif').selectOption('other');
+  const fits = async () => {
+    // Fin de l'animation d'ouverture : elle réduit la boîte de 6 %
+    await dialog.evaluate(e => Promise.all(e.getAnimations().map(a => a.finished)));
+    await expectFits(page, `${label}, carton`);
+    const box = await dialog.evaluate(e => {
+      const r = e.getBoundingClientRect();
+      const inner = [e, ...e.querySelectorAll('*')];
+      return {
+        top: r.top,
+        bottom: r.bottom,
+        scrolls: inner.some(
+          x =>
+            x.scrollHeight > x.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(x).overflowY)
+        ),
+      };
+    });
+    expect(box.top, `${label}, carton : haut`).toBeGreaterThanOrEqual(0);
+    expect(box.bottom, `${label}, carton : bas`).toBeLessThanOrEqual(VIEWPORT.height);
+    expect(box.scrolls, `${label}, carton : défilement`).toBe(false);
+  };
+  await fits();
+  await dialog.getByRole('button', { name: 'Envoyer le signalement' }).click();
+  await expect(dialog).toBeHidden();
+  const six = sheet.getByRole('button', { name: 'Signaler un carton (6)' });
+  await expect(six).toBeVisible();
+  await expectFits(page, `${label}, carton signalé`);
+  await six.click();
+  await fits();
+  await dialog.getByRole('button', { name: 'Retirer' }).last().click();
+  await expect(dialog.getByRole('button', { name: 'Retirer' })).toHaveCount(5);
+  await dialog.getByRole('button', { name: 'Fermer' }).click();
 }
 
 interface Case {
@@ -149,6 +193,23 @@ for (const c of CASES) {
       // La feuille, ses boutons de notes chargés
       await expect(sheet.getByRole('button', { name: /bulletin/i })).toBeVisible();
       await expectFits(page, c.title);
+      const profiles = await api<{ id: string; programs: string[] }[]>(
+        win,
+        'listArtisticProfiles',
+        {}
+      );
+      const [program] = profiles.find(p => p.id === c.profileId)!.programs;
+      for (let i = 0; i < 5; i++) {
+        await api(win, 'reportArtisticPenalty', {
+          competitionId,
+          performanceId,
+          program,
+          color: 'yellow',
+          reason: 'other',
+          authorId: 'j2',
+        });
+      }
+      await reportAndWithdraw(page, c.title);
 
       // Vue des critères, quand la feuille en a une
       const criteria = views.getByRole('button', { name: /critères/i });

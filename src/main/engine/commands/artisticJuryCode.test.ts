@@ -103,6 +103,43 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
     });
   });
 
+  it('ne lit que ses propres signalements (ADR-0127 § 10)', async () => {
+    const report = (judgeId: string, reason: string) =>
+      call(jury(judgeId), 'reportArtisticPenalty', {
+        competitionId,
+        performanceId: perf,
+        program: 'single',
+        phraseId: 'p1',
+        color: 'yellow',
+        reason,
+        authorId: judgeId,
+      });
+    const mine = await report('j2', 'late_call');
+    await report('j1', 'involuntary_contact');
+    const q = (judgeId: string) => ({
+      competitionId,
+      performanceId: perf,
+      program: 'single',
+      judgeId,
+    });
+    expect((await call(jury('j2'), 'getArtisticBallot', q('j2'))).reports).toEqual([
+      {
+        reportId: mine.reportId,
+        phraseId: 'p1',
+        elapsedMs: null,
+        color: 'yellow',
+        reason: 'late_call',
+      },
+    ]);
+    expect((await call(jury('j3'), 'getArtisticBallot', q('j3'))).reports).toEqual([]);
+    // Le président non plus, par la feuille : il a la délibération
+    await expect(call(jury('j1'), 'getArtisticBallot', q('j2'))).rejects.toMatchObject({
+      code: 'artistic_judge_forbidden',
+    });
+    const state = await call(jury('j2'), 'getArtisticState', { competitionId });
+    expect(JSON.stringify(state)).not.toMatch(/involuntary_contact|rep_/);
+  });
+
   it('ne voit jamais les notes des pairs ; le poste les voit', async () => {
     await call(local, 'submitArtisticBallot', ballot('j1', 9));
     await call(jury('j2'), 'submitArtisticBallot', ballot('j2', 6));

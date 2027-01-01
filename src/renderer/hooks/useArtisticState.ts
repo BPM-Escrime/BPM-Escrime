@@ -179,6 +179,40 @@ export function useArtisticBallot(
   return ballot;
 }
 
+export type ArtisticReportDTO = ArtisticBallotDTO['reports'][number];
+
+/**
+ * Cartons signalés par ce juge (ADR-0127 § 10) : relus à chaque relecture de l'état (`performance`),
+ * car un signalement ne change pas la version du bulletin. Lecture à part : la feuille en cours de
+ * saisie ne se recharge pas.
+ */
+export function useArtisticReports(
+  competitionId: string,
+  performance: ArtisticStateDTO['performances'][number],
+  program: ArtisticProfileDTO['programs'][number],
+  judgeId: string
+): readonly ArtisticReportDTO[] {
+  const client = useBpmClient();
+  const [reports, setReports] = useState<readonly ArtisticReportDTO[]>([]);
+  useEffect(() => {
+    let alive = true;
+    client
+      .query('getArtisticBallot', {
+        competitionId,
+        performanceId: performance.performanceId,
+        program,
+        judgeId,
+      })
+      .then(b => alive && setReports(b.reports))
+      // Coupure : les derniers signalements lus restent
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [client, competitionId, performance, program, judgeId]);
+  return reports;
+}
+
 export type ArtisticTimingDTO = Output<'getArtisticTiming'>;
 
 const TIMING_RELOAD_ON = new Set(['session:changed', 'journal:appended']);

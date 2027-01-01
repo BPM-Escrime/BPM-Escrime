@@ -832,7 +832,7 @@ Aucun argument.
 
 ### `list_artistic_profiles` — Profils de notation artistique
 
-*lecture.* Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, règles non confirmées (résultat provisoire).
+*lecture.* Profils de notation artistique disponibles (profils publiés et officiels génériques notables, jamais la bibliothèque du poste) : formule, programmes, critères, N3 permis, motifs de carton (« reasons »), règles non confirmées (résultat provisoire).
 
 Aucun argument.
 
@@ -863,7 +863,7 @@ Aucun argument.
 
 ### `get_artistic_ballot` — Bulletin d’un juge artistique
 
-*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie.
+*lecture.* Bulletin courant d’un juge pour une prestation et un programme : phrases (difficulté, note, annotation « manquante ») et critères artistiques, ou cellules d’un Kata, avec sa version. Vide (version 0) tant que rien n’est envoyé. Une note à null n’est pas encore saisie. Rend aussi les cartons que ce juge a signalés dans ce programme et n’a pas retirés (« reports »), jamais ceux d’un autre juge.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|

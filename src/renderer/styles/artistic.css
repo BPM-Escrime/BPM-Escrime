@@ -778,3 +778,32 @@
 .artistic-judge-view .artistic-element {
   padding-block: var(--space-2);
 }
+
+/* Carton signalé depuis la feuille (ADR-0127 § 10) */
+.artistic-cards-open {
+  margin-left: auto;
+}
+
+.artistic-judge-view .artistic-cards h3 {
+  margin: 0;
+}
+
+.artistic-judge-view .btn-close {
+  width: 44px;
+  height: 44px;
+}
+
+.artistic-my-reports {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.artistic-my-reports li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}

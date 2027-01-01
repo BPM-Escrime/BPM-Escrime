@@ -14,6 +14,7 @@ import { ELEMENT_LEVELS } from '../../../shared/domain/artistic/elements';
 import type { Mark, PhraseMark } from '../../../shared/domain/artistic/artistic.types';
 import { nextPhraseToMark, sameSheet } from '../../../shared/domain/artistic/judgeSheet';
 import { Button } from '../common/Button';
+import CardReports from './CardReports';
 import CriteriaMarks from './CriteriaMarks';
 import { elementLabel } from './elementLabel';
 
@@ -150,6 +151,23 @@ const ElementsJudgeSheet: React.FC<Props> = ({
           {performance.order}. {performance.title}
         </strong>
         <span className="badge badge-info">{judgeId}</span>
+        {compact && (
+          <CardReports
+            competitionId={competitionId}
+            performance={performance}
+            judgeId={judgeId}
+            program="single"
+            reasons={profile.reasons}
+            targets={performance.elements.map(el => ({
+              id: el.elementId,
+              label: `${el.elementId} · ${elementLabel(t, el)}`,
+            }))}
+            current={performance.elements[at].elementId}
+            targetName={t('artistic.report_phrase')}
+            offTarget={t('artistic.report_phrase_off')}
+            run={run as never}
+          />
+        )}
       </div>
 
       {compact && (
