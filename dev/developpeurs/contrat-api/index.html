@@ -3387,7 +3387,7 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <tr>
 <td><code>artistic_incident_not_found</code></td>
 <td>not_found</td>
-<td>Incident introuvable : aucun signalement actif</td>
+<td>Incident introuvable : ni signalement actif, ni vote</td>
 </tr>
 <tr>
 <td><code>artistic_incident_threshold_not_met</code></td>
@@ -3398,6 +3398,11 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <td><code>artistic_incident_points_required</code></td>
 <td>rule</td>
 <td>Motif libre : les points de la pénalité doivent être fixés par l’autorité</td>
+</tr>
+<tr>
+<td><code>artistic_vote_refused</code></td>
+<td>rule</td>
+<td>Vote refusé : incident déjà accepté (le rejeter d’abord), aucun vote ouvert, ou propre voix à donner avant d’accepter</td>
 </tr>
 <tr>
 <td><code>artistic_reopen_refused</code></td>
@@ -4566,6 +4571,16 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>declareArtisticChoreography</code></td>
 <td>commande — chorégraphie déclarée à la main ; <code>importArtisticChoreography</code> rattache un .chore avec <code>performanceId</code> (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 4)</td>
 <td><code>declare_artistic_choreography</code></td>
+</tr>
+<tr>
+<td><code>openArtisticVote</code></td>
+<td>commande — vote des juges sur un incident (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 11) : Direction, ou président du jury par code ; crée l’incident sans signalement, efface les voix d’un vote rouvert. Refus : <code>artistic_vote_refused</code> (incident accepté), <code>artistic_program_invalid</code>, <code>artistic_penalty_reason_invalid</code>, <code>artistic_performance_closed</code>, <code>artistic_judge_forbidden</code></td>
+<td><code>open_artistic_vote</code></td>
+</tr>
+<tr>
+<td><code>castArtisticVote</code></td>
+<td>commande — voix d’un juge du jury (<code>for</code>, <code>against</code>, <code>abstain</code>), la dernière compte et prime sur son signalement ; droit de saisie, chacun pour son juge. Hors du poste local, <code>choice</code> n’est lu au journal que par son juge ; <code>getArtisticBallot</code> rend les votes ouverts avec sa voix (<code>votes</code>), <code>getArtisticDeliberation</code> le décompte au président et à la Direction, après leur voix s’ils sont juges. Refus : <code>artistic_vote_refused</code> (aucun vote ouvert), <code>artistic_incident_not_found</code>, <code>artistic_judge_not_in_jury</code>, <code>artistic_judge_forbidden</code></td>
+<td><code>cast_artistic_vote</code></td>
 </tr>
 <tr>
 <td><code>composeArtisticJury</code></td>
