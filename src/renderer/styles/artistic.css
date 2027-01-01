@@ -18,6 +18,15 @@
   color: var(--color-text);
 }
 
+/* Écran du poste : `.main` est un flex en ligne, d'où une colonne (onglets au-dessus du contenu) ;
+   le défilement reste celui de la page */
+.artistic-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
 /* ---------- En-tête ---------- */
 
 .artistic-header {
@@ -667,10 +676,19 @@
   padding: 0 var(--space-1);
 }
 
+/* Libellé à côté du champ (case à cocher, compte d'un juge) */
 .artistic-field--inline {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: var(--space-2);
+  min-height: 2.5rem;
+}
+
+.artistic-field--inline input[type='checkbox'] {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
 }
 
 /* Vue du juge sur tablette (ADR-0097 § 7) : état d'envoi toujours visible */

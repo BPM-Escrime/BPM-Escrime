@@ -152,7 +152,8 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
     );
 
   return (
-    <>
+    // `.main` est un flex en ligne : colonne propre, onglets en barre au-dessus du contenu
+    <div className="artistic-screen">
       <ArtisticNav
         title={competition.title}
         current={activeTab}
@@ -712,7 +713,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           />
         )}
       </div>
-    </>
+    </div>
   );
 };
 
