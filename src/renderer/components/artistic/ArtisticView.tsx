@@ -128,40 +128,39 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
         onSelect={setTab}
       />
       <div className="artistic-view">
-        {activeTab === 'competition' && (
-          <>
-            <header className="artistic-header">
-              <div className="artistic-header-main">
-                <h2>{competition.title}</h2>
-                <p className="artistic-header-sub">
-                  {profile.label}
-                  {profile.revision !== undefined && (
-                    <> — {t('rulesProfiles.revision', { n: profile.revision })}</>
-                  )}
-                </p>
-                {profile.unconfirmed.length > 0 && (
-                  <span className="badge badge-warning artistic-provisional">
-                    {t('artistic.provisional')}
-                  </span>
-                )}
-              </div>
-              <ul className="artistic-stats">
-                <li>
-                  <strong>{perfs.length}</strong>
-                  <span>{t('artistic.performances')}</span>
-                </li>
-                <li>
-                  <strong>{judges.length}</strong>
-                  <span>{t('artistic.jury')}</span>
-                </li>
-                <li>
-                  <strong>{state.ranking.length}</strong>
-                  <span>{t('artistic.ranking')}</span>
-                </li>
-              </ul>
-            </header>
-          </>
-        )}
+        {/* En-tête de tous les onglets : règlement et calcul provisoire toujours visibles */}
+        <header className="artistic-header">
+          <div className="artistic-header-main">
+            <h2>{competition.title}</h2>
+            <p className="artistic-header-sub">
+              {profile.label}
+              {profile.revision !== undefined && (
+                <> — {t('rulesProfiles.revision', { n: profile.revision })}</>
+              )}
+            </p>
+            {profile.unconfirmed.length > 0 && (
+              <span className="badge badge-warning artistic-provisional">
+                {t('artistic.provisional')}
+              </span>
+            )}
+          </div>
+          {activeTab === 'competition' && (
+            <ul className="artistic-stats">
+              <li>
+                <strong>{perfs.length}</strong>
+                <span>{t('artistic.performances')}</span>
+              </li>
+              <li>
+                <strong>{judges.length}</strong>
+                <span>{t('artistic.jury')}</span>
+              </li>
+              <li>
+                <strong>{state.ranking.length}</strong>
+                <span>{t('artistic.ranking')}</span>
+              </li>
+            </ul>
+          )}
+        </header>
         {activeTab === 'participants' && (
           <>
             <section className="artistic-card" aria-labelledby="artistic-perfs">

@@ -6,24 +6,28 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import fr from '../../locales/fr.json';
 
 vi.mock('../../hooks/useTranslation', () => ({
-  useTranslation: () => ({ t: (k: string) => k }),
+  useTranslation: () => ({
+    t: (k: string, p?: { n?: number }) => (k === 'artistic.ballots_closed' ? `${k}:${p?.n}` : k),
+  }),
 }));
 
 const EMPTY_BALLOT = { ballotVersion: 0, phrases: [], criteria: {} };
 const run = vi.fn(async () => ({}));
 const useArtisticState = vi.fn();
 const useIsArtistic = vi.fn();
+const useArtisticTiming = vi.fn();
+const useArtisticDeliberation = vi.fn();
 vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticState: (...a: unknown[]) => useArtisticState(...a),
   useIsArtistic: (...a: unknown[]) => useIsArtistic(...a),
   useArtisticSeat: () => ({ kind: 'station', judgeId: null, president: false }),
   useArtisticBallot: () => EMPTY_BALLOT,
-  useArtisticDeliberation: () => null,
-  useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),
+  useArtisticDeliberation: (...a: unknown[]) => useArtisticDeliberation(...a),
+  useArtisticTiming: (...a: unknown[]) => useArtisticTiming(...a),
 }));
 const journal = vi.hoisted(() => ({
   events: [] as object[],
@@ -59,6 +63,7 @@ import ArtisticView from './ArtisticView';
 import { formsText } from './choreImport';
 import { programLabel } from './kataLabels';
 import ArtisticGate from './ArtisticGate';
+import { getPhaseTargets, selectPhase } from '../competition/phaseRegistry';
 import { ARTISTIC_EVENT } from '../../../shared/domain/artistic/artisticState';
 
 const competition = { id: 'c1', title: 'Chorégraphies' } as never;
@@ -116,6 +121,8 @@ const stateOf = (over: object = {}) => ({
 beforeEach(() => {
   run.mockClear();
   useArtisticState.mockReturnValue(stateOf());
+  useArtisticTiming.mockReturnValue({ timing: null, clockOffset: 0 });
+  useArtisticDeliberation.mockReturnValue(null);
 });
 
 describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
@@ -433,18 +440,91 @@ describe('ArtisticView : onglets (ADR-0127 § 1)', () => {
     expect(screen.getByRole('combobox', { name: 'artistic.performances' })).toHaveValue('p1');
   });
 
-  it('conduite : prestation sur la piste et bulletins clos', () => {
-    const ballot = { program: 'single', judgeId: 'J1', ballotVersion: 1, closed: true };
+  const deliberation = (over: object = {}) => ({
+    open: true,
+    canReopen: false,
+    viewerRestricted: false,
+    juryCount: 2,
+    threshold: 2,
+    reasons: [{ code: 'involuntary_contact', color: 'yellow', points: 0.5 }],
+    judges: [],
+    incidents: [],
+    counters: { reported: 0, validatedPoints: 0, eliminated: false, final: 25 },
+    ...over,
+  });
+
+  it('conduite : prestation sur la piste, bulletins reçus et clos', () => {
+    const ballot = (judgeId: string, closed: boolean) => ({
+      program: 'single',
+      judgeId,
+      ballotVersion: 1,
+      closed,
+    });
+    const ballots = [ballot('J1', true), ballot('J2', true), ballot('J3', false)];
     useArtisticState.mockReturnValue(
-      stateOf({ performances: [perf({ status: 'running', ballots: [ballot] })] })
+      stateOf({ performances: [perf({ status: 'running', ballots })] })
     );
     renderOn('conduct');
     expect(screen.getByText('artistic.current_performance', { exact: false })).toHaveTextContent(
       'Duel des sabres'
     );
-    expect(screen.getByText('artistic.ballots_closed')).toBeInTheDocument();
+    expect(screen.getByText('artistic.ballots_closed:2').closest('td')).toHaveTextContent(
+      /^3\s*artistic\.ballots_closed:2$/
+    );
     fireEvent.click(screen.getByText('artistic.select_current'));
     expect(screen.getByRole('combobox', { name: 'artistic.performances' })).toHaveValue('p1');
+  });
+
+  it('conduite : chronométrage et délibération de la prestation choisie', () => {
+    const value = stateOf({ performances: [perf({ category: 'duel' })] });
+    value.profiles = [{ ...value.profiles[0], discipline: 'laser_choreography' } as never];
+    useArtisticState.mockReturnValue(value);
+    useArtisticTiming.mockReturnValue({
+      timing: {
+        limits: { minMs: 120000, maxMs: 240000, oppositionRatio: 0.6 },
+        timekeepers: [],
+        divergence: null,
+        provisional: false,
+      },
+      clockOffset: 0,
+    });
+    useArtisticDeliberation.mockReturnValue(deliberation());
+    renderOn('conduct');
+    fireEvent.click(screen.getByRole('button', { name: 'Duel des sabres' }));
+    expect(screen.getByRole('heading', { name: 'artistic.timing' })).toBeInTheDocument();
+    expect(screen.getByTestId('timing-clock')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'artistic.deliberation' })).toBeInTheDocument();
+    expect(screen.getByTestId('final-score')).toHaveTextContent('25.00');
+  });
+
+  it('Résultats : « Corriger » mène à la réouverture proposée dans Conduite', () => {
+    useArtisticState.mockReturnValue(stateOf({ performances: [perf({ status: 'validated' })] }));
+    useArtisticDeliberation.mockReturnValue(deliberation({ open: false, canReopen: true }));
+    renderOn('results');
+    expect(screen.queryByText('artistic.reopen')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.correct Duel des sabres' }));
+    fireEvent.click(screen.getByText('artistic.reopen'));
+    expect(run).toHaveBeenCalledWith(
+      'reopenArtisticPerformance',
+      expect.objectContaining({ competitionId: 'c1', performanceId: 'p1' })
+    );
+  });
+
+  it('règlement et « provisoire » visibles sur tous les onglets', () => {
+    const { container } = render(<ArtisticView competition={competition} />);
+    for (const tab of ORDER) {
+      goTab(tab);
+      expect(container.querySelector('.artistic-header-sub')).toHaveTextContent('Laser 2026-2027');
+      expect(screen.getByText('artistic.provisional')).toBeVisible();
+    }
+  });
+
+  it('onglets publiés au registre des phases ; le choisir change l’onglet', () => {
+    render(<ArtisticView competition={competition} />);
+    expect(getPhaseTargets().map(target => target.id)).toEqual(ORDER.slice(1));
+    act(() => selectPhase('results'));
+    expect(tabStep('results')).toHaveAttribute('aria-current', 'step');
+    expect(getPhaseTargets().map(target => target.id)).not.toContain('results');
   });
 
   it('journal : événements artistiques seulement, noms résolus, aucune note', async () => {

@@ -46,7 +46,7 @@ Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son poin
 1. **Onglets.** On découpe l'écran du poste en sept onglets, dans l'ordre de #3081 § 4.1 :
    Compétition, Participants, Ordres de passage, Appairage, Conduite, Résultats, Journal. Pas d'onglet
    Exports : fichiers et feuilles restent près du classement (ADR-0091 § 7, ADR-0092 § 6), dans Résultats.
-   - On réutilise l'étape `PhaseStep` (`CompetitionNav.tsx:79`) et le registre des phases
+   - On réutilise l'étape `PhaseStep` (`competition/PhaseStep.tsx`) et le registre des phases
      (`phaseRegistry.ts`) dans une barre propre, `ArtisticNav` : les étapes sportives (poules, tableau,
      formule) n'y entrent pas. `ArtisticGate` ne change pas.
    - Ordres de passage s'ouvre dès une prestation inscrite, Conduite aussi ; les autres onglets sont
