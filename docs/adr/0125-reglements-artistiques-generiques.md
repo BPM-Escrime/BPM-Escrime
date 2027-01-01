@@ -1,6 +1,6 @@
 # ADR-0125 — Règlements artistiques et techniques : profil générique en données, bibliothèque du poste, format `.choreg`
 
-- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») _(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)_ ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 6 et § 10 : la Chorégraphie générique se note de bout en bout ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 1, § 3, § 6, § 7, § 9 et § 10 : le Kata se note de bout en bout, connexions déclarées comprises ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)
+- **Statut** : Acceptée (2026-12-31, validation déléguée par l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») _(Amendé le 2026-12-31 : remplace « le point marqué « suspendu » attend le lot qui livre son amendement »)_ ; amendée le 2026-12-31 (lot S5 : A4, A5, A8 et A12 livrés ; § 1 : un repère hors calcul ne rend pas une note provisoire ; § 3, § 5 et § 6 précisés : seul un règlement que BPM sait noter de bout en bout se pose sur une épreuve ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (lot S6 : A6 livré, plus aucun point suspendu ; § 9 précisé ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 6 et § 10 : la Chorégraphie générique se note de bout en bout ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 1, § 3, § 6, § 7, § 9 et § 10 : le Kata se note de bout en bout, connexions déclarées comprises ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2027-01-01 (§ 11, « Choix sur les points ouverts » et titre du tableau hors socle : la partie hors socle n'attend plus la suite de #3081, ADR-0127 ; choix de l'utilisateur : « Tout le reste », « Je conçois sans la suite de l'auteur » ; texte avant/après du § 11 validé : « Valide tout »)
 - **Date** : 2026-12-31
 - **Tickets** : #3081 ; épique #2302 ; complète [ADR-0027](0027-choregraphies-document-bibliotheque.md), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0089](0089-import-chore-prestation-artistique.md)
 
@@ -200,8 +200,11 @@ n'est pas accepté. La phrase en vigueur s'applique jusque-là. »)_
     Chorégraphie générique à la création qu'une fois leur saisie livrée (hors socle). »)_ _(Amendé le 2026-12-31 : remplace « S5 ne propose le Kata à la création qu'une fois sa
     saisie livrée (hors socle). »)_
 
-11. **Hors socle**, ADR à venir quand #3081 sera complète : participants, ordres de passage,
-    appairage, conduite, vote collégial, tablettes, corrections, départage manuel, exports.
+11. **Hors socle** : participants, ordres de passage, appairage, conduite, vote collégial, tablettes,
+    corrections, départage manuel, exports : [ADR-0127](0127-conduite-epreuve-artistique.md), écrite
+    sans attendre la suite de #3081. _(Amendé le 2027-01-01 : remplace « **Hors socle**, ADR à venir
+    quand #3081 sera complète : participants, ordres de passage, appairage, conduite, vote collégial,
+    tablettes, corrections, départage manuel, exports. »)_
 
 ## Écarts entre #3081 et les ADR acceptées
 
@@ -242,7 +245,11 @@ pour eux le texte d'avant. »)_
 | 0027 § 5 | « Les champs propres à BPM sont écrits dans des balises que l'éditeur viickel ignore » | `<Categorie>` redéfinie                                                                                                                                                       |
 | 0008     | Commande : « Verbe à l'impératif + objet, camelCase »                                  | `CORRECT_SCORE`, `SET_JURY_DECISIONS`, `UPDATE_COMPETITION`                                                                                                                   |
 
-### Hors socle, à trancher avec la suite de #3081
+### Hors socle, tranché par ADR-0127
+
+_(Amendé le 2027-01-01 : remplace « Hors socle, à trancher avec la suite de #3081 » ; la colonne « À
+amender si retenu » est close : [ADR-0127](0127-conduite-epreuve-artistique.md) dit ce qui est retenu,
+reporté ou refusé.)_
 
 | ADR           | Phrase en vigueur                                                                                         | #3081                                                     | À amender si retenu                              |
 | ------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------ |
@@ -272,7 +279,8 @@ est écrit à sa place (ADR-0001) dans la PR du lot qui le livre et le prouve pa
 - Kata : entièrement provisoire tant que le Livret 5 n'est pas validé par un référent.
 - Chorégraphie : le nouvel officiel prend les valeurs de #3081 (4 juges, tranches entamées), listées
   dans `unconfirmedRules` ; les profils publiés ne changent pas.
-- Suite manquante de #3081 : hors socle tant qu'elle n'est pas publiée.
+- Suite manquante de #3081 : on ne l'attend pas, ADR-0127 conçoit à sa place. _(Amendé le
+  2027-01-01 : remplace « Suite manquante de #3081 : hors socle tant qu'elle n'est pas publiée. »)_
 
 ## Conséquences
 
