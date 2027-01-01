@@ -106,6 +106,20 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const chosenProgram = (program || profile.programs[0]) as Program;
   const rank = new Map(state.ranking.map(r => [r.id, r]));
   const titleOf = (id: string) => perfs.find(p => p.performanceId === id)?.title ?? id;
+  const unranked = perfs.filter(p => p.status === 'validated' && !rank.has(p.performanceId));
+  const correctButton = (p: Performance) =>
+    canCorrectPerformance(p.status) && (
+      <Button
+        size="sm"
+        aria-label={`${t('artistic.correct')} ${p.title}`}
+        onClick={() => {
+          setPerfId(p.performanceId);
+          setTab('conduct');
+        }}
+      >
+        {t('artistic.correct')}
+      </Button>
+    );
 
   const hasPerformances = perfs.length > 0;
   // Onglet fermé entre-temps : retour à la compétition
@@ -635,7 +649,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                 {t('artistic.ranking')}
               </h3>
             </div>
-            {rank.size === 0 ? (
+            {rank.size === 0 && unranked.length === 0 ? (
               <p className="artistic-empty">{t('artistic.no_ranking')}</p>
             ) : (
               <div className="artistic-table-wrap">
@@ -673,22 +687,21 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                           <td className="artistic-num">{fmt(p?.score?.penalty ?? 0)}</td>
                           <td className="artistic-actions">
                             {/* Réouverture, bulletin corrigé, clôture : dans Conduite (ADR-0127 § 13) */}
-                            {p && canCorrectPerformance(p.status) && (
-                              <Button
-                                size="sm"
-                                aria-label={`${t('artistic.correct')} ${titleOf(r.id)}`}
-                                onClick={() => {
-                                  setPerfId(r.id);
-                                  setTab('conduct');
-                                }}
-                              >
-                                {t('artistic.correct')}
-                              </Button>
-                            )}
+                            {p && correctButton(p)}
                           </td>
                         </tr>
                       );
                     })}
+                    {/* Validée sans note finale (carton noir, notes incomplètes) : à corriger aussi */}
+                    {unranked.map(p => (
+                      <tr key={p.performanceId}>
+                        <td className="artistic-num">—</td>
+                        <td>{p.title}</td>
+                        <td className="artistic-num">—</td>
+                        <td className="artistic-num">{fmt(p.score?.penalty ?? 0)}</td>
+                        <td className="artistic-actions">{correctButton(p)}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>

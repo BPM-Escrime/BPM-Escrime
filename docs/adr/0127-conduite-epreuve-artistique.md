@@ -197,7 +197,8 @@ Une PR par lot, dans cet ordre. Aucun n'a de migration.
 | C11 | Feuille `ballot` (§ 14)                                             | B11                         | —                                                     | —                                        |
 | C12 | Chronométrage par passage (§ 7)                                     | B12 ; C10 ; bornes sourcées | — (champ `program`)                                   | — (champ `program`)                      |
 
-C1, C2 et C3 ne touchent que l'interface et n'appellent que des opérations existantes : ADR-0001
+C1, C2 et C3 n'ajoutent ni opération, ni événement, ni règle de décision : ils appellent les opérations
+existantes : ADR-0001
 n'exige pas d'ADR pour eux. Les autres suivent leurs préalables.
 
 ## Conséquences
