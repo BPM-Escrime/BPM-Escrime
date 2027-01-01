@@ -33,6 +33,12 @@ export interface PublicArtisticView {
 /** « En cours » : appelée, prête, en cours ou interrompue ; première par ordre de passage. */
 const ON_FLOOR = new Set(['called', 'ready', 'running', 'interrupted']);
 
+/** Prestation sur la piste (« en cours » au sens de l'ADR-0093), null sinon. */
+export const currentPerformanceOf = <T extends { order: number; status: string }>(
+  performances: readonly T[]
+): T | null =>
+  [...performances].sort((a, b) => a.order - b.order).find(p => ON_FLOOR.has(p.status)) ?? null;
+
 const pick = (p: {
   performanceId: string;
   order: number;
@@ -47,7 +53,7 @@ const pick = (p: {
 
 export function publicViewOf(state: ArtisticState): PublicArtisticView {
   const byOrder = [...state.performances].sort((a, b) => a.order - b.order);
-  const current = byOrder.find(p => ON_FLOOR.has(p.status)) ?? null;
+  const current = currentPerformanceOf(byOrder);
   const next = byOrder.find(p => p.status === 'planned') ?? null;
   const report = resultsReportOf(state, 'published');
   // Un rang définitif compte aussi les prestations provisoires : tant qu'il en existe une, aucun rang

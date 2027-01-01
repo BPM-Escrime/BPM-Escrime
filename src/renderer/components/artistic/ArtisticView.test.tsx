@@ -25,6 +25,18 @@ vi.mock('../../hooks/useArtisticState', () => ({
   useArtisticDeliberation: () => null,
   useArtisticTiming: () => ({ timing: null, clockOffset: 0 }),
 }));
+const journal = vi.hoisted(() => ({
+  events: [] as object[],
+  client: {
+    query: vi.fn(),
+    call: vi.fn(async () => undefined),
+    subscribe: vi.fn(() => () => undefined),
+  },
+}));
+journal.client.query.mockImplementation(async (name: string) =>
+  name === 'getCompetitionEvents' ? { revision: 3, events: journal.events } : undefined
+);
+vi.mock('../../api/BpmClientContext', () => ({ useBpmClient: () => journal.client }));
 const openDataFiles = vi.fn();
 const saveDataFile = vi.fn(async () => true);
 vi.mock('../../api/filesApi', () => ({
@@ -47,8 +59,20 @@ import ArtisticView from './ArtisticView';
 import { formsText } from './choreImport';
 import { programLabel } from './kataLabels';
 import ArtisticGate from './ArtisticGate';
+import { ARTISTIC_EVENT } from '../../../shared/domain/artistic/artisticState';
 
 const competition = { id: 'c1', title: 'Chorégraphies' } as never;
+
+const tabStep = (tab: string) =>
+  screen
+    .getByText(`artistic.tab_${tab}`, { selector: '.phase-step-label' })
+    .closest('.phase-step')!;
+const goTab = (tab: string) => fireEvent.click(tabStep(tab));
+const renderOn = (tab: string) => {
+  const view = render(<ArtisticView competition={competition} />);
+  goTab(tab);
+  return view;
+};
 
 const perf = (over: object = {}) => ({
   performanceId: 'p1',
@@ -102,7 +126,7 @@ describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
 
   it('sans compte du réseau : aucun sélecteur, la composition reste inchangée', () => {
     run.mockClear();
-    render(<ArtisticView competition={competition} />);
+    renderOn('pairing');
     expect(screen.queryByLabelText('artistic.judge_account J1')).toBeNull();
     fireEvent.click(screen.getByText('artistic.compose_jury'));
     expect(run).toHaveBeenCalledWith('composeArtisticJury', {
@@ -115,7 +139,7 @@ describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
   it('un compte choisi pour un juge est transmis, et ne peut l’être pour deux juges', () => {
     run.mockClear();
     useArtisticState.mockReturnValue({ ...stateOf(), accounts });
-    render(<ArtisticView competition={competition} />);
+    renderOn('pairing');
     fireEvent.change(screen.getByLabelText('artistic.judge_account J1'), {
       target: { value: 'a1' },
     });
@@ -146,7 +170,7 @@ describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
       }),
       accounts,
     });
-    render(<ArtisticView competition={competition} />);
+    renderOn('pairing');
     expect(screen.getByText(/juge2/, { selector: 'small' })).toBeInTheDocument();
   });
 });
@@ -154,7 +178,7 @@ describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
 describe('ArtisticView : export des résultats', () => {
   it('demande le fichier au contrat avec la portée choisie puis l’enregistre', async () => {
     resultsFile.mockResolvedValue({ fileName: 'r.csv', content: 'YQ==' });
-    render(<ArtisticView competition={competition} />);
+    renderOn('results');
     fireEvent.click(screen.getByText('artistic.export_csv'));
     await waitFor(() => expect(resultsFile).toHaveBeenCalledWith('csv', 'validated'));
     await waitFor(() => expect(saveDataFile).toHaveBeenCalledTimes(1));
@@ -168,7 +192,7 @@ describe('ArtisticView : export des résultats', () => {
   it('refus du contrat : rien n’est enregistré', async () => {
     saveDataFile.mockClear();
     resultsFile.mockResolvedValue(null);
-    render(<ArtisticView competition={competition} />);
+    renderOn('results');
     fireEvent.click(screen.getByText('artistic.export_csv_detail'));
     await waitFor(() => expect(resultsFile).toHaveBeenCalled());
     expect(saveDataFile).not.toHaveBeenCalled();
@@ -179,7 +203,7 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
   it('imprime et exporte la feuille choisie, avec la portée choisie', async () => {
     const data = { competitionTitle: 'C', rows: [] };
     reportData.mockResolvedValue(data);
-    render(<ArtisticView competition={competition} />);
+    renderOn('results');
     fireEvent.click(screen.getByText('artistic.sheet_print'));
     await waitFor(() => expect(reportData).toHaveBeenCalledWith('validated'));
     await waitFor(() =>
@@ -210,7 +234,7 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
   it('refus du contrat : rien n’est imprimé', async () => {
     printArtisticHTML.mockClear();
     reportData.mockResolvedValue(null);
-    render(<ArtisticView competition={competition} />);
+    renderOn('results');
     fireEvent.click(screen.getByText('artistic.sheet_print'));
     await waitFor(() => expect(reportData).toHaveBeenCalled());
     expect(printArtisticHTML).not.toHaveBeenCalled();
@@ -221,13 +245,16 @@ describe('ArtisticView', () => {
   it('affiche profil, prestation, note et classement du moteur', () => {
     render(<ArtisticView competition={competition} />);
     expect(screen.getByText('Laser 2026-2027', { exact: false })).toBeInTheDocument();
-    expect(screen.getAllByText('Duel des sabres').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('25.00').length).toBeGreaterThan(0);
     expect(screen.getByText(/artistic.provisional/)).toBeInTheDocument();
+    for (const tab of ['conduct', 'results']) {
+      goTab(tab);
+      expect(screen.getAllByText('Duel des sabres').length).toBeGreaterThan(0);
+      expect(screen.getAllByText('25.00').length).toBeGreaterThan(0);
+    }
   });
 
   it('avance l’état par la commande du contrat', () => {
-    render(<ArtisticView competition={competition} />);
+    renderOn('conduct');
     fireEvent.click(screen.getByText('artistic.status_called'));
     expect(run).toHaveBeenCalledWith('changeArtisticPerformanceStatus', {
       competitionId: 'c1',
@@ -237,7 +264,7 @@ describe('ArtisticView', () => {
   });
 
   it('feuille de juge : affichée une fois la prestation et le juge choisis, notes par clic', async () => {
-    render(<ArtisticView competition={competition} />);
+    renderOn('conduct');
     expect(screen.queryByText('artistic.sheet_next')).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'artistic.performances' }), {
       target: { value: 'p1' },
@@ -254,7 +281,7 @@ describe('ArtisticView', () => {
   });
 
   it('clic sur le titre d’une prestation : la sélectionne pour la saisie du bulletin', () => {
-    render(<ArtisticView competition={competition} />);
+    renderOn('conduct');
     const pick = screen.getByRole('button', { name: 'Duel des sabres' });
     expect(pick).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(pick);
@@ -264,7 +291,7 @@ describe('ArtisticView', () => {
 
   it('import .chore : contenu du fichier envoyé à la commande du contrat, annulation sans effet', async () => {
     openDataFiles.mockResolvedValueOnce(null);
-    render(<ArtisticView competition={competition} />);
+    renderOn('participants');
     fireEvent.click(screen.getByText('artistic.import_chore'));
     await waitFor(() => expect(openDataFiles).toHaveBeenCalledTimes(1));
     expect(run).not.toHaveBeenCalled();
@@ -291,7 +318,7 @@ describe('ArtisticView', () => {
     run.mockResolvedValueOnce(ok as never);
     run.mockResolvedValueOnce(null as never);
     run.mockResolvedValueOnce({ ...ok, warnings: ['kata_not_scored'] } as never);
-    render(<ArtisticView competition={competition} />);
+    renderOn('participants');
     fireEvent.click(screen.getByText('artistic.import_chore'));
     expect(await screen.findByText(/^c\.chore/)).toHaveTextContent(
       'c.chore : artistic.chore_imported artistic.chore_warning_kata_not_scored'
@@ -317,12 +344,12 @@ describe('ArtisticView', () => {
       ...useArtisticState(),
       ...stateOf({ performances: [perf({ declared })] }),
     });
-    render(<ArtisticView competition={competition} />);
+    renderOn('participants');
     expect(screen.getByText('artistic.declared_forms')).toBeInTheDocument();
   });
 
   it('jury composé J1..Jn par la commande', () => {
-    render(<ArtisticView competition={competition} />);
+    renderOn('pairing');
     fireEvent.click(screen.getByText('artistic.compose_jury'));
     expect(run).toHaveBeenCalledWith('composeArtisticJury', {
       competitionId: 'c1',
@@ -334,7 +361,7 @@ describe('ArtisticView', () => {
 
 describe('ArtisticView : pénalité', () => {
   it('décision envoyée par decideArtisticPenalty', async () => {
-    render(<ArtisticView competition={competition} />);
+    renderOn('conduct');
     fireEvent.change(screen.getByRole('combobox', { name: 'artistic.performances' }), {
       target: { value: 'p1' },
     });
@@ -347,6 +374,104 @@ describe('ArtisticView : pénalité', () => {
         points: 2,
       })
     );
+  });
+});
+
+describe('ArtisticView : onglets (ADR-0127 § 1)', () => {
+  const ORDER = [
+    'competition',
+    'participants',
+    'order',
+    'pairing',
+    'conduct',
+    'results',
+    'journal',
+  ];
+
+  it('sept onglets dans l’ordre, aucune étape sportive', () => {
+    const { container } = render(<ArtisticView competition={competition} />);
+    expect(Array.from(container.querySelectorAll('.phase-step-label'), e => e.textContent)).toEqual(
+      ORDER.map(tab => `artistic.tab_${tab}`)
+    );
+    expect(tabStep('competition')).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('sans prestation : ordres et conduite fermés, la raison est dite', () => {
+    useArtisticState.mockReturnValue(stateOf({ performances: [], ranking: [] }));
+    render(<ArtisticView competition={competition} />);
+    for (const tab of ['order', 'conduct']) {
+      expect(tabStep(tab)).toHaveAttribute('aria-disabled', 'true');
+      expect(tabStep(tab)).toHaveAccessibleDescription('artistic.tab_needs_performance');
+      goTab(tab);
+      expect(tabStep('competition')).toHaveAttribute('aria-current', 'step');
+    }
+    expect(screen.getByRole('status')).toHaveTextContent('artistic.tab_needs_performance');
+    for (const tab of ['participants', 'pairing', 'results', 'journal']) {
+      expect(tabStep(tab)).not.toHaveAttribute('aria-disabled');
+    }
+  });
+
+  it('exports et impressions : dans Résultats seulement', () => {
+    render(<ArtisticView competition={competition} />);
+    for (const tab of ORDER) {
+      goTab(tab);
+      expect(screen.queryByText('artistic.export_csv') !== null).toBe(tab === 'results');
+      expect(screen.queryByText('artistic.sheet_print') !== null).toBe(tab === 'results');
+    }
+  });
+
+  it('ordre de passage : prestations par numéro, sans action', () => {
+    renderOn('order');
+    expect(screen.getByRole('cell', { name: 'Duel des sabres' })).toBeInTheDocument();
+    expect(screen.queryByText('artistic.status_called')).toBeNull();
+  });
+
+  it('Résultats : « Corriger » ouvre la prestation dans Conduite', () => {
+    renderOn('results');
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.correct Duel des sabres' }));
+    expect(tabStep('conduct')).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByRole('combobox', { name: 'artistic.performances' })).toHaveValue('p1');
+  });
+
+  it('conduite : prestation sur la piste et bulletins clos', () => {
+    const ballot = { program: 'single', judgeId: 'J1', ballotVersion: 1, closed: true };
+    useArtisticState.mockReturnValue(
+      stateOf({ performances: [perf({ status: 'running', ballots: [ballot] })] })
+    );
+    renderOn('conduct');
+    expect(screen.getByText('artistic.current_performance', { exact: false })).toHaveTextContent(
+      'Duel des sabres'
+    );
+    expect(screen.getByText('artistic.ballots_closed')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('artistic.select_current'));
+    expect(screen.getByRole('combobox', { name: 'artistic.performances' })).toHaveValue('p1');
+  });
+
+  it('journal : événements artistiques seulement, noms résolus, aucune note', async () => {
+    const at = '2027-01-01T10:00:00.000Z';
+    journal.events = [
+      { eventId: 'e1', revision: 1, at, author: null, type: 'FencerCheckedIn', payload: {} },
+      {
+        eventId: 'e2',
+        revision: 2,
+        at,
+        author: 'dt',
+        type: 'ArtisticBallotSubmitted',
+        payload: { performanceId: 'p1', judgeId: 'J1', phrases: [{ mark: 7.25 }] },
+      },
+    ];
+    const { container } = renderOn('journal');
+    expect(await screen.findByText('artistic.event_ArtisticBallotSubmitted')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Duel des sabres' })).toBeInTheDocument();
+    expect(screen.queryByText('artistic.event_FencerCheckedIn')).toBeNull();
+    expect(container).not.toHaveTextContent('7.25');
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('chaque événement artistique a un libellé', () => {
+    for (const type of Object.values(ARTISTIC_EVENT)) {
+      expect(Object.keys((fr as any).artistic)).toContain(`event_${type}`);
+    }
   });
 });
 
@@ -401,7 +526,7 @@ describe('traductions', () => {
 describe('saisie distante (#2315)', () => {
   it('l’écran artistique porte le bouton « Saisie distante »', () => {
     useArtisticState.mockReturnValue(stateOf());
-    render(<ArtisticView competition={competition} />);
+    renderOn('pairing');
     expect(
       screen.getByRole('button', { name: 'competitionHeader.remote_button' })
     ).toBeInTheDocument();
