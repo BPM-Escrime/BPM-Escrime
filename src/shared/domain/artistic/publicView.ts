@@ -5,7 +5,7 @@
  * Licensed under GPL-3.0
  */
 
-import type { ArtisticState } from './artisticState';
+import { currentPerformanceOf, type ArtisticState } from './artisticState';
 import { resultsReportOf } from './resultsReport';
 
 export interface PublicPerformance {
@@ -29,15 +29,6 @@ export interface PublicArtisticView {
   readonly next: PublicPerformance | null;
   readonly results: readonly PublicResult[];
 }
-
-/** « En cours » : appelée, prête, en cours ou interrompue ; première par ordre de passage. */
-const ON_FLOOR = new Set(['called', 'ready', 'running', 'interrupted']);
-
-/** Prestation sur la piste (« en cours » au sens de l'ADR-0093), null sinon. */
-export const currentPerformanceOf = <T extends { order: number; status: string }>(
-  performances: readonly T[]
-): T | null =>
-  [...performances].sort((a, b) => a.order - b.order).find(p => ON_FLOOR.has(p.status)) ?? null;
 
 const pick = (p: {
   performanceId: string;

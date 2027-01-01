@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollText } from 'lucide-react';
 import { useBpmClient } from '../../api/BpmClientContext';
 import { useTranslation } from '../../hooks/useTranslation';
-import { ARTISTIC_EVENT } from '../../../shared/domain/artistic/artisticState';
+import { ARTISTIC_EVENT } from '../../../shared/domain/artistic/performanceStatus';
 import type { JournalEvent } from '../../../shared/api/events';
 import { Icon } from '../common/Icon';
 
