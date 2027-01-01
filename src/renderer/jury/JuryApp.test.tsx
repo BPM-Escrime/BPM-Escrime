@@ -9,15 +9,25 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { JuryApp } from './JuryApp';
 
-vi.mock('../contexts/TranslationContext', () => import('../testUtils/i18nMock'));
-vi.mock('../components/artistic/ArtisticJudgeView', () => ({
-  default: (p: { judgeId: string; president: boolean; deliberation?: boolean }) => (
-    <p>
-      feuille {p.judgeId} {p.president ? 'président' : 'juge'}
-      {p.deliberation ? ' délibération' : ''}
-    </p>
-  ),
+vi.mock('../contexts/TranslationContext', async () => ({
+  ...(await import('../testUtils/i18nMock')),
+  translateStatic: (k: string) => k,
 }));
+vi.mock('../components/artistic/ArtisticJudgeView', async () => {
+  const { useToast } = await import('../components/Toast');
+  return {
+    default: function Sheet(p: { judgeId: string; president: boolean; deliberation?: boolean }) {
+      const { showToast } = useToast();
+      return (
+        <p>
+          feuille {p.judgeId} {p.president ? 'président' : 'juge'}
+          {p.deliberation ? ' délibération' : ''}
+          <button onClick={() => showToast('Serveur injoignable', 'error')}>couper</button>
+        </p>
+      );
+    },
+  };
+});
 let seat: unknown;
 vi.mock('../hooks/useArtisticState', () => ({ useArtisticSeat: () => seat }));
 vi.mock('../api/WsClient', () => ({
@@ -36,6 +46,15 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('JuryApp', () => {
+  it('perte du réseau : le refus s’affiche (fournisseur de toasts présent)', async () => {
+    fetchMock.mockReturnValue(
+      json({ enabled: true, authenticated: true, competitionId: 'c1', judgeId: 'j2' })
+    );
+    render(<JuryApp />);
+    fireEvent.click(await screen.findByRole('button', { name: 'couper' }));
+    expect(await screen.findByText('Serveur injoignable')).toBeInTheDocument();
+  });
+
   it('espace fermé : message', async () => {
     fetchMock.mockReturnValue(json({ enabled: false, authenticated: false }));
     render(<JuryApp />);

@@ -134,7 +134,11 @@ export const JuryAccessPanel: React.FC<Props> = ({
             <ul className="jury-codes">
               {codes.map(c => (
                 <li key={c.judgeId}>
-                  <span>{c.judgeId}</span> <code>{c.code}</code>
+                  <span>{c.judgeId}</span>{' '}
+                  {/* Deux groupes de cinq (ADR-0127 § 9) : la saisie ignore espaces et tirets */}
+                  <code>
+                    {c.code.slice(0, 5)} {c.code.slice(5)}
+                  </code>
                 </li>
               ))}
             </ul>

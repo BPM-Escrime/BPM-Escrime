@@ -77,18 +77,18 @@ describe('JuryAccessPanel (docs/adr/0098)', () => {
     expect(onQr.mock.calls[0][0]).not.toMatch(/\?|#|[A-Z2-9]{10}/);
   });
 
-  it('ouvrir : un code par juge montré, fermer les efface de l’écran', async () => {
+  it('ouvrir : un code par juge, en deux groupes de cinq, fermer les efface de l’écran', async () => {
     renderPanel();
     const open = await screen.findByText('Ouvrir l’accès par code');
     await waitFor(() => expect(open).toBeEnabled());
     fireEvent.click(open);
-    expect(await screen.findByText('ABCDE23456')).toBeInTheDocument();
-    expect(screen.getByText('FGHJK78923')).toBeInTheDocument();
+    expect(await screen.findByText('ABCDE 23456')).toBeInTheDocument();
+    expect(screen.getByText('FGHJK 78923')).toBeInTheDocument();
     expect(configure).toHaveBeenCalledWith({ competitionId: 'c1', enabled: true });
     expect(await screen.findByText('Codes actifs : 2')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Fermer l’accès'));
-    await waitFor(() => expect(screen.queryByText('ABCDE23456')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.queryByText('ABCDE 23456')).not.toBeInTheDocument());
     expect(configure).toHaveBeenLastCalledWith({ competitionId: 'c1', enabled: false });
   });
 

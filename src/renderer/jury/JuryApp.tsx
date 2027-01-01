@@ -10,6 +10,7 @@ import { BpmClientProvider } from '../api/BpmClientContext';
 import { createWsClient } from '../api/WsClient';
 import { useArtisticSeat } from '../hooks/useArtisticState';
 import ArtisticJudgeView from '../components/artistic/ArtisticJudgeView';
+import { ToastProvider } from '../components/Toast';
 
 export interface JuryAccessStatus {
   enabled: boolean;
@@ -24,7 +25,14 @@ export async function fetchJuryStatus(): Promise<JuryAccessStatus> {
   return (await res.json()) as JuryAccessStatus;
 }
 
-export const JuryApp: React.FC = () => {
+/** Sans fournisseur, une coupure réseau ne serait dite qu'à la console (« Toast used outside provider ») */
+export const JuryApp: React.FC = () => (
+  <ToastProvider>
+    <JuryPages />
+  </ToastProvider>
+);
+
+const JuryPages: React.FC = () => {
   const { t } = useTranslation();
   const [status, setStatus] = useState<JuryAccessStatus | null>(null);
   const [failed, setFailed] = useState(false);

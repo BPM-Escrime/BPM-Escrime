@@ -134,6 +134,7 @@ const ArtisticJudgeView: React.FC<Props> = ({
             program={chosenProgram}
             profile={profile}
             run={sync.run as never}
+            compact
           />
         ) : (
           <p className="artistic-empty">{t('artistic.tablet_no_performance')}</p>

@@ -17,6 +17,7 @@ import '../styles/main.css';
 import '../styles/design.css';
 import '../styles/buttons.css';
 import '../styles/artistic.css';
+import '../styles/screens/toast.css';
 import './jury.css';
 
 // Langue du navigateur (ADR-0098 § 6)

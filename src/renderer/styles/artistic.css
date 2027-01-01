@@ -665,8 +665,10 @@
 }
 
 .artistic-judge-view .artistic-sheet {
+  width: 100%;
   max-width: 48rem;
   margin-inline: auto;
+  box-sizing: border-box;
 }
 
 /* Conduite : prestation sur la piste (ADR-0127 § 7) */
@@ -676,4 +678,86 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-2);
+}
+
+/* Tablette du juge (ADR-0127 § 10) : à 768 × 1024, une phrase ou une cellule sans défilement ;
+   cibles d'au moins 44 × 44 px */
+.artistic-sheet-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.artistic-sheet [hidden] {
+  display: none;
+}
+
+.artistic-judge-view {
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.artistic-judge-view .artistic-header,
+.artistic-judge-view .artistic-card {
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.artistic-judge-view .artistic-sheet,
+.artistic-judge-view .artistic-sheet-view,
+.artistic-judge-view .artistic-phrase-grid {
+  gap: var(--space-2);
+}
+
+.artistic-judge-view .artistic-sheet-current,
+.artistic-judge-view .artistic-sheet-status {
+  padding-block: var(--space-2);
+}
+
+.artistic-judge-view .btn,
+.artistic-judge-view input,
+.artistic-judge-view select {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.artistic-judge-view .artistic-marks {
+  gap: var(--space-1);
+}
+
+.artistic-judge-view .artistic-marks {
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+}
+
+.artistic-judge-view .artistic-phrase-grid .artistic-marks {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+}
+
+.artistic-judge-view .artistic-kata-grid .artistic-marks,
+.artistic-judge-view .artistic-criterion .artistic-marks {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.artistic-judge-view .artistic-kata-grid .artistic-mark.btn,
+.artistic-judge-view .artistic-criterion .artistic-mark.btn {
+  flex: 1 1 44px;
+  padding-inline: var(--space-1);
+}
+
+.artistic-judge-view .artistic-criterion input {
+  width: 4rem;
+}
+
+.artistic-judge-view .artistic-marks-other {
+  margin-top: 0;
+}
+
+.artistic-judge-view .artistic-criteria {
+  grid-template-columns: 1fr;
+  gap: var(--space-2);
+}
+
+.artistic-judge-view .artistic-element {
+  padding-block: var(--space-2);
 }

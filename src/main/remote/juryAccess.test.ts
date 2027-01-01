@@ -152,6 +152,8 @@ describe('codes (docs/adr/0098 § 2)', () => {
     }
     expect(JURY_CODE_ALPHABET).not.toMatch(/[01OIL]/);
     expect(normalizeJuryCode(' ab-cd ef23 ')).toBe('ABCDEF23');
+    // Affiché en deux groupes de cinq (ADR-0127 § 9) : la saisie telle quelle est acceptée
+    expect(normalizeJuryCode('ABCDE 23456')).toBe('ABCDE23456');
     expect(normalizeJuryCode(42)).toBe('');
   });
 
