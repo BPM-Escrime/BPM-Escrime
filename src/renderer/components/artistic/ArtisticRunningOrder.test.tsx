@@ -75,4 +75,36 @@ describe('ArtisticRunningOrder', () => {
     expect(rows()).toEqual(['1D', '2B', '3A', '4C']);
     expect(button('order_save')).toBeDisabled();
   });
+
+  it('deux programmes : ordre des deux, ou du programme choisi (ADR-0127 § 6)', () => {
+    const two = (id: string, order: number, free: number, freeStatus = 'planned') => ({
+      ...perf(id, order, freeStatus === 'planned' ? 'planned' : 'called'),
+      passages: [
+        { program: 'technique', order, rank: order, status: 'planned' },
+        { program: 'free', order: free, rank: free, status: freeStatus },
+      ],
+    });
+    render(view([two('a', 1, 3), two('b', 2, 2, 'called'), two('c', 3, 1)]));
+    expect(rows()).toEqual(['1A', '2B', '3C']);
+    fireEvent.change(screen.getByLabelText('artistic.program'), { target: { value: 'free' } });
+    expect(rows()).toEqual(['1C', '2B', '3A']);
+    expect(screen.queryByRole('button', { name: /B$/ })).toBeNull();
+    fireEvent.click(button('tie_down C'));
+    fireEvent.click(button('order_save'));
+    expect(run).toHaveBeenLastCalledWith('setArtisticRunningOrder', {
+      competitionId: 'c1',
+      program: 'free',
+      performanceIds: ['a', 'c'],
+    });
+    fireEvent.click(button('order_draw'));
+    expect(run).toHaveBeenLastCalledWith('drawArtisticRunningOrder', {
+      competitionId: 'c1',
+      program: 'free',
+    });
+  });
+
+  it('un seul programme : aucun choix de programme', () => {
+    render(view(list));
+    expect(screen.queryByLabelText('artistic.program')).toBeNull();
+  });
 });

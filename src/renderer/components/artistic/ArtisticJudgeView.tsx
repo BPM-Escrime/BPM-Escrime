@@ -6,7 +6,7 @@
  * y ajoute la délibération, l'ouverture d'un vote et la décision des incidents (ADR-0098 § 4).
  * Licensed under GPL-3.0
  */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import type { Competition } from '../../../shared/types';
 import { silentPresidentOf } from '../../../shared/domain/artistic/participants';
 import { performanceToJudge } from '../../../shared/domain/artistic/judgeSheet';
@@ -48,16 +48,20 @@ const ArtisticJudgeView: React.FC<Props> = ({
   const { t } = useTranslation();
   const { state, profiles, reload, errorText } = useArtisticState(competition.id);
   const sync = useArtisticSync({ reload, errorText });
-  const [perfId, setPerfId] = useState('');
+  const [pickedId, setPickedId] = useState('');
   const [program, setProgram] = useState<Program | ''>('');
 
   const perfs = state?.performances ?? [];
-  const suggested = performanceToJudge(perfs)?.performanceId ?? '';
-  // Suit la prestation à noter tant que le juge n'a pas choisi lui-même une autre
+  const suggested = performanceToJudge(perfs, judgeId);
+  // Suit la prestation à noter, ou le passage (ADR-0127 § 6), tant que le juge n'a pas choisi lui-même
   const [manual, setManual] = useState(false);
-  useEffect(() => {
-    if (!manual) setPerfId(suggested);
-  }, [suggested, manual]);
+  const perfId = manual ? pickedId : (suggested?.performanceId ?? '');
+  // Sans passage conduit, le programme que le juge a choisi reste
+  const followed = !manual && (suggested?.byPassage || !program) ? suggested?.program : undefined;
+  const pick = (id: string) => {
+    setManual(true);
+    setPickedId(id);
+  };
 
   if (!state || !state.profile) return <CompetitionViewSkeleton />;
   const profile = profileOf(state, profiles);
@@ -65,7 +69,7 @@ const ArtisticJudgeView: React.FC<Props> = ({
   const chosen = perfs.find(p => p.performanceId === perfId);
   // Président qui ne note pas (ADR-0127 § 8) : la délibération, sans feuille de notes
   const silent = silentPresidentOf(state.jury) === judgeId;
-  const chosenProgram = (program || profile.programs[0]) as Program;
+  const chosenProgram = (followed ?? (program || profile.programs[0])) as Program;
 
   return (
     <div className="artistic-view artistic-judge-view">
@@ -103,8 +107,13 @@ const ArtisticJudgeView: React.FC<Props> = ({
               aria-label={t('artistic.performances')}
               value={perfId}
               onChange={e => {
-                setManual(true);
-                setPerfId(e.target.value);
+                const id = e.target.value;
+                const passage = performanceToJudge(
+                  perfs.filter(p => p.performanceId === id),
+                  judgeId
+                );
+                if (passage?.byPassage && passage.program) setProgram(passage.program);
+                pick(id);
               }}
             >
               <option value="">—</option>
@@ -124,7 +133,11 @@ const ArtisticJudgeView: React.FC<Props> = ({
               <select
                 aria-label={t('artistic.program')}
                 value={chosenProgram}
-                onChange={e => setProgram(e.target.value as Program)}
+                onChange={e => {
+                  setProgram(e.target.value as Program);
+                  // Autre passage choisi : le suivant ne le remplace plus
+                  if (followed && suggested?.byPassage) pick(perfId);
+                }}
               >
                 {profile.programs.map(p => (
                   <option key={p} value={p}>

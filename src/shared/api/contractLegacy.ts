@@ -332,6 +332,7 @@ export const LEGACY_RIGHTS: Readonly<Record<string, LegacyRight>> = {
   getArtisticTiming: 'competition:read',
   decideArtisticPenalty: 'competition:write',
   changeArtisticPerformanceStatus: 'competition:write',
+  changeArtisticPassageStatus: 'competition:write',
   recordRelayScore: 'score:write',
   recordScore: 'score:write',
   regenerateClubCardCode: 'club:write',

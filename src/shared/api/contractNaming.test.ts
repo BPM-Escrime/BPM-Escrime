@@ -176,6 +176,7 @@ describe('droits du contrat (ADR-0054)', () => {
         'drawArtisticRunningOrder',
         'declareArtisticChoreography',
         'changeArtisticPerformanceStatus',
+        'changeArtisticPassageStatus',
         'resetPoolSignatures',
         'skipPools',
       ].sort()

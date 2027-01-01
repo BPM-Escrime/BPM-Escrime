@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois ») ; lot C6 livré ; amendée le 2027-01-01 (§ 10 : signalements rendus ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C7 livré ; amendée le 2027-01-01 (§ 4 : cinq précisions sur la déclaration ; texte validé par l'utilisateur : « Valide les cinq ») ; lot C8 livré ; amendée le 2027-01-01 (§ 8 : liens juge → arbitre et lecture de `referees` ; texte validé par l'utilisateur : « Valide tout ») ; lot C9 livré ; amendée le 2027-01-01 (§ 11 : rejet, réouverture, président qui ne note pas, code de refus ; validée par l'utilisateur : « Valide les cinq ») ; amendée le 2027-01-01 (§ 11 : décompte après sa propre voix ; validée par l'utilisateur : « Après sa voix ») ; amendée le 2027-01-01 (§ 11 : voix avant d'accepter ; décompte masqué après un vote clos sans sa voix ; validée par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 11 : le poste local voit toujours le décompte ; validée par l'utilisateur : « Valide »)
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois ») ; lot C6 livré ; amendée le 2027-01-01 (§ 10 : signalements rendus ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C7 livré ; amendée le 2027-01-01 (§ 4 : cinq précisions sur la déclaration ; texte validé par l'utilisateur : « Valide les cinq ») ; lot C8 livré ; amendée le 2027-01-01 (§ 8 : liens juge → arbitre et lecture de `referees` ; texte validé par l'utilisateur : « Valide tout ») ; lot C9 livré ; amendée le 2027-01-01 (§ 11 : rejet, réouverture, président qui ne note pas, code de refus ; validée par l'utilisateur : « Valide les cinq ») ; amendée le 2027-01-01 (§ 11 : décompte après sa propre voix ; validée par l'utilisateur : « Après sa voix ») ; amendée le 2027-01-01 (§ 11 : voix avant d'accepter ; décompte masqué après un vote clos sans sa voix ; validée par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 11 : le poste local voit toujours le décompte ; validée par l'utilisateur : « Valide ») ; lot C10 livré ; amendée le 2027-01-01 (§ 6 : ordre entre programmes, un passage à la fois, prestation menée en entier, état entre les passages, ordre sans `program`, refus ; validée par l'utilisateur : « Valide les neuf »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -94,16 +94,27 @@ declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même cha
      2027-01-01 : ajout)_.
    - Le tirage est fait par le moteur, hasard injecté (ADR-0002) ; le journal garde l'ordre obtenu, le
      rejeu ne retire jamais.
-6. **Passages (suspendu : B2, B3, B4).** Dans un règlement à deux programmes, un **passage** est le
+6. **Passages** _(Amendé le 2027-01-01 : remplace « Passages (suspendu : B2, B3, B4) » ; B2, B3 et B4 écrits avec le lot C10.)_**.** Dans un règlement à deux programmes, un **passage** est le
    couple (prestation, programme). Commande `changeArtisticPassageStatus`, événement
    `ArtisticPassageStatusChanged { performanceId, program, status }`, états `called`, `running`,
    `interrupted`, `finished`.
    - Sans cet événement, l'état de la prestation vaut pour ses deux programmes (journaux existants).
    - Dès le premier, les états de `called` à `finished` de la prestation s'en déduisent :
-     `called` à l'appel du premier passage, `running` ensuite, `finished` quand les deux sont finis.
+     `called` à l'appel du premier passage, `running` ensuite, y compris entre ses passages et quand
+     un passage est interrompu _(Amendé le 2027-01-01 : remplace « `running` ensuite, »)_, `finished`
+     quand les deux sont finis.
      `changeArtisticPerformanceStatus` ne garde alors que la suite et les sorties.
+   - _(Amendé le 2027-01-01 : ajout)_ Un seul passage à la fois par prestation. Une prestation
+     appelée en entier, par `changeArtisticPerformanceStatus`, reste menée en entier. Sinon
+     `artistic_status_refused`.
+   - _(Amendé le 2027-01-01 : ajout)_ Programme hors du règlement, ou règlement à un seul programme :
+     `artistic_program_invalid`.
+   - _(Amendé le 2027-01-01 : ajout)_ Tous les passages du premier programme précèdent ceux du second.
    - `ArtisticRunningOrderSet` porte en option `program` : ordre de ce programme, prestations dont ce
      passage n'est pas appelé. Absent : ordre de la prestation, qui vaut pour les deux.
+     _(Amendé le 2027-01-01 : ajout)_ L'ordre d'un programme nomme chaque prestation dont ce passage
+     n'est pas appelé, et elle seule ; sinon `artistic_order_invalid`. Un ordre sans `program` posé
+     après un ordre propre à un programme vaut pour les deux.
    - Écran public et feuille du juge suivent le passage en cours, pas la prestation.
 7. **Conduite.** L'onglet réunit la prestation en cours, l'étape suivante (`nextStatus`), le
    chronométrage, les bulletins reçus et clos, la délibération. Aucun raccourci ne saute une étape.
