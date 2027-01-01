@@ -21,11 +21,9 @@ import {
   FileDown,
   ListOrdered,
   Play,
-  Plus,
   Printer,
   ShieldAlert,
   Trophy,
-  Upload,
   Users,
 } from 'lucide-react';
 import {
@@ -36,6 +34,10 @@ import {
 import { usePlatform } from '../../platform/PlatformContext';
 import { DATA_FILE_FILTERS, saveDataFile } from '../../api/filesApi';
 import ArtisticRemote from './ArtisticRemote';
+import ArtisticParticipants from './ArtisticParticipants';
+import ArtisticJuryFields from './ArtisticJuryFields';
+import { fencerNames, useArtisticFencers } from '../../hooks/useArtisticFencers';
+import { juryOfCount } from '../../../shared/domain/artistic/participants';
 import JudgeSheet from './JudgeSheet';
 import { profileOf } from './profileOf';
 import { formsText, useChoreImport } from './choreImport';
@@ -63,8 +65,15 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   );
   const platform = usePlatform();
   const chore = useChoreImport(competition.id, run);
-  const [title, setTitle] = useState('');
+  const { fencers, reload: reloadFencers } = useArtisticFencers(competition.id);
   const [judgeCount, setJudgeCount] = useState(5);
+  const [presidentScores, setPresidentScores] = useState(true);
+  // Recomposer garde le choix du jury en place (président noteur ou non)
+  const jury = state?.jury;
+  const juryPresidentScores = jury ? jury.judgeIds.includes(jury.presidentId ?? '') : true;
+  useEffect(() => {
+    setPresidentScores(juryPresidentScores);
+  }, [juryPresidentScores]);
   // Compte lié à chaque juge du jury à composer (ADR-0097 § 5) : numéro de juge → compte
   const [links, setLinks] = useState<Record<string, string>>({});
   const juryAccounts = state?.jury?.accounts;
@@ -78,7 +87,6 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [penalty, setPenalty] = useState('');
   const [scope, setScope] = useState<'validated' | 'published'>('validated');
   const [sheet, setSheet] = useState<ArtisticSheetKind>('ranking');
-  const [category, setCategory] = useState<'' | 'duel' | 'battle' | 'ensemble'>('');
 
   const profile = useMemo(() => profileOf(state, profiles), [profiles, state]);
   if (!state || !profile) return <div className="artistic-view" aria-busy="true" />;
@@ -86,8 +94,9 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const perfs = state.performances;
   const chosen: Performance | undefined = perfs.find(p => p.performanceId === perfId);
   const judges = state.jury?.judgeIds ?? [];
-  // Jury à composer : J1…Jn ; les liens ne valent que pour les juges qui existent encore
-  const newJudgeIds = Array.from({ length: judgeCount }, (_, i) => `J${i + 1}`);
+  // Jury à composer : les liens ne valent que pour les juges qui existent encore
+  const newJury = juryOfCount(judgeCount, presidentScores);
+  const newJudgeIds = newJury.judgeIds;
   const chosenLinks = newJudgeIds.flatMap(judgeId =>
     links[judgeId] ? [{ judgeId, accountId: links[judgeId] }] : []
   );
@@ -128,6 +137,10 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const activeTab: ArtisticTab =
     !hasPerformances && (tab === 'order' || tab === 'conduct') ? 'competition' : tab;
   const current = currentPerformanceOf(perfs);
+  const names = (p: Performance) =>
+    p.fencerIds.length > 0 && (
+      <small className="artistic-muted"> {fencerNames(p.fencerIds, fencers)}</small>
+    );
   const declaredForms = (p: Performance) =>
     p.declared?.cells && (
       <small className="artistic-muted">
@@ -179,102 +192,15 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
           )}
         </header>
         {activeTab === 'participants' && (
-          <>
-            <section className="artistic-card" aria-labelledby="artistic-perfs">
-              <div className="artistic-card-head">
-                <h3 id="artistic-perfs">
-                  <Icon icon={ListOrdered} size={20} />
-                  {t('artistic.performances')}
-                </h3>
-                <Button
-                  icon={<Icon icon={Upload} />}
-                  disabled={chore.busy}
-                  onClick={() => void chore.importFiles()}
-                >
-                  {t('artistic.import_chore')}
-                </Button>
-              </div>
-              {chore.report.length > 0 && (
-                <ul className="artistic-hint" role="status">
-                  {chore.report.map((line, i) => (
-                    <li key={i}>{line}</li>
-                  ))}
-                </ul>
-              )}
-              <form
-                className="artistic-toolbar"
-                onSubmit={e => {
-                  e.preventDefault();
-                  if (!title.trim()) return;
-                  void run('registerArtisticPerformance', {
-                    competitionId: competition.id,
-                    title: title.trim(),
-                    fencerIds: [],
-                    ...(laser && category ? { category } : {}),
-                  }).then(() => setTitle(''));
-                }}
-              >
-                <div className="artistic-field artistic-field--grow">
-                  <span className="artistic-field-label" aria-hidden="true">
-                    {t('artistic.performance_title')}
-                  </span>
-                  <input
-                    aria-label={t('artistic.performance_title')}
-                    placeholder={t('artistic.performance_title_placeholder')}
-                    value={title}
-                    onChange={e => setTitle(e.target.value)}
-                  />
-                </div>
-                {laser && (
-                  <div className="artistic-field">
-                    <span className="artistic-field-label" aria-hidden="true">
-                      {t('artistic.category')}
-                    </span>
-                    <select
-                      aria-label={t('artistic.category')}
-                      value={category}
-                      onChange={e => setCategory(e.target.value as typeof category)}
-                    >
-                      <option value="">{t('artistic.category_none')}</option>
-                      {(profile.categories ?? CATEGORIES).map(c => (
-                        <option key={c.id} value={c.id}>
-                          {c.label ?? t(`artistic.category_${c.id}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                <Button type="submit" variant="primary" icon={<Icon icon={Plus} />}>
-                  {t('artistic.add_performance')}
-                </Button>
-              </form>
-              {perfs.length === 0 ? (
-                <p className="artistic-empty">{t('artistic.no_performances')}</p>
-              ) : (
-                <div className="artistic-table-wrap">
-                  <table className="table artistic-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">{t('artistic.performance_title')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {perfs.map(p => (
-                        <tr key={p.performanceId}>
-                          <td className="artistic-num">{p.order}</td>
-                          <td>
-                            {p.title}
-                            {declaredForms(p)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          </>
+          <ArtisticParticipants
+            competitionId={competition.id}
+            profile={profile}
+            performances={perfs}
+            fencers={fencers}
+            reloadFencers={reloadFencers}
+            run={run}
+            chore={chore}
+          />
         )}
         {activeTab === 'order' && (
           <section className="artistic-card" aria-labelledby="artistic-order">
@@ -297,7 +223,10 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                   {perfs.map(p => (
                     <tr key={p.performanceId}>
                       <td className="artistic-num">{p.order}</td>
-                      <td>{p.title}</td>
+                      <td>
+                        {p.title}
+                        {names(p)}
+                      </td>
                       <td>
                         <span className={`badge ${statusBadge(p.status)}`}>
                           {t(`artistic.status_${p.status}`)}
@@ -324,6 +253,9 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             </div>
             {judges.length > 0 ? (
               <ul className="artistic-chips">
+                {state.jury?.presidentId && !judges.includes(state.jury.presidentId) && (
+                  <li className="is-president">{t('artistic.president_silent')}</li>
+                )}
                 {judges.map(j => (
                   <li
                     key={j}
@@ -338,23 +270,19 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
             ) : (
               <p className="artistic-empty">{t('artistic.jury_none')}</p>
             )}
+            <ArtisticJuryFields
+              count={judgeCount}
+              presidentScores={presidentScores}
+              onCount={setJudgeCount}
+              onPresidentScores={setPresidentScores}
+            />
             <div className="artistic-toolbar">
-              <label className="artistic-field artistic-field--narrow">
-                <span className="artistic-field-label">{t('artistic.judge_count')}</span>
-                <input
-                  type="number"
-                  min={1}
-                  max={20}
-                  value={judgeCount}
-                  onChange={e => setJudgeCount(Number(e.target.value))}
-                />
-              </label>
               <Button
                 onClick={() =>
                   void run('composeArtisticJury', {
                     competitionId: competition.id,
                     judgeIds: newJudgeIds,
-                    presidentId: 'J1',
+                    presidentId: newJury.presidentId,
                     ...(chosenLinks.length > 0 ? { accounts: chosenLinks } : {}),
                   })
                 }
@@ -446,6 +374,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                             >
                               {p.title}
                             </Button>
+                            {names(p)}
                             {declaredForms(p)}
                           </td>
                           <td>
@@ -682,7 +611,10 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                               </small>
                             )}
                           </td>
-                          <td>{titleOf(r.id)}</td>
+                          <td>
+                            {titleOf(r.id)}
+                            {p && names(p)}
+                          </td>
                           <td className="artistic-num">
                             <strong>{fmt(r.final)}</strong>
                           </td>
@@ -698,7 +630,10 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                     {unranked.map(p => (
                       <tr key={p.performanceId}>
                         <td className="artistic-num">—</td>
-                        <td>{p.title}</td>
+                        <td>
+                          {p.title}
+                          {names(p)}
+                        </td>
                         <td className="artistic-num">—</td>
                         <td className="artistic-num">{fmt(p.score?.penalty ?? 0)}</td>
                         <td className="artistic-actions">{correctButton(p)}</td>
@@ -813,13 +748,6 @@ const statusBadge = (status: string): string =>
         : ['withdrawn', 'excluded', 'cancelled'].includes(status)
           ? 'badge-danger'
           : 'artistic-badge-neutral';
-
-/** Catégories d'un profil publié ; un règlement générique donne les siennes */
-const CATEGORIES: NonNullable<ArtisticProfileDTO['categories']> = [
-  { id: 'duel' },
-  { id: 'battle' },
-  { id: 'ensemble' },
-];
 
 const SHEET_KINDS: readonly ArtisticSheetKind[] = ['order', 'ranking', 'detail', 'deliberation'];
 

@@ -36,6 +36,8 @@ import { useFormulaTemplates } from '../hooks/useFormulaTemplates';
 import { withRetiredTemplates } from '../../shared/domain/formula/presets/bpmTemplates';
 import { suggestTemplates } from '../../shared/domain/formula/templateSelection';
 import { ArtisticRulesOptions, useCreationRules } from './artistic/ArtisticRulesOptions';
+import ArtisticJuryFields from './artistic/ArtisticJuryFields';
+import type { ArtisticCreationOptions } from '../hooks/useCompetitionTabs';
 import { isoDay, localToday } from '../../shared/utils/birthDate';
 
 interface NewCompetitionModalProps {
@@ -44,7 +46,7 @@ interface NewCompetitionModalProps {
   onCreate: (
     data: Partial<Competition>,
     imported?: FederalCreationPayload,
-    options?: { artisticProfileId?: string }
+    options?: ArtisticCreationOptions
   ) => void;
 }
 
@@ -309,6 +311,8 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
   // Format artistique (docs/adr/0088) : profil de notation, vide = épreuve sportive
   const [artisticProfileId, setArtisticProfileId] = useState('');
   const artisticRules = useCreationRules();
+  const [judgeCount, setJudgeCount] = useState(5);
+  const [presidentScores, setPresidentScores] = useState(true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -346,7 +350,9 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
         ...(settings ? { settings } : {}),
       },
       payload,
-      artisticProfileId ? { artisticProfileId } : undefined
+      artisticProfileId
+        ? { artisticProfileId, artisticJury: { count: judgeCount, presidentScores } }
+        : undefined
     );
   };
 
@@ -453,6 +459,15 @@ const NewCompetitionModal: React.FC<NewCompetitionModalProps> = ({ onClose, onCr
                   <ArtisticRulesOptions rules={artisticRules} />
                 </select>
               </div>
+
+              {artisticProfileId && (
+                <ArtisticJuryFields
+                  count={judgeCount}
+                  presidentScores={presidentScores}
+                  onCount={setJudgeCount}
+                  onPresidentScores={setPresidentScores}
+                />
+              )}
 
               <div className="new-competition-modal-1">
                 <div className="form-group">

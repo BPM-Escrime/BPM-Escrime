@@ -21,6 +21,48 @@ export interface ImportData {
   content: string;
 }
 
+/** Choix d'un fichier d'import de tireurs ou de classement ; null : annulé. */
+export async function openImportFile(
+  platform: Pick<ReturnType<typeof usePlatform>, 'openFile'>,
+  type: 'xml' | 'fff' | 'ranking'
+): Promise<ImportData | null> {
+  const configs = {
+    xml: {
+      title: 'Importer un fichier XML BPM - Escrime',
+      filters: [{ name: 'XML BPM - Escrime', extensions: ['xml', 'cotcot'] }],
+    },
+    fff: {
+      title: 'Importer une liste FFE (.fff, .csv, .txt, .xlsx)',
+      filters: [{ name: 'Fichiers FFE / CSV / Excel', extensions: ['fff', 'csv', 'txt', 'xlsx'] }],
+    },
+    ranking: {
+      title: 'Importer un classement (FFF ou CSV : NOM, PRENOM, CLASSEMENT)',
+      filters: [{ name: 'Fichier classement', extensions: ['fff', 'csv', 'txt', 'xlsx'] }],
+    },
+  };
+  const cfg = configs[type];
+  const result = await platform.openFile({
+    title: cfg.title,
+    filters: [...cfg.filters, { name: 'Tous les fichiers', extensions: ['*'] }],
+  });
+
+  if (result) {
+    // Nom seul : la fenêtre d'import n'affiche que le nom du fichier
+    const filepath = result.name;
+    const content = result.content;
+    const extension = filepath.split('.').pop()?.toLowerCase();
+
+    // TXT simple → parseur libre ; CSV/Excel → parseur FFE (modèle d'import : en-tête + colonnes)
+    let format: string = type;
+    if (type === 'fff' && extension === 'txt') {
+      format = 'txt';
+    }
+
+    return { format, filepath, content };
+  }
+  return null;
+}
+
 interface UseCompetitionImportParams {
   competition: Competition;
   onUpdate: (competition: Competition) => void;
@@ -97,42 +139,8 @@ export function useCompetitionImport({
   };
 
   const handleOpenImportDialog = async (type: 'xml' | 'fff' | 'ranking' = 'fff') => {
-    const configs = {
-      xml: {
-        title: 'Importer un fichier XML BPM - Escrime',
-        filters: [{ name: 'XML BPM - Escrime', extensions: ['xml', 'cotcot'] }],
-      },
-      fff: {
-        title: 'Importer une liste FFE (.fff, .csv, .txt, .xlsx)',
-        filters: [
-          { name: 'Fichiers FFE / CSV / Excel', extensions: ['fff', 'csv', 'txt', 'xlsx'] },
-        ],
-      },
-      ranking: {
-        title: 'Importer un classement (FFF ou CSV : NOM, PRENOM, CLASSEMENT)',
-        filters: [{ name: 'Fichier classement', extensions: ['fff', 'csv', 'txt', 'xlsx'] }],
-      },
-    };
-    const cfg = configs[type];
-    const result = await platform.openFile({
-      title: cfg.title,
-      filters: [...cfg.filters, { name: 'Tous les fichiers', extensions: ['*'] }],
-    });
-
-    if (result) {
-      // Nom seul : la fenêtre d'import n'affiche que le nom du fichier
-      const filepath = result.name;
-      const content = result.content;
-      const extension = filepath.split('.').pop()?.toLowerCase();
-
-      // TXT simple → parseur libre ; CSV/Excel → parseur FFE (modèle d'import : en-tête + colonnes)
-      let format: string = type;
-      if (type === 'fff' && extension === 'txt') {
-        format = 'txt';
-      }
-
-      setImportData({ format, filepath, content });
-    }
+    const data = await openImportFile(platform, type);
+    if (data) setImportData(data);
   };
 
   const handleImportRanking = async (result: RankingImportResult) => {

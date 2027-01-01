@@ -681,3 +681,33 @@ describe('règlement personnalisé (docs/adr/0125)', () => {
     expect(container).not.toHaveTextContent(/officiel|official/i);
   });
 });
+
+describe('ArtisticView : président qui ne note pas (ADR-0127 § 2)', () => {
+  it('signalé à part, et recomposer le garde hors des juges', () => {
+    useArtisticState.mockReturnValue(
+      stateOf({ jury: { judgeIds: ['J1', 'J2'], presidentId: 'P' } })
+    );
+    renderOn('pairing');
+    expect(screen.getByText('artistic.president_silent')).toBeInTheDocument();
+    expect(screen.getByLabelText('artistic.president_scores')).not.toBeChecked();
+    fireEvent.click(screen.getByText('artistic.compose_jury'));
+    expect(run).toHaveBeenCalledWith(
+      'composeArtisticJury',
+      expect.objectContaining({ presidentId: 'P' })
+    );
+  });
+});
+
+describe('ArtisticView : tireurs de l’épreuve (ADR-0127 § 3)', () => {
+  it('lus par listFencers, noms affichés à côté du titre', async () => {
+    const previous = journal.client.query.getMockImplementation()!;
+    journal.client.query.mockImplementation(async (name: string) =>
+      name === 'listFencers' ? [{ id: 'a', lastName: 'Martin', firstName: 'Lou' }] : previous(name)
+    );
+    useArtisticState.mockReturnValue(stateOf({ performances: [perf({ fencerIds: ['a'] })] }));
+    renderOn('order');
+    expect(await screen.findByText('Martin Lou')).toBeInTheDocument();
+    expect(journal.client.query).toHaveBeenCalledWith('listFencers', { competitionId: 'c1' });
+    journal.client.query.mockImplementation(previous);
+  });
+});

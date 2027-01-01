@@ -131,6 +131,30 @@ describe('useCompetitionTabs : épreuve artistique (docs/adr/0088)', () => {
     expect(order.indexOf('setArtisticProfile')).toBeLessThan(order.indexOf('list'));
   });
 
+  it('jury composé J1…Jn après setArtisticProfile, président noteur ou non (ADR-0127 § 2)', async () => {
+    for (const [presidentScores, presidentId] of [
+      [true, 'J1'],
+      [false, 'P'],
+    ] as const) {
+      call.mockReset();
+      const { result, order } = setup();
+      await act(() =>
+        result.current.handleCreateCompetition({ title: 'Chorégraphies' }, undefined, {
+          artisticProfileId: 'laser-asl-ffe-2026-2027',
+          artisticJury: { count: 3, presidentScores },
+        })
+      );
+      expect(call).toHaveBeenCalledWith('composeArtisticJury', {
+        competitionId: 'new',
+        judgeIds: ['J1', 'J2', 'J3'],
+        presidentId,
+      });
+      expect(order.indexOf('setArtisticProfile')).toBeLessThan(
+        order.indexOf('composeArtisticJury')
+      );
+    }
+  });
+
   it('épreuve sportive : aucun profil posé', async () => {
     const { result } = setup();
     await act(() => result.current.handleCreateCompetition({ title: 'M20' }));
