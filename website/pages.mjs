@@ -38,6 +38,7 @@ export const PAGES = {
   'docs/RGPD.md': 'guides/rgpd.md',
   'docs/SECURITE_SAISIE_DISTANTE.md': 'guides/securite-saisie-distante.md',
   'docs/MODE_SERVEUR.md': 'guides/mode-serveur.md',
+  'docs/DOCKER.md': 'guides/docker.md',
   'docs/AGENT_IA.md': 'guides/agent-ia.md',
   // Référence
   'docs/COMMANDES.md': 'reference/commandes.md',

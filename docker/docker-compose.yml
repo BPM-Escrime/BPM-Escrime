@@ -1,0 +1,31 @@
+# BPM - Escrime : serveur du poste sans écran. Guide : docs/DOCKER.md
+# Lancement (racine du dépôt) : docker compose -f docker/docker-compose.yml up -d --build
+name: bpm-escrime
+
+services:
+  bpm:
+    image: bpm-escrime-server
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # Réseau de l'hôte obligatoire pour les postes de la salle : avec un port publié (-p), le serveur
+    # voit leur adresse hors du sous-réseau du conteneur et coupe la connexion. Linux seulement.
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - bpm-data:/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "require('net').connect(8065,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  bpm-data:
+    # Nom fixe : le même volume que `docker run -v bpm-data:/data`
+    name: bpm-data

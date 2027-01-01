@@ -35,4 +35,14 @@ describe('docker/Dockerfile : image du serveur du poste', () => {
     expect(dockerfile).toMatch(/^USER bpm$/m);
     expect(dockerfile).toMatch(/useradd --system --uid 10001/);
   });
+
+  it("Compose : réseau de l'hôte (sinon les postes de la salle sont refusés), volume bpm-data", () => {
+    const compose = fs.readFileSync(
+      path.resolve(__dirname, '../../../docker/docker-compose.yml'),
+      'utf-8'
+    );
+    expect(compose).toMatch(/^ +network_mode: host$/m);
+    expect(compose).not.toMatch(/^ +ports:/m);
+    expect(compose).toContain('- bpm-data:/data');
+  });
 });
