@@ -22,6 +22,7 @@ export const ARTISTIC_EVENT = {
   elementsDeclared: 'ArtisticElementsDeclared',
   tieDecided: 'ArtisticTieDecided',
   runningOrderSet: 'ArtisticRunningOrderSet',
+  choreographyDeclared: 'ArtisticChoreographyDeclared',
 } as const;
 
 /** Laser : `single` ; classique : `technique`, `free` ; Kata : `run1`, `run2` (docs/adr/0088). */
@@ -57,6 +58,9 @@ const FORWARD: readonly PerformanceStatus[] = [
 const ENDED: readonly PerformanceStatus[] = ['withdrawn', 'excluded', 'cancelled'];
 
 const NOT_OPEN: readonly PerformanceStatus[] = ['validated', 'published', ...ENDED];
+
+/** Prestation sortie (forfait, exclusion, erreur d'inscription) : ni note, ni rang, ni tireur retenu. */
+export const hasLeft = (status: PerformanceStatus): boolean => ENDED.includes(status);
 
 /** Prestation ouverte à la saisie (bulletins, temps, décisions). */
 export const isPerformanceOpen = (status: PerformanceStatus): boolean => !NOT_OPEN.includes(status);

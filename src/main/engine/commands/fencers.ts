@@ -17,6 +17,8 @@ import { CommandError, type CommandContext } from './context';
 import { getCompetitionOrThrow } from './competitions';
 import { readSession } from './sessionView';
 import { sessionPools } from './sport';
+import { engagedFencerIds } from '../../../shared/domain/artistic';
+import { artisticStateOf } from './artisticJournal';
 import { allTableauMatches } from '../../../shared/domain/ranking/splitGroups';
 
 /** Données d'identité d'un tireur, sans règle (docs/adr/0018) */
@@ -248,6 +250,14 @@ export function unregisterFencers(
   }
   const all = ctx.db.getFencersByCompetition(comp.id);
   const targets = input.all ? all : all.filter(f => input.fencerIds!.includes(f.id));
+  // Tireur d'une prestation artistique non sortie (docs/adr/0127 § 4)
+  const engaged = engagedFencerIds(artisticStateOf(ctx, comp.id).performances);
+  if (targets.some(f => engaged.has(f.id))) {
+    throw new CommandError(
+      'fencer_in_performance',
+      'Tireur d’une prestation artistique non sortie : la sortir d’abord (changeArtisticPerformanceStatus)'
+    );
+  }
   const unknown = input.all ? [] : input.fencerIds!.filter(id => !all.some(f => f.id === id));
   if (!input.dryRun && targets.length) {
     ctx.db.transaction(() => {

@@ -312,6 +312,8 @@ d('connexion et /api (docs/adr/0098 §§ 3, 4)', () => {
       ['decideArtisticTie', { competitionId, performanceIds: [perf], authorityId: 'j1' }],
       ['setArtisticRunningOrder', { competitionId, performanceIds: [perf] }],
       ['drawArtisticRunningOrder', { competitionId }],
+      ['declareArtisticChoreography', { competitionId, performanceId: perf, declared: {} }],
+      ['importArtisticChoreography', { competitionId, performanceId: perf, content: 'AA==' }],
     ] as const) {
       expect(await invokeWs(s, name, input)).toMatchObject({
         ok: false,

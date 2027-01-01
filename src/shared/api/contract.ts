@@ -939,7 +939,7 @@ export const contract = {
 
   unregisterFencers: command({
     description:
-      'Désinscrit des tireurs (« fencerIds ») ou tous (« all »). Avant le tirage seulement ; après, retirer le tireur (withdrawFencer).',
+      'Désinscrit des tireurs (« fencerIds ») ou tous (« all »). Avant le tirage seulement ; après, retirer le tireur (withdrawFencer). Refusé (fencer_in_performance) si l’un d’eux est dans une prestation artistique non sortie.',
     input: z.object({
       competitionId: CompetitionId,
       fencerIds: z.array(Id).max(5000).optional(),

@@ -100,7 +100,7 @@ export const ERRORS = {
   ),
   artistic_elements_locked: e(
     'conflict',
-    'Éléments figés : prestation commencée ou bulletin déjà enregistré'
+    'Déclaration figée : prestation commencée, sortie ou bulletin déjà enregistré'
   ),
   artistic_elements_invalid: e(
     'rule',
@@ -160,6 +160,10 @@ export const ERRORS = {
   day_split_round_started: e('conflict', 'Tour déjà commencé : il ne change pas de journée'),
   day_split_round_unknown: e('rule', 'Tour de tableau inconnu dans la formule'),
   license_ambiguous: e('conflict', 'Plusieurs tireurs de l’épreuve portent cette licence'),
+  fencer_in_performance: e(
+    'conflict',
+    'Tireur d’une prestation artistique non sortie : désinscription refusée'
+  ),
   fencer_status_locked: e(
     'conflict',
     'Tireur retiré, exclu ou forfait : se réintègre, ne se pointe pas'

@@ -18,7 +18,10 @@ import {
   command,
   query,
 } from './contractDef';
-import { DeclaredChoreographySchema } from './declaredChoreographySchema';
+import {
+  DeclaredChoreographyInput,
+  DeclaredChoreographySchema,
+} from './declaredChoreographySchema';
 import { KataCellSchema } from './kataCellSchema';
 
 const Status = z.enum(PERFORMANCE_STATUSES);
@@ -215,7 +218,7 @@ const PerformanceStateSchema = z.object({
   format: Format.nullable(),
   /** Déclaration encore permise (règle du moteur) : l'écran ne la recode pas */
   canDeclareElements: z.boolean(),
-  /** Valeurs déclarées par la chorégraphie importée ; null : saisie à la main */
+  /** Valeurs déclarées, par un .chore ou à la main ; null : aucune */
   declared: DeclaredChoreographySchema.nullable(),
   /** Étape suivante permise (règle du moteur) ; null : aucune */
   nextStatus: Status.nullable(),
@@ -458,6 +461,20 @@ export const artisticOperations = {
     permissions: [GROUPE_COMPETITION],
     mcp: { name: 'declare_artistic_elements', title: 'Déclarer les éléments techniques' },
   }),
+  declareArtisticChoreography: command({
+    description:
+      'Déclare à la main la chorégraphie d’une prestation : durées (ms), nombre de phrases et de combattants, difficulté et programme par phrase, ordre des formes et connexions d’un Kata. Remplace en entier les valeurs déclarées ; « fencerIds » remplace les participants (tireurs de l’épreuve), absent : inchangés. Mêmes effets que les valeurs d’un .chore (importArtisticChoreography) : affichées, hors calcul, sauf une connexion de Kata qui ouvre sa note. Refusé dès que la prestation commence, sort, ou au premier bulletin (artistic_elements_locked).',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceId: Id,
+      declared: DeclaredChoreographyInput,
+      fencerIds: z.array(Id).max(50).optional().describe('Absent : participants inchangés'),
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'declare_artistic_choreography', title: 'Déclarer une chorégraphie artistique' },
+  }),
   composeArtisticJury: command({
     description:
       'Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge.',
@@ -499,7 +516,7 @@ export const artisticOperations = {
   }),
   importArtisticChoreography: command({
     description:
-      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges ; exception : une connexion déclarée d’un Kata ouvre sa note, si le règlement note les connexions. Kata : inscrit sans catégorie ; kata_not_scored si le règlement de l’épreuve n’est pas un Kata ; forms_unusable si ses cellules ne donnent pas chaque forme une seule fois (ordre du règlement, aucune connexion). Plusieurs fichiers : un appel par fichier.',
+      'Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges ; exception : une connexion déclarée d’un Kata ouvre sa note, si le règlement note les connexions. Kata : inscrit sans catégorie ; kata_not_scored si le règlement de l’épreuve n’est pas un Kata ; forms_unusable si ses cellules ne donnent pas chaque forme une seule fois (ordre du règlement, aucune connexion). Plusieurs fichiers : un appel par fichier. Avec « performanceId », le fichier remplace les valeurs déclarées de cette prestation et ses participants par les tireurs retrouvés (aucun retrouvé : inchangés) ; son titre, sa catégorie et son numéro restent ; refusé dès que la prestation commence, sort, ou au premier bulletin (artistic_elements_locked).',
     input: z.object({
       competitionId: CompetitionId,
       content: z
@@ -508,7 +525,16 @@ export const artisticOperations = {
         .max(Math.ceil((4 * 1024 * 1024) / 3) * 4 + 4)
         .regex(/^[A-Za-z0-9+/]*={0,2}$/, 'base64 attendu')
         .describe('Contenu du fichier .chore en base64'),
-      title: z.string().trim().min(1).max(200).optional().describe('Absent : titre du fichier'),
+      title: z
+        .string()
+        .trim()
+        .min(1)
+        .max(200)
+        .optional()
+        .describe('Absent : titre du fichier ; refusé avec « performanceId » (invalid_input)'),
+      performanceId: Id.optional().describe(
+        'Prestation à mettre à jour avant qu’elle commence ; absent : nouvelle prestation'
+      ),
       ...Write,
     }),
     output: z.object({

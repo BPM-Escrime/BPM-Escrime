@@ -1,6 +1,6 @@
 # ADR-0089 — Import d'un fichier `.chore` dans une prestation artistique (lecteur pur, valeurs déclarées, aucun nom conservé)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite ») ; amendée le 2026-12-31 (A6 de l'[ADR-0125](0125-reglements-artistiques-generiques.md), lot S6 : Kata, difficulté et programme des phrases, import de plusieurs fichiers ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 : une catégorie absente du règlement de l'épreuve est laissée vide, [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 2, § 3, § 6, § 7 et § 8 : le Kata importé se note, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 2 : un fichier sans combattant ne donne pas `category_unknown` pour un Kata ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; import demandé par le mainteneur : « Oui, je veux cet import. Traite ») ; amendée le 2026-12-31 (A6 de l'[ADR-0125](0125-reglements-artistiques-generiques.md), lot S6 : Kata, difficulté et programme des phrases, import de plusieurs fichiers ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 : une catégorie absente du règlement de l'épreuve est laissée vide, [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 2, § 3, § 6, § 7 et § 8 : le Kata importé se note, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 2 : un fichier sans combattant ne donne pas `category_unknown` pour un Kata ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2027-01-01 (§ 3, § 5, § 6 et § 8 : saisie à la main et `.chore` rattaché à une prestation inscrite, [ADR-0127](0127-conduite-epreuve-artistique.md) § 4, amendements B5 et B6, lot C7 ; validée par l'utilisateur : « Valide tout ») ; amendée le 2027-01-01 (§ 2 et § 6 : fichier rattaché ; texte validé par l'utilisateur : « Valide »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-04 #2307 (import) ; épique #2302 ; s'appuie sur [ADR-0027](0027-choregraphies-document-bibliotheque.md) (§ 1 et § 5, lecteur `.chore`), [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0007](0007-format-evenement.md), [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -29,6 +29,7 @@ difficulté de phrase, aucun score, et des durées en texte libre (`03m:45s`, `2
    la `category` de la prestation (ADR-0088) si le règlement de l'épreuve la porte ; absente du
    règlement, elle est laissée vide, avec l'avertissement `category_unknown`. _(Amendé le 2026-12-31 :
    remplace « Duel, bataille et ensemble donnent la `category` de la prestation (ADR-0088) »)_
+   Sauf fichier rattaché à une prestation (`performanceId`) : la catégorie est gardée, sans avertissement `category_unknown`, même sans combattant _(Amendé le 2027-01-01 : ajout)_.
    Aucun combattant, hors Kata : prestation sans catégorie, avec
    l'avertissement `category_unknown`. _(Amendé le 2026-12-31 : remplace « Aucun combattant :
    prestation sans catégorie, avec l'avertissement `category_unknown`. » ; dans une épreuve de Kata ou
@@ -52,7 +53,9 @@ difficulté de phrase, aucun score, et des durées en texte libre (`03m:45s`, `2
    déclarée s'affiche sur la feuille du juge, qui choisit la sienne : elle n'est jamais posée à sa
    place. L'ordre des formes range les cellules de la feuille, sans effet sur la note. Seule exception
    au « aucun calcul » : une connexion déclarée ouvre sa note, si le règlement note les connexions
-   (ADR-0125 § 1) ; ses points restent ceux du juge. _(Amendé le 2026-12-31 : ajout)_ Une difficulté non écrite reste non déclarée : l'import ne la déduit pas.
+   (ADR-0125 § 1) ; ses points restent ceux du juge. _(Amendé le 2027-01-01 : ajout,
+   [ADR-0127](0127-conduite-epreuve-artistique.md) § 4)_ La saisie à la main est une valeur déclarée,
+   sous la même règle. _(Amendé le 2026-12-31 : ajout)_ Une difficulté non écrite reste non déclarée : l'import ne la déduit pas.
 4. **Aucune donnée personnelle dans le journal** (ADR-0007) : noms, prénoms, club et intrigue du
    fichier ne sont pas conservés. Les combattants ne servent qu'à retrouver les tireurs **déjà
    inscrits** dans l'épreuve par numéro de licence (espaces et casse ignorés) ; une licence inconnue
@@ -67,16 +70,19 @@ difficulté de phrase, aucun score, et des durées en texte libre (`03m:45s`, `2
    écrit) et `cells` (par cellule : `form` `F1` à `F6` ou `null`, `connected` si une connexion la
    sépare de la suivante) ; 200 éléments au plus chacun, codes de listes fermées, aucun texte libre ;
    absents : le fichier n'en porte pas.
-   Pas de nouvel événement, pas de migration.
+   Un seul événement de plus, `ArtisticChoreographyDeclared` ([ADR-0127](0127-conduite-epreuve-artistique.md)
+   § 4) ; pas de migration. _(Amendé le 2027-01-01 : remplace « Pas de nouvel événement, pas de
+   migration. »)_
 6. **Contrat** (ADR-0008, ADR-0021, ADR-0022) : commande `importArtisticChoreography`
-   (`competitionId`, `content` en base64, `title` optionnel, `dryRun`), outil MCP
+   (`competitionId`, `content` en base64, `title` optionnel — refusé avec `performanceId` (`invalid_input`) _(Amendé le 2027-01-01 : ajout)_, `dryRun`), outil MCP
    `import_artistic_choreography`, droit `competition:write` comme `registerArtisticPerformance`.
    Le contenu transite, jamais un chemin. Profil posé requis (`artistic_profile_not_set`) ; fichier
    illisible : `invalid_file` (catalogue existant). La commande rend le titre, la catégorie, les
    valeurs déclarées, les tireurs retrouvés et non retrouvés et des avertissements (`title_missing`,
    `category_unknown`, `kata_not_scored`, `forms_unusable`, `duration_missing`, `fighters_unmatched`,
    `fighters_truncated`) _(Amendé le 2026-12-31 : ajout de `forms_unusable`)_ _(Amendé le 2026-12-31 : remplace « `kata_unsupported` »)_. Une prestation par
-   fichier, numéro de passage à la suite. _(Amendé le 2026-12-31 : ajout)_ Plusieurs fichiers : une
+   fichier, numéro de passage à la suite, ou, avec `performanceId`, mise à jour de cette prestation
+   avant qu'elle commence _(Amendé le 2027-01-01 : ajout, [ADR-0127](0127-conduite-epreuve-artistique.md) § 4)_. _(Amendé le 2026-12-31 : ajout)_ Plusieurs fichiers : une
    commande par fichier, dans l'ordre choisi ; un fichier refusé n'annule pas les autres.
 7. **Interface** : bouton d'import (un ou plusieurs fichiers choisis par `usePlatform()`, contenu
    envoyé au contrat ; pour plusieurs, un compte rendu par fichier) ; les durées déclarées s'affichent
@@ -85,8 +91,9 @@ difficulté de phrase, aucun score, et des durées en texte libre (`03m:45s`, `2
    d'import (fichier choisi par `usePlatform()`, contenu envoyé au contrat) ; les valeurs déclarées
    s'affichent dans le panneau du chronométrage. »)_
 8. **Hors lot** : bibliothèque et écriture de `.chore` (ADR-0027), vocabulaire `OptionsMouvements.csv`,
-   comparaison automatique déclaré / relevé, saisie à la main de l'ordre des formes et des connexions
-   d'un Kata. _(Amendé le 2026-12-31 : remplace « notation du Kata, comparaison automatique déclaré /
+   comparaison automatique déclaré / relevé. _(Amendé le 2027-01-01 : remplace « comparaison
+   automatique déclaré / relevé, saisie à la main de l'ordre des formes et des connexions d'un
+   Kata. »)_ _(Amendé le 2026-12-31 : remplace « notation du Kata, comparaison automatique déclaré /
    relevé. »)_ _(Amendé le 2026-12-31 : remplace
    « difficulté des phrases (saisie par le juge, absente du fichier), kata, import par lot de
    plusieurs fichiers, comparaison automatique déclaré / relevé. »)_

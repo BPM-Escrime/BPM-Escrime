@@ -210,6 +210,30 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
     ).rejects.toMatchObject({ code: 'artistic_judge_forbidden' });
   });
 
+  it('chorégraphie déclarée (ADR-0127 § 4) : lue par un juge lié, sans nom ; écriture réservée au poste', async () => {
+    await call(local, 'registerFencers', {
+      competitionId,
+      fencers: [{ lastName: 'SECRET', firstName: 'Lou', license: 'L77' }],
+    });
+    const fencerIds = [(await call(local, 'listFencers', { competitionId }))[0].id];
+    const declared = { durationMs: 1000, oppositionMs: null, phrases: 1, fighters: 1 };
+    const input = { competitionId, performanceId: perf, declared, fencerIds };
+    await call(local, 'declareArtisticChoreography', input);
+    for (const login of ['juge1', 'sans-lien']) {
+      const state = await call(as(login), 'getArtisticState', { competitionId });
+      expect(state.performances[0]).toMatchObject({ declared, fencerIds });
+      const { events } = await call(as(login), 'getCompetitionEvents', { competitionId });
+      const fact = events.find((e: any) => e.type === 'ArtisticChoreographyDeclared');
+      expect(fact.payload).toEqual({ performanceId: perf, declared, fencerIds });
+      expect(JSON.stringify([state, events])).not.toMatch(/SECRET|L77/);
+    }
+    const account = (login: string) => local.station!.accounts!.get(acc[login])!;
+    for (const op of ['declareArtisticChoreography', 'importArtisticChoreography']) {
+      expect(wsAccountRefusal(op, input, account('juge1'), 's')?.code).toBe('permission_denied');
+      expect(wsAccountRefusal(op, input, account('dt'), 's')?.code).toBe('lease_required');
+    }
+  });
+
   it('compte lié : ne lit que ses propres signalements (ADR-0127 § 10)', async () => {
     const report = (login: string, authorId: string, reason: string) =>
       call(as(login), 'reportArtisticPenalty', {
