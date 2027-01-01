@@ -125,14 +125,14 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 299 | 3125 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 259 | 1802 |
-| E2E Playwright (`e2e/`) | 31 | 73 |
+| `src/renderer/components/` | 260 | 1809 |
+| E2E Playwright (`e2e/`) | 32 | 74 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
 | `src/renderer/formulaDraftReaders.test.ts/` | 1 | 1 |
-| `src/renderer/jury/` | 2 | 8 |
+| `src/renderer/jury/` | 2 | 9 |
 | `src/renderer/locales/` | 2 | 11 |
 | `src/renderer/plateEngineOnly.test.ts/` | 1 | 3 |
 | `src/renderer/resultsXmlEngineOnly.test.ts/` | 1 | 3 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1190** | **10593** |
+| **Total** | **1192** | **10602** |
 
-Unitaires : 1159 fichiers, 10520 tests. E2E : 31 fichiers, 73 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1160 fichiers, 10528 tests. E2E : 32 fichiers, 74 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -11343,6 +11343,22 @@ Unitaires : 1159 fichiers, 10520 tests. E2E : 31 fichiers, 73 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/artistic/JudgeSheet.tablet.test.tsx</code> — 7 tests</summary>
+
+- **phrase**
+  - une vue à la fois : phrase, critères, phrases notées
+  - critères au doigt : bornes et pas du profil, un second appui retire la note
+  - profil sans pas : boutons 0 à 10 et note libre gardée
+  - pas 0,1 : notes arrondies, maximum gardé ; trop de notes : saisie libre seule
+  - modifier une phrase notée ramène à la vue de la phrase
+- **élément /20 (une phrase = un élément, ADR-0124)**
+  - un élément à la fois, le suivant s’affiche seul ; critères au doigt à part
+- **cellule de Kata**
+  - une passe à la fois ; les choix des autres passes restent
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/artistic/JudgeSheet.test.tsx</code> — 20 tests</summary>
 
 - **JudgeSheet**
@@ -12883,7 +12899,7 @@ Unitaires : 1159 fichiers, 10520 tests. E2E : 31 fichiers, 73 tests (comptage st
 - **JuryAccessPanel (docs/adr/0098)**
   - affiche l’URL /jury/ ; fermé par défaut
   - QR : l’adresse /jury/ seule, sans code
-  - ouvrir : un code par juge montré, fermer les efface de l’écran
+  - ouvrir : un code par juge, en deux groupes de cinq, fermer les efface de l’écran
   - régénérer : nouvelle demande de codes
   - refus du moteur : message affiché
   - saisie distante arrêtée : ouverture désactivée
@@ -13645,6 +13661,13 @@ Unitaires : 1159 fichiers, 10520 tests. E2E : 31 fichiers, 73 tests (comptage st
   - avec le réglage : formule repliée, personnalisée, puis Organisation ▸ Formule
   - réglage désactivé : onglet Formule des Propriétés sur la formule v2, enregistrée par la commande de formule (ADR-0036)
   - 0 tour de poules : l’appel mène au classement d’entrée puis au tableau (ADR-0037)
+
+</details>
+
+<details>
+<summary><code>e2e/electron/jury-tablet.spec.ts</code> — 1 test</summary>
+
+- tablette du juge : ${c.title} sans défilement
 
 </details>
 
@@ -15232,9 +15255,10 @@ Unitaires : 1159 fichiers, 10520 tests. E2E : 31 fichiers, 73 tests (comptage st
 ### `src/renderer/jury/`
 
 <details>
-<summary><code>src/renderer/jury/JuryApp.test.tsx</code> — 5 tests</summary>
+<summary><code>src/renderer/jury/JuryApp.test.tsx</code> — 6 tests</summary>
 
 - **JuryApp**
+  - perte du réseau : le refus s’affiche (fournisseur de toasts présent)
   - espace fermé : message
   - code faux puis juste : cookie, puis feuille du juge du code
   - président par code : la page passe \`deliberation\` à la vue (ADR-0098 § 4)
