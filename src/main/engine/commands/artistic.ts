@@ -35,6 +35,7 @@ import {
   nextStatusOf,
   canReopenPerformance,
   isPerformanceOpen,
+  isValidTieDecision,
   type PerformanceStatus,
   nextOrderOf,
   getArtisticProfile,
@@ -1249,6 +1250,30 @@ export function reopenArtisticPerformance(
   return { dryRun: false };
 }
 
+export function decideArtisticTie(
+  ctx: CommandContext,
+  input: WriteIn<'decideArtisticTie'>
+): Out<'decideArtisticTie'> {
+  const id = getCompetitionOrThrow(ctx, input.competitionId).id;
+  const state = stateOf(ctx, id);
+  const statusOf = (perfId: string) =>
+    state.performances.find(p => p.performanceId === perfId)?.status;
+  if (!isValidTieDecision(input.performanceIds, standingsOf(state).ranking, statusOf)) {
+    throw new CommandError(
+      'artistic_tie_invalid',
+      'Départage refusé : un groupe d’ex aequo entier, validé et non publié'
+    );
+  }
+  if (input.dryRun) return { dryRun: true };
+  recordEvents(ctx, id, [
+    {
+      type: EVENT.tieDecided,
+      payload: { performanceIds: input.performanceIds, authorityId: input.authorityId },
+    },
+  ]);
+  return { dryRun: false };
+}
+
 export function getArtisticDeliberation(
   ctx: CommandContext,
   input: In<'getArtisticDeliberation'>
@@ -1396,6 +1421,7 @@ export const artisticHandlers = {
     In<'reopenArtisticPerformance'>,
     Out<'reopenArtisticPerformance'>
   >(reopenArtisticPerformance),
+  decideArtisticTie: strip<In<'decideArtisticTie'>, Out<'decideArtisticTie'>>(decideArtisticTie),
   getArtisticDeliberation,
   getArtisticResultsFile,
   getArtisticReport,

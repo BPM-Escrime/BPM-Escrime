@@ -20,6 +20,7 @@ export const ARTISTIC_EVENT = {
   performanceReopened: 'ArtisticPerformanceReopened',
   statusChanged: 'ArtisticPerformanceStatusChanged',
   elementsDeclared: 'ArtisticElementsDeclared',
+  tieDecided: 'ArtisticTieDecided',
 } as const;
 
 /** Laser : `single` ; classique : `technique`, `free` ; Kata : `run1`, `run2` (docs/adr/0088). */

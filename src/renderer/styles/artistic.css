@@ -594,6 +594,23 @@
   color: var(--color-text-muted);
 }
 
+.artistic-group > .btn {
+  align-self: flex-start;
+}
+
+.artistic-tie-order {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.artistic-tie-order li + li {
+  margin-top: var(--space-2);
+}
+
+.artistic-tie-order li > .btn {
+  margin-left: var(--space-2);
+}
+
 @media (max-width: 720px) {
   .artistic-view {
     padding: var(--space-3) var(--space-2) var(--space-6);

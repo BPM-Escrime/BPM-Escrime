@@ -601,6 +601,44 @@ describe('ArtisticView : onglets (ADR-0127 § 1)', () => {
     }
   });
 
+  it('Résultats : départage proposé entre ex aequo, envoyé au contrat', () => {
+    useArtisticState.mockReturnValue(
+      stateOf({
+        performances: [
+          perf({ status: 'validated' }),
+          perf({ performanceId: 'p2', title: 'Ombre', order: 2, status: 'validated' }),
+        ],
+        ranking: ['p1', 'p2'].map(id => ({ id, rank: 1, final: 25, juryRequired: true })),
+      })
+    );
+    renderOn('results');
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.tie_up Ombre' }));
+    fireEvent.click(screen.getByRole('button', { name: 'artistic.tie_save' }));
+    expect(run).toHaveBeenCalledWith('decideArtisticTie', {
+      competitionId: 'c1',
+      performanceIds: ['p2', 'p1'],
+      authorityId: 'dt',
+    });
+  });
+
+  it('journal : un départage nomme ses prestations dans l’ordre du jury', async () => {
+    useArtisticState.mockReturnValue(
+      stateOf({ performances: [perf(), perf({ performanceId: 'p2', title: 'Ombre', order: 2 })] })
+    );
+    journal.events = [
+      {
+        eventId: 'e1',
+        revision: 1,
+        type: ARTISTIC_EVENT.tieDecided,
+        at: '2027-01-01T10:00:00.000Z',
+        author: null,
+        payload: { performanceIds: ['p2', 'p1'], authorityId: 'dt' },
+      },
+    ];
+    renderOn('journal');
+    expect(await screen.findByText('Ombre › Duel des sabres')).toBeInTheDocument();
+  });
+
   it('chaque événement artistique a un libellé', () => {
     for (const type of Object.values(ARTISTIC_EVENT)) {
       expect(Object.keys((fr as any).artistic)).toContain(`event_${type}`);

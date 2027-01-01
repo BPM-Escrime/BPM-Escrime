@@ -18,6 +18,8 @@ const PAGE = 5000;
 /** Champs affichés d'un événement, quel que soit son type */
 interface Shown {
   performanceId?: string;
+  /** Départage : ordre voulu par le jury */
+  performanceIds?: string[];
   judgeId?: string;
   timekeeperId?: string;
   status?: string;
@@ -139,7 +141,11 @@ const ArtisticJournal: React.FC<{
                     <td className="artistic-num">{e.revision}</td>
                     <td className="artistic-num">{new Date(e.at).toLocaleString(language)}</td>
                     <td>{t(`artistic.event_${e.type}`)}</td>
-                    <td>{titleOf(shown.performanceId) ?? '—'}</td>
+                    <td>
+                      {shown.performanceIds?.map(titleOf).join(' › ') ??
+                        titleOf(shown.performanceId) ??
+                        '—'}
+                    </td>
                     <td>{detail(shown) || '—'}</td>
                     <td>{authorName(e.author)}</td>
                   </tr>

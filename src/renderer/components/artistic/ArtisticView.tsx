@@ -47,6 +47,7 @@ import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
 import ArtisticNav, { type ArtisticTab } from './ArtisticNav';
 import ArtisticJournal from './ArtisticJournal';
+import ArtisticTieBreak from './ArtisticTieBreak';
 import {
   currentPerformanceOf,
   canCorrectPerformance,
@@ -643,6 +644,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                 </table>
               </div>
             )}
+            <ArtisticTieBreak
+              competitionId={competition.id}
+              ranking={state.ranking}
+              performances={perfs}
+              run={run}
+            />
             <div className="artistic-outputs">
               <div className="artistic-group" role="group" aria-label={t('artistic.exports')}>
                 <h4>{t('artistic.exports')}</h4>

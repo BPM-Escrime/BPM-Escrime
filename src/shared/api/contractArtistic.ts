@@ -755,6 +755,19 @@ export const artisticOperations = {
     permissions: [GROUPE_COMPETITION],
     mcp: { name: 'reopen_artistic_performance', title: 'Rouvrir une prestation artistique' },
   }),
+  decideArtisticTie: command({
+    description:
+      'Enregistre l’ordre voulu par le jury entre des prestations ex aequo, du premier au dernier. « performanceIds » est exactement un groupe que la cascade du règlement laisse à égalité (« juryRequired » de getArtisticState, ou groupe déjà tranché à corriger), toutes validées, aucune publiée ; sinon artistic_tie_invalid. Une décision remplace toute décision qui partage une prestation. Une note corrigée ou un nouvel ex aequo la rend sans effet.',
+    input: z.object({
+      competitionId: CompetitionId,
+      performanceIds: z.array(Id).max(1000),
+      authorityId: Id,
+      ...Write,
+    }),
+    output: WriteOut,
+    permissions: [GROUPE_COMPETITION],
+    mcp: { name: 'decide_artistic_tie', title: 'Départager des prestations ex aequo' },
+  }),
   getArtisticDeliberation: query({
     description:
       'Fenêtre de délibération d’une prestation : par juge, état des bulletins et notes (NFJ, N1, N2), incidents regroupés (sources distinctes, seuil, sanction proposée, décision) et compteurs séparés : signalements, pénalités validées, note finale. Avec « viewerJudgeId » : un juge qui n’a pas clôturé tous ses bulletins ne voit pas les notes de ses pairs (indépendance du président-juge) ; sans : vue du DT.',

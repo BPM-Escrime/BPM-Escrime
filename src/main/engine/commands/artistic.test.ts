@@ -438,10 +438,20 @@ d('escrime artistique (docs/adr/0088)', () => {
       performanceId: p,
       status: 'called',
     });
+    // Départage du jury (docs/adr/0127 § 12) : ignoré lui aussi par le rejeu sportif
+    const journal = db.eventLog.getSince(id);
+    const tie = {
+      ...journal[journal.length - 1],
+      type: ARTISTIC_EVENT.tieDecided,
+      payload: { performanceIds: [p, 'autre'], authorityId: 'dt', schemaVersion: 1 },
+    };
+    expect(projectCompetition([...journal, tie] as never)).toEqual(
+      projectCompetition(journal as never)
+    );
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(15);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(16);
     expect(facts.rounds).toHaveLength(0);
   });
 

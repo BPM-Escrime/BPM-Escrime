@@ -598,6 +598,8 @@ export const JournalEventBodySchema = z.discriminatedUnion('type', [
       authorityId: Id,
     })
   ),
+  // Départage du jury (docs/adr/0127 § 12) : ordre voulu, identifiants seulement
+  member(JOURNAL_EVENT.tieDecided, z.object({ performanceIds: z.array(Id), authorityId: Id })),
   member(
     JOURNAL_EVENT.penaltyDecided,
     z.object({
