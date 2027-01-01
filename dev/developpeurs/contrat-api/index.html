@@ -3352,7 +3352,7 @@ journalisée). Données jointes : <code>revision_conflict</code> → <code>{ rev
 <tr>
 <td><code>artistic_jury_link_invalid</code></td>
 <td>rule</td>
-<td>Lien juge-compte en double : un compte par juge</td>
+<td>Lien en double : un compte et un arbitre par juge</td>
 </tr>
 <tr>
 <td><code>artistic_performance_closed</code></td>
@@ -4566,6 +4566,16 @@ Ne plus ajouter d'appel direct à <code>window.electronAPI</code> pour une opér
 <td><code>declareArtisticChoreography</code></td>
 <td>commande — chorégraphie déclarée à la main ; <code>importArtisticChoreography</code> rattache un .chore avec <code>performanceId</code> (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 4)</td>
 <td><code>declare_artistic_choreography</code></td>
+</tr>
+<tr>
+<td><code>composeArtisticJury</code></td>
+<td>commande — compose le jury ; <code>referees</code> (facultatif) : juge → arbitre inscrit, identifiants seulement (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 8)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>getArtisticJuryAccessStatus</code></td>
+<td>requête — accès du jury par code ; <code>connectedJudgeIds</code> : jurés au socket ouvert, jamais journalisé (<a href="../adr/0127-conduite-epreuve-artistique/">ADR-0127</a> § 8)</td>
+<td></td>
 </tr>
 <tr>
 <td><code>onCompetitionEvents</code></td>

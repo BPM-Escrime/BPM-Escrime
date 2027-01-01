@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0098--escrime-artistique--saisie-distante-des-juges-par-code-daccès-sans-compte">ADR-0098 — Escrime artistique : saisie distante des juges par code d'accès, sans compte<a class="headerlink" href="#adr-0098--escrime-artistique--saisie-distante-des-juges-par-code-daccès-sans-compte" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements ; amendée le 2026-12-18, §§ 4, 5 et 8 (président sur téléphone) : validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-18 ; demande du mainteneur : « les jurés doivent se connecter sur téléphone ou tablette en saisie distante pour la saisie et pas forcément un compte distant BPM » ; validée par le mainteneur : « Valide ADR-0098, go », réponse du 2026-12-18 au texte de l'ADR ; amendée le 2026-12-18, § 8 : validée par le mainteneur : « Valide, puis merge », réponse du 2026-12-18 au texte des amendements ; amendée le 2026-12-18, §§ 4, 5 et 8 (président sur téléphone) : validée par le mainteneur : « Valide, puis code + merge », réponse du 2026-12-18 au texte de l'amendement du président sur téléphone) ; amendée le 2027-01-01 (§§ 2 et 5 : président qui ne note pas, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 8, amendement B7, lot C8 ; validée par l'utilisateur : « Valide tout ») ; amendée le 2027-01-01 (§ 5 : tous les bulletins du juge clos ; § 6 : délibération seule pour un président qui ne note pas ; validée par l'utilisateur : « Valide tout »)</li>
 <li><strong>Date</strong> : 2026-12-18</li>
 <li><strong>Tickets</strong> : EA-12b #2315 ; épique #2302 ; s'appuie sur <a href="../0020-transport-websocket-contrat/">ADR-0020</a>, <a href="../0029-multi-poste-roles-bail/">ADR-0029</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a></li>
 </ul>
@@ -3069,7 +3069,8 @@ sans compte, en lecture seule (ADR-0020).</p>
    requête <code>getArtisticJuryAccessStatus</code>). Page servie sous <code>/jury/</code> (bundle Webpack <code>jury</code>, même
    coquille HTML et même CSP que <code>/dt/</code>) ; aucun accès Internet, aucun broker.</li>
 <li><strong>Un code par juge.</strong> À l'ouverture (et à la demande : « régénérer »), le serveur tire un code
-   par juge du jury (10 caractères d'un alphabet sans ambiguïté, aléa du serveur) et rend la liste
+   par juge du jury, et un pour le président s'il ne note pas <em>(amendé le 2027-01-01 : remplace
+   « par juge du jury » ; <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 8)</em> (10 caractères d'un alphabet sans ambiguïté, aléa du serveur) et rend la liste
    <code>[{ judgeId, code }]</code> <strong>une seule fois</strong> à la Direction, qui l'imprime ou le montre au juré.
    Le serveur ne garde que les empreintes scrypt, <strong>en mémoire</strong> : jamais au journal, jamais en
    base, jamais dans un log. Recomposer le jury, fermer l'espace, arrêter le serveur ou régénérer
@@ -3089,10 +3090,11 @@ sans compte, en lecture seule (ADR-0020).</p>
    <code>{ source: 'tablet', author: 'jury:&lt;judgeId&gt;' }</code>. Pour l'ADR-0097, cet acteur est un
    compte-sans-compte lié à son seul juge : mêmes garde-fous (§ 2 bulletin personnel, § 3
    confidentialité des notes des pairs, président après clôture), sans consulter le registre des
-   comptes. Un acteur <code>tablet</code> sans cette marque garde son comportement actuel. <em>(Amendé le 2026-12-18 : ajout)</em> La décision d'un incident par le président est journalisée avec <code>authorityId = jury:&lt;judgeId&gt;</code>, <strong>imposé par le moteur</strong> : la valeur envoyée par le client est ignorée. La lecture de la délibération suit la règle de l'ADR-0097 § 3 : les notes des pairs ne se voient qu'une fois les bulletins du président clos.</li>
+   comptes. Un acteur <code>tablet</code> sans cette marque garde son comportement actuel. <em>(Amendé le 2026-12-18 : ajout)</em> La décision d'un incident par le président est journalisée avec <code>authorityId = jury:&lt;judgeId&gt;</code>, <strong>imposé par le moteur</strong> : la valeur envoyée par le client est ignorée. La lecture de la délibération suit la règle de l'ADR-0097 § 3 : les notes des pairs ne se voient qu'une fois les bulletins du président clos. <em>(Amendé le 2027-01-01 : ajout ; <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 8)</em> Un président par code qui ne note pas n'a aucun bulletin à clore : il voit les notes des juges qui ont clos tous leurs bulletins <em>(amendé le 2027-01-01 : remplace « qui ont clos les leurs »)</em>.</li>
 <li><strong>Page.</strong> Le bundle <code>jury</code> réutilise la vue du juge de l'ADR-0097 § 7 (<code>ArtisticJudgeView</code>,
    feuille, état d'envoi, <code>commandId</code>, 3 essais, aucun brouillon persistant) avec le <code>WsClient</code>
-   existant ; saisie du code, puis la feuille. Les dix langues viennent des fichiers de
+   existant ; saisie du code, puis la feuille, ou la délibération seule pour un président qui ne note
+   pas <em>(amendé le 2027-01-01 : remplace « puis la feuille. » ; <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 8)</em>. Les dix langues viennent des fichiers de
    <code>src/renderer/locales</code>. La langue suit le navigateur.</li>
 <li><strong>Les deux accès coexistent.</strong> Un juge peut avoir un compte lié (ADR-0097 § 1) ou un code
    (cette ADR) ; une même identité de juge ne se connecte pas deux fois en parallèle avec deux
