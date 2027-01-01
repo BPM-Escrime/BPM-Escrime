@@ -5,7 +5,7 @@
  */
 import React, { Suspense, useState } from 'react';
 import { Download, ListOrdered, Pencil, Plus, Upload, Users } from 'lucide-react';
-import { fencerFromDTO, registerInput } from '../../api/fencerMapping';
+import { detailsInput, fencerFromDTO, registerInput } from '../../api/fencerMapping';
 import { fencerNames, type ArtisticFencerDTO } from '../../hooks/useArtisticFencers';
 import type {
   ArtisticProfileDTO,
@@ -16,7 +16,7 @@ import { openImportFile, type ImportData } from '../../hooks/useCompetitionImpor
 import { useTranslation } from '../../hooks/useTranslation';
 import { usePlatform } from '../../platform/PlatformContext';
 import type { Fencer } from '../../../shared/types';
-import { canChangeStatus } from '../../../shared/domain/artistic/artisticState';
+import { canChangeStatus } from '../../../shared/domain/artistic/performanceStatus';
 import {
   fencerCountIssue,
   individualPerformances,
@@ -42,7 +42,7 @@ const CATEGORIES: NonNullable<ArtisticProfileDTO['categories']> = [
 
 const FIELDS = ['lastName', 'firstName', 'club', 'license'] as const;
 type Identity = Record<(typeof FIELDS)[number], string>;
-const EMPTY: Identity = { lastName: '', firstName: '', club: '', license: '' };
+const EMPTY: Identity & { id?: string } = { lastName: '', firstName: '', club: '', license: '' };
 const FIELD_LABEL: Record<keyof Identity, string> = {
   lastName: 'fencer.last_name',
   firstName: 'fencer.first_name',
@@ -63,8 +63,8 @@ const ArtisticParticipants: React.FC<{
   const { showToast } = useToast();
   const { confirm } = useConfirm();
   const platform = usePlatform();
-  const [draft, setDraft] = useState<Identity>(EMPTY);
-  const [editing, setEditing] = useState<{ id: string } & Identity>();
+  // Un seul formulaire : ajout, ou modification du tireur « id »
+  const [draft, setDraft] = useState(EMPTY);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<'' | Category>('');
@@ -95,27 +95,23 @@ const ArtisticParticipants: React.FC<{
     return true;
   };
 
-  const saveEdit = async () => {
-    if (!editing?.lastName.trim() || !editing.firstName.trim()) return;
-    const out = await run('updateFencerDetails', {
-      competitionId,
-      fencerId: editing.id,
-      details: {
-        lastName: editing.lastName.trim(),
-        firstName: editing.firstName.trim(),
-        club: editing.club.trim() || null,
-        license: editing.license.trim() || null,
-      },
-    });
-    if (!out) return;
-    setEditing(undefined);
+  const saveFencer = async () => {
+    const { id, ...identity } = draft;
+    if (!identity.lastName.trim() || !identity.firstName.trim()) return;
+    if (!id) {
+      if (await register([identity])) setDraft(EMPTY);
+      return;
+    }
+    const details = detailsInput(identity);
+    if (!(await run('updateFencerDetails', { competitionId, fencerId: id, details }))) return;
+    setDraft(EMPTY);
     await reloadFencers();
   };
 
   const registerEach = async () => {
     const entries = individualPerformances(
       chosen,
-      kata ? 'Kata' : t('artistic.solo_label'),
+      kata ? 'Kata' : t('pdf.choreo_format_solo'),
       performances.map(p => p.order)
     );
     for (const entry of entries) {
@@ -155,8 +151,9 @@ const ArtisticParticipants: React.FC<{
     });
   };
 
-  const openImport = async (type: 'xml' | 'fff') => {
-    const data = await openImportFile(platform, type);
+  const openImport = async () => {
+    // Filtre FFE avec « tous les fichiers » : le format XML est reconnu à la lecture
+    const data = await openImportFile(platform, 'fff');
     if (data) setImportData(data);
   };
 
@@ -167,52 +164,41 @@ const ArtisticParticipants: React.FC<{
       return next;
     });
 
-  const inputs = (values: Identity, set: (v: Identity) => void, label: string) =>
-    FIELDS.map(field => (
-      <div key={field} className="artistic-field">
-        <span className="artistic-field-label" aria-hidden="true">
-          {t(FIELD_LABEL[field])}
-        </span>
-        <input
-          aria-label={`${label} ${t(FIELD_LABEL[field])}`}
-          value={values[field]}
-          onChange={e => set({ ...values, [field]: e.target.value })}
-        />
-      </div>
-    ));
-
   return (
     <>
       <section className="artistic-card" aria-labelledby="artistic-fencers">
         <div className="artistic-card-head">
           <h3 id="artistic-fencers">
             <Icon icon={Users} size={20} />
-            {t('artistic.fencers')}
+            {t('pdf.fencers')}
           </h3>
-          <div className="artistic-toolbar">
-            {(['xml', 'fff'] as const).map(type => (
-              <Button
-                key={type}
-                icon={<Icon icon={Download} />}
-                onClick={() => void openImport(type)}
-              >
-                {t(`artistic.import_${type}`)}
-              </Button>
-            ))}
-          </div>
+          <Button icon={<Icon icon={Download} />} onClick={() => void openImport()}>
+            {t('actions.import')}
+          </Button>
         </div>
         <form
           className="artistic-toolbar"
           onSubmit={e => {
             e.preventDefault();
-            if (!draft.lastName.trim() || !draft.firstName.trim()) return;
-            void register([draft]).then(ok => ok && setDraft(EMPTY));
+            void saveFencer();
           }}
         >
-          {inputs(draft, setDraft, t('fencer.add'))}
+          {FIELDS.map(field => (
+            <div key={field} className="artistic-field">
+              <span className="artistic-field-label" aria-hidden="true">
+                {t(FIELD_LABEL[field])}
+              </span>
+              <input
+                aria-label={t(FIELD_LABEL[field])}
+                value={draft[field]}
+                onChange={e => setDraft({ ...draft, [field]: e.target.value })}
+              />
+            </div>
+          ))}
           <Button type="submit" icon={<Icon icon={Plus} />}>
-            {t('fencer.add')}
+            {t(draft.id ? 'actions.save' : 'fencer.add')}
           </Button>
+          {draft.id && <Button onClick={() => setDraft(EMPTY)}>{t('actions.cancel')}</Button>}
         </form>
         {fencers.length === 0 ? (
           <p className="artistic-empty">{t('artistic.no_fencers')}</p>
@@ -241,53 +227,27 @@ const ArtisticParticipants: React.FC<{
                         onChange={() => toggle(f.id)}
                       />
                     </td>
-                    {editing?.id === f.id ? (
-                      <td colSpan={FIELDS.length + 1}>
-                        <form
-                          className="artistic-toolbar"
-                          onSubmit={e => {
-                            e.preventDefault();
-                            void saveEdit();
-                          }}
-                        >
-                          {inputs(
-                            editing,
-                            v => setEditing({ ...v, id: f.id }),
-                            t('artistic.edit_fencer')
-                          )}
-                          <Button type="submit" variant="primary">
-                            {t('artistic.confirm')}
-                          </Button>
-                          <Button onClick={() => setEditing(undefined)}>
-                            {t('artistic.cancel')}
-                          </Button>
-                        </form>
-                      </td>
-                    ) : (
-                      <>
-                        {FIELDS.map(field => (
-                          <td key={field}>{f[field]}</td>
-                        ))}
-                        <td className="artistic-actions">
-                          <Button
-                            size="sm"
-                            icon={<Icon icon={Pencil} />}
-                            aria-label={`${t('artistic.edit_fencer')} ${f.lastName} ${f.firstName}`}
-                            onClick={() =>
-                              setEditing({
-                                id: f.id,
-                                lastName: f.lastName,
-                                firstName: f.firstName,
-                                club: f.club ?? '',
-                                license: f.license ?? '',
-                              })
-                            }
-                          >
-                            {t('artistic.edit_fencer')}
-                          </Button>
-                        </td>
-                      </>
-                    )}
+                    {FIELDS.map(field => (
+                      <td key={field}>{f[field]}</td>
+                    ))}
+                    <td className="artistic-actions">
+                      <Button
+                        size="sm"
+                        icon={<Icon icon={Pencil} />}
+                        aria-label={`${t('actions.edit')} ${f.lastName} ${f.firstName}`}
+                        onClick={() =>
+                          setDraft({
+                            id: f.id,
+                            lastName: f.lastName,
+                            firstName: f.firstName,
+                            club: f.club ?? '',
+                            license: f.license ?? '',
+                          })
+                        }
+                      >
+                        {t('actions.edit')}
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -317,7 +277,6 @@ const ArtisticParticipants: React.FC<{
             ))}
           </ul>
         )}
-        <p className="artistic-hint">{t('artistic.fencers_checked', { n: chosen.length })}</p>
         {draftIssue && (
           <p className="artistic-alert" role="status">
             {t(`artistic.fighters_${draftIssue}`)}
@@ -389,7 +348,7 @@ const ArtisticParticipants: React.FC<{
                 <tr>
                   <th scope="col">#</th>
                   <th scope="col">{t('artistic.performance_title')}</th>
-                  <th scope="col">{t('artistic.fencers')}</th>
+                  <th scope="col">{t('pdf.fencers')}</th>
                   <th scope="col">{t('artistic.status')}</th>
                   <th scope="col" />
                 </tr>

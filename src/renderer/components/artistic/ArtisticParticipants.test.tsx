@@ -91,8 +91,8 @@ beforeEach(() => {
 describe('tireurs', () => {
   it('inscription à la main par registerFencers, puis liste relue', async () => {
     view();
-    type('fencer.add fencer.last_name', 'Durand');
-    type('fencer.add fencer.first_name', 'Sam');
+    type('fencer.last_name', 'Durand');
+    type('fencer.first_name', 'Sam');
     await click('fencer.add');
     expect(run).toHaveBeenCalledWith('registerFencers', {
       competitionId: 'c1',
@@ -103,9 +103,9 @@ describe('tireurs', () => {
 
   it('modification par updateFencerDetails', async () => {
     view();
-    await click('artistic.edit_fencer Martin Lou');
-    type('artistic.edit_fencer fencer.club', 'Club A');
-    await click('artistic.confirm');
+    await click('actions.edit Martin Lou');
+    type('fencer.club', 'Club A');
+    await click('actions.save');
     expect(run).toHaveBeenCalledWith('updateFencerDetails', {
       competitionId: 'c1',
       fencerId: 'a',
@@ -113,11 +113,11 @@ describe('tireurs', () => {
     });
   });
 
-  it('import par les lecteurs existants (ImportModal), XML ou FFE', async () => {
+  it('import par les lecteurs existants (ImportModal), XML ou FFE reconnus à la lecture', async () => {
     openImportFile.mockResolvedValue({ format: 'xml', filepath: 'a.xml', content: '<x/>' });
     view();
-    await click('artistic.import_xml');
-    expect(openImportFile).toHaveBeenCalledWith(expect.anything(), 'xml');
+    await click('actions.import');
+    expect(openImportFile).toHaveBeenCalledWith(expect.anything(), 'fff');
     fireEvent.click(await screen.findByText('do-import'));
     await waitFor(() =>
       expect(run).toHaveBeenCalledWith('registerFencers', {
@@ -161,7 +161,7 @@ describe('prestations', () => {
     await click('artistic.add_each');
     expect(run).toHaveBeenCalledWith('registerArtisticPerformance', {
       competitionId: 'c1',
-      title: 'artistic.solo_label 1',
+      title: 'pdf.choreo_format_solo 1',
       order: 1,
       fencerIds: ['a'],
     });

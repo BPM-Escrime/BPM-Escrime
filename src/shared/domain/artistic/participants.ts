@@ -4,7 +4,8 @@
  * Licensed under GPL-3.0
  */
 
-import { nextOrderOf, type PerformanceStatus } from './artisticState';
+// Import du seul module sans dépendance : l'écran et main.js n'embarquent pas le moteur de notation
+import { nextOrderOf, type PerformanceStatus } from './performanceStatus';
 
 /** Bornes du nombre de juges (contrat : composeArtisticJury). */
 export const MAX_JUDGES = 20;

@@ -83,6 +83,11 @@ export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null 
   return i >= 0 && i + 1 < FORWARD.length ? FORWARD[i + 1] : null;
 }
 
+/** Numéro de passage suivant : à la suite du plus grand déjà attribué. */
+export function nextOrderOf(orders: readonly number[]): number {
+  return Math.max(0, ...orders) + 1;
+}
+
 /** « En cours » : appelée, prête, en cours ou interrompue ; première par ordre de passage. */
 const ON_FLOOR = new Set(['called', 'ready', 'running', 'interrupted']);
 

@@ -2,7 +2,7 @@
  * Jury de la création et participants (docs/adr/0127 § 2, § 3).
  */
 import { describe, expect, it } from 'vitest';
-import { canChangeStatus } from './artisticState';
+import { canChangeStatus } from './performanceStatus';
 import {
   fencerCountIssue,
   individualPerformances,

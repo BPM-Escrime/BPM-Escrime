@@ -40,11 +40,6 @@ import { rulesOf, rulesStandingsOf } from './rules/rulesScoring';
 import type { RulesProfile } from './rules/rulesProfile.types';
 import type { PerformanceScore } from './artistic.types';
 
-/** Numéro de passage suivant : à la suite du plus grand déjà attribué. */
-export function nextOrderOf(orders: readonly number[]): number {
-  return Math.max(0, ...orders) + 1;
-}
-
 /** Programmes valides selon la formule du profil. */
 export function programsOf(formula: ScoreFormulaId): ArtisticProgram[] {
   if (formula === 'kata_two_runs') return ['run1', 'run2'];
