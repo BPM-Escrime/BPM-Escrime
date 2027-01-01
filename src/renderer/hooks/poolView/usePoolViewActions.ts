@@ -65,6 +65,7 @@ export function usePoolViewActions(ctx: Ctx) {
     setMatchesUpdateTrigger,
     closeAndResetScoreModal,
     handleScoreSubmitRef,
+    victoryKeys,
     setPendingSpecialStatus,
     pendingSpecialStatus,
     onFencerStatusChange,
@@ -157,6 +158,12 @@ export function usePoolViewActions(ctx: Ctx) {
         ? match.scoreB
         : ((match?.scoreB as { value?: number } | null | undefined)?.value ?? null);
     const matchIdx = editingMatch;
+
+    const markError = victoryKeys.check(scoreLeft, scoreRight, isLaserSabre);
+    if (markError) {
+      showToast(t(markError), 'error');
+      return;
+    }
 
     // Égalité : vainqueur désigné à gauche (case V cochée, ou résultat importé d'une tablette)
     const tieWinner: 'A' | 'B' | undefined =

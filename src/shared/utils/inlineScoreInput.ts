@@ -173,3 +173,27 @@ export function inlineCellText(p: {
 export function victoryLabel(value: number, maxScore: number, isLaserSabre: boolean): string {
   return !isLaserSabre && maxScore > 0 && value === maxScore ? 'V' : `V${value}`;
 }
+
+/** Côté désigné par « W+chiffre » dans une fenêtre de score (#3098) */
+export interface WinMark {
+  side: 'A' | 'B';
+  value: number;
+}
+
+/**
+ * Mêmes refus que la grille pour un « W » tapé en fenêtre : clé du message, ou null.
+ * Sans effet si le score du côté désigné a été modifié depuis.
+ */
+export function winMarkError(
+  scoreA: number,
+  scoreB: number,
+  mark: WinMark | null,
+  isLaserSabre: boolean
+): string | null {
+  if (!mark || scoreA === scoreB) return null;
+  const own = mark.side === 'A' ? scoreA : scoreB;
+  const other = mark.side === 'A' ? scoreB : scoreA;
+  if (own !== mark.value) return null;
+  if (isLaserSabre) return 'poolView.inline_win_tie_only';
+  return own < other ? 'poolView.inline_win_lower' : null;
+}
