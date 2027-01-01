@@ -19,7 +19,7 @@ import {
 import { parseRemoteUrl } from '../../publication/remoteUrl';
 import { CommandError, type CommandContext, type SendResult } from './context';
 import { resultsData } from './sport';
-import { competitionResultsXml } from './exportResults';
+import { assertSportResults, competitionResultsXml } from './exportResults';
 
 type Ops = typeof publicationOperations;
 type Input = z.output<Ops['publishResults']['input']>;
@@ -44,6 +44,7 @@ function failure(label: string, result: SendResult, secret = ''): CommandError {
 }
 
 export async function publishResults(ctx: CommandContext, input: Input): Promise<Output> {
+  assertSportResults(ctx, input.competitionId);
   const data = resultsData(ctx, input.competitionId);
   const competition = data.competition as Competition;
   const ftp = typeof input.target === 'object' ? input.target.ftp : null;

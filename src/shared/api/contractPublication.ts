@@ -31,7 +31,7 @@ export const publicationOperations = {
   publishResults: command({
     description:
       'Publie les résultats de l’épreuve (XML construit depuis la base) sur GREG (`greg`) ou les dépose sur un serveur (`{ ftp: { url, user, password } }` : ftp, ftps, http ou https). Une adresse escrime-info.com part vers GREG. ' +
-      'Refus : invalid_url (adresse de dépôt), not_publishable (arme, catégorie ou lieu refusés par GREG), publication_failed (serveur ou réseau), unavailable (hors du poste).',
+      'Refus : unsupported_format (épreuve artistique), invalid_url (adresse de dépôt), not_publishable (arme, catégorie ou lieu refusés par GREG), publication_failed (serveur ou réseau), unavailable (hors du poste).',
     input: z.strictObject({
       competitionId: CompetitionId,
       target: z.union([z.literal('greg'), FtpTarget]),

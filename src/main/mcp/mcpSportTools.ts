@@ -85,6 +85,7 @@ export const MCP_SPORT_TOOLS: McpWriteTool[] = [
     description:
       'Écrit les résultats dans un fichier d’un dossier accessible à l’agent : xml (BPM - Escrime / FFE), xml-fie (XML FIE 3.3, valide contre le schéma de la FIE), fff (classement FFE), csv (classement après poules), html ou pdf (classement final), book (dossier complet en PDF, comme « PDF complet avec signatures » de l’écran : page de garde, sommaire, feuilles d’appel, poules de chaque tour avec signatures, classement provisoire, tableaux, classement final s’il est acquis ; toujours complet, sans filtre ; épreuve individuelle). ' +
       'Classement final : tableau terminé, ou, formule sans tableau, dernier tour de poules entièrement saisi. ' +
+      'Épreuve artistique refusée (unsupported_format) : get_artistic_results_file et get_artistic_report. ' +
       '« overwrite: true » pour remplacer un fichier existant.',
     inputSchema: {
       type: 'object',
