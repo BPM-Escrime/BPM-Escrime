@@ -4,6 +4,8 @@
  * Licensed under GPL-3.0
  */
 
+import { ARTISTIC_EVENT, type ArtisticProgram, type PerformanceStatus } from './performanceStatus';
+export * from './performanceStatus';
 import type { TimeEntry, TimeMark } from './timing';
 import type { DeclaredChoreography } from './choreImport';
 import {
@@ -37,85 +39,6 @@ import { rankPerformances } from './ranking';
 import { rulesOf, rulesStandingsOf } from './rules/rulesScoring';
 import type { RulesProfile } from './rules/rulesProfile.types';
 import type { PerformanceScore } from './artistic.types';
-
-export const ARTISTIC_EVENT = {
-  profileSet: 'ArtisticProfileSet',
-  performanceRegistered: 'ArtisticPerformanceRegistered',
-  juryComposed: 'ArtisticJuryComposed',
-  ballotSubmitted: 'ArtisticBallotSubmitted',
-  ballotClosed: 'ArtisticBallotClosed',
-  timeMarked: 'ArtisticTimeMarked',
-  timeMarksVoided: 'ArtisticTimeMarksVoided',
-  timeEntered: 'ArtisticTimeEntered',
-  penaltyDecided: 'ArtisticPenaltyDecided',
-  penaltyReported: 'ArtisticPenaltyReported',
-  penaltyReportRevised: 'ArtisticPenaltyReportRevised',
-  incidentDecided: 'ArtisticIncidentDecided',
-  performanceReopened: 'ArtisticPerformanceReopened',
-  statusChanged: 'ArtisticPerformanceStatusChanged',
-  elementsDeclared: 'ArtisticElementsDeclared',
-} as const;
-
-/** Laser : `single` ; classique : `technique`, `free` ; Kata : `run1`, `run2` (docs/adr/0088). */
-export const ARTISTIC_PROGRAMS = ['single', 'technique', 'free', 'run1', 'run2'] as const;
-export type ArtisticProgram = (typeof ARTISTIC_PROGRAMS)[number];
-
-export const PERFORMANCE_STATUSES = [
-  'planned',
-  'called',
-  'ready',
-  'running',
-  'interrupted',
-  'finished',
-  'deliberating',
-  'validated',
-  'published',
-  'withdrawn',
-  'excluded',
-  'cancelled',
-] as const;
-export type PerformanceStatus = (typeof PERFORMANCE_STATUSES)[number];
-
-const FORWARD: readonly PerformanceStatus[] = [
-  'planned',
-  'called',
-  'ready',
-  'running',
-  'finished',
-  'deliberating',
-  'validated',
-  'published',
-];
-const ENDED: readonly PerformanceStatus[] = ['withdrawn', 'excluded', 'cancelled'];
-
-const NOT_OPEN: readonly PerformanceStatus[] = ['validated', 'published', ...ENDED];
-
-/** Prestation ouverte à la saisie (bulletins, temps, décisions). */
-export const isPerformanceOpen = (status: PerformanceStatus): boolean => !NOT_OPEN.includes(status);
-
-/** Réouverture motivée (docs/adr/0090 § 7) : une prestation validée seulement. */
-export const canReopenPerformance = (status: PerformanceStatus): boolean => status === 'validated';
-
-/** Correction possible (ADR-0127 § 13) : ouverte, ou rouvrable. */
-export const canCorrectPerformance = (status: PerformanceStatus): boolean =>
-  isPerformanceOpen(status) || canReopenPerformance(status);
-
-/** Transitions permises : une étape en avant, interruption et reprise, sortie hors `published`. */
-export function canChangeStatus(from: PerformanceStatus, to: PerformanceStatus): boolean {
-  if (from === to || from === 'published' || ENDED.includes(from)) return false;
-  if (ENDED.includes(to)) return true;
-  if (from === 'running' && to === 'interrupted') return true;
-  if (from === 'interrupted') return to === 'running';
-  const i = FORWARD.indexOf(from);
-  return i >= 0 && FORWARD[i + 1] === to;
-}
-
-/** Étape suivante de la chaîne d'états (reprise à `running` après une interruption) ; null au bout, hors chaîne ou pour une prestation sortie. */
-export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null {
-  if (from === 'interrupted') return 'running';
-  const i = FORWARD.indexOf(from);
-  return i >= 0 && i + 1 < FORWARD.length ? FORWARD[i + 1] : null;
-}
 
 /** Numéro de passage suivant : à la suite du plus grand déjà attribué. */
 export function nextOrderOf(orders: readonly number[]): number {

@@ -45,8 +45,10 @@ import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
 import ArtisticNav, { type ArtisticTab } from './ArtisticNav';
 import ArtisticJournal from './ArtisticJournal';
-import { canCorrectPerformance } from '../../../shared/domain/artistic/artisticState';
-import { currentPerformanceOf } from '../../../shared/domain/artistic/publicView';
+import {
+  currentPerformanceOf,
+  canCorrectPerformance,
+} from '../../../shared/domain/artistic/performanceStatus';
 
 type Performance = ArtisticStateDTO['performances'][number];
 type Program = ArtisticProfileDTO['programs'][number];
