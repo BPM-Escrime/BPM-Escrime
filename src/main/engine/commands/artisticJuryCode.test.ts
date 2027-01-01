@@ -103,6 +103,17 @@ d('juré connecté par code (docs/adr/0098 § 5)', () => {
     });
   });
 
+  it('chorégraphie déclarée (ADR-0127 § 4) : vue dans l’état, identifiants seulement', async () => {
+    const declared = { durationMs: 1000, oppositionMs: null, phrases: 1, fighters: 0 };
+    await call(local, 'declareArtisticChoreography', {
+      competitionId,
+      performanceId: perf,
+      declared,
+    });
+    const state = await call(jury('j2'), 'getArtisticState', { competitionId });
+    expect(state.performances[0]).toMatchObject({ declared, fencerIds: [] });
+  });
+
   it('ne lit que ses propres signalements (ADR-0127 § 10)', async () => {
     const report = (judgeId: string, reason: string) =>
       call(jury(judgeId), 'reportArtisticPenalty', {

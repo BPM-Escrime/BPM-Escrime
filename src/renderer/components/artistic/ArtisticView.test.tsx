@@ -6,7 +6,7 @@
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import React from 'react';
-import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor, renderHook } from '@testing-library/react';
 import fr from '../../locales/fr.json';
 
 vi.mock('../../hooks/useTranslation', () => ({
@@ -41,10 +41,12 @@ journal.client.query.mockImplementation(async (name: string) =>
   name === 'getCompetitionEvents' ? { revision: 3, events: journal.events } : undefined
 );
 vi.mock('../../api/BpmClientContext', () => ({ useBpmClient: () => journal.client }));
+const openDataFile = vi.fn();
 const openDataFiles = vi.fn();
 const saveDataFile = vi.fn(async () => true);
 vi.mock('../../api/filesApi', () => ({
   DATA_FILE_FILTERS: { chore: [], csv: [], json: [] },
+  openDataFile: (...a: unknown[]) => openDataFile(...a),
   openDataFiles: (...a: unknown[]) => openDataFiles(...a),
   saveDataFile: (...a: unknown[]) => (saveDataFile as (...x: unknown[]) => unknown)(...a),
 }));
@@ -60,6 +62,7 @@ vi.mock('../../../shared/utils/pdfExport/artisticPdf', () => ({
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
 import ArtisticView from './ArtisticView';
+import { useChoreImport } from './choreImport';
 import { formsText } from './choreImport';
 import { programLabel } from './kataLabels';
 import ArtisticGate from './ArtisticGate';
@@ -315,6 +318,27 @@ describe('ArtisticView', () => {
       competitionId: 'c1',
       content: 'PFhtbC8+',
     });
+  });
+
+  it('.chore rattaché (ADR-0127 § 4) : un seul fichier, pour la prestation de la ligne ; annulation sans effet', async () => {
+    const { result } = renderHook(() => useChoreImport('c1', run as never));
+    openDataFile.mockResolvedValueOnce(null);
+    await act(() => result.current.importFiles('p1'));
+    expect(run).not.toHaveBeenCalled();
+    run.mockResolvedValueOnce({
+      title: 'A',
+      matchedFighters: 1,
+      unmatchedFighters: 0,
+      warnings: [],
+    } as never);
+    openDataFile.mockResolvedValueOnce({ name: 'a.chore', content: 'PFhtbC8+' });
+    await act(() => result.current.importFiles('p1'));
+    expect(run.mock.calls).toEqual([
+      [
+        'importArtisticChoreography',
+        { competitionId: 'c1', content: 'PFhtbC8+', performanceId: 'p1' },
+      ],
+    ]);
   });
 
   it('import de plusieurs .chore : une commande par fichier, dans l’ordre ; un refus n’arrête pas la suite', async () => {

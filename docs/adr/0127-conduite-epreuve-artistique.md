@@ -1,6 +1,6 @@
 # ADR-0127 — Conduite d'une épreuve artistique : onglets, participants, ordres de passage, jury, vote, départage
 
-- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois ») ; lot C6 livré ; amendée le 2027-01-01 (§ 10 : signalements rendus ; texte avant/après validé par l'utilisateur : « Valide »)
+- **Statut** : Acceptée (2027-01-01), lot C1 livré ; texte validé par l'utilisateur : « Valide tout », réponse à la question « ADR-0127 […] Tu valides ? » : ADR-0127, ADR-0125 § 11 et B1 à B11 acceptés, B12 reporté, B13 à B20 refusés ; amendée le 2027-01-01 (§ Lots : C1 à C3 ne se limitent pas à l'interface, la règle « peut-on corriger » vit dans le domaine ; texte avant/après validé par l'utilisateur : « Valide ») ; amendée le 2027-01-01 (§ 3 : titre d'un solo, lot C2 livré ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C3 livré ; amendée le 2027-01-01 (§ 10 : mesure sur la page `/jury/` ; texte avant/après validé par l'utilisateur : « Amender : /jury/ seul ») ; lot C4 livré ; amendée le 2027-01-01 (§ 12 : un départage reste corrigeable avant publication ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C5 livré ; amendée le 2027-01-01 (§ 5 : droit, aucune prestation prévue, numéros égaux ; texte validé par l'utilisateur : « Valide les trois ») ; lot C6 livré ; amendée le 2027-01-01 (§ 10 : signalements rendus ; texte avant/après validé par l'utilisateur : « Valide ») ; lot C7 livré ; amendée le 2027-01-01 (§ 4 : cinq précisions sur la déclaration ; texte validé par l'utilisateur : « Valide les cinq »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (hors socle) ; épique #2302 ; suite de [ADR-0125](0125-reglements-artistiques-generiques.md) § 11 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md) à [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0097](0097-escrime-artistique-comptes-juges.md), [ADR-0098](0098-escrime-artistique-saisie-distante-juges.md)
 
@@ -72,15 +72,19 @@ Un point marqué **(suspendu : Bn)** attend ce lot ; B12 est reporté : son poin
      prestation ne se supprime pas du journal.
    - Capitaine, assistants et figurants ne sont pas enregistrés ; les tireurs absents ne sont pas
      créés depuis un fichier (B16, B17 : refusé).
-4. **Déclaration (suspendu : B5, B6).** Commande `declareArtisticChoreography` `{ performanceId,
-declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même charge : remplace en
+4. **Déclaration.** _(Amendé le 2027-01-01 : remplace « Déclaration (suspendu : B5, B6). » ; B5 et B6 écrits avec le lot C7.)_ Commande `declareArtisticChoreography` `{ performanceId,
+declared, fencerIds? }`, événement `ArtisticChoreographyDeclared` de même charge (`fencerIds` : tireurs de l'épreuve, sinon
+   `fencer_not_found` _(Amendé le 2027-01-01 : ajout)_) : remplace en
    entier les valeurs déclarées (phrases, difficultés, programmes, ordre des formes, connexions).
    - `importArtisticChoreography` reçoit `performanceId` facultatif : le fichier met alors à jour cette
      prestation par le même événement, tireurs retrouvés par licence compris. Absent : inscription,
-     comme aujourd'hui. `fencerIds` absent de l'événement : participants inchangés.
-   - Refusé dès `running` ou au premier bulletin (`artistic_elements_locked`, message élargi) : une connexion ouvre
+     comme aujourd'hui. `fencerIds` absent de l'événement : participants inchangés. Les tireurs retrouvés par
+     licence remplacent les participants ; aucun retrouvé, participants inchangés. Fichier rattaché :
+     titre, catégorie et numéro de la prestation sont gardés _(Amendé le 2027-01-01 : ajout)_.
+   - Refusé dès `running` ou au premier bulletin, ou une fois la prestation sortie _(Amendé le 2027-01-01 : ajout)_
+     (`artistic_elements_locked`, message élargi) : une connexion ouvre
      une note, la feuille ne change pas sous la main du juge.
-   - `unregisterFencers` refuse un tireur d'une prestation non sortie.
+   - `unregisterFencers` refuse un tireur d'une prestation non sortie (`fencer_in_performance`) _(Amendé le 2027-01-01 : ajout)_.
 5. **Ordre de passage.** Commandes `setArtisticRunningOrder` `{ performanceIds }` et
    `drawArtisticRunningOrder` (`competition:write`) _(Amendé le 2027-01-01 : ajout)_ ; un seul événement, `ArtisticRunningOrderSet { performanceIds }`.
    - La liste nomme chaque prestation `planned`, une fois et elle seule, sinon `artistic_order_invalid` (nouveau code, ADR-0009). Sans prestation `planned`, les deux commandes

@@ -284,7 +284,7 @@ compris) reste à faire, de même que le calcul du tableau déplacé de `src/ren
 
 <!-- outils-mcp:début (généré par npm run docs:mcp, ne pas éditer) -->
 
-## Référence des outils (205)
+## Référence des outils (206)
 
 Générée depuis les schémas des outils (`src/main/mcp/*Tools.ts`).
 
@@ -898,7 +898,7 @@ Aucun argument.
 | `performanceId` | string | oui |  |
 | `viewerJudgeId` | string |  |  |
 
-### En écriture, sur autorisation (130)
+### En écriture, sur autorisation (131)
 
 ### `create_competition` — Créer une épreuve
 
@@ -1322,7 +1322,7 @@ Aucun argument.
 
 ### `unregister_fencers` — Désinscrire des tireurs
 
-*⚠️ écriture, destructif.* Désinscrit des tireurs (« fencerIds ») ou tous (« all »). Avant le tirage seulement ; après, retirer le tireur (withdrawFencer).
+*⚠️ écriture, destructif.* Désinscrit des tireurs (« fencerIds ») ou tous (« all »). Avant le tirage seulement ; après, retirer le tireur (withdrawFencer). Refusé (fencer_in_performance) si l’un d’eux est dans une prestation artistique non sortie.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
@@ -2018,6 +2018,20 @@ Aucun argument.
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
 
+### `declare_artistic_choreography` — Déclarer une chorégraphie artistique
+
+*écriture.* Déclare à la main la chorégraphie d’une prestation : durées (ms), nombre de phrases et de combattants, difficulté et programme par phrase, ordre des formes et connexions d’un Kata. Remplace en entier les valeurs déclarées ; « fencerIds » remplace les participants (tireurs de l’épreuve), absent : inchangés. Mêmes effets que les valeurs d’un .chore (importArtisticChoreography) : affichées, hors calcul, sauf une connexion de Kata qui ouvre sa note. Refusé dès que la prestation commence, sort, ou au premier bulletin (artistic_elements_locked).
+
+| Argument | Type | Requis | Description |
+|---|---|---|---|
+| `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
+| `performanceId` | string | oui |  |
+| `declared` | object | oui |  |
+| `fencerIds` | string[] |  | Absent : participants inchangés |
+| `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
+| `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
+| `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |
+
 ### `compose_artistic_jury` — Composer le jury artistique
 
 *écriture.* Compose le jury (identifiants des juges, président facultatif qui peut aussi être juge). Remplace la composition précédente. « accounts » lie un juge à un compte du poste (un compte par juge, un juge par compte) : un compte du réseau n’écrit alors que le bulletin du juge qui lui est lié et ne voit que sa propre note (ADR-0097) ; sans lien, seul le poste local saisit pour ce juge.
@@ -2051,13 +2065,14 @@ Aucun argument.
 
 ### `import_artistic_choreography` — Importer une chorégraphie .chore
 
-*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges ; exception : une connexion déclarée d’un Kata ouvre sa note, si le règlement note les connexions. Kata : inscrit sans catégorie ; kata_not_scored si le règlement de l’épreuve n’est pas un Kata ; forms_unusable si ses cellules ne donnent pas chaque forme une seule fois (ordre du règlement, aucune connexion). Plusieurs fichiers : un appel par fichier.
+*écriture.* Inscrit une prestation depuis un fichier .chore (Éditeur Chorégraphique ASL-FFE, XML) : titre, catégorie déduite du nombre de combattants, durées et nombre de phrases déclarés, difficulté et programme de chaque phrase s’ils sont écrits, ordre des formes et connexions d’un Kata, tireurs retrouvés par numéro de licence parmi ceux de l’épreuve (aucun nom, club ni licence conservé, jamais deviné). Profil posé requis. Fichier illisible : invalid_file. Les valeurs déclarées n’entrent dans aucun calcul : elles sont seulement affichées à côté des relevés des chronométreurs et de la saisie des juges ; exception : une connexion déclarée d’un Kata ouvre sa note, si le règlement note les connexions. Kata : inscrit sans catégorie ; kata_not_scored si le règlement de l’épreuve n’est pas un Kata ; forms_unusable si ses cellules ne donnent pas chaque forme une seule fois (ordre du règlement, aucune connexion). Plusieurs fichiers : un appel par fichier. Avec « performanceId », le fichier remplace les valeurs déclarées de cette prestation et ses participants par les tireurs retrouvés (aucun retrouvé : inchangés) ; son titre, sa catégorie et son numéro restent ; refusé dès que la prestation commence, sort, ou au premier bulletin (artistic_elements_locked).
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
 | `content` | string | oui | Contenu du fichier .chore en base64 |
-| `title` | string |  | Absent : titre du fichier |
+| `title` | string |  | Absent : titre du fichier ; refusé avec « performanceId » (invalid_input) |
+| `performanceId` | string |  | Prestation à mettre à jour avant qu’elle commence ; absent : nouvelle prestation |
 | `dryRun` | boolean |  | Décrit le résultat sans rien écrire |
 | `expectedRevision` | integer |  | Révision attendue du journal de l’épreuve : refus « revision_conflict » si une autre commande du contrat a écrit entre-temps. Les écritures qui ne passent pas encore par le contrat (écran, tablettes) ne sont pas détectées. |
 | `commandId` | string |  | Identifiant de la commande, choisi par l’appelant (UUID) : une commande rejouée avec le même identifiant n’écrit rien et est refusée par « command_already_applied » (renvoi après une coupure réseau) |

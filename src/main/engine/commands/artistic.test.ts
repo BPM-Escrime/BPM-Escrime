@@ -457,10 +457,22 @@ d('escrime artistique (docs/adr/0088)', () => {
     expect(projectCompetition([...journal, order] as never)).toEqual(
       projectCompetition(journal as never)
     );
+    // Chorégraphie déclarée (docs/adr/0127 § 4) : de même
+    const declared = {
+      ...tie,
+      type: ARTISTIC_EVENT.choreographyDeclared,
+      payload: {
+        performanceId: p,
+        declared: { durationMs: null, oppositionMs: null, phrases: 0, fighters: 0 },
+      },
+    };
+    expect(projectCompetition([...journal, declared] as never)).toEqual(
+      projectCompetition(journal as never)
+    );
     // 7 types de l'ADR-0088 déjà posés ; le 8e (relevé de temps) est ajouté ensuite
     expect(new Set(db.eventLog.getSince(id).map(e => e.type)).size).toBe(7);
     const facts = projectCompetition(db.eventLog.getSince(id) as never);
-    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(17);
+    expect(Object.keys(ARTISTIC_EVENT)).toHaveLength(18);
     expect(facts.rounds).toHaveLength(0);
   });
 
