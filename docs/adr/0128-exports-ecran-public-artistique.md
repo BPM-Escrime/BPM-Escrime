@@ -1,6 +1,6 @@
 # ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
 
-- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre »)
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre ») ; lot E3 livré (D7, D8)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de [ADR-0127](0127-conduite-epreuve-artistique.md) ; s'appuie sur [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -96,20 +96,20 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
 
 ### Écran public
 
-9. **Page dédiée (suspendu : D7).** On sert `/competition/:id/ecran` sur le serveur distant, en HTTPS, à
+9. **Page dédiée** _(Amendé le 2027-01-02 : remplace « Page dédiée (suspendu : D7) » ; D7 écrit avec le lot E3.)_**.** On sert `/competition/:id/ecran` sur le serveur distant, en HTTPS, à
    côté de `results.html`, qui reste la page des téléphones. En haut la prestation ; en bas le classement publié,
    par pages de 10 lignes, 8 s chacune ; en coin l'état de la connexion, lu de la dernière réponse. Lecture seule, aucun socket, aucune
    commande. L'adresse se copie depuis le volet de la saisie distante.
    - Données : la route publique existante, seule source. Elle est relue toutes les 5 s par cette page.
      Le serveur garde l'état rejoué tant que la révision du journal ne change pas.
    - Textes posés par `textContent`, libellés `results.artistic_*` des dix langues.
-10. **Dernière note (suspendu : D8).** La vue publique ajoute `revealed` : la dernière prestation publiée,
+10. **Dernière note** _(Amendé le 2027-01-02 : remplace « Dernière note (suspendu : D8) » ; D8 écrit avec le lot E3.)_**.** La vue publique ajoute `revealed` : la dernière prestation publiée,
     jusqu'au prochain départ d'une prestation (`running`, hors reprise après `interrupted`). L'ordre du
     journal suffit. La fin de saisie et la validation ne révèlent rien.
     - Une nouvelle `revealed` joue une animation, jamais sous `prefers-reduced-motion`. Au premier chargement de
       la page, pas d'animation.
     - Provisoire : « Provisoire », sans chiffre ni rang, selon l'ADR-0093 § 2, **inchangé**.
-11. **Contexte de la note (suspendu : D8).** La vue ajoute la note maximale du règlement (`max`, calculée
+11. **Contexte de la note** _(Amendé le 2027-01-02 : remplace « Contexte de la note (suspendu : D8) » ; D8 écrit avec le lot E3.)_**.** La vue ajoute la note maximale du règlement (`max`, calculée
     par le domaine, `null` si le règlement n'en fixe pas) et la catégorie de la prestation. Le tour ou le programme en cours
     ne s'affiche qu'avec les passages (ADR-0127, lot C10) : le journal ne le connaît pas avant.
 12. **Confidentialité.** ADR-0093 § 3 reste entier : ni bulletin, ni juge, ni signalement, ni motif
