@@ -86,7 +86,7 @@ const e = escapeHtml;
 /** Nombre sans arrondi caché : deux décimales pour l'affichage seulement ; null : tiret. */
 const fmt = (n: number | null): string => (n === null ? '—' : String(Math.round(n * 100) / 100));
 
-const blankName = () => uiT('artistic.sheet_blank', 'Feuille papier du juge');
+const blankName = () => pdfT('artistic_blank', 'Feuille papier du juge');
 
 const titleOf = (kind: ArtisticSheetKind): string =>
   ({
