@@ -66,6 +66,14 @@ const ENDED: readonly PerformanceStatus[] = ['withdrawn', 'excluded', 'cancelled
 
 const NOT_OPEN: readonly PerformanceStatus[] = ['validated', 'published', ...ENDED];
 
+export type ResultsScope = 'validated' | 'published';
+
+/** Statuts admis par portée : « validée » = clôturée en interne, « publiée » = montrée au public. */
+export const SCOPE_STATUSES: Readonly<Record<ResultsScope, readonly string[]>> = {
+  validated: ['validated', 'published'],
+  published: ['published'],
+};
+
 /** Prestation sortie (forfait, exclusion, erreur d'inscription) : ni note, ni rang, ni tireur retenu. */
 export const hasLeft = (status: PerformanceStatus): boolean => ENDED.includes(status);
 

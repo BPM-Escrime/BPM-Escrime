@@ -15,19 +15,12 @@ import {
 } from './artisticState';
 import { incidentColorOf, penaltyReasonsOf, type CardColor } from './incidents';
 import { inPassageOrder } from './passages';
-import { hasLeft } from './performanceStatus';
+import { hasLeft, SCOPE_STATUSES, type ResultsScope } from './performanceStatus';
 import { getArtisticProfile } from './profiles';
 import { rulesOf, rulesReasonsOf } from './rules/rulesScoring';
 
-export type ResultsScope = 'validated' | 'published';
 /** « order » : ordre de passage, jamais un fichier de résultats (docs/adr/0092 § 1, 0128 § 6) */
 export type ReportScope = ResultsScope | 'order';
-
-/** Statuts admis par portée : « validée » = clôturée en interne, « publiée » = montrée au public. */
-export const SCOPE_STATUSES: Readonly<Record<ResultsScope, readonly string[]>> = {
-  validated: ['validated', 'published'],
-  published: ['published'],
-};
 
 /** Bulletin d'un juge (docs/adr/0092 § 1) : ses notes seules, ni carton signalé ni voix */
 export type ReportBallot = Pick<StoredBallot, 'phrases' | 'criteria' | 'cells'>;

@@ -1,7 +1,7 @@
 /**
  * BPM - Escrime - Feuilles artistiques imprimées et PDF (docs/adr/0092).
  * Générateurs HTML purs : ordre de passage, classement, note détaillée par juge, procès-verbal des
- * cartons, bulletin d'un juge. Aucune règle ici : les lignes viennent du rapport du domaine (`getArtisticReport`),
+ * cartons, bulletin d'un juge, et dossier des quatre premières. Aucune règle ici : les lignes viennent du rapport du domaine (`getArtisticReport`),
  * déjà classées et limitées à la portée ; tout texte passe par `escapeHtml`.
  * Licensed under GPL-3.0
  */
@@ -21,6 +21,8 @@ import type {
 import { exportFileName } from '../fileNames';
 import { escapeHtml } from '../escapeHtml';
 import { defaultPlatform } from '../../platform/platforms';
+import { assembleBookHTML, exportBookPDF, type BookInput } from './bookPdf';
+import { ARTISTIC_BOOK_SECTION_KINDS } from './bookToc';
 import { BASE_CSS, pdfLang, pdfT } from './core';
 import { printHTML, savePDF } from './output';
 
@@ -63,6 +65,8 @@ export interface ArtisticSheetOptions {
   /** Feuille `ballot` : juge dont on édite le bulletin ; absent : aucun bulletin */
   readonly judgeId?: string;
   readonly ballotLabels?: ArtisticBallotLabels;
+  /** Feuille `detail` limitée à cette prestation, avec son rang ; absent ou vide : toutes */
+  readonly performanceId?: string;
   /** Logo du poste (image en data URL) ; toute autre valeur est ignorée */
   readonly logo?: string | null;
   /** Date injectée (testable) */
@@ -161,8 +165,15 @@ function rankingTable(report: ArtisticReportData): string {
 }
 
 function detailBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
-  return report.rows
+  const only = opts.performanceId;
+  const rows = only ? report.rows.filter(r => r.performanceId === only) : report.rows;
+  // Prestation sortie de la portée depuis le choix
+  if (only && rows.length === 0) return `<p>${e(pdfT('no_data', 'Aucune donnée à exporter'))}</p>`;
+  return rows
     .map(r => {
+      const rank = only
+        ? `${e(pdfT('artistic_col_rank', 'Rang'))} : <b>${e(fmt(r.rank))}</b> — `
+        : '';
       const programs = r.programs
         .map(
           g =>
@@ -183,7 +194,7 @@ function detailBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): s
               .join('')}</tbody></table>`
         )
         .join('');
-      return `<section class="perf"><h2>${e(`${r.order}. ${r.title}`)}</h2>${programs}<p>${e(
+      return `<section class="perf"><h2>${e(`${r.order}. ${r.title}`)}</h2>${programs}<p>${rank}${e(
         pdfT('artistic_col_penalty', 'Pénalités')
       )} : ${e(fmt(r.penaltyTotal))} — ${e(pdfT('artistic_col_final', 'Note finale'))} : <b>${e(
         fmt(r.final)
@@ -482,16 +493,53 @@ export async function printArtisticHTML(
   await printHTML(generateArtisticHTML(kind, report, opts));
 }
 
+const saveHTML = (content: string, suggestedName: string) =>
+  defaultPlatform.saveFile({
+    suggestedName,
+    filters: [{ name: 'HTML', extensions: ['html'] }],
+    content,
+    mimeType: 'text/html;charset=utf-8',
+  });
+
 /** Même feuille, en page HTML autonome (docs/adr/0128 § 5) : document du DT, noms complets compris */
 export async function saveArtisticHTML(
   kind: ArtisticSheetKind,
   report: ArtisticReportData,
   opts: ArtisticSheetOptions = {}
 ): Promise<void> {
-  await defaultPlatform.saveFile({
-    suggestedName: artisticFileName(kind, report, opts.judgeId, 'html'),
-    filters: [{ name: 'HTML', extensions: ['html'] }],
-    content: generateArtisticHTML(kind, report, opts),
-    mimeType: 'text/html;charset=utf-8',
+  await saveHTML(
+    generateArtisticHTML(kind, report, opts),
+    artisticFileName(kind, report, opts.judgeId, 'html')
+  );
+}
+
+/**
+ * Dossier complet (docs/adr/0092 § 3, 0128 § 7) : page de garde, puis les mêmes feuilles que
+ * seules. L'ordre de passage garde son rapport de portée « order » (0128 § 6).
+ */
+export async function outputArtisticBook(
+  action: 'print' | 'pdf' | 'html',
+  order: ArtisticReportData,
+  results: ArtisticReportData,
+  optsOf: (kind: ArtisticSheetKind) => ArtisticSheetOptions = () => ({})
+): Promise<void> {
+  const name = pdfT('artistic_book', 'Dossier complet');
+  const { competitionTitle } = results;
+  const filename = exportFileName([name, competitionTitle], action === 'html' ? 'html' : 'pdf', {
+    fallback: 'Artistique',
   });
+  const book: BookInput = {
+    items: ARTISTIC_BOOK_SECTION_KINDS.map(kind => ({
+      kind,
+      title: titleOf(kind),
+      html: generateArtisticHTML(kind, kind === 'order' ? order : results, optsOf(kind)),
+    })),
+    competitionTitle,
+    bookTitle: `${name} — ${competitionTitle}`,
+    filename,
+    logo: optsOf('order').logo ?? undefined,
+  };
+  if (action === 'pdf') return exportBookPDF(book);
+  const html = assembleBookHTML({ ...book, chosen: book.items });
+  await (action === 'print' ? printHTML(html) : saveHTML(html, filename));
 }
