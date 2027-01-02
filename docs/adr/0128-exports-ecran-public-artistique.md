@@ -26,7 +26,7 @@ qui révèle la note. Le mainteneur a accepté d'ajouter les deux sujets au plan
 | Publier par un geste explicite                      | **Livré** : état `published` (ADR-0093)                                                                                                                                         |
 | Écran public                                        | Une page de téléphone, `results.html`, relue toutes les 30 s ; pas de dernière note, pas de note maximale, pas de pages                                                         |
 
-Trois défauts trouvés à la lecture, avant E1 (qui corrige le premier ) :
+Trois défauts trouvés à la lecture, avant E1 (qui corrige le premier) :
 
 - **Faux fichier fédéral.** `export_results` (agent MCP, format `xml` ou `xml-fie`), `getResultsXml` et
   `publishResults` vers un dépôt FTP acceptent une épreuve artistique. Le XML part avec les tireurs,
