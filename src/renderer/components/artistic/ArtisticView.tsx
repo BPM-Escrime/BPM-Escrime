@@ -46,6 +46,7 @@ import JudgeSheet from './JudgeSheet';
 import { profileOf } from './profileOf';
 import { formsText, useChoreImport } from './choreImport';
 import { programLabel } from './kataLabels';
+import { ballotLabelsOf } from './ballotLabels';
 import ElementDeclaration from './ElementDeclaration';
 import TimekeeperPanel from './TimekeeperPanel';
 import DeliberationPanel from './DeliberationPanel';
@@ -103,6 +104,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [penalty, setPenalty] = useState('');
   const [scope, setScope] = useState<'validated' | 'published'>('validated');
   const [sheet, setSheet] = useState<ArtisticSheetKind>('ranking');
+  const [sheetJudge, setSheetJudge] = useState('');
 
   const profile = useMemo(() => profileOf(state, profiles), [profiles, state]);
   if (!state || !profile) return <div className="artistic-view" aria-busy="true" />;
@@ -110,6 +112,11 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const perfs = state.performances;
   const chosen: Performance | undefined = perfs.find(p => p.performanceId === perfId);
   const judges = state.jury?.judgeIds ?? [];
+  // Feuille « bulletin » : un seul juge à la fois ; un juge remplacé garde son bulletin
+  const ballotJudges = [
+    ...new Set([...judges, ...perfs.flatMap(p => p.ballots.map(b => b.judgeId))]),
+  ];
+  const ballotJudge = ballotJudges.includes(sheetJudge) ? sheetJudge : (ballotJudges[0] ?? '');
   // Jury à composer : les liens ne valent que pour les juges qui existent encore
   const newJury = juryOfCount(judgeCount, presidentScores);
   const newJudgeIds = newJury.judgeIds;
@@ -741,6 +748,24 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       ))}
                     </select>
                   </div>
+                  {sheet === 'ballot' && (
+                    <div className="artistic-field">
+                      <span className="artistic-field-label" aria-hidden="true">
+                        {t('artistic.judge')}
+                      </span>
+                      <select
+                        aria-label={t('artistic.judge')}
+                        value={ballotJudge}
+                        onChange={e => setSheetJudge(e.target.value)}
+                      >
+                        {ballotJudges.map(j => (
+                          <option key={j} value={j}>
+                            {judgeLabel(j)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   {(['print', 'pdf'] as const).map(action => (
                     <Button
                       key={action}
@@ -751,6 +776,10 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                         const opts = {
                           reasonLabel: (c: string) => t(`artistic.reason_${c}`),
                           programLabel: (p: string) => programLabel(t, p),
+                          ...(sheet === 'ballot' && {
+                            judgeId: ballotJudge,
+                            ballotLabels: ballotLabelsOf(t, profile, perfs),
+                          }),
                         };
                         await (action === 'print' ? printArtisticHTML : exportArtisticToPDF)(
                           sheet,
@@ -780,6 +809,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   );
 };
 
-const SHEET_KINDS: readonly ArtisticSheetKind[] = ['order', 'ranking', 'detail', 'deliberation'];
+const SHEET_KINDS: readonly ArtisticSheetKind[] = [
+  'order',
+  'ranking',
+  'detail',
+  'deliberation',
+  'ballot',
+];
 
 export default ArtisticView;

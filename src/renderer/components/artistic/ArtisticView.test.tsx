@@ -242,6 +242,45 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     expect(opts[2].programLabel('run1')).not.toBe('run1');
   });
 
+  it('bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)', async () => {
+    printArtisticHTML.mockClear();
+    exportArtisticToPDF.mockClear();
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    // J9, remplacé depuis, garde son bulletin
+    useArtisticState.mockReturnValue({
+      ...stateOf({
+        performances: [
+          perf({ ballots: [{ judgeId: 'J9', program: 'single', ballotVersion: 1, closed: true }] }),
+        ],
+      }),
+    });
+    renderOn('results');
+    fireEvent.click(screen.getByText('artistic.sheet_print'));
+    await waitFor(() => expect(printArtisticHTML).toHaveBeenCalledTimes(1));
+    // Les autres feuilles ne demandent ni ne portent de juge
+    expect(screen.queryByLabelText('artistic.judge')).not.toBeInTheDocument();
+    const optsOf = (fn: typeof printArtisticHTML, n: number) =>
+      (fn.mock.calls[n] as unknown as [string, unknown, Record<string, any>])[2];
+    expect(optsOf(printArtisticHTML, 0)).not.toHaveProperty('judgeId');
+
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'ballot' } });
+    fireEvent.click(screen.getByText('artistic.sheet_print'));
+    await waitFor(() => expect(printArtisticHTML).toHaveBeenCalledTimes(2));
+    expect(printArtisticHTML).toHaveBeenLastCalledWith('ballot', data, expect.any(Object));
+    expect(optsOf(printArtisticHTML, 1).judgeId).toBe('J1');
+
+    expect(
+      [...(screen.getByLabelText('artistic.judge') as HTMLSelectElement).options].map(o => o.value)
+    ).toEqual(['J1', 'J2', 'J9']);
+    fireEvent.change(screen.getByLabelText('artistic.judge'), { target: { value: 'J2' } });
+    fireEvent.click(screen.getByText('artistic.sheet_pdf'));
+    await waitFor(() => expect(exportArtisticToPDF).toHaveBeenCalledTimes(1));
+    const opts = optsOf(exportArtisticToPDF, 0);
+    expect(opts.judgeId).toBe('J2');
+    expect(opts.ballotLabels.criterion('story')).toBe('artistic.criterion_story');
+  });
+
   it('refus du contrat : rien n’est imprimé', async () => {
     printArtisticHTML.mockClear();
     reportData.mockResolvedValue(null);

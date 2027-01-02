@@ -1,18 +1,24 @@
 /**
  * BPM - Escrime - Feuilles artistiques imprimées et PDF (docs/adr/0092).
  * Générateurs HTML purs : ordre de passage, classement, note détaillée par juge, procès-verbal des
- * cartons. Aucune règle ici : les lignes viennent du rapport du domaine (`getArtisticReport`),
+ * cartons, bulletin d'un juge. Aucune règle ici : les lignes viennent du rapport du domaine (`getArtisticReport`),
  * déjà classées et limitées à la portée ; tout texte passe par `escapeHtml`.
  * Licensed under GPL-3.0
  */
 
-import type { ReportRow } from '../../domain/artistic/resultsReport';
+import {
+  NOT_ASSESSED,
+  type CellMark,
+  type Mark,
+  type PassMark,
+} from '../../domain/artistic/artistic.types';
+import type { ReportBallot, ReportJudge, ReportRow } from '../../domain/artistic/resultsReport';
 import { exportFileName } from '../fileNames';
 import { escapeHtml } from '../escapeHtml';
 import { BASE_CSS, pdfLang, pdfT } from './core';
 import { printHTML, savePDF } from './output';
 
-export type ArtisticSheetKind = 'order' | 'ranking' | 'detail' | 'deliberation';
+export type ArtisticSheetKind = 'order' | 'ranking' | 'detail' | 'deliberation' | 'ballot';
 
 export interface ArtisticReportData {
   readonly competitionTitle: string;
@@ -29,11 +35,26 @@ export interface ArtisticReportData {
   readonly rows: ReadonlyArray<ReportRow & { readonly participants: readonly string[] }>;
 }
 
+/** Noms du règlement sur la feuille `ballot`, fournis par l'écran (docs/adr/0092 § 5) */
+export interface ArtisticBallotLabels {
+  readonly criterion: (id: string) => string;
+  readonly difficulty: (id: string) => string;
+  /** Élément annoncé (docs/adr/0124) ; absent : phrase numérotée */
+  readonly element: (performanceId: string, phraseId: string) => string | undefined;
+  readonly cell: (id: string) => string;
+  /** Cellule jouée ensuite, vers laquelle va la connexion */
+  readonly nextCell: (performanceId: string, id: string) => string | undefined;
+  readonly fault: (id: string) => string;
+}
+
 export interface ArtisticSheetOptions {
   /** Libellé d'un motif du catalogue des cartons (langue de l'interface) */
   readonly reasonLabel?: (code: string) => string;
   /** Nom d'un programme (langue de l'interface) ; absent : son code */
   readonly programLabel?: (program: string) => string;
+  /** Feuille `ballot` : juge dont on édite le bulletin ; absent : aucun bulletin */
+  readonly judgeId?: string;
+  readonly ballotLabels?: ArtisticBallotLabels;
   /** Date injectée (testable) */
   readonly now?: Date;
 }
@@ -49,6 +70,7 @@ const titleOf = (kind: ArtisticSheetKind): string =>
     ranking: pdfT('artistic_ranking_title', 'Classement artistique'),
     detail: pdfT('artistic_detail_title', 'Notes détaillées par juge'),
     deliberation: pdfT('artistic_deliberation_title', 'Procès-verbal des cartons'),
+    ballot: pdfT('artistic_ballot_title', "Bulletin d'un juge"),
   })[kind];
 
 const labelOf = (kind: ArtisticSheetKind): string =>
@@ -57,6 +79,7 @@ const labelOf = (kind: ArtisticSheetKind): string =>
     ranking: pdfT('file_artistic_ranking', 'Classement artistique'),
     detail: pdfT('file_artistic_detail', 'Notes détaillées'),
     deliberation: pdfT('file_artistic_deliberation', 'PV cartons'),
+    ballot: pdfT('file_artistic_ballot', 'Bulletin'),
   })[kind];
 
 /** En-têtes N1 et N2, avec leur maximum quand le règlement les pondère. */
@@ -129,12 +152,7 @@ function detailBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): s
               .map(
                 j =>
                   `<tr>${td(j.judgeId)}${td(fmt(j.n1))}${td(fmt(j.n2))}${td(fmt(j.total))}${td(
-                    [
-                      j.status === 'incomplete' ? pdfT('artistic_incomplete', 'Incomplète') : '',
-                      g.dropped.includes(j.judgeId) ? pdfT('artistic_dropped', 'Note écartée') : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')
+                    judgeRemark(j, g.dropped)
                   )}</tr>`
               )
               .join('')}</tbody></table>`
@@ -198,6 +216,143 @@ function deliberationBlocks(report: ArtisticReportData, opts: ArtisticSheetOptio
     .join('');
 }
 
+const artTable = (heads: readonly string[], rows: readonly (readonly string[])[]): string =>
+  `<table class="art"><thead>${th(...heads)}</thead><tbody>${rows
+    .map(r => `<tr>${r.map(td).join('')}</tr>`)
+    .join('')}</tbody></table>`;
+
+const keysOf = (records: ReadonlyArray<Readonly<Record<string, Mark>> | undefined>): string[] => [
+  ...new Set(records.flatMap(r => Object.keys(r ?? {}))),
+];
+
+/** Phrases ou éléments annoncés (niveau en %), note par critère d'un règlement à grille de phrase */
+function phrasesTable(
+  performanceId: string,
+  phrases: ReportBallot['phrases'],
+  labels: ArtisticBallotLabels | undefined
+): string {
+  const criteria = keysOf(phrases.map(p => p.marks));
+  const elements = phrases.map(p => labels?.element(performanceId, p.phraseId));
+  const leveled = elements.every(x => x === undefined);
+  return artTable(
+    [
+      pdfT('artistic_ballot_phrase', 'Phrase'),
+      ...(leveled ? [pdfT('artistic_ballot_difficulty', 'Difficulté')] : []),
+      ...criteria.map(c => labels?.criterion(c) ?? c),
+      pdfT('artistic_ballot_mark', 'Note'),
+    ],
+    phrases.map((p, i) => [
+      elements[i] ?? String(i + 1),
+      ...(leveled ? [labels?.difficulty(p.difficulty) ?? p.difficulty] : []),
+      ...criteria.map(c => fmt(p.marks?.[c] ?? null)),
+      fmt(p.mark) +
+        (elements[i] !== undefined && p.mark !== null ? ' %' : '') +
+        (p.missing ? ` (${pdfT('artistic_ballot_missing', 'manquante')})` : ''),
+    ])
+  );
+}
+
+/** Kata : passes de chaque cellule au passage 1, critères et connexion au passage 2 */
+function cellsTable(
+  performanceId: string,
+  cells: readonly CellMark[],
+  labels: ArtisticBallotLabels | undefined
+): string {
+  const passCount = Math.max(0, ...cells.map(c => c.passes?.length ?? 0));
+  const criteria = keysOf(cells.map(c => c.marks));
+  const connected = cells.some(c => c.connection !== undefined);
+  const connectionText = ({ cellId, connection }: CellMark): string => {
+    if (connection === undefined) return '';
+    const value =
+      connection === NOT_ASSESSED
+        ? pdfT('artistic_ballot_not_assessed', 'Non évalué')
+        : fmt(connection);
+    const next = labels?.nextCell(performanceId, cellId);
+    return next ? `${value} → ${next}` : value;
+  };
+  const passText = (pass: PassMark | null | undefined): string => {
+    if (pass === undefined) return '';
+    if (pass === null) return '—';
+    if (pass.missed) return pdfT('artistic_ballot_missed', 'Passe manquée');
+    const faults = Object.entries(pass.faults ?? {}).filter(([, n]) => n > 0);
+    return (
+      faults.map(([id, n]) => `${labels?.fault(id) ?? id} ×${n}`).join(', ') ||
+      pdfT('artistic_ballot_clean', 'Sans faute')
+    );
+  };
+  return artTable(
+    [
+      pdfT('artistic_ballot_cell', 'Cellule'),
+      ...Array.from({ length: passCount }, (_, i) =>
+        pdfT('artistic_ballot_pass', 'Passe {{n}}', { n: String(i + 1) })
+      ),
+      ...criteria.map(c => labels?.criterion(c) ?? c),
+      ...(connected ? [pdfT('artistic_ballot_connection', 'Connexion')] : []),
+    ],
+    cells.map(c => [
+      labels?.cell(c.cellId) ?? c.cellId,
+      ...Array.from({ length: passCount }, (_, i) => passText(c.passes?.[i])),
+      ...criteria.map(k => fmt(c.marks?.[k] ?? null)),
+      // Sans connexion déclarée : rien à noter, donc case vide et non tiret
+      ...(connected ? [connectionText(c)] : []),
+    ])
+  );
+}
+
+const judgeRemark = (j: ReportJudge, dropped: readonly string[]): string =>
+  [
+    j.status === 'incomplete' ? pdfT('artistic_incomplete', 'Incomplète') : '',
+    dropped.includes(j.judgeId) ? pdfT('artistic_dropped', 'Note écartée') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+/** Bulletin d'un juge : ses notes seules, ni celles de ses pairs, ni carton, ni voix */
+function ballotBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
+  const labels = opts.ballotLabels;
+  const blocks = report.rows.flatMap(r => {
+    const programs = r.programs.flatMap(g =>
+      g.judges
+        .filter(j => j.judgeId === opts.judgeId)
+        .map(j => {
+          const { phrases, criteria, cells = [] } = j.ballot;
+          const marks = Object.entries(criteria);
+          const name = opts.programLabel?.(g.program) ?? g.program;
+          return [
+            g.program === 'single' ? '' : `<h3>${e(name)}</h3>`,
+            phrases.length > 0 ? phrasesTable(r.performanceId, phrases, labels) : '',
+            marks.length > 0
+              ? artTable(
+                  [
+                    pdfT('artistic_ballot_criterion', 'Critère'),
+                    pdfT('artistic_ballot_mark', 'Note'),
+                  ],
+                  marks.map(([c, m]) => [labels?.criterion(c) ?? c, fmt(m)])
+                )
+              : '',
+            cells.length > 0 ? cellsTable(r.performanceId, cells, labels) : '',
+            artTable(
+              [
+                ...noteHeads(report),
+                pdfT('artistic_col_total', 'Total'),
+                pdfT('artistic_col_note', 'Remarque'),
+              ],
+              [[fmt(j.n1), fmt(j.n2), fmt(j.total), judgeRemark(j, g.dropped)]]
+            ),
+          ].join('');
+        })
+    );
+    return programs.length > 0
+      ? [
+          `<section class="perf"><h2>${e(`${r.order}. ${r.title}`)}</h2>${programs.join('')}</section>`,
+        ]
+      : [];
+  });
+  return blocks.length > 0
+    ? `<p>${e(pdfT('artistic_col_judge', 'Juge'))} : <b>${e(opts.judgeId ?? '')}</b></p>${blocks.join('')}`
+    : `<p>${e(pdfT('artistic_ballot_none', 'Aucun bulletin de ce juge.'))}</p>`;
+}
+
 /** Nom et révision du règlement, sur chaque feuille ; jamais « Officiel » pour un personnalisé. */
 function rulesLine(report: ArtisticReportData): string {
   if (!report.rules) return '';
@@ -236,7 +391,9 @@ export function generateArtisticHTML(
         ? rankingTable(report)
         : kind === 'detail'
           ? detailBlocks(report, opts)
-          : deliberationBlocks(report, opts);
+          : kind === 'deliberation'
+            ? deliberationBlocks(report, opts)
+            : ballotBlocks(report, opts);
   return `<!DOCTYPE html>
 <html lang="${pdfLang()}">
 <head>
@@ -268,8 +425,13 @@ export function generateArtisticHTML(
 </html>`;
 }
 
-export function artisticFileName(kind: ArtisticSheetKind, report: ArtisticReportData): string {
-  return exportFileName([labelOf(kind), report.competitionTitle], 'pdf', {
+export function artisticFileName(
+  kind: ArtisticSheetKind,
+  report: ArtisticReportData,
+  judgeId = ''
+): string {
+  const judge = kind === 'ballot' && judgeId ? [judgeId] : [];
+  return exportFileName([labelOf(kind), ...judge, report.competitionTitle], 'pdf', {
     fallback: 'Artistique',
   });
 }
@@ -279,7 +441,10 @@ export async function exportArtisticToPDF(
   report: ArtisticReportData,
   opts: ArtisticSheetOptions = {}
 ): Promise<void> {
-  await savePDF(generateArtisticHTML(kind, report, opts), artisticFileName(kind, report));
+  await savePDF(
+    generateArtisticHTML(kind, report, opts),
+    artisticFileName(kind, report, opts.judgeId)
+  );
 }
 
 export async function printArtisticHTML(
