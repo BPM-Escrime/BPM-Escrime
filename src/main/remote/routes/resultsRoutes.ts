@@ -661,6 +661,14 @@ export function registerResultsRoutes(ctx: RouteContext): void {
     ctx.sendHtmlFromMemory('results.html', res);
   });
 
+  // Page HTML : écran de projecteur d'une épreuve artistique (docs/adr/0128 § 9)
+  ctx.app.get('/competition/:competitionId/ecran', (req, res) => {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(req.params.competitionId)) {
+      return res.status(400).send('Identifiant invalide');
+    }
+    ctx.sendHtmlFromMemory('ecran.html', res);
+  });
+
   // Journal du match en cours (tablette arbitre - lecture seule)
   ctx.app.get('/api/arena/:arenaId/current-match/events', (req, res) => {
     const arena = ctx.arenas.get(req.params.arenaId);

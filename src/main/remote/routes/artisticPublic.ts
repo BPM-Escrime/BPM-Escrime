@@ -1,8 +1,8 @@
 /**
- * BPM - Escrime - Affichage public d'une épreuve artistique (docs/adr/0093).
- * Lecture seule du journal : prestation en cours, prochaine prestation, résultats publiés. Les
- * noms passent par le filtre de données publiques du serveur (masquage RGPD des noms) ; aucun
- * bulletin, juge ni signalement ; aucune règle ici (domaine : `publicViewOf`).
+ * BPM - Escrime - Affichage public d'une épreuve artistique (docs/adr/0093, 0128).
+ * Lecture seule du journal : prestation en cours, prochaine prestation, résultats publiés,
+ * dernière note. Les noms passent par le filtre de données publiques du serveur (masquage RGPD) ;
+ * aucun bulletin, juge ni signalement ; aucune règle ici (domaine : `publicViewOf`).
  * Licensed under GPL-3.0
  */
 
@@ -12,6 +12,7 @@ import {
   projectArtistic,
   publicViewOf,
   type ArtisticReplayEvent,
+  type ArtisticState,
   type PublicPerformance,
 } from '../../../shared/domain/artistic';
 import type { RouteContext } from './context';
@@ -37,11 +38,31 @@ const readArtisticEvents = (db: DatabaseManager, competitionId: string): Artisti
   }
 };
 
+/** État rejoué par épreuve, gardé tant que la révision du journal ne change pas (ADR-0128 § 9). */
+type ReplayedStates = Map<string, { revision: number; state: ArtisticState }>;
+
+function replayedState(
+  db: DatabaseManager,
+  competitionId: string,
+  kept: ReplayedStates
+): ArtisticState {
+  const revision = db.eventLog.getRevision(competitionId);
+  const known = kept.get(competitionId);
+  if (known?.revision === revision) return known.state;
+  const state = projectArtistic(readArtisticEvents(db, competitionId));
+  kept.set(competitionId, { revision, state });
+  return state;
+}
+
 /** Charge utile publique ; `artistic: false` pour une épreuve sans profil artistique. */
-export function artisticPublicPayload(db: DatabaseManager, competitionId: string) {
+export function artisticPublicPayload(
+  db: DatabaseManager,
+  competitionId: string,
+  kept: ReplayedStates = new Map()
+) {
   const competition = db.getCompetition(competitionId);
   if (!competition) return null;
-  const state = projectArtistic(readArtisticEvents(db, competitionId));
+  const state = replayedState(db, competitionId, kept);
   if (!state.profile) return { artistic: false as const };
   const view = publicViewOf(state);
   const people = new Map(
@@ -70,15 +91,18 @@ export function artisticPublicPayload(db: DatabaseManager, competitionId: string
     current: view.current ? named(view.current) : null,
     next: view.next ? named(view.next) : null,
     results: view.results.map(named),
+    revealed: view.revealed ? named(view.revealed) : null,
+    max: view.max,
   };
 }
 
 export function registerArtisticPublicRoute(ctx: RouteContext): void {
+  const kept: ReplayedStates = new Map();
   ctx.app.get('/api/competitions/:competitionId/artistic-public', (req, res) => {
     const { competitionId } = req.params;
     if (!ID.test(competitionId)) return res.status(400).json({ error: 'invalid_id' });
     try {
-      const payload = artisticPublicPayload(ctx.db, competitionId);
+      const payload = artisticPublicPayload(ctx.db, competitionId, kept);
       if (!payload) return res.status(404).json({ error: 'competition_not_found' });
       return res.json(payload);
     } catch {

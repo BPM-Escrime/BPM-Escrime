@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-i18n="results.artistic_results">Résultats publiés</title>
+    <script src="/common.js"></script>
+    <script src="/i18n.js"></script>
+    <link rel="stylesheet" href="/tokens.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      /* Tout tient dans l'écran : la taille du texte suit la hauteur, puis la largeur */
+      html {
+        font-size: min(2.1vh, 1.55vw);
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        background: var(--slate-900);
+        color: var(--slate-50);
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        padding: 1rem 1.6rem;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      h1,
+      .line,
+      td,
+      th {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #link {
+        flex: none;
+        color: var(--slate-400);
+      }
+      #link::before {
+        content: '';
+        display: inline-block;
+        width: 0.7em;
+        height: 0.7em;
+        margin-right: 0.5em;
+        border-radius: 50%;
+        background: var(--green-500);
+      }
+      #link.off::before {
+        background: var(--red-500);
+      }
+      #link:empty {
+        visibility: hidden;
+      }
+      #top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0 2rem;
+        align-items: center;
+        height: 13rem;
+        padding: 0.8rem 1.6rem;
+        background: var(--slate-800);
+        border-left: 0.5rem solid var(--tw-amber-400);
+        border-radius: 0.8rem;
+      }
+      h2 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--tw-amber-400);
+      }
+      #top:empty {
+        visibility: hidden;
+      }
+      #top .title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1.15;
+        max-height: 2.3em;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+      }
+      #top .people {
+        font-size: 1.7rem;
+      }
+      #top .category {
+        font-size: 1.2rem;
+        color: var(--slate-400);
+      }
+      #top .note {
+        font-size: 7rem;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      #top .note.wait {
+        font-size: 3rem;
+      }
+      #top .note small {
+        font-size: 2.4rem;
+        color: var(--slate-400);
+      }
+      #top.reveal .note {
+        animation: reveal 1.2s ease-out;
+      }
+      @keyframes reveal {
+        from {
+          opacity: 0;
+          transform: scale(0.4);
+        }
+        60% {
+          opacity: 1;
+          transform: scale(1.12);
+        }
+      }
+      #next {
+        min-height: 1.5em;
+        font-size: 1.3rem;
+      }
+      #next b {
+        color: var(--slate-400);
+        font-weight: 600;
+      }
+      #board {
+        flex: 1;
+        min-height: 0;
+      }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.3rem;
+      }
+      table {
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        font-size: 1.3rem;
+      }
+      th {
+        text-align: left;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--slate-400);
+      }
+      th,
+      td {
+        padding: 0.28rem 0.8rem;
+        border-bottom: 1px solid var(--slate-700);
+      }
+      th:first-child {
+        width: 11%;
+      }
+      th:nth-child(2) {
+        width: 35%;
+      }
+      th:last-child {
+        width: 18%;
+      }
+      td:first-child,
+      td:last-child {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1 id="title"></h1>
+      <div id="link" role="status"></div>
+    </header>
+    <section id="top"></section>
+    <p id="next" class="line"></p>
+    <section id="board"></section>
+    <script src="/js/artisticScreen.js"></script>
+  </body>
+</html>

@@ -803,14 +803,28 @@ describe('RemoteScoreServer', () => {
       expect(res.status).toHaveBeenCalledWith(400);
     });
 
-    it('résultats : identifiant de compétition hors format refusé (400)', () => {
+    it('ecran : identifiant valide, la page de l’écran public est servie', () => {
+      (server as any).htmlFiles.set('ecran.html', '<script src="artisticScreen.js"></script>');
       const res = makeRes();
-      findHandler('get', '/competition/:competitionId/results')(
-        makeReq({ params: { competitionId: '</script><script>alert(1)</script>' } }),
+      findHandler('get', '/competition/:competitionId/ecran')(
+        makeReq({ params: { competitionId: 'comp-1' } }),
         res
       );
-      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.status).not.toHaveBeenCalledWith(400);
+      expect(res.send.mock.calls[0][0]).toContain('artisticScreen.js');
     });
+
+    it.each(['results', 'ecran'])(
+      '%s : identifiant de compétition hors format refusé (400)',
+      page => {
+        const res = makeRes();
+        findHandler('get', `/competition/:competitionId/${page}`)(
+          makeReq({ params: { competitionId: '</script><script>alert(1)</script>' } }),
+          res
+        );
+        expect(res.status).toHaveBeenCalledWith(400);
+      }
+    );
   });
 
   describe('#989 : espace formateurs', () => {

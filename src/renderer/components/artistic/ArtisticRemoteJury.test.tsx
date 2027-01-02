@@ -5,7 +5,7 @@
  */
 import '@testing-library/jest-dom';
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BpmClientProvider } from '../../api/BpmClientContext';
 import ArtisticRemote from './ArtisticRemote';
@@ -48,5 +48,27 @@ describe('saisie distante artistique (#2315)', () => {
         enabled: true,
       })
     );
+  });
+
+  it('l’adresse de l’écran de projecteur se copie depuis le volet (docs/adr/0128 § 9)', async () => {
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...window.navigator, clipboard: { writeText } });
+    render(
+      <BpmClientProvider client={client}>
+        <ArtisticRemote competition={competition} />
+      </BpmClientProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'competitionHeader.remote_button' }));
+    // Adresse du serveur lue de façon asynchrone : le QR code la porte en titre
+    const url = 'http://10.0.0.1:8066/competition/c1/ecran';
+    const card = (await screen.findByTitle(url)).closest<HTMLElement>('.arena-url-card')!;
+    fireEvent.click(within(card).getByText('rsm.copy_url_short'));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(url));
+    // QR code de la même carte : il ouvre la fenêtre du QR avec cette adresse
+    expect(within(card).getByText('themeEditor.l_public')).toBeTruthy();
+    expect(screen.queryByText(url)).toBeNull();
+    fireEvent.click(within(card).getByRole('button', { name: /rsm\.qr_code/ }));
+    expect(await screen.findByText(url)).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 });

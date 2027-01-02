@@ -226,7 +226,13 @@ describe('écran public (ADR-0093 § 1)', () => {
   it('champs inchangés : ni programme, ni état du passage', () => {
     const view = publicViewOf(replay(go('a', 'technique', 'called')));
     for (const p of [view.current, view.next])
-      expect(Object.keys(p!).sort()).toEqual(['fencerIds', 'order', 'performanceId', 'title']);
+      expect(Object.keys(p!).sort()).toEqual([
+        'category',
+        'fencerIds',
+        'order',
+        'performanceId',
+        'title',
+      ]);
   });
 
   it('journal sans passage : même affichage à deux programmes qu’à un seul', () => {
@@ -236,8 +242,9 @@ describe('écran public (ADR-0093 § 1)', () => {
       [...all('a', 'called', 'ready', 'running', 'finished'), ...all('b', 'called')],
       [sort(['c', 'b', 'a']), ...all('b', 'called')],
     ]) {
+      // La note maximale est celle du règlement (docs/adr/0128 § 11)
       const one = publicViewOf(replay(events, 'laser-asl-ffe-2026-2027'));
-      expect(publicViewOf(replay(events))).toEqual(one);
+      expect(publicViewOf(replay(events))).toEqual({ ...one, max: 10 });
     }
   });
 });

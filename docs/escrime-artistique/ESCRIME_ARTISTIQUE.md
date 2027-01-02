@@ -133,6 +133,10 @@ jury requise » à l'écran). Les fichiers n'utilisent que les **décisions** ap
 
 L'écran public ne montre jamais : un bulletin, un nom de juge, un signalement, un vote, une note provisoire.
 
+**Projecteur.** Adresse `/competition/:id/ecran`, à copier dans la saisie distante, carte « Affichage public ».
+En haut, la prestation en cours, ou la dernière note publiée jusqu'au prochain départ ; en bas, les résultats
+publiés par pages de 10. Une note provisoire s'y lit « Provisoire », sans chiffre ni rang.
+
 ## Comptes et tablettes
 
 Le poste du DT fait tout. Sur le réseau (mode Client-Serveur, [MODE_SERVEUR.md](../MODE_SERVEUR.md)), un

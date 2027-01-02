@@ -1,9 +1,10 @@
 /**
- * Affichage public artistique (docs/adr/0093) : aucune donnée confidentielle, noms limités.
+ * Affichage public artistique (docs/adr/0093, 0128) : aucune donnée confidentielle, noms limités.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { ARTISTIC_EVENT as E } from '../../../shared/domain/artistic';
 import { artisticPublicPayload, registerArtisticPublicRoute } from './artisticPublic';
+import { stripPersonalData } from '../publicDto';
 
 const crit = { story: 8, scenography: 8, space: 8, harmony: 8, interpretation: 8 };
 const mk = (
@@ -23,6 +24,7 @@ const mk = (
       },
     ],
     eventLog: {
+      getRevision: () => (withProfile ? events.length : 0),
       getSince: (_c: string, after: number) =>
         withProfile
           ? events.map((e, i) => ({ ...e, revision: i + 1 })).filter(e => e.revision > after)
@@ -98,6 +100,77 @@ describe('artisticPublicPayload', () => {
   it('épreuve sans profil artistique : artistic false ; inconnue : null', () => {
     expect(artisticPublicPayload(mk([], false), 'c1')).toEqual({ artistic: false });
     expect(artisticPublicPayload(mk(events), 'zz')).toBeNull();
+  });
+});
+
+describe('réponse publique (docs/adr/0128 § 12)', () => {
+  const PERFORMANCE = ['category', 'order', 'participants', 'title'];
+  const RESULT = [...PERFORMANCE, 'final', 'provisional', 'rank'].sort();
+  const keys = (o: object) => Object.keys(o).sort();
+
+  it('clés exactes, rien de plus', () => {
+    const running = {
+      type: E.performanceRegistered,
+      payload: { performanceId: 'c', title: 'Duo', order: 3, fencerIds: ['f1'] },
+    };
+    const called = { type: E.statusChanged, payload: { performanceId: 'c', status: 'called' } };
+    const p = artisticPublicPayload(mk([...events, running, called]), 'c1') as any;
+    expect(keys(p)).toEqual(['artistic', 'current', 'max', 'next', 'results', 'revealed', 'title']);
+    expect(keys(p.current)).toEqual(PERFORMANCE);
+    expect(keys(p.next)).toEqual(PERFORMANCE);
+    expect(p.results.map(keys)).toEqual([RESULT]);
+    expect(keys(p.revealed)).toEqual(RESULT);
+    for (const x of [p.current, p.revealed, p.results[0]])
+      expect(x.participants.map(keys)).toEqual([['club', 'firstName', 'lastName']]);
+    expect(p.max).toBe(30);
+  });
+  it('aucune note d’une prestation non publiée', () => {
+    const p = artisticPublicPayload(mk(events.slice(0, -2)), 'c1') as any;
+    expect(p.results).toEqual([]);
+    expect(p.revealed).toBeNull();
+    expect(JSON.stringify(p)).not.toContain('final');
+  });
+  it('dernière note : les noms suivent le réglage RGPD, pas le titre', () => {
+    const payload = artisticPublicPayload(mk(events), 'c1');
+    const masked = stripPersonalData(payload, false, 'initials') as any;
+    expect(masked.revealed.participants).toEqual([
+      { lastName: 'D.', firstName: 'J.', club: 'ASL' },
+    ]);
+    expect(masked.revealed.title).toBe('Duel');
+  });
+});
+
+describe('état rejoué gardé par révision (docs/adr/0128 § 9)', () => {
+  const setup = () => {
+    const list = [...events];
+    const db = mk(list) as any;
+    const getSince = vi.spyOn(db.eventLog, 'getSince');
+    let handler: any;
+    registerArtisticPublicRoute({
+      app: { get: (_p: string, h: unknown) => (handler = h) },
+      db,
+    } as never);
+    const read = () => {
+      let body: any;
+      handler({ params: { competitionId: 'c1' } }, { json: (b: unknown) => (body = b) });
+      return body;
+    };
+    return { list, db, getSince, read };
+  };
+  it('même révision : journal relu une seule fois ; nouvelle révision : rejoué', () => {
+    const { list, getSince, read } = setup();
+    const first = read();
+    expect(read()).toEqual(first);
+    expect(getSince).toHaveBeenCalledTimes(1);
+    list.push({ type: E.statusChanged, payload: { performanceId: 'b', status: 'called' } });
+    expect(read().current.title).toBe('Suite');
+    expect(getSince).toHaveBeenCalledTimes(2);
+  });
+  it('les noms, hors journal, sont relus à chaque fois', () => {
+    const { db, read } = setup();
+    read();
+    db.getFencersByCompetition = () => [{ id: 'f1', lastName: 'MARTIN', firstName: 'Léa' }];
+    expect(read().revealed.participants[0].lastName).toBe('MARTIN');
   });
 });
 

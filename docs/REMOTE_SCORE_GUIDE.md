@@ -118,6 +118,7 @@ ses résultats.
 | `/formateur`                       | Commentaires des formateurs sur les arbitres                                                                          | mot de passe formateur (option à activer) |
 | `/inscription`                     | Pré-inscription tireur                                                                                                | selon ouverture                           |
 | `/competition/:id/results`         | Résultats publics : classement final, tableau (finale en haut), poules ; liste des tireurs pour la fiche individuelle | libre                                     |
+| `/competition/:id/ecran`           | Écran de projecteur d'une épreuve artistique : prestation en cours ou dernière note publiée, classement publié        | libre                                     |
 | `/competition/:id/checkin`         | Pointage autonome du tireur (QR « Partager ») : numéro de licence + date de naissance                                 | libre ; les essais ratés sont limités     |
 
 ![Écran d'arène](screenshots/29-ecran-arene.png)
