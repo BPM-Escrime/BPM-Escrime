@@ -1,6 +1,6 @@
 # ADR-0092 — Escrime artistique : feuilles imprimées et PDF (ordre de passage, classement, notes détaillées, procès-verbal des cartons)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 et § 3 : pénalités de durée et d'opposition au procès-verbal, maximum de N1 et de N2, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 3 et § 5 : feuilles du Kata, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2027-01-01 (§ 2 : juges ayant signalé, [ADR-0127](0127-conduite-epreuve-artistique.md) § 11 ; validée par l'utilisateur : « Valide les cinq »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 1 : `detail` d'un compte du réseau limité au juge lié ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§7 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée) ; amendée le 2026-12-31 (§ 2 et § 5 : nom, révision et libellés d'un règlement personnalisé sur ses feuilles, [ADR-0125](0125-reglements-artistiques-generiques.md), #3081, amendement A12 ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR », message du 2026-12-31) ; amendée le 2026-12-31 (§ 2 et § 3 : pénalités de durée et d'opposition au procès-verbal, maximum de N1 et de N2, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2026-12-31 (§ 3 et § 5 : feuilles du Kata, [ADR-0125](0125-reglements-artistiques-generiques.md) § 6 ; demandée par l'utilisateur : « oui, code la notation Kata et Chorégraphie r2 » ; validée par délégation de l'utilisateur : « je t autorise de faire les choix a ma place . valide les ADR et PR ») ; amendée le 2027-01-01 (§ 2 : juges ayant signalé, [ADR-0127](0127-conduite-epreuve-artistique.md) § 11 ; validée par l'utilisateur : « Valide les cinq ») ; amendée le 2027-01-01 (§§ 1, 3, 5 et 7 : feuille `ballot`, bulletin d'un juge, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : deuxième tranche, feuilles PDF) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0021](0021-services-plateforme.md), [ADR-0008](0008-nommage-contrat.md)
 
@@ -16,8 +16,12 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    `get_artistic_report`) rend les lignes du rapport du domaine (ADR-0091 §1), classées et limitées à
    la portée (`validated` par défaut, ou `published`), avec les participants nommés par le moteur. Elle
    partage son constructeur avec `getArtisticResultsFile` : fichier et feuille ne peuvent pas diverger.
+   Chaque note de juge porte son bulletin (phrases, critères, cellules d'un Kata)
+   _(Amendé le 2027-01-01 : ajout, ADR-0127 § 14)_.
    _(Amendé le 2026-12-17, ADR-0097)_ Pour un compte du réseau hors Direction technique, les notes
-   par juge (`detail`) se limitent au juge lié au compte, aucune sans lien. Le fichier de
+   par juge et leurs bulletins (`detail`, `ballot`) se limitent au juge lié au compte, aucune sans lien
+   _(Amendé le 2027-01-01 : remplace « les notes par juge (`detail`) se limitent au juge lié au compte,
+   aucune sans lien »)_. Le fichier de
    résultats (ADR-0091) applique le même filtre : fichier et feuille ne divergent pas.
    Le schéma de sortie est un vrai schéma zod.
 2. **Incidents** : chaque ligne porte les incidents **tranchés** (décision du jury : motif du
@@ -30,12 +34,14 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    Les pénalités de durée et d'opposition **décidées** d'un règlement générique portent leur motif et
    leur couleur (`penalties`) et figurent au procès-verbal après les incidents ; un écart non décidé n'y
    figure pas _(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)_.
-3. **Feuilles** : `src/shared/utils/pdfExport/artisticPdf.ts`, générateurs HTML purs, quatre sortes :
+3. **Feuilles** : `src/shared/utils/pdfExport/artisticPdf.ts`, générateurs HTML purs, cinq sortes
+   _(Amendé le 2027-01-01 : remplace « quatre sortes »)_ :
    `order` (ordre de passage, sans note), `ranking` (classement : N1, N2, moyenne, pénalités, note
    finale, départage, remarque), `detail` (notes de chaque juge par programme, note écartée et
    bulletin incomplet signalés), `deliberation` (procès-verbal : incidents tranchés par prestation,
    puis pénalités de durée et d'opposition décidées, § 2 _(Amendé le 2026-12-31 : remplace
-   « procès-verbal : incidents tranchés par prestation »)_).
+   « procès-verbal : incidents tranchés par prestation »)_), `ballot` (bulletin d'un juge, phrase par phrase
+   ou cellule par cellule) _(Amendé le 2027-01-01 : ajout, ADR-0127 § 14)_.
    Avec une somme pondérée générique, les colonnes N1 et N2 portent leur maximum (`N1 /20`, `N2 /10`)
    _(Amendé le 2026-12-31 : ajout, ADR-0125 § 6)_.
    Kata : N1 est la technique du premier passage, N2 l'engagement du second (`N1 /75`, `N2 /25`), la
@@ -48,7 +54,9 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    rapport est provisoire (règle non confirmée du profil, ADR-0087).
 5. **Sûreté** : toute donnée dynamique passe par `escapeHtml` ; aucun nettoyage par expression
    régulière. Le nom de fichier proposé passe par `exportFileName`. Les libellés sont des clés
-   `pdf.*` des dix langues, sauf le nom des passages d'un Kata, fourni par l'écran (§ 3). _(Amendé le
+   `pdf.*` des dix langues, sauf le nom des passages d'un Kata et, sur la feuille `ballot`, ceux des
+   critères, difficultés, éléments, cellules et fautes du règlement, fournis par l'écran (§ 3). _(Amendé le
+   2027-01-01 : remplace « sauf le nom des passages d'un Kata, fourni par l'écran (§ 3). »)_ _(Amendé le
    2026-12-31 : remplace « Les libellés sont des clés `pdf.*` des dix langues ; »)_ Le libellé d'un motif de carton est celui du règlement
    personnalisé de l'épreuve, sinon il est fourni par l'écran (clé `artistic.reason_*`). Chaque
    feuille d'une épreuve à règlement générique porte le nom du règlement et, s'il est personnalisé,
@@ -56,8 +64,9 @@ Les feuilles existantes (poules, tableau, appel) sont des générateurs HTML pur
    carton est fourni par l'écran (clé `artistic.reason_*`). »)_
 6. **Interface** : choix de la feuille, boutons « Imprimer » (`platform.print`) et « Exporter en PDF »
    (`platform.exportPdf`) près du classement, mêmes portées que les fichiers.
-7. **Hors lot** : bulletins phrase par phrase, rapport d'assesseurs (chronométrage), rendu visuel
-   du `.chore`, cas de référence EA-01 _(Amendé le 2026-12-17 : remplace « écran public et action de publication » : l'écran public est livré par ADR-0093)_.
+7. **Hors lot** : rapport d'assesseurs (chronométrage), rendu visuel
+   du `.chore`, cas de référence EA-01 _(Amendé le 2027-01-01 : remplace « bulletins phrase par phrase,
+   rapport d'assesseurs » : la feuille `ballot` est livrée, § 3)_ _(Amendé le 2026-12-17 : remplace « écran public et action de publication » : l'écran public est livré par ADR-0093)_.
 
 ## Conséquences
 
