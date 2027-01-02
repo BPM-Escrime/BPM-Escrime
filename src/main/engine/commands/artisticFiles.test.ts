@@ -159,6 +159,8 @@ describe('.bpm et secret des notes (docs/adr/0097 § 3)', () => {
   it.each([
     ['getCompetitionFile', undefined],
     ['getEncryptedCompetitionFile', 'motdepasse'],
+    ['getEventFile', undefined],
+    ['getEncryptedEventFile', 'motdepasse'],
   ])('%s : voix et refereeIds compris, servi à l’admin en --server', async (op, password) => {
     await call('registerReferees', {
       competitionId: id,
@@ -189,7 +191,10 @@ describe('.bpm et secret des notes (docs/adr/0097 § 3)', () => {
       choice: 'abstain',
     });
 
-    const input = { competitionId: id, ...(password && { password }) };
+    const day = db.eventDays.createDay({ name: 'Samedi', date: '2027-01-10', stripCount: 2 });
+    db.eventDays.setCompetitionDay(id, day.id);
+    const source = op.includes('Event') ? { dayIds: [day.id] } : { competitionId: id };
+    const input = { ...source, ...(password && { password }) };
     expect(wsAccountRefusal(op, input, admin, 's', true)).toBeNull();
     const { content } = await call(op, input);
     db.deleteCompetition(id);
