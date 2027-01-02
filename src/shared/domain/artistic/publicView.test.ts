@@ -115,7 +115,13 @@ describe('vue publique', () => {
     const text = JSON.stringify(publicViewOf(withReports));
     for (const w of ['secret-author', 'red', 'r1', 'other', 'inc:', 'penalt'])
       expect(text).not.toContain(w);
-    expect(Object.keys(publicViewOf(withReports)).sort()).toEqual(['current', 'next', 'results']);
+    expect(Object.keys(publicViewOf(withReports)).sort()).toEqual([
+      'current',
+      'max',
+      'next',
+      'results',
+      'revealed',
+    ]);
   });
   it('un résultat provisoire parmi les publiés : aucun rang public, note masquée sur lui seul', () => {
     const mixed = publicViewOf(
@@ -133,6 +139,21 @@ describe('vue publique', () => {
     expect(a).toMatchObject({ provisional: false });
     expect(a?.final).not.toBeNull();
     expect(b).toMatchObject({ provisional: true, final: null });
+  });
+  it('sans rang public, les lignes suivent l’ordre de passage, pas le classement provisoire', () => {
+    const titles = (...more: ArtisticReplayEvent[]) =>
+      publicViewOf(
+        projectArtistic([
+          ...head,
+          ...perf('a', 1, 4, 'published'),
+          ...perf('b', 2, 9, 'published'),
+          ...more,
+        ])
+      ).results.map(r => r.title);
+    expect(titles()).toEqual(['T-b', 'T-a']);
+    expect(
+      titles(ev(E.penaltyDecided, { performanceId: 'b', decisionId: 'time:duration', points: 1 }))
+    ).toEqual(['T-a', 'T-b']);
   });
   it('résultat définitif publié : rang et note', () => {
     expect(view.results[0].final).not.toBeNull();
@@ -159,6 +180,103 @@ describe('vue publique', () => {
       current: null,
       next: null,
       results: [],
+      revealed: null,
+      max: null,
     });
+  });
+});
+
+describe('dernière note (docs/adr/0128 § 10)', () => {
+  const status = (id: string, s: string) => ev(E.statusChanged, { performanceId: id, status: s });
+  const revealedAfter = (...events: ArtisticReplayEvent[]) =>
+    publicViewOf(projectArtistic([...head, ...events])).revealed;
+  const a = perf('a', 1, 6, 'published');
+
+  it('la dernière prestation publiée, avec sa ligne de résultat', () => {
+    expect(revealedAfter(...a)).toMatchObject({ performanceId: 'a', rank: 1, provisional: false });
+    expect(revealedAfter(...a)?.final).not.toBeNull();
+    // Dernière par l'ordre du journal, pas par le numéro ni le rang
+    const two = [...perf('b', 2, 9, 'validated'), ...perf('a', 1, 6, 'validated')];
+    expect(revealedAfter(...two, status('b', 'published'), status('a', 'published'))?.title).toBe(
+      'T-a'
+    );
+  });
+  it('reste à l’appel et à la préparation de la suivante, tombe à son départ', () => {
+    const next = perf('b', 2, 0);
+    expect(revealedAfter(...a, ...next, status('b', 'called'))?.title).toBe('T-a');
+    const ready = [...a, ...next, status('b', 'called'), status('b', 'ready')];
+    expect(revealedAfter(...ready)?.title).toBe('T-a');
+    expect(revealedAfter(...ready, status('b', 'running'))).toBeNull();
+  });
+  it('reprise après interruption : pas un départ', () => {
+    const cut = [...perf('b', 2, 0, 'running'), status('b', 'interrupted')];
+    expect(revealedAfter(...cut, ...a, status('b', 'running'))?.title).toBe('T-a');
+  });
+  it('fin de saisie et validation ne révèlent rien', () => {
+    for (const upTo of ['finished', 'deliberating', 'validated'])
+      expect(revealedAfter(...perf('a', 1, 6, upTo))).toBeNull();
+    const closed = ev(E.ballotClosed, {
+      performanceId: 'a',
+      program: 'single',
+      judgeId: 'j1',
+      ballotVersion: undefined,
+    });
+    expect(revealedAfter(...perf('a', 1, 6, 'finished'), closed)).toBeNull();
+  });
+  it('provisoire : ni note ni rang', () => {
+    const view = publicViewOf(
+      projectArtistic([
+        ev(E.profileSet, { profileId: 'laser-asl-ffe-2026-2027', dropExtremes: true }),
+        ...a,
+      ])
+    );
+    expect(view.revealed).toMatchObject({ provisional: true, final: null, rank: null });
+  });
+  it('à deux programmes, le départ d’un passage compte, sa reprise non', () => {
+    const passage = (s: string) =>
+      ev(E.passageStatusChanged, { performanceId: 'b', program: 'technique', status: s });
+    const kata = (...events: ArtisticReplayEvent[]) =>
+      publicViewOf(
+        projectArtistic([
+          ev(E.profileSet, { profileId: 'classical-ffe-2024-v4.1' }),
+          ...perf('b', 2, 0),
+          ...events,
+        ])
+      ).revealed;
+    const published = perf('a', 1, 0, 'published');
+    expect(kata(...published, passage('called'))?.title).toBe('T-a');
+    expect(kata(...published, passage('called'), passage('running'))).toBeNull();
+    const cut = [passage('called'), passage('running'), passage('interrupted')];
+    expect(kata(...cut, ...published, passage('running'))?.title).toBe('T-a');
+  });
+});
+
+describe('contexte de la note (docs/adr/0128 § 11)', () => {
+  it('catégorie de chaque prestation ; null sans catégorie', () => {
+    const duel = (id: string, order: number, upTo?: string) =>
+      perf(id, order, upTo === 'published' ? 6 : 0, upTo).map(e =>
+        e.type === E.performanceRegistered
+          ? { ...e, payload: { ...e.payload, category: 'duel' } }
+          : e
+      );
+    const view = publicViewOf(
+      projectArtistic([
+        ...head,
+        ...duel('b', 2, 'called'),
+        ...duel('a', 1, 'published'),
+        ...duel('c', 3),
+        ...perf('d', 4, 6, 'published'),
+      ])
+    );
+    expect(view.current?.category).toBe('duel');
+    expect(view.next?.category).toBe('duel');
+    expect(view.results.map(r => [r.title, r.category])).toEqual([
+      ['T-a', 'duel'],
+      ['T-d', null],
+    ]);
+    expect(view.revealed?.category).toBeNull();
+  });
+  it('note maximale du règlement', () => {
+    expect(publicViewOf(projectArtistic(head)).max).toBe(30);
   });
 });

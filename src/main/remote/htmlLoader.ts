@@ -29,6 +29,7 @@ export const REMOTE_HTML_FILES = [
   'trainer.html',
   'matchs.html',
   'results.html',
+  'ecran.html',
   'journal.html',
   'tireur.html',
   'teamArena.html',

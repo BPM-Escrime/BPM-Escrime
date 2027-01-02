@@ -7,6 +7,7 @@
 import {
   ARTISTIC_EVENT,
   hasLeft,
+  isDeparture,
   type ArtisticProgram,
   type PassageStatus,
   type PerformanceStatus,
@@ -133,6 +134,8 @@ export interface ArtisticState {
   readonly performances: readonly PerformanceState[];
   /** Ordres décidés par le jury entre ex aequo (docs/adr/0127 § 12), sans prestation commune. */
   readonly tieDecisions: readonly TieDecision[];
+  /** Dernière prestation publiée, jusqu'au prochain départ (docs/adr/0128 § 10) ; null : aucune. */
+  readonly revealedId: string | null;
 }
 
 /** Événement rejouable : type et charge (la forme est validée par le contrat). */
@@ -195,13 +198,20 @@ interface EventPayload {
   authorityId: string;
 }
 
-const EMPTY: ArtisticState = { profile: null, jury: null, performances: [], tieDecisions: [] };
+const EMPTY: ArtisticState = {
+  profile: null,
+  jury: null,
+  performances: [],
+  tieDecisions: [],
+  revealedId: null,
+};
 
 export function projectArtistic(events: readonly ArtisticReplayEvent[]): ArtisticState {
   let profile: ArtisticConfig | null = null;
   let programs: ArtisticProgram[] = [];
   let jury: ArtisticState['jury'] = null;
   let tieDecisions: TieDecision[] = [];
+  let revealedId: string | null = null;
   let perfs = new Map<string, PerformanceState>();
   const patch = (id: string, f: (p: PerformanceState) => PerformanceState) => {
     const p = perfs.get(id);
@@ -463,10 +473,18 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
         );
         break;
       case ARTISTIC_EVENT.statusChanged:
-        patch(p.performanceId, x => withPerformanceStatus(x, p.status));
+        patch(p.performanceId, x => {
+          if (p.status === 'published') revealedId = x.performanceId;
+          else if (isDeparture(x.status, p.status)) revealedId = null;
+          return withPerformanceStatus(x, p.status);
+        });
         break;
       case ARTISTIC_EVENT.passageStatusChanged:
-        patch(p.performanceId, x => withPassageStatus(x, p.program, p.status as PassageStatus));
+        patch(p.performanceId, x => {
+          const from = x.passages.find(y => y.program === p.program)?.status;
+          if (from && isDeparture(from, p.status)) revealedId = null;
+          return withPassageStatus(x, p.program, p.status as PassageStatus);
+        });
         break;
       default:
         break;
@@ -478,6 +496,7 @@ export function projectArtistic(events: readonly ArtisticReplayEvent[]): Artisti
     jury,
     performances: [...perfs.values()].map(withIncidentPenalties).sort((a, b) => a.order - b.order),
     tieDecisions,
+    revealedId,
   };
 }
 

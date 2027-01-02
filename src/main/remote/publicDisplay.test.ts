@@ -144,6 +144,8 @@ describe('publicDisplayRoute', () => {
     expect(publicDisplayRoute('POST', '/api/arenas/arena1/obs-json')).toBeNull();
     expect(publicDisplayRoute('GET', '/api/referees/rotation-report')).toBeNull();
     expect(publicDisplayRoute('GET', '/overlay-config')).toBeNull();
+    // Écran de projecteur : serveur de saisie, en HTTPS, seulement (docs/adr/0128 § 9)
+    expect(publicDisplayRoute('GET', '/competition/c1/ecran')).toBeNull();
     expect(publicDisplayRoute('POST', '/arene1/overlay')).toBeNull();
     expect(publicDisplayRoute('PUT', '/api/arenas/arena1')).toBeNull();
   });

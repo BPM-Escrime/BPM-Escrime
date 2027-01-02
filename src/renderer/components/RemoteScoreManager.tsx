@@ -139,6 +139,7 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
   const { fold, collapsed, setAll } = useRemoteFolds();
   // Épreuve artistique : accès des juges par code (ADR-0098)
   const isArtistic = useIsArtistic(competition.id) === true;
+  const artisticScreenUrl = `${serverUrl}/competition/${competition.id}/ecran`;
 
   // Tous les hooks ont été appelés — retour null si l'onglet n'est pas visible
   if (!isVisible) return null;
@@ -558,6 +559,22 @@ const RemoteScoreManager: React.FC<RemoteScoreManagerProps> = (props: RemoteScor
             onCopy={copyToClipboard}
             onQr={(url, label) => setActiveQR({ url, label })}
           />
+        )}
+
+        {/* Écran de projecteur (ADR-0128 § 9) */}
+        {isArtistic && (
+          <div className="arena-url-card">
+            <div className="arena-url-header">
+              <strong>{t('themeEditor.l_public')}</strong>
+            </div>
+            <UrlCopyRow
+              url={artisticScreenUrl}
+              id={992}
+              copiedIndex={copiedIndex}
+              onCopy={copyToClipboard}
+              onQr={() => setActiveQR({ url: artisticScreenUrl, label: t('themeEditor.l_public') })}
+            />
+          </div>
         )}
 
         {isExpert &&
