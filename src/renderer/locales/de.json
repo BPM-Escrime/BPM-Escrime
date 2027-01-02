@@ -6050,6 +6050,8 @@
     "sheet_detail": "Einzelnoten nach Kampfrichter",
     "sheet_deliberation": "Kartenprotokoll",
     "sheet_ballot": "Bewertungsbogen eines Kampfrichters",
+    "sheet_book": "Vollständige Mappe",
+    "all_performances": "Alle Prestationen",
     "sheet_print": "Drucken",
     "sheet_pdf": "Als PDF exportieren",
     "no_performances": "Noch keine Prestation eingetragen.",

@@ -6050,6 +6050,8 @@
     "sheet_detail": "Подробные оценки по судьям",
     "sheet_deliberation": "Протокол карточек",
     "sheet_ballot": "Бюллетень судьи",
+    "sheet_book": "Полное досье",
+    "all_performances": "Все выступления",
     "sheet_print": "Печать",
     "sheet_pdf": "Экспорт в PDF",
     "no_performances": "Выступлений пока нет.",
