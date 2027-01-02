@@ -113,6 +113,13 @@ describe('liste des tireurs', () => {
   });
 });
 
+it('.bpm dans un groupe « Compétition » à part', () => {
+  show();
+  const group = screen.getByRole('group', { name: 'competition.export_section' });
+  expect(within(group).getByText('competition.save_progress_bpm')).toBeInTheDocument();
+  expect(within(group).queryByText('exportCenter.list_txt')).toBeNull();
+});
+
 it('avertissement de données personnelles affiché', () => {
   show();
   expect(screen.getByRole('note')).toHaveTextContent('privacy.export_warning');

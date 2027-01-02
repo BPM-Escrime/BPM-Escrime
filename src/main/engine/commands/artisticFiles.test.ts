@@ -12,6 +12,7 @@ import { DatabaseManager } from '../../../database';
 import { Category, Gender, Weapon } from '../../../shared/types';
 import { xlsxToRows } from '../../xlsxToCsv';
 import { invoke } from '../api/engine';
+import { wsAccountRefusal } from '../api/wsAdapter';
 import type { CommandContext } from './context';
 
 let dir: string;
@@ -101,6 +102,11 @@ describe('classeur des résultats (docs/adr/0128 § 4)', () => {
     expect(padded(await xlsxToRows(sheet.bytes))).toEqual(rows);
   });
 
+  it('feuille nommée « Resultats »', async () => {
+    const zip = await JSZip.loadAsync((await fileOf('xlsx')).bytes);
+    expect(await zip.file('xl/workbook.xml')!.async('string')).toContain('name="Resultats"');
+  });
+
   it('nombres natifs, textes en ligne, aucune formule ; note absente : aucune valeur', async () => {
     const { bytes } = await fileOf('xlsx');
     const xml = await (
@@ -144,5 +150,52 @@ describe('.bpm d’une épreuve artistique (docs/adr/0128 § 3)', () => {
     expect((await call('openCompetitionFile', { content })).competitionIds).toEqual([id]);
     expect(await call('getArtisticState', { competitionId: id })).toEqual(before);
     expect(before.performances).toHaveLength(2);
+  });
+});
+
+describe('.bpm et secret des notes (docs/adr/0097 § 3)', () => {
+  const admin = { id: 'a1', role: 'admin' as const, competitionIds: [] };
+
+  it.each([
+    ['getCompetitionFile', undefined],
+    ['getEncryptedCompetitionFile', 'motdepasse'],
+  ])('%s : voix et refereeIds compris, servi à l’admin en --server', async (op, password) => {
+    await call('registerReferees', {
+      competitionId: id,
+      referees: [{ lastName: 'Martin', firstName: 'Lou', license: 'L77' }],
+    });
+    const refereeId = (await call('listReferees', { competitionId: id }))[0].id;
+    await call('composeArtisticJury', {
+      competitionId: id,
+      judgeIds: ['J1'],
+      presidentId: 'J1',
+      referees: [{ judgeId: 'J1', refereeId }],
+    });
+    const { performanceId } = await call('registerArtisticPerformance', {
+      competitionId: id,
+      title: 'Vote',
+      fencerIds: [],
+    });
+    const incident = { competitionId: id, performanceId, program: 'single', phraseId: 'p1' };
+    const { incidentId } = await call('openArtisticVote', {
+      ...incident,
+      reason: 'involuntary_contact',
+    });
+    await call('castArtisticVote', {
+      competitionId: id,
+      performanceId,
+      incidentId,
+      judgeId: 'J1',
+      choice: 'abstain',
+    });
+
+    const input = { competitionId: id, ...(password && { password }) };
+    expect(wsAccountRefusal(op, input, admin, 's', true)).toBeNull();
+    const { content } = await call(op, input);
+    db.deleteCompetition(id);
+    await call('openCompetitionFile', { content, ...(password && { password }) });
+    const { events } = await call('getCompetitionEvents', { competitionId: id });
+    expect(JSON.stringify(events)).toContain(`"J1":"${refereeId}"`);
+    expect(JSON.stringify(events)).toContain('"choice":"abstain"');
   });
 });
