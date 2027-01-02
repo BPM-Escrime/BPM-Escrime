@@ -23,7 +23,7 @@ import { escapeHtml } from '../escapeHtml';
 import { defaultPlatform } from '../../platform/platforms';
 import { assembleBookHTML, exportBookPDF, type BookInput } from './bookPdf';
 import { ARTISTIC_BOOK_SECTION_KINDS } from './bookToc';
-import { BASE_CSS, pdfLang, pdfT, uiT } from './core';
+import { BASE_CSS, pdfLang, pdfT } from './core';
 import { printHTML, savePDF } from './output';
 
 export type ArtisticSheetKind = 'order' | 'ranking' | 'detail' | 'deliberation' | 'ballot';
@@ -523,7 +523,7 @@ export async function outputArtisticBook(
   results: ArtisticReportData,
   optsOf: (kind: ArtisticSheetKind) => ArtisticSheetOptions = () => ({})
 ): Promise<void> {
-  const name = uiT('artistic.sheet_book', 'Dossier complet');
+  const name = pdfT('artistic_book', 'Dossier complet');
   const { competitionTitle } = results;
   const filename = exportFileName([name, competitionTitle], action === 'html' ? 'html' : 'pdf', {
     fallback: 'Artistique',

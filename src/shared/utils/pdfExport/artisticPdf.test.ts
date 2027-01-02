@@ -11,6 +11,7 @@ import {
   outputArtisticBook,
   saveArtisticHTML,
 } from './artisticPdf';
+import { setPdfTranslator } from './core';
 import { printHTML, savePDF } from './output';
 
 vi.mock('./output', () => ({ savePDF: vi.fn(), printHTML: vi.fn() }));
@@ -681,6 +682,30 @@ describe('dossier complet (docs/adr/0092 § 3, 0128 § 7)', () => {
       expect(sheet).toContain('Résultat provisoire');
       expect(sheet).not.toContain('À venir');
     }
+  });
+
+  it('page de garde : un logo qui n’est pas une image intégrée est ignoré, rien du réseau', async () => {
+    vi.mocked(printHTML).mockClear();
+    await outputArtisticBook('print', order, results, () => ({
+      now,
+      logo: 'https://example.org/logo.png',
+    }));
+    const html = vi.mocked(printHTML).mock.calls[0][0];
+    expect(html).toContain('class="book-cover"');
+    expect(html).not.toContain('example.org');
+    expect(html).not.toContain('class="book-logo"');
+  });
+
+  it('libellé du dossier : clé `pdf.*` (docs/adr/0092 § 5)', async () => {
+    setPdfTranslator(k => (k === 'pdf.artistic_book' ? 'Complete file' : k));
+    await outputArtisticBook('html', order, results, optsOf);
+    setPdfTranslator(null);
+    const { suggestedName, content } = saveFile.mock.lastCall![0] as {
+      suggestedName: string;
+      content: string;
+    };
+    expect(suggestedName).toMatch(/^Complete.file/);
+    expect(content).toContain('Complete file — ');
   });
 
   it('nom proposé : dossier et épreuve, selon la sortie', async () => {
