@@ -314,6 +314,12 @@ const ReportRowSchema = z.object({
           n1: z.number().nullable(),
           n2: z.number().nullable(),
           total: z.number().nullable(),
+          /** Bulletin du juge (feuille « ballot ») */
+          ballot: z.object({
+            phrases: z.array(PhraseSchema),
+            criteria: z.record(z.string(), Mark),
+            cells: z.array(KataCellSchema).optional(),
+          }),
         })
       ),
     })
@@ -339,7 +345,7 @@ export const ARTISTIC_RESULTS_FORMATS = ['csv', 'csv_detail', 'json'] as const;
 export const artisticOperations = {
   getArtisticReport: query({
     description:
-      'Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée par juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.',
+      'Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée et bulletin de chaque juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.',
     input: z.strictObject({
       competitionId: CompetitionId,
       scope: z.enum(['validated', 'published']).optional(),

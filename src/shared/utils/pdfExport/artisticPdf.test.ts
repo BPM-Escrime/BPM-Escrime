@@ -2,8 +2,14 @@
  * Feuilles artistiques (docs/adr/0092) : contenu, échappement, portée, incidents tranchés.
  */
 import { describe, expect, it } from 'vitest';
-import { generateArtisticHTML, artisticFileName, type ArtisticReportData } from './artisticPdf';
+import {
+  generateArtisticHTML,
+  artisticFileName,
+  type ArtisticBallotLabels,
+  type ArtisticReportData,
+} from './artisticPdf';
 
+const NO_MARKS = { phrases: [], criteria: {} };
 const row = (over: Partial<ArtisticReportData['rows'][number]> = {}) => ({
   rank: 1,
   performanceId: 'a',
@@ -28,8 +34,15 @@ const row = (over: Partial<ArtisticReportData['rows'][number]> = {}) => ({
       score: 15.5,
       dropped: ['j3'],
       judges: [
-        { judgeId: 'j1', status: 'complete' as const, n1: 7, n2: 8, total: 15 },
-        { judgeId: 'j3', status: 'incomplete' as const, n1: null, n2: null, total: null },
+        { judgeId: 'j1', status: 'complete' as const, n1: 7, n2: 8, total: 15, ballot: NO_MARKS },
+        {
+          judgeId: 'j3',
+          status: 'incomplete' as const,
+          n1: null,
+          n2: null,
+          total: null,
+          ballot: NO_MARKS,
+        },
       ],
     },
   ],
@@ -87,7 +100,7 @@ describe('feuilles artistiques', () => {
     expect(generateArtisticHTML('order', r, { now })).not.toContain('Résultat provisoire');
   });
   it('Kata : un tableau par passage, nom traduit, note de l’autre passage en tiret', () => {
-    const judge = { judgeId: 'j1', status: 'complete' as const };
+    const judge = { judgeId: 'j1', status: 'complete' as const, ballot: NO_MARKS };
     const kata = row({
       programs: [
         {
@@ -247,5 +260,180 @@ describe('feuilles artistiques', () => {
     expect(generateArtisticHTML('ranking', report({ rules: null }), { now })).not.toContain(
       'Règlement :'
     );
+  });
+});
+
+describe('feuille « bulletin » (docs/adr/0092 § 3, 0127 § 14)', () => {
+  type Judge = ArtisticReportData['rows'][number]['programs'][number]['judges'][number];
+  const labels: ArtisticBallotLabels = {
+    criterion: id => `C:${id}`,
+    difficulty: id => `D:${id}`,
+    element: () => undefined,
+    cell: id => `Cellule ${id}`,
+    nextCell: (_p, id) => (id === 'c2' ? 'Cellule c1' : undefined),
+    fault: id => `F:${id}`,
+  };
+  const judge = (over: Partial<Judge> = {}): Judge => ({
+    judgeId: 'j1',
+    status: 'complete',
+    n1: 7,
+    n2: 8,
+    total: 22,
+    ballot: {
+      phrases: [
+        { phraseId: 'p1', difficulty: 'advanced', mark: 8.5 },
+        { phraseId: 'p2', difficulty: 'simple', mark: 0, missing: true },
+        { phraseId: 'p3', difficulty: 'simple', mark: null },
+      ],
+      criteria: { story: 6, space: null },
+    },
+    ...over,
+  });
+  const withJudges = (judges: readonly Judge[], program = 'single', dropped: string[] = []) =>
+    report({
+      rows: [row({ programs: [{ program: program as 'single', score: 1, dropped, judges }] })],
+    });
+  const html = (data: ArtisticReportData, opts: object = {}) =>
+    generateArtisticHTML('ballot', data, { now, judgeId: 'j1', ballotLabels: labels, ...opts });
+  const cells = (text: string) =>
+    [...text.matchAll(/<tr>((?:<td>.*?<\/td>)+)<\/tr>/g)].map(m =>
+      [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map(c => c[1])
+    );
+
+  it('une ligne par phrase, puis les critères et le total ; absent = tiret, manquante signalée', () => {
+    const out = html(withJudges([judge()]));
+    expect(cells(out)).toEqual([
+      ['1', 'D:advanced', '8.5'],
+      ['2', 'D:simple', '0 (manquante)'],
+      ['3', 'D:simple', '—'],
+      ['C:story', '6'],
+      ['C:space', '—'],
+      ['7', '8', '22', ''],
+    ]);
+    expect(out).toContain('Juge : <b>j1</b>');
+    expect(out).toMatch(/Bulletin d.{1,6}un juge<\/h1>/);
+  });
+
+  it('un seul juge : rien de ses pairs, ni carton, ni note finale de la prestation', () => {
+    const peer = judge({ judgeId: 'j2', total: 99.25 });
+    const out = html(withJudges([judge(), peer]), { reasonLabel: () => 'MOTIF' });
+    expect(out).not.toMatch(/j2|99\.25|MOTIF|out_of_bounds|14\.5/);
+  });
+
+  it('note écartée et bulletin incomplet signalés', () => {
+    const none = judge({ status: 'incomplete', n1: null, n2: null, total: null, ballot: NO_MARKS });
+    expect(cells(html(withJudges([none], 'single', ['j1'])))).toEqual([
+      ['—', '—', '—', 'Incomplète · Note écartée'],
+    ]);
+  });
+
+  it('règlement à grille de phrase : une colonne par critère, la note en est la somme rendue', () => {
+    const phrases = [
+      { phraseId: 'p1', difficulty: 'simple' as const, mark: 5, marks: { a: 2, b: 3 } },
+      { phraseId: 'p2', difficulty: 'simple' as const, mark: 0, missing: true },
+    ];
+    const out = html(withJudges([judge({ ballot: { phrases, criteria: {} } })]));
+    expect(out).toContain('<th>C:a</th><th>C:b</th><th>Note</th>');
+    expect(cells(out).slice(0, 2)).toEqual([
+      ['1', 'D:simple', '2', '3', '5'],
+      ['2', 'D:simple', '—', '—', '0 (manquante)'],
+    ]);
+  });
+
+  it('éléments annoncés : nom de l’élément et niveau en %, sans difficulté', () => {
+    const phrases = [
+      { phraseId: 'e1', difficulty: 'simple' as const, mark: 70 },
+      { phraseId: 'e2', difficulty: 'simple' as const, mark: null },
+    ];
+    const out = html(withJudges([judge({ ballot: { phrases, criteria: {} } })]), {
+      ballotLabels: { ...labels, element: (p: string, id: string) => `${p}/${id}` },
+    });
+    expect(out).not.toContain('Difficulté');
+    expect(cells(out).slice(0, 2)).toEqual([
+      ['a/e1', '70 %'],
+      ['a/e2', '—'],
+    ]);
+  });
+
+  it('Kata, passage 1 : une ligne par cellule, une colonne par passe', () => {
+    const ballot = {
+      phrases: [],
+      criteria: {},
+      cells: [
+        { cellId: 'c1', passes: [{ faults: { form: 2, posture: 1 } }, { missed: true }] },
+        { cellId: 'c2', passes: [{}, null] },
+        { cellId: 'c3', passes: [{}] },
+      ],
+    };
+    const out = html(withJudges([judge({ ballot })], 'run1'), {
+      programLabel: () => 'Passage <1>',
+    });
+    expect(out).toContain('<h3>Passage &lt;1&gt;</h3>');
+    expect(out).toContain('<th>Cellule</th><th>Passe 1</th><th>Passe 2</th>');
+    expect(cells(out).slice(0, 3)).toEqual([
+      ['Cellule c1', 'F:form ×2, F:posture ×1', 'Passe manquée'],
+      ['Cellule c2', 'Sans faute', '—'],
+      ['Cellule c3', 'Sans faute', ''],
+    ]);
+  });
+
+  it('Kata, passage 2 : critères et connexion ; non évalué, pas encore notée, rien à noter', () => {
+    const cell = (cellId: string, connection?: number | 'not_assessed' | null) => ({
+      cellId,
+      marks: { flow: 3 },
+      ...(connection === undefined ? {} : { connection }),
+    });
+    const ballot = {
+      phrases: [],
+      criteria: {},
+      cells: [cell('c1', null), cell('c2', -1), cell('c3', 'not_assessed'), cell('c4')],
+    };
+    const out = html(withJudges([judge({ ballot })], 'run2'));
+    expect(cells(out).slice(0, 4)).toEqual([
+      ['Cellule c1', '3', '—'],
+      ['Cellule c2', '3', '-1 → Cellule c1'],
+      ['Cellule c3', '3', 'Non évalué'],
+      ['Cellule c4', '3', ''],
+    ]);
+  });
+
+  it('juge non choisi ou absent du rapport : aucun bulletin', () => {
+    for (const judgeId of [undefined, 'j9']) {
+      const out = html(withJudges([judge()]), { judgeId });
+      expect(out).toContain('Aucun bulletin de ce juge.');
+      expect(cells(out)).toEqual([]);
+    }
+  });
+
+  it('mention provisoire, règlement, portée ; toute donnée échappée, sans libellés aussi', () => {
+    const rules = {
+      name: 'Club',
+      revision: 2,
+      reasonLabels: {},
+      componentMax: { n1: 20, n2: 10 },
+    };
+    const evil = judge({
+      judgeId: '<i>',
+      ballot: {
+        phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: 1, marks: { '<b>': 1 } }],
+        criteria: { '<u>': 1 },
+        cells: [{ cellId: '<s>', passes: [{ faults: { '<q>': 1 } }] }],
+      },
+    });
+    const out = html(
+      { ...withJudges([evil]), rules, provisional: true },
+      { judgeId: '<i>', ballotLabels: undefined }
+    );
+    expect(out).toContain('Résultat provisoire');
+    expect(out).toContain('Règlement : Club — révision 2');
+    expect(out).toContain('Résultats publiés');
+    expect(out).toContain('<th>N1 /20</th><th>N2 /10</th>');
+    expect(out).not.toMatch(/<(i|b|u|s|q|script)>(?!&lt;)/);
+    expect(out).toContain('&lt;b&gt;');
+  });
+
+  it('nom de fichier : porte le juge', () => {
+    expect(artisticFileName('ballot', report(), 'J1')).toMatch(/^Bulletin_J1_.*\.pdf$/);
+    expect(artisticFileName('detail', report(), 'J1')).not.toContain('J1');
   });
 });

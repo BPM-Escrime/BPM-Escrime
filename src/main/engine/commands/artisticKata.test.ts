@@ -194,6 +194,10 @@ d('Kata de bout en bout', () => {
     expect(report.rules).toMatchObject({ componentMax: { n1: 75, n2: 25 } });
     const [row] = report.rows;
     expect(row.programs.map((p: any) => p.program)).toEqual(['run1', 'run2']);
+    // Bulletins du rapport : ceux du journal, cellule par cellule (docs/adr/0092 § 1)
+    expect(row.programs.flatMap((p: any) => p.judges.map((j: any) => j.ballot.cells))).toEqual(
+      stored.map(e => e.payload.cells)
+    );
     expect(row.incidents[0]).toMatchObject({ program: 'run1', phraseId: 'c2', points: 0.5 });
     expect(row.final).toBeCloseTo((n1 + n2) / 5 - 0.5, 9);
     expect(row.meanTotal).toBeCloseTo(n1 + n2, 9);

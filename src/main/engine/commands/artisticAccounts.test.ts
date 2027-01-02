@@ -13,6 +13,7 @@ import { createStationAccounts } from '../../stationAccounts';
 import { GROUPE_COMPETITION } from '../../../shared/api/contractDef';
 import { invoke } from '../api/engine';
 import { wsAccountRefusal } from '../api/wsAdapter';
+import { juryAuthorOf } from './artisticAccess';
 import type { CommandContext, StationPort } from './context';
 
 vi.mock('better-sqlite3-multiple-ciphers', async () => ({
@@ -589,6 +590,73 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       await expect(
         call(as('dt'), 'getArtisticResultsFile', { competitionId, format: 'csv_detail' })
       ).resolves.toHaveProperty('content');
+    });
+
+    it('bulletins du rapport : chaque lecteur a les siens seuls, ni carton signalé ni voix (ADR-0127 § 14)', async () => {
+      const incident = { performanceId: perf, program: 'single', phraseId: 'p1' };
+      const { incidentId } = await call(local, 'openArtisticVote', {
+        competitionId,
+        ...incident,
+        reason: 'involuntary_contact',
+      });
+      await call(local, 'castArtisticVote', {
+        competitionId,
+        performanceId: perf,
+        incidentId,
+        judgeId: 'j2',
+        choice: 'abstain',
+      });
+      await call(local, 'decideArtisticIncident', {
+        competitionId,
+        performanceId: perf,
+        incidentId,
+        authorityId: 'j1',
+        accepted: false,
+      });
+      for (const status of [
+        'called',
+        'ready',
+        'running',
+        'finished',
+        'deliberating',
+        'validated',
+        'published',
+      ]) {
+        await call(local, 'changeArtisticPerformanceStatus', {
+          competitionId,
+          performanceId: perf,
+          status,
+        });
+      }
+      const sheets = (rows: any[]) =>
+        Object.fromEntries(
+          rows[0].programs[0].judges.map((j: any) => [j.judgeId, j.ballot.phrases[0].mark])
+        );
+      const all = { j1: expect.any(Number), j2: expect.any(Number), j3: expect.any(Number) };
+      const jury = (judgeId: string): CommandContext => ({
+        ...local,
+        actor: { source: 'tablet', author: juryAuthorOf(judgeId) },
+      });
+      for (const [ctx, expected] of [
+        [local, all],
+        [as('dt'), all],
+        [as('juge2'), { j2: expect.any(Number) }],
+        [jury('j3'), { j3: expect.any(Number) }],
+        [as('sans-lien'), {}],
+      ] as const) {
+        const report = await call(ctx, 'getArtisticReport', { competitionId });
+        expect(sheets(report.rows)).toEqual(expected);
+        const { content } = await call(ctx, 'getArtisticResultsFile', {
+          competitionId,
+          format: 'json',
+          scope: 'published',
+        });
+        const text = Buffer.from(content, 'base64').toString('utf8');
+        // Fichier et feuille ne divergent pas
+        expect(sheets(JSON.parse(text).rows)).toEqual(expected);
+        for (const out of [text, JSON.stringify(report)])
+          expect(out).not.toMatch(/abstain|"choice"|"votes"|"reports"/);
+      }
     });
 
     it('délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs', async () => {

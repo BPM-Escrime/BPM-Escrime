@@ -11,6 +11,7 @@ import {
   standingsOf,
   type ArtisticProgram,
   type ArtisticState,
+  type StoredBallot,
 } from './artisticState';
 import { incidentColorOf, penaltyReasonsOf, type CardColor } from './incidents';
 import { getArtisticProfile } from './profiles';
@@ -24,12 +25,16 @@ export const SCOPE_STATUSES: Readonly<Record<ResultsScope, readonly string[]>> =
   published: ['published'],
 };
 
+/** Bulletin d'un juge (docs/adr/0092 § 1) : ses notes seules, ni carton signalé ni voix */
+export type ReportBallot = Pick<StoredBallot, 'phrases' | 'criteria' | 'cells'>;
+
 export interface ReportJudge {
   readonly judgeId: string;
   readonly status: 'complete' | 'incomplete';
   readonly n1: number | null;
   readonly n2: number | null;
   readonly total: number | null;
+  readonly ballot: ReportBallot;
 }
 
 export interface ReportProgram {
@@ -115,9 +120,18 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
     const s = standings.performances.find(x => x.performanceId === p.performanceId);
     const r = standings.ranking.find(x => x.id === p.performanceId);
     const programs: ReportProgram[] = [];
+    const ballotOf = (program: ArtisticProgram, judgeId: string): ReportBallot => {
+      // Chaque note du calcul vient d'un bulletin de ce juge dans ce programme
+      const b = p.ballots.find(x => x.program === program && x.judgeId === judgeId)!;
+      return { phrases: b.phrases, criteria: b.criteria, ...(b.cells ? { cells: b.cells } : {}) };
+    };
     const add = (
       program: ArtisticProgram,
-      src: { judges: ReadonlyArray<ReportJudge>; score: number | null; dropped?: readonly string[] }
+      src: {
+        judges: ReadonlyArray<Omit<ReportJudge, 'ballot'>>;
+        score: number | null;
+        dropped?: readonly string[];
+      }
     ) =>
       programs.push({
         program,
@@ -129,6 +143,7 @@ export function resultsReportOf(state: ArtisticState, scope: ResultsScope): Resu
           n1: j.n1,
           n2: j.n2,
           total: j.total,
+          ballot: ballotOf(program, j.judgeId),
         })),
       });
     if (s?.technique || s?.free) {

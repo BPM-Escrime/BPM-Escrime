@@ -270,6 +270,8 @@ function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: Resul
   return { competition, scope, report, namesOf, generic: genericRulesOf(state) };
 }
 
+type ReportJudges = Out<'getArtisticReport'>['rows'][number]['programs'][number]['judges'];
+
 export function getArtisticReport(
   ctx: CommandContext,
   input: In<'getArtisticReport'>
@@ -300,7 +302,7 @@ export function getArtisticReport(
       programs: r.programs.map(g => ({
         ...g,
         dropped: [...g.dropped],
-        judges: g.judges.map(j => ({ ...j })),
+        judges: structuredClone(g.judges) as ReportJudges,
       })),
       incidents: r.incidents.map(i => ({ ...i })),
     })),
