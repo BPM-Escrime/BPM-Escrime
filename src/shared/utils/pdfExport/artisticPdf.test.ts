@@ -300,9 +300,13 @@ describe('feuille « bulletin » (docs/adr/0092 § 3, 0127 § 14)', () => {
   const html = (data: ArtisticReportData, opts: object = {}) =>
     generateArtisticHTML('ballot', data, { now, judgeId: 'j1', ballotLabels: labels, ...opts });
   const cells = (text: string) =>
-    [...text.matchAll(/<tr>((?:<td>.*?<\/td>)+)<\/tr>/g)].map(m =>
-      [...m[1].matchAll(/<td>(.*?)<\/td>/g)].map(c => c[1])
-    );
+    // Sans quantificateur imbriqué : pas de retour arrière exponentiel (CodeQL)
+    text
+      .split('<tr>')
+      .slice(1)
+      .map(row => row.split('</tr>')[0])
+      .filter(row => row.startsWith('<td>'))
+      .map(row => [...row.matchAll(/<td>(.*?)<\/td>/g)].map(c => c[1]));
 
   it('une ligne par phrase, puis les critères et le total ; absent = tiret, manquante signalée', () => {
     const out = html(withJudges([judge()]));
