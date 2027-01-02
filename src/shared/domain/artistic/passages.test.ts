@@ -348,6 +348,21 @@ describe('passage à noter (ADR-0097 § 7)', () => {
     expect(toJudge([...cut, ...go('b', 'technique', 'called', 'running')])).toBe('b:technique');
   });
 
+  it('à égalité d’état, l’ordre de passage : en délibération aussi ; bulletin clos : finis seuls', () => {
+    const row = (performanceId: string, order: number, status: string) => ({
+      performanceId,
+      order,
+      status,
+    });
+    const two = [row('b', 2, 'deliberating'), row('a', 1, 'deliberating')];
+    expect(performanceToJudge(two, 'j1', true)?.performanceId).toBe('a');
+    const cut = [
+      ...go('a', 'technique', 'called', 'running', 'interrupted'),
+      ...go('b', 'technique', 'called', 'running', 'interrupted'),
+    ];
+    expect(toJudge([...cut, ...close('a', 'technique', 'j1')])).toBe('a:technique');
+  });
+
   it('conduite : même passage en cours que l’écran public', () => {
     const { performances } = replay([...technique, ...go('a', 'free', 'called')]);
     expect(currentPerformanceOf(performances)).toMatchObject({

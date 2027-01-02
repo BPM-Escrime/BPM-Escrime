@@ -185,7 +185,7 @@ export function performanceToJudge<
       continue;
     }
     const found = rows.filter(p => p.status === status);
-    if (found.length > 0) return found.find(p => !closed(p)) ?? found[0];
+    if (found.length > 0) return (status === 'finished' && found.find(p => !closed(p))) || found[0];
   }
   return null;
 }
