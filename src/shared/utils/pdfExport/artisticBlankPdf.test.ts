@@ -179,6 +179,12 @@ describe('feuille papier du juge', () => {
       'Phrase',
       'Note /100 %',
     ]);
+    const elements = sheetsOf(
+      html([
+        { program: 'single', criteria: [], phrases: { kind: 'element', max: 100, criteria: [] } },
+      ])
+    )[0].querySelector('table')!;
+    expect(rowsOf(elements)).toEqual(Array.from({ length: 10 }, (_, i) => [String(i + 1), '']));
   });
 
   it('Kata : cellules et passes, puis critères et connexion par cellule', () => {
@@ -223,6 +229,24 @@ describe('feuille papier du juge', () => {
       ['2. Nuit — Nom run1', '1. Nuit — Nom run2'],
     ]);
     expect(sheets[0].querySelectorAll('.sign')).toHaveLength(2);
+  });
+
+  it('ni total, ni N1, ni N2 à remplir : les seuls tableaux et lignes sont ceux du juge', () => {
+    for (const [programs, tables] of [
+      [PHRASES, 2],
+      [KATA, 2],
+    ] as const) {
+      for (const sheet of sheetsOf(html(programs))) {
+        expect(textOf(sheet)).not.toMatch(/\btotal\b|\bN[12]\b|somme/i);
+        expect(sheet.querySelectorAll('table')).toHaveLength(tables);
+        expect([...sheet.querySelectorAll('.line')].map(textOf)).toEqual(
+          Array.from({ length: sheet.querySelectorAll('.sign').length }, () => [
+            'Juge :',
+            'Signature :',
+          ]).flat()
+        );
+      }
+    }
   });
 
   it('aucune note ni donnée saisie, même si le rapport en porte ; ni mention, ni portée', () => {

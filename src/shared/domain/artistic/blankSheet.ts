@@ -91,7 +91,7 @@ export function blankProgramsOf(scale: Scale): BlankProgram[] {
         criteria: (scale.phraseCriteria ?? []).map(markOf),
         max: own?.max ?? scale.phraseMax,
       },
-      // Programme technique : phrases seules (docs/adr/0087)
+      // Programme technique : phrases seules, aucun critère artistique
       criteria:
         program === 'technique'
           ? []
