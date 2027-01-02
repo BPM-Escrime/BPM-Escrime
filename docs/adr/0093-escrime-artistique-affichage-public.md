@@ -1,6 +1,6 @@
 # ADR-0093 — Escrime artistique : affichage public (prestation en cours, suivante, résultats publiés)
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2027-01-01 (§ 1 : passage en cours et passage suivant d'un règlement à deux programmes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 6, amendement B3, lot C10 ; validée par l'utilisateur : « Valide tout ») ; amendée le 2027-01-02 (§ 1 : dernière note, catégorie, note maximale ; § 5, § 6 et Limite : écran de projecteur ; [ADR-0128](0128-exports-ecran-public-artistique.md) § 9 à § 11, amendements D7 et D8, lot E3 ; validée par l'utilisateur : « Valide tout », ADR-0128, D0 à D9) ; amendée le 2027-01-02 (§ 2 : ordre de passage tant qu'un résultat publié est provisoire, lot E3 ; validée par l'utilisateur : « Valide »)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2027-01-01 (§ 1 : passage en cours et passage suivant d'un règlement à deux programmes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 6, amendement B3, lot C10 ; validée par l'utilisateur : « Valide tout ») ; amendée le 2027-01-02 (§ 1 : dernière note, catégorie, note maximale ; § 5, § 6 et Limite : écran de projecteur ; [ADR-0128](0128-exports-ecran-public-artistique.md) § 9 à § 11, amendements D7 et D8, lot E3 ; validée par l'utilisateur : « Valide tout », ADR-0128, D0 à D9) ; amendée le 2027-01-02 (§ 2 : ordre de passage tant qu'un résultat publié est provisoire, lot E3 ; validée par l'utilisateur : « Valide ») ; amendée le 2027-01-02 (Conséquences : coût avec la page d'écran, ADR-0128 D7 ; validée par l'utilisateur : « Valide tout »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (troisième tranche : écran public) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md)
 
@@ -49,7 +49,7 @@ publication, distincte de la clôture interne (`validated`).
 ## Conséquences
 
 - Aucune migration ; aucun événement nouveau ; aucune écriture.
-- Coût : 1 module pur, 1 route, 8 clés ×10 langues.
+- Coût : 2 modules purs, 2 routes, 1 page, 16 clés ×10 langues _(Amendé le 2027-01-02 : remplace « 1 module pur, 1 route, 8 clés ×10 langues »)_.
 - Limite : la vue se rafraîchit par interrogation, 30 s sur `results.html`, 5 s sur l'écran ; jamais
   par diffusion. _(Amendé le 2027-01-02 : remplace « la vue se rafraîchit par interrogation (30 s),
   pas par diffusion. »)_
