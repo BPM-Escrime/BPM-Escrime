@@ -8,6 +8,7 @@
 import type { Mark, PhraseDifficulty, PhraseMark } from './artistic.types';
 import type { DeclaredChoreography } from './choreImport';
 import { inPassageOrder, type InProgram, type Passage } from './passages';
+import type { ArtisticProgram } from './performanceStatus';
 
 export const phraseIdOf = (index: number): string => `p${index + 1}`;
 
@@ -140,10 +141,18 @@ export function sameSheet(
 }
 
 /** Étapes où un juge note, de la plus prioritaire à la moins (vue du juge sur tablette, ADR-0097 § 7). */
-const NOTABLE_ORDER = ['running', 'finished', 'ready', 'called'] as const;
+const NOTABLE_ORDER = [
+  'running',
+  'interrupted',
+  'deliberating',
+  'finished',
+  'ready',
+  'called',
+] as const;
 
 /**
- * Prestation à noter par défaut : celle en cours, sinon la première terminée non délibérée, sinon
+ * Prestation à noter par défaut : celle en cours, sinon l'interrompue, sinon celle en délibération
+ * (président, ou juge attendu à un vote, `awaitedProgram`), sinon la première terminée, sinon
  * la prochaine prête puis appelée ; à égalité de priorité, le plus petit ordre de passage.
  * Rend `null` quand aucune prestation n'attend de note. À deux programmes, c'est le passage qui est
  * en cours, terminé ou appelé (`program`, docs/adr/0127 § 6) ; un passage terminé reste là jusqu'à la
@@ -155,16 +164,28 @@ export function performanceToJudge<
     order: number;
     status: string;
     passages?: readonly Passage[];
+    awaitedProgram?: ArtisticProgram | 'single' | null;
     ballots?: ReadonlyArray<{ program: string; judgeId: string; closed: boolean }>;
   },
->(performances: readonly T[], judgeId?: string): InProgram<T> | null {
+>(performances: readonly T[], judgeId?: string, president = false): InProgram<T> | null {
   const rows = inPassageOrder(performances);
   // Un seul programme : pas de `program`, donc jamais « clos » ici
   const closed = (p: InProgram<T>) =>
     p.ballots?.some(b => b.program === p.program && b.judgeId === judgeId && b.closed);
   for (const status of NOTABLE_ORDER) {
+    if (status === 'deliberating') {
+      // État de la prestation, pas celui de ses passages
+      const p = [...performances]
+        .sort((a, b) => a.order - b.order)
+        .find(x => x.status === status && (president || x.awaitedProgram));
+      if (p)
+        return (rows.find(
+          r => r.performanceId === p.performanceId && r.program === (p.awaitedProgram ?? r.program)
+        ) ?? p) as InProgram<T>;
+      continue;
+    }
     const found = rows.filter(p => p.status === status);
-    if (found.length > 0) return found.find(p => !closed(p)) ?? found[0];
+    if (found.length > 0) return (status === 'finished' && found.find(p => !closed(p))) || found[0];
   }
   return null;
 }

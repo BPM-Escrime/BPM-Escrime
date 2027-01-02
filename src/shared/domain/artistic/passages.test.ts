@@ -292,6 +292,77 @@ describe('passage à noter (ADR-0097 § 7)', () => {
     expect(toJudge(events)).toBe('b:technique');
   });
 
+  it('interrompu : gardé devant le fini ; prestation entière interrompue aussi', () => {
+    const cut = [...technique, ...go('b', 'technique', 'called', 'running', 'interrupted')];
+    expect(toJudge(cut)).toBe('b:technique');
+    expect(
+      performanceToJudge(
+        [
+          { performanceId: 'a', order: 1, status: 'finished' },
+          { performanceId: 'b', order: 2, status: 'interrupted' },
+        ],
+        'j1'
+      )?.performanceId
+    ).toBe('b');
+  });
+
+  it('délibération : président, ou juge attendu à un vote, dans le programme du vote', () => {
+    const p = (performanceId: string, order: number, status: string) => ({
+      performanceId,
+      order,
+      status,
+    });
+    const list = [p('a', 1, 'deliberating'), p('b', 2, 'finished')];
+    const id = (rows: typeof list, president = false) =>
+      performanceToJudge(rows, 'j1', president)?.performanceId;
+    expect(id(list)).toBe('b');
+    expect(id(list, true)).toBe('a');
+    expect(id([{ ...list[0], awaitedProgram: 'single' } as never, list[1]])).toBe('a');
+    const two = {
+      ...p('a', 1, 'deliberating'),
+      awaitedProgram: 'free' as const,
+      passages: (['technique', 'free'] as const).map(program => ({
+        program,
+        order: 1,
+        rank: 1,
+        status: 'finished' as const,
+      })),
+    };
+    expect(performanceToJudge([two], 'j1')?.program).toBe('free');
+  });
+
+  it('ordre complet des états (ADR-0097 § 7), quel que soit l’ordre de passage', () => {
+    const order = ['running', 'interrupted', 'deliberating', 'finished', 'ready', 'called'];
+    for (let i = 0; i + 1 < order.length; i++) {
+      // La moins prioritaire passe la première : seul l'état décide
+      const rows = [
+        { performanceId: 'après', order: 1, status: order[i + 1] },
+        { performanceId: 'avant', order: 2, status: order[i] },
+      ];
+      expect(performanceToJudge(rows, 'j1', true)?.performanceId).toBe('avant');
+    }
+  });
+
+  it('à deux programmes : en cours devant interrompu, même ordre pour les passages', () => {
+    const cut = go('a', 'technique', 'called', 'running', 'interrupted');
+    expect(toJudge([...cut, ...go('b', 'technique', 'called', 'running')])).toBe('b:technique');
+  });
+
+  it('à égalité d’état, l’ordre de passage : en délibération aussi ; bulletin clos : finis seuls', () => {
+    const row = (performanceId: string, order: number, status: string) => ({
+      performanceId,
+      order,
+      status,
+    });
+    const two = [row('b', 2, 'deliberating'), row('a', 1, 'deliberating')];
+    expect(performanceToJudge(two, 'j1', true)?.performanceId).toBe('a');
+    const cut = [
+      ...go('a', 'technique', 'called', 'running', 'interrupted'),
+      ...go('b', 'technique', 'called', 'running', 'interrupted'),
+    ];
+    expect(toJudge([...cut, ...close('a', 'technique', 'j1')])).toBe('a:technique');
+  });
+
   it('conduite : même passage en cours que l’écran public', () => {
     const { performances } = replay([...technique, ...go('a', 'free', 'called')]);
     expect(currentPerformanceOf(performances)).toMatchObject({

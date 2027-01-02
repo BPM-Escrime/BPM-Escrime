@@ -112,6 +112,7 @@ const CardReports: React.FC<Props> = ({
           bodyClassName="artistic-sheet-view artistic-cards"
         >
           {votes.length === 0 && <p className="artistic-empty">{t('artistic.vote_none')}</p>}
+          {votes.length > 0 && <p className="artistic-hint">{t('artistic.vote_abstain_hint')}</p>}
           {votes.map(v => {
             const label = `${reasonLabel(v.reason)} (${
               v.program === program ? '' : `${t(`artistic.program_${v.program}`)}, `

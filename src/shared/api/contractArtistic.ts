@@ -231,6 +231,8 @@ const PerformanceStateSchema = z.object({
   nextStatus: Status.nullable(),
   /** Conduite par passage : l’état de la prestation en est déduit (ADR-0127 § 6) */
   byPassage: z.boolean(),
+  /** Vote ouvert où le juge qui lit n’a pas voté : son programme ; null sinon (ADR-0097 § 7) */
+  awaitedProgram: Program.nullable(),
   /** Règlement à deux programmes : un passage par programme ; vide : un seul programme */
   passages: z.array(
     z.object({

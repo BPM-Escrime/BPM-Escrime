@@ -111,6 +111,7 @@ async function vote(page: Page, label: string, count: number): Promise<void> {
     await expect(choices.nth(i)).toHaveAttribute('aria-pressed', 'true');
     await expect(choices.nth(1 - i)).toHaveAttribute('aria-pressed', 'false');
   }
+  await expect(dialog.getByText('L’abstention compte contre l’adoption.')).toBeVisible();
   await expectDialogFits(page, dialog, `${label}, vote`);
   for (const box of await dialog
     .getByRole('button')
@@ -330,4 +331,138 @@ test('poste : onglets artistiques en barre, case du président à côté du libe
   expect(bar.y + bar.height).toBeLessThanOrEqual(content.y);
   await nav.getByRole('button', { name: /appairage/i }).click();
   await expectBeside();
+});
+
+/** Tables artistiques sans défilement horizontal, boutons entiers à l'écran */
+async function expectNoSideScroll(page: Page, label: string): Promise<void> {
+  const measured = await page.evaluate(() => {
+    const wraps = [...document.querySelectorAll<HTMLElement>('.artistic-table-wrap')].filter(
+      e => e.offsetParent !== null
+    );
+    return {
+      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      wraps: wraps.map(e => e.scrollWidth - e.clientWidth),
+      cut: wraps
+        .flatMap(e => [...e.querySelectorAll('button')])
+        .filter(b => b.getBoundingClientRect().right > document.documentElement.clientWidth)
+        .map(b => b.textContent),
+    };
+  });
+  expect(measured.wraps.length, `${label} : tables`).toBeGreaterThan(0);
+  expect(Math.max(measured.page, ...measured.wraps), `${label} : débordement`).toBeLessThanOrEqual(
+    0
+  );
+  expect(measured.cut, `${label} : boutons coupés`).toEqual([]);
+}
+
+test('tablette du président : incidents sans défilement horizontal', async ({ win }) => {
+  const { competitionId } = await api<{ competitionId: string }>(win, 'createCompetition', {
+    title: 'Président',
+    date: '2026-12-18',
+    weapon: 'L',
+    gender: 'X',
+    category: 'SEN',
+  });
+  await api(win, 'setArtisticProfile', {
+    competitionId,
+    profileId: 'laser-asl-ffe-2026-2027',
+  });
+  await api(win, 'composeArtisticJury', {
+    competitionId,
+    judgeIds: ['j1', 'j2'],
+    presidentId: 'j1',
+  });
+  const { performanceId } = await api<{ performanceId: string }>(
+    win,
+    'registerArtisticPerformance',
+    { competitionId, title: 'Les Lames du Nord', fencerIds: [] }
+  );
+  await api(win, 'changeArtisticPerformanceStatus', {
+    competitionId,
+    performanceId,
+    status: 'called',
+  });
+  const incident = { competitionId, performanceId, program: 'single', reason: 'other' };
+  await api(win, 'reportArtisticPenalty', {
+    ...incident,
+    phraseId: 'p1',
+    color: 'yellow',
+    authorId: 'j2',
+  });
+  await api(win, 'openArtisticVote', { ...incident, phraseId: 'p2' });
+  const port = 20000 + Math.floor(Math.random() * 20000);
+  const server = await api<{ url: string }>(win, 'startRemoteServer', {
+    competitionId,
+    port,
+    useHttps: false,
+  });
+  await api(win, 'startRemoteSession', { competitionId, strips: 1 });
+  const { codes } = await api<{ codes: { judgeId: string; code: string }[] }>(
+    win,
+    'configureArtisticJuryAccess',
+    { competitionId, enabled: true }
+  );
+  const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined });
+  try {
+    const context = await browser.newContext({ viewport: VIEWPORT, locale: 'fr-FR' });
+    const page = await context.newPage();
+    await page.goto(`http://127.0.0.1:${new URL(server.url).port}/jury/`);
+    await page.getByLabel('Code du juge').fill(codes.find(x => x.judgeId === 'j1')!.code);
+    await page.locator('button[type=submit]').click();
+    await expect(page.getByRole('button', { name: 'Rejeter' })).toHaveCount(2);
+    await expectNoSideScroll(page, 'président');
+  } finally {
+    await browser.close();
+  }
+});
+
+/** Poste à 1280 px sur une épreuve artistique créée à l'écran */
+async function stationCompetition(win: Page, profileId: string): Promise<string> {
+  await win.setViewportSize({ width: 1280, height: 800 });
+  await win
+    .getByRole('button', { name: /nouvelle comp[eé]tition/i })
+    .first()
+    .click();
+  await win.getByLabel('Titre').fill('Poste 1280');
+  await win.locator('#new-competition-artistic').selectOption(profileId);
+  await win.getByRole('button', { name: /cr[eé]er la comp[eé]tition/i }).click();
+  await expect(win.getByRole('navigation', { name: 'Poste 1280' })).toBeVisible();
+  const list = await api<{ id: string; title: string }[]>(win, 'listCompetitions', {});
+  return list.find(c => c.title === 'Poste 1280')!.id;
+}
+
+const tabOf = (win: Page, name: RegExp) =>
+  win.getByRole('navigation', { name: 'Poste 1280' }).getByRole('button', { name });
+
+test('poste 1280 : participants sans défilement horizontal', async ({ win }) => {
+  const competitionId = await stationCompetition(win, 'choreo-laser-2026-2027-r2');
+  // Duel sans tireur : badge d'effectif sous le minimum, et les cinq boutons de la ligne
+  await api(win, 'registerArtisticPerformance', {
+    competitionId,
+    title: 'Les Lames du Nord et du Levant',
+    category: 'duel',
+    fencerIds: [],
+  });
+  await tabOf(win, /participants/i).click();
+  await expect(win.getByText('Effectif sous le minimum de la catégorie')).toBeVisible();
+  await expectNoSideScroll(win, 'participants');
+});
+
+test('poste 1280 : conduite à deux programmes sans défilement horizontal', async ({ win }) => {
+  const competitionId = await stationCompetition(win, 'kata-laser-2026-2027-r2');
+  const { performanceId } = await api<{ performanceId: string }>(
+    win,
+    'registerArtisticPerformance',
+    { competitionId, title: 'Les Lames du Nord et du Levant', fencerIds: [] }
+  );
+  const passage = (program: string, status: string) =>
+    api(win, 'changeArtisticPassageStatus', { competitionId, performanceId, program, status });
+  await passage('run1', 'called');
+  await passage('run1', 'running');
+  await passage('run1', 'finished');
+  await passage('run2', 'called');
+  await passage('run2', 'running');
+  await tabOf(win, /conduite/i).click();
+  await expect(win.getByRole('button', { name: /Interrompre/ })).toBeVisible();
+  await expectNoSideScroll(win, 'conduite');
 });

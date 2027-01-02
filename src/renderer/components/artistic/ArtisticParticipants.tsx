@@ -73,6 +73,7 @@ const ArtisticParticipants: React.FC<{
   const [importData, setImportData] = useState<ImportData | null>(null);
 
   const kata = profile.kata !== undefined;
+  const declareKey = kata ? 'artistic.declare_kata' : 'artistic.declare_choreography';
   const withCategory = !kata && profile.discipline === 'laser_choreography';
   const categories = profile.categories ?? CATEGORIES;
   const categoryPart = withCategory && category ? { category } : {};
@@ -391,10 +392,10 @@ const ArtisticParticipants: React.FC<{
                           <>
                             <Button
                               size="sm"
-                              aria-label={`${t('artistic.declare_choreography')} ${p.title}`}
+                              aria-label={`${t(declareKey)} ${p.title}`}
                               onClick={() => setDeclaringId(p.performanceId)}
                             >
-                              {t('artistic.declare_choreography')}
+                              {t(declareKey)}
                             </Button>
                             <Button
                               size="sm"

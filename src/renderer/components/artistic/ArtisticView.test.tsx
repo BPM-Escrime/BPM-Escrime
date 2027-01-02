@@ -136,6 +136,7 @@ describe('ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)', () => {
 
   it('sans compte du réseau : aucun sélecteur, la composition reste inchangée', () => {
     run.mockClear();
+    useArtisticState.mockReturnValue(stateOf({ jury: null }));
     renderOn('pairing');
     expect(screen.queryByLabelText('artistic.judge_account J1')).toBeNull();
     fireEvent.click(screen.getByText('artistic.compose_jury'));
@@ -458,6 +459,7 @@ describe('ArtisticView', () => {
   });
 
   it('jury composé J1..Jn par la commande', () => {
+    useArtisticState.mockReturnValue(stateOf({ jury: null }));
     renderOn('pairing');
     fireEvent.click(screen.getByText('artistic.compose_jury'));
     expect(run).toHaveBeenCalledWith('composeArtisticJury', {
@@ -838,6 +840,27 @@ describe('ArtisticView : président qui ne note pas (ADR-0127 § 2)', () => {
   });
 });
 
+describe('ArtisticView : nombre de juges (ADR-0127 § 2)', () => {
+  const count = () => screen.getByLabelText('artistic.judge_count');
+
+  it('montre la taille du jury en place ; une saisie reste jusqu’au changement de jury', () => {
+    const jury = { judgeIds: ['J1', 'J2', 'J3'], presidentId: 'J1' };
+    useArtisticState.mockReturnValue(stateOf({ jury }));
+    const { rerender } = renderOn('pairing');
+    expect(count()).toHaveValue(3);
+    fireEvent.change(count(), { target: { value: '7' } });
+    useArtisticState.mockReturnValue(stateOf({ jury: { ...jury } }));
+    rerender(<ArtisticView competition={competition} />);
+    expect(count()).toHaveValue(7);
+  });
+
+  it('sans jury : cinq', () => {
+    useArtisticState.mockReturnValue(stateOf({ jury: null }));
+    renderOn('pairing');
+    expect(count()).toHaveValue(5);
+  });
+});
+
 describe('ArtisticView : jury nommé et présence (ADR-0127 § 8)', () => {
   const previous = journal.client.query.getMockImplementation()!;
   let connectedJudgeIds: string[] = [];
@@ -871,7 +894,7 @@ describe('ArtisticView : jury nommé et présence (ADR-0127 § 8)', () => {
     fireEvent.click(screen.getByText('artistic.compose_jury'));
     expect(run).toHaveBeenCalledWith('composeArtisticJury', {
       competitionId: 'c1',
-      judgeIds: ['J1', 'J2', 'J3', 'J4', 'J5'],
+      judgeIds: ['J1', 'J2'],
       presidentId: 'J1',
       referees: [{ judgeId: 'J1', refereeId: 'r1' }],
     });
