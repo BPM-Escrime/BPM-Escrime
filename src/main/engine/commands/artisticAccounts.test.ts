@@ -657,6 +657,14 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
         for (const out of [text, JSON.stringify(report)])
           expect(out).not.toMatch(/abstain|"choice"|"votes"|"reports"/);
       }
+      // j3 remplacé depuis : son bulletin reste au rapport, donc au calcul (ADR-0092 § 3)
+      await call(local, 'composeArtisticJury', {
+        competitionId,
+        judgeIds: ['j1', 'j2', 'j4'],
+        presidentId: 'j1',
+      });
+      const { rows } = await call(local, 'getArtisticReport', { competitionId });
+      expect(sheets(rows)).toEqual(all);
     });
 
     it('délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs', async () => {

@@ -1,13 +1,17 @@
 /**
  * Feuilles artistiques (docs/adr/0092) : contenu, échappement, portée, incidents tranchés.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   generateArtisticHTML,
   artisticFileName,
   type ArtisticBallotLabels,
   type ArtisticReportData,
+  exportArtisticToPDF,
 } from './artisticPdf';
+import { savePDF } from './output';
+
+vi.mock('./output', () => ({ savePDF: vi.fn(), printHTML: vi.fn() }));
 
 const NO_MARKS = { phrases: [], criteria: {} };
 const row = (over: Partial<ArtisticReportData['rows'][number]> = {}) => ({
@@ -430,6 +434,14 @@ describe('feuille « bulletin » (docs/adr/0092 § 3, 0127 § 14)', () => {
     expect(out).toContain('<th>N1 /20</th><th>N2 /10</th>');
     expect(out).not.toMatch(/<(i|b|u|s|q|script)>(?!&lt;)/);
     expect(out).toContain('&lt;b&gt;');
+  });
+
+  it('export : le nom proposé porte le numéro du juge', async () => {
+    await exportArtisticToPDF('ballot', report(), { judgeId: 'J1' });
+    expect(savePDF).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.stringMatching(/^Bulletin_J1_.*\.pdf$/)
+    );
   });
 
   it('nom de fichier : porte le juge', () => {

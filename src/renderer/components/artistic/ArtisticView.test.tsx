@@ -923,6 +923,22 @@ describe('ArtisticView : jury nommé et présence (ADR-0127 § 8)', () => {
     jury: { judgeIds: ['J1', 'J2'], presidentId, accounts: [], referees },
   });
 
+  it('bulletin : le juge par son numéro, jamais son nom (ADR-0092 § 3)', async () => {
+    printArtisticHTML.mockClear();
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    useArtisticState.mockReturnValue(stateOf(jury([{ judgeId: 'J1', refereeId: 'r1' }])));
+    renderOn('results');
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'ballot' } });
+    // Le nom aide à choisir à l'écran, il ne sort pas sur la feuille
+    await screen.findByRole('option', { name: /Durand/ });
+    fireEvent.click(screen.getByText('artistic.sheet_print'));
+    await waitFor(() => expect(printArtisticHTML).toHaveBeenCalledTimes(1));
+    const opts = (printArtisticHTML.mock.calls[0] as unknown as unknown[])[2];
+    expect(opts).toMatchObject({ judgeId: 'J1' });
+    expect(JSON.stringify(opts)).not.toContain('Durand');
+  });
+
   it('un arbitre choisi est transmis par identifiant, pris par un seul juge', async () => {
     renderOn('pairing');
     fireEvent.change(await screen.findByLabelText('referee.arbitre J1'), {
