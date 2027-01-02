@@ -331,6 +331,23 @@ describe('passage à noter (ADR-0097 § 7)', () => {
     expect(performanceToJudge([two], 'j1')?.program).toBe('free');
   });
 
+  it('ordre complet des états (ADR-0097 § 7), quel que soit l’ordre de passage', () => {
+    const order = ['running', 'interrupted', 'deliberating', 'finished', 'ready', 'called'];
+    for (let i = 0; i + 1 < order.length; i++) {
+      // La moins prioritaire passe la première : seul l'état décide
+      const rows = [
+        { performanceId: 'après', order: 1, status: order[i + 1] },
+        { performanceId: 'avant', order: 2, status: order[i] },
+      ];
+      expect(performanceToJudge(rows, 'j1', true)?.performanceId).toBe('avant');
+    }
+  });
+
+  it('à deux programmes : en cours devant interrompu, même ordre pour les passages', () => {
+    const cut = go('a', 'technique', 'called', 'running', 'interrupted');
+    expect(toJudge([...cut, ...go('b', 'technique', 'called', 'running')])).toBe('b:technique');
+  });
+
   it('conduite : même passage en cours que l’écran public', () => {
     const { performances } = replay([...technique, ...go('a', 'free', 'called')]);
     expect(currentPerformanceOf(performances)).toMatchObject({
