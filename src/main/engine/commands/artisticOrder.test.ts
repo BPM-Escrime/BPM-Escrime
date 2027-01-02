@@ -132,4 +132,50 @@ d('setArtisticRunningOrder et drawArtisticRunningOrder', () => {
     for (const id of [a, b, c]) await status(id, 'called');
     await expect(call('drawArtisticRunningOrder')).rejects.toMatchObject(refused);
   });
+
+  it('rapport « order » : ordre fixé, état du moment, participants nommés, ni carton tranché ; jamais un fichier (docs/adr/0128 § 6)', async () => {
+    const fencerId = db.addFencer(competitionId, {
+      lastName: 'Dupont',
+      firstName: 'Léa',
+      gender: Gender.FEMALE,
+    } as never).id;
+    const { performanceId: e } = await call('registerArtisticPerformance', {
+      title: 'E',
+      fencerIds: [fencerId],
+    });
+    await set([e, c, a, b]);
+    await status(b, 'withdrawn');
+    await call('composeArtisticJury', { judgeIds: ['j1'], presidentId: 'j1' });
+    await status(c, 'called');
+    const { incidentId } = await call('reportArtisticPenalty', {
+      performanceId: c,
+      program: 'single',
+      phraseId: null,
+      color: 'yellow',
+      reason: 'other',
+      authorId: 'j1',
+    });
+    await call('decideArtisticIncident', {
+      performanceId: c,
+      incidentId,
+      accepted: true,
+      points: 1,
+      authorityId: 'dt',
+    });
+    const report = await call('getArtisticReport', { scope: 'order' });
+    expect(artisticOperations.getArtisticReport.output.safeParse(report).success).toBe(true);
+    expect(report).toMatchObject({ scope: 'order', provisional: false });
+    expect(
+      report.rows.map((r: any) => [r.order, r.performanceId, r.status, r.participants, r.incidents])
+    ).toEqual([
+      [1, e, 'planned', ['Léa Dupont'], []],
+      [2, c, 'called', [], []],
+      [3, a, 'planned', [], []],
+    ]);
+    // Le défaut reste « validated » ; un fichier de résultats n'a pas cette portée
+    expect((await call('getArtisticReport')).scope).toBe('validated');
+    await expect(
+      call('getArtisticResultsFile', { format: 'csv', scope: 'order' })
+    ).rejects.toMatchObject({ code: 'invalid_input' });
+  });
 });

@@ -2595,14 +2595,7 @@
     "refresh": "Refresh the page",
     "comp_title": "Competition error",
     "comp_desc": "An error occurred while loading the competition.",
-    "reload_app": "Reload the application",
-    "pool_title": "Pool error",
-    "pool_desc": "An error occurred while computing the pools.",
-    "reload_page": "Reload the page",
-    "db_title": "Database error",
-    "db_desc": "An error occurred while accessing the data.",
-    "db_corrupt": "The data may be corrupted. Please contact support.",
-    "restart_app": "Restart the application"
+    "reload_app": "Reload the application"
   },
   "resultsView": {
     "generating_pdf": "Generating the full PDF…",

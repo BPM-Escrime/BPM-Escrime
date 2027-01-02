@@ -2595,14 +2595,7 @@
     "refresh": "Rafraîchir la page",
     "comp_title": "Erreur de compétition",
     "comp_desc": "Une erreur est survenue lors du chargement de la compétition.",
-    "reload_app": "Recharger l'application",
-    "pool_title": "Erreur de poule",
-    "pool_desc": "Une erreur est survenue lors du calcul des poules.",
-    "reload_page": "Recharger la page",
-    "db_title": "Erreur de base de données",
-    "db_desc": "Une erreur est survenue lors de l'accès aux données.",
-    "db_corrupt": "Les données peuvent être corrompues. Veuillez contacter le support.",
-    "restart_app": "Redémarrer l'application"
+    "reload_app": "Recharger l'application"
   },
   "resultsView": {
     "generating_pdf": "Génération du PDF complet…",

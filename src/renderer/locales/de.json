@@ -2595,14 +2595,7 @@
     "refresh": "Seite neu laden",
     "comp_title": "Wettkampffehler",
     "comp_desc": "Beim Laden des Wettkampfs ist ein Fehler aufgetreten.",
-    "reload_app": "Anwendung neu laden",
-    "pool_title": "Pool-Fehler",
-    "pool_desc": "Bei der Berechnung der Pools ist ein Fehler aufgetreten.",
-    "reload_page": "Seite neu laden",
-    "db_title": "Datenbankfehler",
-    "db_desc": "Beim Zugriff auf die Daten ist ein Fehler aufgetreten.",
-    "db_corrupt": "Die Daten könnten beschädigt sein. Bitte wenden Sie sich an den Support.",
-    "restart_app": "Anwendung neu starten"
+    "reload_app": "Anwendung neu laden"
   },
   "resultsView": {
     "generating_pdf": "Vollständiges PDF wird erstellt…",

@@ -771,11 +771,13 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       key={action}
                       icon={<Icon icon={action === 'print' ? Printer : FileDown} />}
                       onClick={async () => {
-                        const data = await reportData(scope);
+                        const data = await reportData(sheet === 'order' ? 'order' : scope);
                         if (!data) return;
                         const opts = {
                           reasonLabel: (c: string) => t(`artistic.reason_${c}`),
-                          programLabel: (p: string) => programLabel(t, p),
+                          programLabel: (p: string) =>
+                            sheet === 'order' ? t(`artistic.program_${p}`) : programLabel(t, p),
+                          statusLabel: (s: string) => t(`artistic.status_${s}`),
                           ...(sheet === 'ballot' && {
                             judgeId: ballotJudge,
                             ballotLabels: ballotLabelsOf(t, profile, perfs),
