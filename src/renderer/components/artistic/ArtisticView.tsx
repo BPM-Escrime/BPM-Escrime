@@ -60,9 +60,11 @@ import ArtisticRunningOrder from './ArtisticRunningOrder';
 import { statusBadge } from './statusBadge';
 import {
   canCorrectPerformance,
+  hasLeft,
   SCOPE_STATUSES,
   type ResultsScope,
 } from '../../../shared/domain/artistic/performanceStatus';
+import { blankProgramsOf } from '../../../shared/domain/artistic/blankSheet';
 import { canChangePassage, currentPerformanceOf } from '../../../shared/domain/artistic/passages';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -125,9 +127,17 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
     ...new Set([...judges, ...perfs.flatMap(p => p.ballots.map(b => b.judgeId))]),
   ];
   const ballotJudge = ballotJudges.includes(sheetJudge) ? sheetJudge : (ballotJudges[0] ?? '');
-  // Feuille « détail » : toutes les prestations de la portée, ou une seule
-  const sheetPerfs = perfs.filter(p => SCOPE_STATUSES[scope].includes(p.status));
-  const detailPerf = sheetPerfs.some(p => p.performanceId === sheetPerf) ? sheetPerf : '';
+  // « Détail » : prestations de la portée ; feuille papier : non sorties, ou sans prestation (ADR-0128 § 8)
+  const blank = sheet === 'blank';
+  const sheetPerfs = perfs.filter(p =>
+    blank ? !hasLeft(p.status) : SCOPE_STATUSES[scope].includes(p.status)
+  );
+  const sheetChoice =
+    blank && (sheetPerf === NO_PERFORMANCE || sheetPerfs.length === 0)
+      ? NO_PERFORMANCE
+      : sheetPerfs.some(p => p.performanceId === sheetPerf)
+        ? sheetPerf
+        : '';
   // Jury à composer : les liens ne valent que pour les juges qui existent encore
   const newJury = juryOfCount(judgeCount, presidentScores);
   const newJudgeIds = newJury.judgeIds;
@@ -760,22 +770,27 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       ))}
                     </select>
                   </div>
-                  {sheet === 'detail' && (
+                  {(blank || sheet === 'detail') && (
                     <div className="artistic-field">
                       <span className="artistic-field-label" aria-hidden="true">
                         {t('artistic.performances')}
                       </span>
                       <select
                         aria-label={t('artistic.performances')}
-                        value={detailPerf}
+                        value={sheetChoice}
                         onChange={e => setSheetPerf(e.target.value)}
                       >
-                        <option value="">{t('artistic.all_performances')}</option>
+                        {(!blank || sheetPerfs.length > 0) && (
+                          <option value="">{t('artistic.all_performances')}</option>
+                        )}
                         {sheetPerfs.map(p => (
                           <option key={p.performanceId} value={p.performanceId}>
                             {p.order}. {p.title}
                           </option>
                         ))}
+                        {blank && (
+                          <option value={NO_PERFORMANCE}>{t('artistic.no_performance')}</option>
+                        )}
                       </select>
                     </div>
                   )}
@@ -806,10 +821,12 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                           logo: localStorage.getItem('bellepoule-logo'),
                           reasonLabel: (c: string) => t(`artistic.reason_${c}`),
                           programLabel: (p: string) =>
-                            kind === 'order' ? t(`artistic.program_${p}`) : programLabel(t, p),
+                            kind === 'order' || kind === 'blank'
+                              ? t(`artistic.program_${p}`)
+                              : programLabel(t, p),
                           statusLabel: (s: string) => t(`artistic.status_${s}`),
-                          ...(kind === 'ballot' && {
-                            judgeId: ballotJudge,
+                          ...(kind === 'ballot' && { judgeId: ballotJudge }),
+                          ...((kind === 'ballot' || kind === 'blank') && {
                             ballotLabels: ballotLabelsOf(t, profile, perfs),
                           }),
                         });
@@ -819,7 +836,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                           if (results) await outputArtisticBook(action, order, results, optsOf);
                           return;
                         }
-                        const data = await reportData(sheet === 'order' ? 'order' : scope);
+                        const data = await reportData(blank || sheet === 'order' ? 'order' : scope);
                         if (!data) return;
                         await {
                           print: printArtisticHTML,
@@ -827,7 +844,14 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                           html: saveArtisticHTML,
                         }[action](sheet, data, {
                           ...optsOf(sheet),
-                          ...(sheet === 'detail' && { performanceId: detailPerf }),
+                          ...(sheet === 'detail' && { performanceId: sheetChoice }),
+                          ...(blank && {
+                            performanceId: sheetChoice,
+                            blank: {
+                              programs: blankProgramsOf(profile),
+                              withoutPerformance: sheetChoice === NO_PERFORMANCE,
+                            },
+                          }),
                         });
                       }}
                     >
@@ -858,7 +882,11 @@ const SHEET_KINDS: readonly (ArtisticSheetKind | 'book')[] = [
   'detail',
   'deliberation',
   'ballot',
+  'blank',
   'book',
 ];
+
+/** Choix « sans prestation » : une espace, jamais l'identifiant d'une prestation (contrat : rogné) */
+const NO_PERFORMANCE = ' ';
 
 export default ArtisticView;

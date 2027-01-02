@@ -1,8 +1,9 @@
 /**
  * BPM - Escrime - Feuilles artistiques imprimées et PDF (docs/adr/0092).
  * Générateurs HTML purs : ordre de passage, classement, note détaillée par juge, procès-verbal des
- * cartons, bulletin d'un juge, et dossier des quatre premières. Aucune règle ici : les lignes viennent du rapport du domaine (`getArtisticReport`),
- * déjà classées et limitées à la portée ; tout texte passe par `escapeHtml`.
+ * cartons, bulletin d'un juge, feuille papier du juge, et dossier des quatre premières. Aucune règle
+ * ici : les lignes viennent du rapport du domaine (`getArtisticReport`), déjà classées et limitées à
+ * la portée ; tout texte passe par `escapeHtml`.
  * Licensed under GPL-3.0
  */
 
@@ -18,6 +19,7 @@ import type {
   ReportRow,
   ReportScope,
 } from '../../domain/artistic/resultsReport';
+import type { BlankMark, BlankProgram } from '../../domain/artistic/blankSheet';
 import { exportFileName } from '../fileNames';
 import { escapeHtml } from '../escapeHtml';
 import { defaultPlatform } from '../../platform/platforms';
@@ -26,7 +28,8 @@ import { ARTISTIC_BOOK_SECTION_KINDS } from './bookToc';
 import { BASE_CSS, pdfLang, pdfT } from './core';
 import { printHTML, savePDF } from './output';
 
-export type ArtisticSheetKind = 'order' | 'ranking' | 'detail' | 'deliberation' | 'ballot';
+export type ArtisticSheetKind =
+  'order' | 'ranking' | 'detail' | 'deliberation' | 'ballot' | 'blank';
 
 export interface ArtisticReportData {
   readonly competitionTitle: string;
@@ -43,7 +46,7 @@ export interface ArtisticReportData {
   readonly rows: ReadonlyArray<ReportRow & { readonly participants: readonly string[] }>;
 }
 
-/** Noms du règlement sur la feuille `ballot`, fournis par l'écran (docs/adr/0092 § 5) */
+/** Noms du règlement sur les feuilles `ballot` et `blank`, fournis par l'écran (docs/adr/0092 § 5) */
 export interface ArtisticBallotLabels {
   readonly criterion: (id: string) => string;
   readonly difficulty: (id: string) => string;
@@ -65,8 +68,13 @@ export interface ArtisticSheetOptions {
   /** Feuille `ballot` : juge dont on édite le bulletin ; absent : aucun bulletin */
   readonly judgeId?: string;
   readonly ballotLabels?: ArtisticBallotLabels;
-  /** Feuille `detail` limitée à cette prestation, avec son rang ; absent ou vide : toutes */
+  /** Feuille `detail` (avec son rang) ou `blank` limitée à cette prestation ; absent ou vide : toutes */
   readonly performanceId?: string;
+  /** Feuille `blank` : ce que le règlement fait noter ; une par prestation, ou une sans prestation */
+  readonly blank?: {
+    readonly programs: readonly BlankProgram[];
+    readonly withoutPerformance?: boolean;
+  };
   /** Logo du poste (image en data URL) ; toute autre valeur est ignorée */
   readonly logo?: string | null;
   /** Date injectée (testable) */
@@ -78,6 +86,8 @@ const e = escapeHtml;
 /** Nombre sans arrondi caché : deux décimales pour l'affichage seulement ; null : tiret. */
 const fmt = (n: number | null): string => (n === null ? '—' : String(Math.round(n * 100) / 100));
 
+const blankName = () => pdfT('artistic_blank', 'Feuille papier du juge');
+
 const titleOf = (kind: ArtisticSheetKind): string =>
   ({
     order: pdfT('artistic_order_title', 'Ordre de passage'),
@@ -85,6 +95,7 @@ const titleOf = (kind: ArtisticSheetKind): string =>
     detail: pdfT('artistic_detail_title', 'Notes détaillées par juge'),
     deliberation: pdfT('artistic_deliberation_title', 'Procès-verbal des cartons'),
     ballot: pdfT('artistic_ballot_title', "Bulletin d'un juge"),
+    blank: blankName(),
   })[kind];
 
 const labelOf = (kind: ArtisticSheetKind): string =>
@@ -94,6 +105,7 @@ const labelOf = (kind: ArtisticSheetKind): string =>
     detail: pdfT('file_artistic_detail', 'Notes détaillées'),
     deliberation: pdfT('file_artistic_deliberation', 'PV cartons'),
     ballot: pdfT('file_artistic_ballot', 'Bulletin'),
+    blank: blankName(),
   })[kind];
 
 /** En-têtes N1 et N2, avec leur maximum quand le règlement les pondère. */
@@ -389,6 +401,115 @@ function ballotBlocks(report: ArtisticReportData, opts: ArtisticSheetOptions): s
     : `<p>${e(pdfT('artistic_ballot_none', 'Aucun bulletin de ce juge.'))}</p>`;
 }
 
+/** Lignes proposées quand le règlement ne fixe pas le nombre de phrases (mise en page seulement) */
+const BLANK_PHRASES = 10;
+
+const numbers = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
+
+/** Tableau à remplir : en-têtes, première colonne imprimée, cases vides */
+const blankTable = (heads: readonly string[], firsts: readonly string[]): string =>
+  artTable(
+    heads,
+    firsts.map(first => [first, ...heads.slice(1).map(() => '')])
+  );
+
+/** Kata, passage 1 : une ligne par passe, une case par faute du règlement */
+function blankPasses(
+  { cells, faults }: NonNullable<BlankProgram['passes']>,
+  labels: ArtisticBallotLabels | undefined
+): string {
+  const heads = [
+    pdfT('artistic_ballot_cell', 'Cellule'),
+    '',
+    pdfT('artistic_ballot_clean', 'Sans faute'),
+    ...faults.map(f => `${labels?.fault(f.id) ?? f.id} −${fmt(f.points)}`),
+    pdfT('artistic_ballot_missed', 'Passe manquée'),
+  ];
+  const boxes = '<td></td>'.repeat(heads.length - 2);
+  const bodies = cells
+    .map(
+      c =>
+        `<tbody>${numbers(c.passCount)
+          .map(
+            n =>
+              `<tr>${
+                n === 1
+                  ? `<th rowspan="${c.passCount}">${e(labels?.cell(c.id) ?? c.id)} /${fmt(c.max)}</th>`
+                  : ''
+              }${td(pdfT('artistic_ballot_pass', 'Passe {{n}}', { n: String(n) }))}${boxes}</tr>`
+          )
+          .join('')}</tbody>`
+    )
+    .join('');
+  return `<table class="art passes"><thead>${th(...heads)}</thead>${bodies}</table>`;
+}
+
+/** Feuille papier du juge (docs/adr/0128 § 8) : le règlement et des cases vides, aucune note */
+function blankSheets(report: ArtisticReportData, opts: ArtisticSheetOptions): string[] {
+  const labels = opts.ballotLabels;
+  const { programs = [], withoutPerformance } = opts.blank ?? {};
+  const named = ({ id, max }: BlankMark) => `${labels?.criterion(id) ?? id} /${fmt(max)}`;
+  const mark = pdfT('artistic_ballot_mark', 'Note');
+  const line = (label: string) => `<span class="line">${e(label)} :</span>`;
+  // Sur chaque programme : il tient sa page, et le juge y rend un bulletin à part
+  const signature = `<p class="sign">${line(pdfT('artistic_col_judge', 'Juge'))}${line(
+    pdfT('signature', 'Signature')
+  )}</p>`;
+  const tables = ({ phrases, criteria, passes, cells }: BlankProgram): string =>
+    [
+      phrases &&
+        blankTable(
+          [
+            pdfT('artistic_ballot_phrase', 'Phrase'),
+            ...(phrases.kind === 'phrase'
+              ? [pdfT('artistic_ballot_difficulty', 'Difficulté')]
+              : []),
+            ...(phrases.criteria.length > 0
+              ? phrases.criteria.map(named)
+              : [`${mark} /${fmt(phrases.max)}${phrases.kind === 'element' ? ' %' : ''}`]),
+          ],
+          numbers(BLANK_PHRASES).map(String)
+        ),
+      criteria.length > 0 &&
+        blankTable([pdfT('artistic_ballot_criterion', 'Critère'), mark], criteria.map(named)),
+      passes && blankPasses(passes, labels),
+      cells &&
+        blankTable(
+          [
+            pdfT('artistic_ballot_cell', 'Cellule'),
+            ...cells.criteria.map(named),
+            ...(cells.connectionMax === null
+              ? []
+              : [
+                  `${pdfT('artistic_ballot_connection', 'Connexion')} /${fmt(cells.connectionMax)}`,
+                ]),
+          ],
+          cells.ids.map(id => labels?.cell(id) ?? id)
+        ),
+    ]
+      .filter(Boolean)
+      .join('');
+  const sheet = (headOf: (program: string) => string): string =>
+    programs
+      .map(p => {
+        const name =
+          p.program === 'single' ? '' : ` — ${e(opts.programLabel?.(p.program) ?? p.program)}`;
+        return `<section class="perf"><h2>${headOf(p.program)}${name}</h2>${signature}${tables(p)}</section>`;
+      })
+      .join('');
+  if (withoutPerformance) return [sheet(() => line(pdfT('artistic_col_title', 'Prestation')))];
+  const only = opts.performanceId;
+  const ids = new Set(report.rows.map(r => r.performanceId).filter(id => !only || id === only));
+  // À deux programmes, le rapport a une ligne par passage : même feuille, chacun son numéro
+  return [...ids].map(id => {
+    const rows = report.rows.filter(r => r.performanceId === id);
+    return sheet(program => {
+      const { order, title } = rows.find(r => r.program === program) ?? rows[0];
+      return e(`${order}. ${title}`);
+    });
+  });
+}
+
 /** Nom et révision du règlement, sur chaque feuille ; jamais « Officiel » pour un personnalisé. */
 function rulesLine(report: ArtisticReportData): string {
   if (!report.rules) return '';
@@ -411,7 +532,7 @@ export function generateArtisticHTML(
   const title = titleOf(kind);
   const when = (opts.now ?? new Date()).toLocaleDateString(pdfLang());
   const provisional =
-    report.provisional && kind !== 'order'
+    report.provisional && kind !== 'order' && kind !== 'blank'
       ? `<p class="prov">${e(
           pdfT('artistic_provisional', 'Résultat provisoire : règles non confirmées.')
         )}</p>`
@@ -420,6 +541,7 @@ export function generateArtisticHTML(
     report.scope === 'published'
       ? pdfT('artistic_scope_published', 'Résultats publiés')
       : pdfT('artistic_scope_validated', 'Résultats validés');
+  const unscoped = kind === 'order' || kind === 'blank';
   const body =
     kind === 'order'
       ? orderTable(report, opts)
@@ -429,7 +551,26 @@ export function generateArtisticHTML(
           ? detailBlocks(report, opts)
           : kind === 'deliberation'
             ? deliberationBlocks(report, opts)
-            : ballotBlocks(report, opts);
+            : kind === 'ballot'
+              ? ballotBlocks(report, opts)
+              : `<p>${e(pdfT('no_data', 'Aucune donnée à exporter'))}</p>`;
+  const page = (content: string) => `<div class="doc-header">
+    ${opts.logo?.startsWith('data:image/') ? `<img class="doc-header-logo" src="${e(opts.logo)}" alt="Logo" />` : ''}
+    <div class="doc-header-left">
+      <h1>${e(title)}</h1>
+      <div class="subtitle">${e(report.competitionTitle)}${unscoped ? '' : ` — ${e(scope)}`}</div>
+      ${rulesLine(report)}
+    </div>
+  </div>
+  <div class="gold-bar"></div>
+  ${provisional}
+  ${content}
+  <div class="doc-footer"><span>BPM - Escrime</span><span>${e(when)}</span></div>`;
+  const sheets = kind === 'blank' ? blankSheets(report, opts) : [];
+  const pages =
+    sheets.length > 0
+      ? sheets.map(x => `<section class="blank">${page(x)}</section>`).join('\n')
+      : page(body);
   return `<!DOCTYPE html>
 <html lang="${pdfLang()}">
 <head>
@@ -442,22 +583,19 @@ export function generateArtisticHTML(
     .art td { padding: 2mm 3mm; border-bottom: 1px solid var(--gray-light); }
     .art caption { text-align: left; font-weight: 700; padding: 1mm 0; }
     .perf { page-break-inside: avoid; margin-bottom: 4mm; }
+    .blank + .blank { page-break-before: always; }
+    .blank .art { table-layout: fixed; }
+    .blank .art td { height: 8mm; border: 1px solid var(--gray-mid); }
+    .blank .passes th { padding: 1mm; font-size: 7pt; hyphens: auto; overflow-wrap: break-word; border: 1px solid var(--gray-mid); }
+    .blank .passes th:nth-child(2) { width: 14mm; }
+    .blank .passes td { height: 5.4mm; padding: 0 1mm; font-size: 7.5pt; }
+    .blank h2, .sign { display: flex; gap: 6mm; margin: 3mm 0; }
+    .line { flex: 1; border-bottom: 1px solid var(--text); }
     .prov { color: var(--gray-dark); font-style: italic; margin-bottom: 3mm; }
   </style>
 </head>
 <body>
-  <div class="doc-header">
-    ${opts.logo?.startsWith('data:image/') ? `<img class="doc-header-logo" src="${e(opts.logo)}" alt="Logo" />` : ''}
-    <div class="doc-header-left">
-      <h1>${e(title)}</h1>
-      <div class="subtitle">${e(report.competitionTitle)}${kind === 'order' ? '' : ` — ${e(scope)}`}</div>
-      ${rulesLine(report)}
-    </div>
-  </div>
-  <div class="gold-bar"></div>
-  ${provisional}
-  ${body}
-  <div class="doc-footer"><span>BPM - Escrime</span><span>${e(when)}</span></div>
+  ${pages}
 </body>
 </html>`;
 }
