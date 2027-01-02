@@ -191,6 +191,12 @@ describe('ArtisticJudgeView', () => {
     });
   });
 
+  it('délibération : la tablette du président y reste, avec le panneau (ADR-0097 § 7)', () => {
+    useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'deliberating')]));
+    render(<ArtisticJudgeView competition={competition} judgeId="j1" president deliberation />);
+    expect(screen.queryByTestId('deliberation')).not.toBeNull();
+  });
+
   it('pas de délibération : juré non président, ou compte du réseau (hors page du jury)', () => {
     useArtisticState.mockReturnValue(stateOf([perf('a', 1, 'running')]));
     const { unmount } = render(

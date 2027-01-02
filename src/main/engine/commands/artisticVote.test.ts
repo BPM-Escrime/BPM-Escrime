@@ -271,6 +271,18 @@ d('voix et seuil (ADR-0127 § 11, ADR-0090 § 3)', () => {
     ]);
   });
 
+  it('état : vote attendu pour le juge qui lit et n’a pas voté, pour lui seul', async () => {
+    const awaited = async (ctx: CommandContext) =>
+      (await callAs(ctx, 'getArtisticState')).performances[0].awaitedProgram;
+    await open();
+    expect(await awaited(jury('j2'))).toBe('single');
+    expect(await awaited(account('juge2'))).toBe('single');
+    expect(await awaited(local)).toBeNull();
+    await cast('j2', 'abstain');
+    expect(await awaited(jury('j2'))).toBeNull();
+    expect(await awaited(jury('j3'))).toBe('single');
+  });
+
   it('signalements tous retirés : la déduction reste avec une voix pour, tombe sans', async () => {
     const withdraw = async (authorId: string, reportId: string) =>
       on('correctArtisticPenaltyReport', { reportId, authorId, withdrawn: true });

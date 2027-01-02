@@ -362,6 +362,7 @@ export function getArtisticState(
   const standings = standingsOf(state);
   const viewer = viewerOf(ctx, id, state);
   const visible = visibleJudgeIds(viewer);
+  const viewerJudge = viewer.kind === 'station' ? null : viewer.judgeId;
   // Compte du réseau : tant que la prestation n'est pas validée, ni note finale ni moyenne (elles
   // laisseraient déduire la note d'un pair, ADR-0090 § 8) ; le classement ne compte que les
   // prestations validées ou publiées (ADR-0097 § 3)
@@ -421,6 +422,9 @@ export function getArtisticState(
         declared: p.declared ? { ...p.declared } : null,
         nextStatus: nextPerformanceStatusOf(p),
         byPassage: p.byPassage,
+        awaitedProgram:
+          (viewerJudge && openVotesOf(p, viewerJudge).find(v => v.choice === null)?.program) ||
+          null,
         passages: p.passages.map(x => ({ ...x, nextStatus: nextPassageStatusOf(p, x.program) })),
         ballots: p.ballots.map(b => ({
           program: b.program,

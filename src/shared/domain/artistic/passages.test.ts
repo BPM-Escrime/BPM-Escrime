@@ -292,6 +292,45 @@ describe('passage à noter (ADR-0097 § 7)', () => {
     expect(toJudge(events)).toBe('b:technique');
   });
 
+  it('interrompu : gardé devant le fini ; prestation entière interrompue aussi', () => {
+    const cut = [...technique, ...go('b', 'technique', 'called', 'running', 'interrupted')];
+    expect(toJudge(cut)).toBe('b:technique');
+    expect(
+      performanceToJudge(
+        [
+          { performanceId: 'a', order: 1, status: 'finished' },
+          { performanceId: 'b', order: 2, status: 'interrupted' },
+        ],
+        'j1'
+      )?.performanceId
+    ).toBe('b');
+  });
+
+  it('délibération : président, ou juge attendu à un vote, dans le programme du vote', () => {
+    const p = (performanceId: string, order: number, status: string) => ({
+      performanceId,
+      order,
+      status,
+    });
+    const list = [p('a', 1, 'deliberating'), p('b', 2, 'finished')];
+    const id = (rows: typeof list, president = false) =>
+      performanceToJudge(rows, 'j1', president)?.performanceId;
+    expect(id(list)).toBe('b');
+    expect(id(list, true)).toBe('a');
+    expect(id([{ ...list[0], awaitedProgram: 'single' } as never, list[1]])).toBe('a');
+    const two = {
+      ...p('a', 1, 'deliberating'),
+      awaitedProgram: 'free' as const,
+      passages: (['technique', 'free'] as const).map(program => ({
+        program,
+        order: 1,
+        rank: 1,
+        status: 'finished' as const,
+      })),
+    };
+    expect(performanceToJudge([two], 'j1')?.program).toBe('free');
+  });
+
   it('conduite : même passage en cours que l’écran public', () => {
     const { performances } = replay([...technique, ...go('a', 'free', 'called')]);
     expect(currentPerformanceOf(performances)).toMatchObject({
