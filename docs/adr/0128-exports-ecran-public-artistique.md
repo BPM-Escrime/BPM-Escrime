@@ -1,6 +1,6 @@
 # ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
 
-- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre ») ; lot E4 livré (D1, D2, D3) ; amendée le 2027-01-02 (§§ 3 à 5 : groupes, classeur, logo et bouton HTML, lot E4 ; validée par l'utilisateur : « Valide les sept ») ; lot E5 livré (D5) ; amendée le 2027-01-02 (§ 7 : ordre de passage du dossier, validée par l'utilisateur : « Valide le § 6 » ; formes du dossier et de la fiche, validées par l'utilisateur : « Valide les sept ») ; lot E6 livré (D6)
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre ») ; lot E4 livré (D1, D2, D3) ; amendée le 2027-01-02 (§§ 3 à 5 : groupes, classeur, logo et bouton HTML, lot E4 ; validée par l'utilisateur : « Valide les sept ») ; lot E5 livré (D5) ; amendée le 2027-01-02 (§ 7 : ordre de passage du dossier, validée par l'utilisateur : « Valide le § 6 » ; formes du dossier et de la fiche, validées par l'utilisateur : « Valide les sept ») ; lot E6 livré (D6) ; amendée le 2027-01-02 (§ 8 : contenu et forme de la feuille vierge, lot E6 ; validée par l'utilisateur : « Valide », réponses aux choix 1 à 4 puis 5 à 10)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de [ADR-0127](0127-conduite-epreuve-artistique.md) ; s'appuie sur [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -106,6 +106,16 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
    règlement de l'épreuve : cellules et passes en Kata, phrases et critères ailleurs, maximum de chaque
    note, lignes juge et signature. Une par prestation, ou sans prestation. Aucune note ni
    règle dans le générateur. La saisie se reporte par la feuille de juge du poste.
+   - _(Amendé le 2027-01-02 : ajout)_ Les prestations sont celles de la portée `order`, quel que soit le choix de
+     portée : une feuille par prestation non sortie, validées et publiées comprises, pas une par juge. Seuls le
+     numéro et le titre l'identifient : ni participants, ni juge. Sans prestation inscrite, « Sans prestation »
+     est le seul choix.
+   - À deux programmes, une seule feuille, un bloc par programme, avec son numéro de passage et ses lignes juge
+     et signature _(Amendé le 2027-01-02 : ajout)_. Dix lignes de phrases ou d'éléments, le règlement n'en fixant
+     pas le nombre _(Amendé le 2027-01-02 : ajout)_. Au passage 1 du Kata, une ligne par passe : cases « Sans
+     faute », chaque faute avec son retrait, « Passe manquée » _(Amendé le 2027-01-02 : ajout)_.
+   - Rien de déclaré n'est pré-imprimé. Ni total, ni N1, ni N2 à remplir : le moteur calcule ; pas de mention
+     « provisoire ». La feuille `blank` n'entre pas au dossier complet _(Amendé le 2027-01-02 : ajout)_.
 
 ### Écran public
 
