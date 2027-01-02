@@ -196,7 +196,10 @@ describe('.bpm et secret des notes (docs/adr/0097 § 3)', () => {
     const source = op.includes('Event') ? { dayIds: [day.id] } : { competitionId: id };
     const input = { ...source, ...(password && { password }) };
     expect(wsAccountRefusal(op, input, admin, 's', true)).toBeNull();
+    // lu par l'acteur du compte admin, comme sur le réseau : aucun filtre à la sortie
+    ctx = { ...ctx, actor: { source: 'station', author: `${admin.id}@session-1` } };
     const { content } = await call(op, input);
+    ctx = { db, emitChange: () => {} };
     db.deleteCompetition(id);
     await call('openCompetitionFile', { content, ...(password && { password }) });
     const { events } = await call('getCompetitionEvents', { competitionId: id });
