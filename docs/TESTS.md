@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 999 |
+| `src/shared/utils/` | 95 | 1014 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 307 | 3236 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 265 | 1881 |
+| `src/renderer/components/` | 265 | 1883 |
 | E2E Playwright (`e2e/`) | 32 | 78 |
 | `src/remote/` | 79 | 624 |
 | `src/renderer/api/` | 11 | 63 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1210** | **10892** |
+| **Total** | **1210** | **10909** |
 
-Unitaires : 1178 fichiers, 10814 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1178 fichiers, 10831 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1121,7 +1121,7 @@ Unitaires : 1178 fichiers, 10814 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 32 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 47 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1158,6 +1158,23 @@ Unitaires : 1178 fichiers, 10814 tests. E2E : 32 fichiers, 78 tests (comptage st
   - %s : logo du poste, s’il existe _(each)_
   - %s : même générateur, page autonome, rien à charger ni à exécuter _(each)_
   - noms complets compris : document du DT
+- **fiche d’une prestation (docs/adr/0092 § 3, 0128 § 7)**
+  - une prestation seule, avec son rang dans la portée ; sans rang : un tiret
+  - option : sans choix, toutes les prestations, feuille inchangée, sans rang
+  - secret des notes : rien de plus que la feuille \`detail\`, le rang excepté
+  - prestation absente du rapport : aucune note d’une autre
+  - la fiche garde le titre et le nom de fichier de \`detail\`
+  - les autres feuilles ignorent le choix
+- **dossier complet (docs/adr/0092 § 3, 0128 § 7)**
+  - réunit ordre, classement, notes détaillées et procès-verbal, dans cet ordre, tels quels
+  - assembleur commun : page de garde, sommaire des quatre feuilles, une page chacune ; jamais un bulletin
+  - PDF : le sommaire porte les numéros de page comptés par le bureau
+  - page de garde : le titre de l’épreuve
+  - impression et HTML : sommaire sans numéros de page, même avec le compteur actif
+  - l’ordre de passage vient de son rapport, les notes de la portée choisie
+  - page de garde : un logo qui n’est pas une image intégrée est ignoré, rien du réseau
+  - libellé du dossier : clé \`pdf.\*\` (docs/adr/0092 § 5)
+  - nom proposé : dossier et épreuve, selon la sortie
 
 </details>
 
@@ -11495,7 +11512,7 @@ Unitaires : 1178 fichiers, 10814 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 54 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 56 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11512,6 +11529,8 @@ Unitaires : 1178 fichiers, 10814 tests. E2E : 32 fichiers, 78 tests (comptage st
   - ordre de passage : portée « order » quel que soit le choix, état traduit (docs/adr/0128 § 6)
   - ordre de passage : chaque état et chaque programme a son libellé dans les dix langues
   - bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)
+  - fiche : une prestation de la portée choisie, toutes par défaut (docs/adr/0128 § 7)
+  - dossier complet : ordre en portée « order », le reste dans la portée choisie (docs/adr/0128 §§ 6 et 7)
   - refus du contrat : rien n’est imprimé
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
