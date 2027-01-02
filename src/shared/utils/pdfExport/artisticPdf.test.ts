@@ -692,9 +692,14 @@ describe('dossier complet (docs/adr/0092 § 3, 0128 § 7)', () => {
     expect(cover).toContain(`<h1>${escapeHtml(results.competitionTitle)}</h1>`);
   });
 
-  it('impression et HTML : sommaire sans numéros de page (le PDF seul les porte)', async () => {
-    for (const html of (await outputs()).slice(1))
-      expect(html).not.toContain('class="book-toc-page"');
+  it('impression et HTML : sommaire sans numéros de page, même avec le compteur actif', async () => {
+    const count = vi.fn(async () => 1);
+    desktop.countHtmlPages = count;
+    const [, printed, saved] = await outputs();
+    desktop.countHtmlPages = undefined;
+    for (const html of [printed, saved]) expect(html).not.toContain('class="book-toc-page"');
+    // seul le PDF (première des trois sorties) fait compter les pages
+    expect(count.mock.calls).toHaveLength(5);
   });
 
   it('l’ordre de passage vient de son rapport, les notes de la portée choisie', async () => {
