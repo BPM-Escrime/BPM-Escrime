@@ -726,5 +726,3 @@ export const EventDayModal: React.FC<EventDayModalProps> = ({
     </Modal>
   );
 };
-
-export default EventDayModal;

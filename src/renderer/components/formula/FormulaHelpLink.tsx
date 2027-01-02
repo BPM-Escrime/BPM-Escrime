@@ -33,5 +33,3 @@ export const FormulaHelpLink: React.FC<Props> = ({ topic }) => {
     </button>
   );
 };
-
-export default FormulaHelpLink;

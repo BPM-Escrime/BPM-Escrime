@@ -121,19 +121,6 @@ const TableSkeleton_: React.FC<{ rows?: number; columns?: number; label: string 
   </div>
 );
 
-// Stats Card Skeleton
-const StatsCardSkeleton_: React.FC = () => {
-  return (
-    <div className="is-0ae110">
-      <Skeleton width="48px" height="48px" borderRadius="12px" />
-      <div className="flex-1">
-        <Skeleton width="60%" height="16px" style={{ marginBottom: '8px' }} />
-        <Skeleton width="40%" height="28px" />
-      </div>
-    </div>
-  );
-};
-
 // Competition View Skeleton (header + nav + content, pendant le lazy-load de CompetitionView)
 const CompetitionViewSkeleton_: React.FC = () => {
   return (
@@ -165,15 +152,4 @@ export const CompetitionCardSkeleton = React.memo(CompetitionCardSkeleton_);
 export const PoolViewSkeleton = React.memo(PoolViewSkeleton_);
 export const TableRowSkeleton = React.memo(TableRowSkeleton_);
 export const TableSkeleton = React.memo(TableSkeleton_);
-export const StatsCardSkeleton = React.memo(StatsCardSkeleton_);
 export const CompetitionViewSkeleton = React.memo(CompetitionViewSkeleton_);
-
-export default {
-  Skeleton,
-  CompetitionCardSkeleton,
-  PoolViewSkeleton,
-  TableRowSkeleton,
-  TableSkeleton,
-  StatsCardSkeleton,
-  CompetitionViewSkeleton,
-};

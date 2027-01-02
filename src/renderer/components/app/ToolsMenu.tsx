@@ -109,5 +109,3 @@ export const ToolsMenu: React.FC<ToolsMenuProps> = ({
     </div>
   );
 };
-
-export default ToolsMenu;

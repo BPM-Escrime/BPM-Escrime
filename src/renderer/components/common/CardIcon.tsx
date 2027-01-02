@@ -15,5 +15,3 @@ export const CardIcon: React.FC<{ type: CardIconType | string; label?: string }>
   type,
   label,
 }) => <Icon icon={Square} label={label} className={`card-icon card-icon-${type.toLowerCase()}`} />;
-
-export default CardIcon;

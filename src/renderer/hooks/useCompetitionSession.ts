@@ -290,5 +290,3 @@ export const useCompetitionSession = (props: UseCompetitionSessionProps) => {
     restoreState,
   };
 };
-
-export default useCompetitionSession;

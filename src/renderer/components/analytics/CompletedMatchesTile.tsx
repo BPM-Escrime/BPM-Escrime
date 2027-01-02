@@ -41,5 +41,3 @@ export const CompletedMatchesTile: React.FC<{
     </div>
   );
 };
-
-export default CompletedMatchesTile;

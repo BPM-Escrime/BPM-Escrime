@@ -110,5 +110,3 @@ export const LaserSettingsSection: React.FC<{ item: keyof typeof ITEMS }> = ({ i
     enableKey={`settings.${item}_enable`}
   />
 );
-
-export default LaserSettingsSection;

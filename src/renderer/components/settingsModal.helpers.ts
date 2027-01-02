@@ -399,13 +399,7 @@ export function resizeLogo(file: File): Promise<string> {
   });
 }
 
-export const WEBHOOK_STORAGE_KEY = PREFS.webhookUrl.key;
-
-export const AUDIT_LOG_KEY = PREFS.auditLog.key;
-
 export const TTS_CONFIG_KEY = PREFS.ttsConfig.key;
-
-export const QUICK_MOUSE_KEY = PREFS.quickMouseScoring.key;
 
 export const SIMPLIFIED_INPUT_KEY = PREFS.simplifiedInput.key;
 

@@ -62,5 +62,3 @@ export const SalveAnimationSettingsSection: React.FC = () => {
     </div>
   );
 };
-
-export default SalveAnimationSettingsSection;

@@ -29,5 +29,3 @@ export const FencingMaskIcon: React.FC<{ size?: number }> = ({ size = 16 }) => (
     <path d="M7.5 19 6.5 22h11l-1-3" />
   </svg>
 );
-
-export default FencingMaskIcon;

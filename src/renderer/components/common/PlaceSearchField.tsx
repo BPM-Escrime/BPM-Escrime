@@ -170,5 +170,3 @@ export const PlaceSearchField: React.FC<PlaceSearchFieldProps> = ({
     </div>
   );
 };
-
-export default PlaceSearchField;

@@ -16,5 +16,3 @@ export const CardCorrectionSettingsSection: React.FC = () => (
     enableKey="settings.card_correction_enable"
   />
 );
-
-export default CardCorrectionSettingsSection;

@@ -246,5 +246,3 @@ export const DayStripBoardPanel: React.FC<Props> = ({ dayId, competitions, occup
     </div>
   );
 };
-
-export default DayStripBoardPanel;

@@ -206,5 +206,3 @@ export const SitePlanCanvas: React.FC<SitePlanCanvasProps> = ({
     </>
   );
 };
-
-export default SitePlanCanvas;

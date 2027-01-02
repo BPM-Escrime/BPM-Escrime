@@ -7,15 +7,6 @@
 
 import type { CSSProperties } from 'react';
 
-// Base commune des boutons de la barre d'outils (fond/couleur fournis à l'usage)
-export const TOOLBAR_BTN: CSSProperties = {
-  padding: '0.375rem 0.75rem',
-  fontSize: '0.75rem',
-  border: 'none',
-  borderRadius: '4px',
-  cursor: 'pointer',
-};
-
 // Boutons de statut spécial (abandon/forfait/exclusion/annuler)
 export const SPECIAL_BTN: CSSProperties = { fontSize: '0.8rem', padding: '0.4rem 0.75rem' };
 
@@ -134,10 +125,6 @@ export const FOOTER_RIGHT: CSSProperties = {
   gap: '0.5rem',
   justifyContent: 'flex-end',
 };
-
-// ── Modal de statut spécial ───────────────────────────────────────────────
-export const MUTED_HINT: CSSProperties = { marginTop: 0, color: '#6b7280', fontSize: '0.875rem' };
-export const STATUS_BTN: CSSProperties = { width: '100%', padding: '0.75rem', fontWeight: 600 };
 
 // ── Journal des matchs terminés ───────────────────────────────────────────
 export const LOG_TOGGLE: CSSProperties = {
