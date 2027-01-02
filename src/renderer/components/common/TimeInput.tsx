@@ -141,5 +141,3 @@ export const TimeInput: React.FC<TimeInputProps> = ({
     </div>
   );
 };
-
-export default TimeInput;

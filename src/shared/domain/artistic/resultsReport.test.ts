@@ -7,8 +7,9 @@ import {
   ARTISTIC_EVENT as E,
   csvCell,
   projectArtistic,
-  resultsCsvOf,
-  resultsDetailCsvOf,
+  csvOf,
+  resultsRowsOf,
+  resultsDetailRowsOf,
   resultsReportOf,
   type ArtisticReplayEvent,
 } from './index';
@@ -263,16 +264,18 @@ describe('CSV', () => {
   it('classement et détail : en-têtes et lignes', () => {
     const s = projectArtistic([...head, ...perf('a', 1, 8, 'published')]);
     const report = resultsReportOf(s, 'published');
-    const csv = resultsCsvOf(report, ids => ids.join('+')).split('\r\n');
+    const csv = csvOf(resultsRowsOf(report, ids => ids.join('+'))).split('\r\n');
     expect(csv[0]).toContain('note_finale');
     expect(csv[1].startsWith('1;1;T-a;f1;published;')).toBe(true);
-    expect(resultsDetailCsvOf(report).split('\r\n')[1]).toContain(';single;j1;complete;');
+    expect(csvOf(resultsDetailRowsOf(report)).split('\r\n')[1]).toContain(';single;j1;complete;');
   });
 
   it('valeurs exactes sans arrondi ; note absente : cellule vide, jamais zéro', () => {
     const complete = projectArtistic([...head, ...perf('a', 1, 7, 'published')]);
     const row = resultsReportOf(complete, 'published').rows[0];
-    const csv = resultsCsvOf(resultsReportOf(complete, 'published'), () => '').split('\r\n')[1];
+    const csv = csvOf(resultsRowsOf(resultsReportOf(complete, 'published'), () => '')).split(
+      '\r\n'
+    )[1];
     expect(csv.split(';')[8]).toBe(String(row.final));
     const incomplete = projectArtistic([
       ...head,
@@ -286,7 +289,7 @@ describe('CSV', () => {
       }),
       ...steps.map(s => ev(E.statusChanged, { performanceId: 'z', status: s })),
     ]);
-    const cells = resultsCsvOf(resultsReportOf(incomplete, 'published'), () => '')
+    const cells = csvOf(resultsRowsOf(resultsReportOf(incomplete, 'published'), () => ''))
       .split('\r\n')[1]
       .split(';');
     expect(cells[0]).toBe('');
@@ -321,7 +324,7 @@ describe('CSV', () => {
     ]);
     const report = resultsReportOf(s, 'published');
     expect(report.rows[0].final).toBeLessThan(0);
-    const cells = resultsCsvOf(report, () => '')
+    const cells = csvOf(resultsRowsOf(report, () => ''))
       .split('\r\n')[1]
       .split(';');
     expect(cells[8]).toBe(String(report.rows[0].final));

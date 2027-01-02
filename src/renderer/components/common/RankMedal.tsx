@@ -17,5 +17,3 @@ export const RankMedal: React.FC<{ rank: number | null; size?: IconSize }> = ({
   rank !== null && rank >= 1 && rank <= 3 ? (
     <Icon icon={Medal} size={size} className={`rank-medal rank-medal-${rank}`} />
   ) : null;
-
-export default RankMedal;

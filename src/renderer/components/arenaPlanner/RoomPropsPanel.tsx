@@ -180,5 +180,3 @@ export const RoomPropsPanel: React.FC<RoomPropsPanelProps> = ({
     </details>
   );
 };
-
-export default RoomPropsPanel;

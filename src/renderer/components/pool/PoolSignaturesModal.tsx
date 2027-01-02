@@ -115,5 +115,3 @@ export const PoolSignaturesModal: React.FC<PoolSignaturesModalProps> = ({
     </Modal>
   );
 };
-
-export default PoolSignaturesModal;

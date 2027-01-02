@@ -6041,6 +6041,8 @@
     "export_scope_published": "Solo pubblicate",
     "export_csv": "Esporta la classifica (CSV)",
     "export_csv_detail": "Esporta il dettaglio per giudice (CSV)",
+    "export_xlsx": "Esporta la classifica (Excel)",
+    "export_xlsx_detail": "Esporta il dettaglio per giudice (Excel)",
     "export_json": "Esporta i risultati (JSON)",
     "sheet_kind": "Scheda da produrre",
     "sheet_order": "Ordine di esibizione",

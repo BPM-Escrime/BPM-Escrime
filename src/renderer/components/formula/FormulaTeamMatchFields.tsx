@@ -155,5 +155,3 @@ export const FormulaTeamMatchFields: React.FC<Props> = ({
     </fieldset>
   );
 };
-
-export default FormulaTeamMatchFields;

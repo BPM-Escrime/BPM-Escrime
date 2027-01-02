@@ -11,6 +11,7 @@ import { hasNodeSqlite } from '../../../database/testing/nodeSqliteDatabase';
 import { Category, Gender, Weapon } from '../../../shared/types';
 import { createStationAccounts } from '../../stationAccounts';
 import { GROUPE_COMPETITION } from '../../../shared/api/contractDef';
+import { xlsxToRows } from '../../xlsxToCsv';
 import { invoke } from '../api/engine';
 import { wsAccountRefusal } from '../api/wsAdapter';
 import { juryAuthorOf } from './artisticAccess';
@@ -590,6 +591,14 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       const text = Buffer.from(file.content, 'base64').toString('utf8');
       expect(text).toContain('j2');
       expect(text).not.toMatch(/j1|j3/);
+      // Classeur : même filtre (docs/adr/0128 § 4)
+      const sheet = await call(as('juge2'), 'getArtisticResultsFile', {
+        competitionId,
+        format: 'xlsx_detail',
+        scope: 'published',
+      });
+      const judges = (await xlsxToRows(Buffer.from(sheet.content, 'base64'))).map(r => r[3]);
+      expect(judges).toEqual(['juge', 'j2']);
     });
 
     it('rapport et fichier de résultats non publiés refusés au juge, permis au DT', async () => {
@@ -612,9 +621,10 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
         r.programs.flatMap((g: any) => g.judges.map((j: any) => j.judgeId))
       );
       expect(new Set(judges)).toEqual(new Set(['j2']));
-      await expect(
-        call(as('juge2'), 'getArtisticResultsFile', { competitionId, format: 'csv_detail' })
-      ).rejects.toMatchObject({ code: 'permission_denied' });
+      for (const format of ['csv_detail', 'xlsx', 'xlsx_detail'])
+        await expect(
+          call(as('juge2'), 'getArtisticResultsFile', { competitionId, format })
+        ).rejects.toMatchObject({ code: 'permission_denied' });
       await expect(
         call(as('dt'), 'getArtisticResultsFile', { competitionId, format: 'csv_detail' })
       ).resolves.toHaveProperty('content');

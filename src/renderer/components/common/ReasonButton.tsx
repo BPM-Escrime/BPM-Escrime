@@ -92,5 +92,3 @@ export const ReasonButton = forwardRef<HTMLButtonElement, ReasonButtonProps>(fun
     </>
   );
 });
-
-export default ReasonButton;

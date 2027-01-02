@@ -20,6 +20,7 @@ import type {
 } from '../../domain/artistic/resultsReport';
 import { exportFileName } from '../fileNames';
 import { escapeHtml } from '../escapeHtml';
+import { defaultPlatform } from '../../platform/platforms';
 import { BASE_CSS, pdfLang, pdfT } from './core';
 import { printHTML, savePDF } from './output';
 
@@ -62,6 +63,8 @@ export interface ArtisticSheetOptions {
   /** Feuille `ballot` : juge dont on édite le bulletin ; absent : aucun bulletin */
   readonly judgeId?: string;
   readonly ballotLabels?: ArtisticBallotLabels;
+  /** Logo du poste (image en data URL) ; toute autre valeur est ignorée */
+  readonly logo?: string | null;
   /** Date injectée (testable) */
   readonly now?: Date;
 }
@@ -433,6 +436,7 @@ export function generateArtisticHTML(
 </head>
 <body>
   <div class="doc-header">
+    ${opts.logo?.startsWith('data:image/') ? `<img class="doc-header-logo" src="${e(opts.logo)}" alt="Logo" />` : ''}
     <div class="doc-header-left">
       <h1>${e(title)}</h1>
       <div class="subtitle">${e(report.competitionTitle)}${kind === 'order' ? '' : ` — ${e(scope)}`}</div>
@@ -450,10 +454,11 @@ export function generateArtisticHTML(
 export function artisticFileName(
   kind: ArtisticSheetKind,
   report: ArtisticReportData,
-  judgeId = ''
+  judgeId = '',
+  extension = 'pdf'
 ): string {
   const judge = kind === 'ballot' && judgeId ? [judgeId] : [];
-  return exportFileName([labelOf(kind), ...judge, report.competitionTitle], 'pdf', {
+  return exportFileName([labelOf(kind), ...judge, report.competitionTitle], extension, {
     fallback: 'Artistique',
   });
 }
@@ -475,4 +480,18 @@ export async function printArtisticHTML(
   opts: ArtisticSheetOptions = {}
 ): Promise<void> {
   await printHTML(generateArtisticHTML(kind, report, opts));
+}
+
+/** Même feuille, en page HTML autonome (docs/adr/0128 § 5) : document du DT, noms complets compris */
+export async function saveArtisticHTML(
+  kind: ArtisticSheetKind,
+  report: ArtisticReportData,
+  opts: ArtisticSheetOptions = {}
+): Promise<void> {
+  await defaultPlatform.saveFile({
+    suggestedName: artisticFileName(kind, report, opts.judgeId, 'html'),
+    filters: [{ name: 'HTML', extensions: ['html'] }],
+    content: generateArtisticHTML(kind, report, opts),
+    mimeType: 'text/html;charset=utf-8',
+  });
 }

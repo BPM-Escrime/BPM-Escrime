@@ -89,5 +89,3 @@ export const RankingCriteriaInfo: React.FC<RankingCriteriaInfoProps> = ({ quest 
     </span>
   );
 };
-
-export default RankingCriteriaInfo;

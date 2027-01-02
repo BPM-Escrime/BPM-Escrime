@@ -6,7 +6,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
-import { useShallow } from 'zustand/shallow';
 import type { MatchEventEntry, MatchEventType } from '../../../shared/types';
 // Store hors React : client par défaut de l'écran (contrat, #1981)
 import { defaultBpmClient } from '../../../renderer/api/IpcClient';
@@ -77,15 +76,3 @@ export const useMatchAuditStore = create<MatchAuditState & MatchAuditActions>()(
     { name: 'MatchAuditStore' }
   )
 );
-
-export const useMatchAuditEntries = () => useMatchAuditStore(s => s.entries);
-export const useMatchAuditLoading = () => useMatchAuditStore(s => s.isLoading);
-export const useMatchAuditActions = () =>
-  useMatchAuditStore(
-    useShallow(s => ({
-      loadMatchTimeline: s.loadMatchTimeline,
-      loadCompetitionTimeline: s.loadCompetitionTimeline,
-      setFilterTypes: s.setFilterTypes,
-      reset: s.reset,
-    }))
-  );

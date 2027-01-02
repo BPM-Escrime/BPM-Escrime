@@ -298,5 +298,3 @@ export const SplitPhaseEditor: React.FC<SplitPhaseEditorProps> = ({
     </fieldset>
   );
 };
-
-export default SplitPhaseEditor;

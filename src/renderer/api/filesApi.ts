@@ -119,6 +119,7 @@ export const DATA_FILE_FILTERS = {
   chore: [{ name: 'Chorégraphie ASL-FFE', extensions: ['chore', 'xml'] }],
   choreg: [{ name: 'Règlement artistique BPM', extensions: ['choreg'] }],
   csv: [{ name: 'CSV', extensions: ['csv'] }],
+  xlsx: [{ name: 'Excel', extensions: ['xlsx'] }],
   json: [{ name: 'JSON', extensions: ['json'] }],
 } satisfies Record<string, FileFilter[]>;
 

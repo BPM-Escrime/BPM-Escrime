@@ -202,5 +202,3 @@ export const BarragePanel: React.FC<Props> = ({ competitionId, onError }) => {
     </section>
   );
 };
-
-export default BarragePanel;

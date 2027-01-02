@@ -62,5 +62,3 @@ export const ClubBirthdayCakeSettingsSection: React.FC = () => {
     </div>
   );
 };
-
-export default ClubBirthdayCakeSettingsSection;

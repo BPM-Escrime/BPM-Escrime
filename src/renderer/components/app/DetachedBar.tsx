@@ -38,5 +38,3 @@ export const DetachedBar: React.FC<DetachedBarProps> = ({ competition, onAttach 
     </div>
   );
 };
-
-export default DetachedBar;

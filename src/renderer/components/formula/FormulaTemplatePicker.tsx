@@ -442,5 +442,3 @@ export const FormulaTemplatePicker: React.FC<Props> = ({
     </div>
   );
 };
-
-export default FormulaTemplatePicker;

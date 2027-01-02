@@ -353,5 +353,3 @@ export const usePoolManagement = ({
     syncFencersToPool,
   };
 };
-
-export default usePoolManagement;

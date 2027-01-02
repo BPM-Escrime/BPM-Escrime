@@ -59,5 +59,3 @@ export const FormulaCreationSection: React.FC<Props> = ({ picker, ...props }) =>
     </div>
   );
 };
-
-export default FormulaCreationSection;

@@ -984,5 +984,3 @@ export const DayPlanView: React.FC<DayPlanViewProps> = ({
     </div>
   );
 };
-
-export default DayPlanView;

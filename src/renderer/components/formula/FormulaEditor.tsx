@@ -1292,5 +1292,3 @@ export const FormulaEditor: React.FC<FormulaEditorProps> = ({
     </div>
   );
 };
-
-export default FormulaEditor;

@@ -320,5 +320,3 @@ export const AppTabBar: React.FC<AppTabBarProps> = ({
     </div>
   );
 };
-
-export default AppTabBar;

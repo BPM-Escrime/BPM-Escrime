@@ -160,7 +160,7 @@ export const xmlText = (v: string): string =>
  * Relu par `xlsxToRows` ; ouvrable dans Excel, LibreOffice et Numbers.
  */
 export async function rowsToXlsx(
-  rows: (string | number | null | undefined)[][],
+  rows: readonly (readonly (string | number | null | undefined)[])[],
   sheetName = 'Feuille1'
 ): Promise<Buffer> {
   const safeSheet = xmlText(sheetName.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31)) || 'Feuille1';

@@ -473,5 +473,3 @@ export const useFencerManagement = ({ competition, onUpdate }: UseFencerManageme
     importRanking,
   };
 };
-
-export default useFencerManagement;

@@ -147,5 +147,3 @@ export const PoolRefereeModal: React.FC<PoolRefereeModalProps> = ({
     </Modal>
   );
 };
-
-export default PoolRefereeModal;

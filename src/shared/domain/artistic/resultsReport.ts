@@ -254,15 +254,19 @@ export function csvCell(value: string | number | null | undefined): string {
   return /[";\n\r]/.test(text) ? `"${text.split('"').join('""')}"` : text;
 }
 
-/** Valeur exacte du calcul, sans arrondi (docs/adr/0087 : l'arrondi d'affichage est celui du tableur) ; absente : cellule vide */
-const num = (n: number | null): number | null => n;
+/** Ligne d'un fichier de résultats : valeurs exactes du calcul, sans arrondi (ADR-0087) ; absente : null */
+export type ResultsCells = readonly (string | number | null)[];
+
+/** Mêmes lignes pour le CSV et le classeur (docs/adr/0128 § 4) */
+export const csvOf = (rows: readonly ResultsCells[]): string =>
+  rows.map(r => r.map(csvCell).join(';') + '\r\n').join('');
 
 /** Classement : une ligne par prestation ; participants nommés par l'appelant (jamais le domaine) */
-export function resultsCsvOf(
+export const resultsRowsOf = (
   report: ResultsReport,
   participants: (fencerIds: readonly string[]) => string
-): string {
-  const head = [
+): ResultsCells[] => [
+  [
     'rang',
     'passage',
     'titre',
@@ -274,48 +278,38 @@ export function resultsCsvOf(
     'note_finale',
     'departage',
     'provisoire',
-  ];
-  const lines = report.rows.map(r =>
-    [
-      r.rank,
-      r.order,
-      r.title,
-      participants(r.fencerIds),
-      r.status,
-      num(r.meanN1),
-      num(r.meanN2),
-      num(r.penaltyTotal),
-      num(r.final),
-      r.tieReason ?? (r.juryRequired ? 'jury' : ''),
-      r.provisional ? 'oui' : 'non',
-    ]
-      .map(csvCell)
-      .join(';')
-  );
-  return [head.join(';'), ...lines].join('\r\n') + '\r\n';
-}
+  ],
+  ...report.rows.map(r => [
+    r.rank,
+    r.order,
+    r.title,
+    participants(r.fencerIds),
+    r.status,
+    r.meanN1,
+    r.meanN2,
+    r.penaltyTotal,
+    r.final,
+    r.tieReason ?? (r.juryRequired ? 'jury' : ''),
+    r.provisional ? 'oui' : 'non',
+  ]),
+];
 
 /** Détail : une ligne par juge et programme, pour reconstruire chaque note finale */
-export function resultsDetailCsvOf(report: ResultsReport): string {
-  const head = ['passage', 'titre', 'programme', 'juge', 'etat', 'N1', 'N2', 'total', 'ecarte'];
-  const lines: string[] = [];
-  for (const r of report.rows)
-    for (const p of r.programs)
-      for (const j of p.judges)
-        lines.push(
-          [
-            r.order,
-            r.title,
-            p.program,
-            j.judgeId,
-            j.status,
-            num(j.n1),
-            num(j.n2),
-            num(j.total),
-            p.dropped.includes(j.judgeId) ? 'oui' : 'non',
-          ]
-            .map(csvCell)
-            .join(';')
-        );
-  return [head.join(';'), ...lines].join('\r\n') + '\r\n';
-}
+export const resultsDetailRowsOf = (report: ResultsReport): ResultsCells[] => [
+  ['passage', 'titre', 'programme', 'juge', 'etat', 'N1', 'N2', 'total', 'ecarte'],
+  ...report.rows.flatMap(r =>
+    r.programs.flatMap(p =>
+      p.judges.map(j => [
+        r.order,
+        r.title,
+        p.program,
+        j.judgeId,
+        j.status,
+        j.n1,
+        j.n2,
+        j.total,
+        p.dropped.includes(j.judgeId) ? 'oui' : 'non',
+      ])
+    )
+  ),
+];
