@@ -598,6 +598,14 @@ describe('fiche d’une prestation (docs/adr/0092 § 3, 0128 § 7)', () => {
     expect(html).not.toContain('<section');
   });
 
+  it('la fiche garde le titre et le nom de fichier de `detail`', async () => {
+    const title = (html: string) => html.match(/<title>(.*?)<\/title>/)![1];
+    await exportArtisticToPDF('detail', data, { now, performanceId: 'a' });
+    const [html, name] = vi.mocked(savePDF).mock.lastCall!;
+    expect(name).toBe(artisticFileName('detail', data));
+    expect(title(html)).toBe(title(generateArtisticHTML('detail', data, { now })));
+  });
+
   it('les autres feuilles ignorent le choix', () => {
     for (const kind of ['order', 'ranking', 'deliberation'] as const)
       expect(generateArtisticHTML(kind, data, { now, performanceId: 'a' })).toBe(
@@ -657,6 +665,11 @@ describe('dossier complet (docs/adr/0092 § 3, 0128 § 7)', () => {
       expect(html.split('<div class="full-export-break">')).toHaveLength(5);
       expect(html).not.toMatch(/https?:|<link|<script|@import|url\(/i);
     }
+  });
+
+  it('impression et HTML : sommaire sans numéros de page (le PDF seul les porte)', async () => {
+    for (const html of (await outputs()).slice(1))
+      expect(html).not.toContain('class="book-toc-page"');
   });
 
   it('l’ordre de passage vient de son rapport, les notes de la portée choisie', async () => {
