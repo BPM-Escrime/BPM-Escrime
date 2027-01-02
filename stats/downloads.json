@@ -49913,6 +49913,523 @@
           ]
         }
       ]
+    },
+    {
+      "date": "2027-01-02T13:20:58Z",
+      "releases": [
+        {
+          "tag": "v3.1.0-dev.2582",
+          "name": "🧪 BPM - Escrime 3.1.0-dev.2582 (Build #2582)",
+          "published_at": "2027-01-02T13:10:28Z",
+          "total_downloads": 0,
+          "assets": [
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-linux-amd64.deb",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-linux-arm64.AppImage",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-linux-arm64.deb",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-linux-x86_64.AppImage",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-linux-x86_64.rpm",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-mac-arm64.dmg",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-mac-arm64.zip",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-mac-x64.dmg",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-mac-x64.zip",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-win-x64-portable.exe",
+              "downloads": 0
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2582-win-x64-setup.exe",
+              "downloads": 0
+            }
+          ]
+        },
+        {
+          "tag": "v3.1.0-dev.2581",
+          "name": "🧪 BPM - Escrime 3.1.0-dev.2581 (Build #2581)",
+          "published_at": "2027-01-02T12:00:23Z",
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-linux-amd64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-linux-arm64.AppImage",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-linux-arm64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-linux-x86_64.AppImage",
+              "downloads": 2
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-linux-x86_64.rpm",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-mac-arm64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-mac-arm64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-mac-x64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-mac-x64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-win-x64-portable.exe",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2581-win-x64-setup.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v3.1.0-dev.2580",
+          "name": "🧪 BPM - Escrime 3.1.0-dev.2580 (Build #2580)",
+          "published_at": "2027-01-02T11:20:45Z",
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-linux-amd64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-linux-arm64.AppImage",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-linux-arm64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-linux-x86_64.AppImage",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-linux-x86_64.rpm",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-mac-arm64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-mac-arm64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-mac-x64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-mac-x64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-win-x64-portable.exe",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2580-win-x64-setup.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v3.1.0-dev.2579",
+          "name": "🧪 BPM - Escrime 3.1.0-dev.2579 (Build #2579)",
+          "published_at": "2027-01-02T10:32:27Z",
+          "total_downloads": 11,
+          "assets": [
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-linux-amd64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-linux-arm64.AppImage",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-linux-arm64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-linux-x86_64.AppImage",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-linux-x86_64.rpm",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-mac-arm64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-mac-arm64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-mac-x64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-mac-x64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-win-x64-portable.exe",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2579-win-x64-setup.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v3.1.0-dev.2578",
+          "name": "🧪 BPM - Escrime 3.1.0-dev.2578 (Build #2578)",
+          "published_at": "2027-01-02T09:52:01Z",
+          "total_downloads": 12,
+          "assets": [
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-linux-amd64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-linux-arm64.AppImage",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-linux-arm64.deb",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-linux-x86_64.AppImage",
+              "downloads": 2
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-linux-x86_64.rpm",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-mac-arm64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-mac-arm64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-mac-x64.dmg",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-mac-x64.zip",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-win-x64-portable.exe",
+              "downloads": 1
+            },
+            {
+              "name": "BPM-Escrime-3.1.0-dev.2578-win-x64-setup.exe",
+              "downloads": 1
+            }
+          ]
+        },
+        {
+          "tag": "v3.0.0",
+          "name": "🚀 BPM - Escrime 3.0.0 (Build #2254)",
+          "published_at": "2026-12-02T20:42:41Z",
+          "total_downloads": 534,
+          "assets": [
+            {
+              "name": "BPM-Escrime-3.0.0-linux-amd64.deb",
+              "downloads": 52
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-linux-arm64.AppImage",
+              "downloads": 17
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-linux-arm64.deb",
+              "downloads": 42
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-linux-x86_64.AppImage",
+              "downloads": 56
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-linux-x86_64.rpm",
+              "downloads": 40
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-mac-arm64.dmg",
+              "downloads": 54
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-mac-arm64.zip",
+              "downloads": 35
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-mac-x64.dmg",
+              "downloads": 49
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-mac-x64.zip",
+              "downloads": 34
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-win-x64-portable.exe",
+              "downloads": 67
+            },
+            {
+              "name": "BPM-Escrime-3.0.0-win-x64-setup.exe",
+              "downloads": 88
+            }
+          ]
+        },
+        {
+          "tag": "v2.0.1",
+          "name": "🚀 BPM - Escrime 2.0.1 (Build #2142)",
+          "published_at": "2026-11-28T21:51:46Z",
+          "total_downloads": 65,
+          "assets": [
+            {
+              "name": "BellePoule-Modern-2.0.1-linux-amd64.deb",
+              "downloads": 7
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-linux-arm64.AppImage",
+              "downloads": 9
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-linux-arm64.deb",
+              "downloads": 5
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-linux-x86_64.AppImage",
+              "downloads": 8
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-linux-x86_64.rpm",
+              "downloads": 4
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-mac-arm64.dmg",
+              "downloads": 9
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-mac-arm64.zip",
+              "downloads": 4
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-mac-x64.dmg",
+              "downloads": 8
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-mac-x64.zip",
+              "downloads": 4
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-win-x64-portable.exe",
+              "downloads": 7
+            }
+          ]
+        },
+        {
+          "tag": "v2.0.1-rc.2142",
+          "name": "🩹 BellePoule Modern 2.0.1-rc.2142 (Build #2142)",
+          "published_at": "2026-11-26T18:23:46Z",
+          "total_downloads": 23,
+          "assets": [
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-linux-amd64.deb",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-linux-arm64.AppImage",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-linux-arm64.deb",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-linux-x86_64.AppImage",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-linux-x86_64.rpm",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-mac-arm64.dmg",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-mac-arm64.zip",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-mac-x64.dmg",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-mac-x64.zip",
+              "downloads": 2
+            },
+            {
+              "name": "BellePoule-Modern-2.0.1-rc.2142-win-x64-portable.exe",
+              "downloads": 5
+            }
+          ]
+        },
+        {
+          "tag": "v2.0.0",
+          "name": "🚀 BellePoule Modern 2.0.0 (Build #1964)",
+          "published_at": "2026-11-20T07:01:22Z",
+          "total_downloads": 185,
+          "assets": [
+            {
+              "name": "BellePoule-Modern-2.0.0-linux-amd64.deb",
+              "downloads": 21
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-linux-arm64.AppImage",
+              "downloads": 11
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-linux-arm64.deb",
+              "downloads": 19
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-linux-x86_64.AppImage",
+              "downloads": 13
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-linux-x86_64.rpm",
+              "downloads": 21
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-mac-arm64.dmg",
+              "downloads": 23
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-mac-arm64.zip",
+              "downloads": 10
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-mac-x64.dmg",
+              "downloads": 20
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-mac-x64.zip",
+              "downloads": 10
+            },
+            {
+              "name": "BellePoule-Modern-2.0.0-win-x64-portable.exe",
+              "downloads": 37
+            }
+          ]
+        },
+        {
+          "tag": "v1.2.0",
+          "name": "🚀 BellePoule Modern 1.2.0 (Build #1446)",
+          "published_at": "2026-10-22T07:52:34Z",
+          "total_downloads": 59,
+          "assets": [
+            {
+              "name": "BellePoule-Modern-1.2.0-linux-arm64.AppImage",
+              "downloads": 7
+            },
+            {
+              "name": "BellePoule-Modern-1.2.0-linux-x86_64.AppImage",
+              "downloads": 14
+            },
+            {
+              "name": "BellePoule-Modern-1.2.0-mac-arm64.dmg",
+              "downloads": 9
+            },
+            {
+              "name": "BellePoule-Modern-1.2.0-mac-x64.dmg",
+              "downloads": 7
+            },
+            {
+              "name": "BellePoule-Modern-1.2.0-win-x64-portable.exe",
+              "downloads": 22
+            }
+          ]
+        },
+        {
+          "tag": "v1.1.0",
+          "name": "🚀 BellePoule Modern 1.1.0 (Build #1376)",
+          "published_at": "2026-10-12T10:35:59Z",
+          "total_downloads": 45,
+          "assets": [
+            {
+              "name": "BellePoule-Modern-1.1.0-linux-arm64.AppImage",
+              "downloads": 11
+            },
+            {
+              "name": "BellePoule-Modern-1.1.0-linux-x86_64.AppImage",
+              "downloads": 13
+            },
+            {
+              "name": "BellePoule-Modern-1.1.0-mac-arm64.dmg",
+              "downloads": 9
+            },
+            {
+              "name": "BellePoule-Modern-1.1.0-mac-x64.dmg",
+              "downloads": 8
+            },
+            {
+              "name": "BellePoule-Modern-1.1.0-win-x64-portable.exe",
+              "downloads": 4
+            }
+          ]
+        }
+      ]
     }
   ]
 }
