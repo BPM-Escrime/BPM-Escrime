@@ -23,13 +23,13 @@ Elle remplace l'ancienne spécification. Chaque règle ci-dessous a été relev�
 
 Le menu choisi (XML, liste FFE, classement) donne le lecteur demandé. Le contenu du fichier peut le corriger :
 
-| Contenu reconnu | Lecteur retenu |
-|---|---|
-| Commence par `<` (après un BOM éventuel) | XML |
-| Commence par `FFF;` ou `FFF,` | FFF |
-| Une des 10 premières lignes a la forme `NOM,Prénom,Naissance,Sexe,Nation;...;...` | FFF |
-| Rien de reconnu, mais ouvert par « Importer XML » | FFF (le lecteur FFE lit aussi les CSV et TXT) |
-| Rien de reconnu, autre menu | Le lecteur demandé |
+| Contenu reconnu                                                                   | Lecteur retenu                                |
+| --------------------------------------------------------------------------------- | --------------------------------------------- |
+| Commence par `<` (après un BOM éventuel)                                          | XML                                           |
+| Commence par `FFF;` ou `FFF,`                                                     | FFF                                           |
+| Une des 10 premières lignes a la forme `NOM,Prénom,Naissance,Sexe,Nation;...;...` | FFF                                           |
+| Rien de reconnu, mais ouvert par « Importer XML »                                 | FFF (le lecteur FFE lit aussi les CSV et TXT) |
+| Rien de reconnu, autre menu                                                       | Le lecteur demandé                            |
 
 Un fichier de classement garde toujours le lecteur de classement.
 
@@ -62,12 +62,12 @@ FFF;WIN;COMPETITION;<organisateur>
 NOM,Prénom,naissance,sexe,nation;;licence,ligue,club,classement,points,département;position,statut
 ```
 
-| Section | Champs lus | Remarque |
-|---|---|---|
-| 1 | NOM, Prénom, naissance, sexe, nation | Nation vide : `FRA` |
-| 2 | (non lue) | `,,` dans les résultats produits par BPM - Escrime (comme Engarde), vide dans la liste |
-| 3 | licence, ligue, club, classement, (points), département | Classement : entier supérieur à 0 ; `?` ignoré. Le département est le premier code valide parmi les deux champs suivants (01 à 95, 2A, 2B, 971 et suivants) |
-| 4 | position, statut | Non lus : la position n'est jamais prise pour un classement |
+| Section | Champs lus                                              | Remarque                                                                                                                                                    |
+| ------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | NOM, Prénom, naissance, sexe, nation                    | Nation vide : `FRA`                                                                                                                                         |
+| 2       | (non lue)                                               | `,,` dans les résultats produits par BPM - Escrime (comme Engarde), vide dans la liste                                                                      |
+| 3       | licence, ligue, club, classement, (points), département | Classement : entier supérieur à 0 ; `?` ignoré. Le département est le premier code valide parmi les deux champs suivants (01 à 95, 2A, 2B, 971 et suivants) |
+| 4       | position, statut                                        | Non lus : la position n'est jamais prise pour un classement                                                                                                 |
 
 Les deux premières lignes (en-tête `FFF;WIN;...` ou `FFF;UTF8;...`, puis `date;arme;...`) sont ignorées. Une ligne dont des champs ou des sections entières manquent reste alignée : chaque section est complétée à sa taille fixe.
 
@@ -86,17 +86,17 @@ Variante : même structure avec des tabulations entre colonnes et des virgules d
 
 Colonnes dans cet ordre (c'est celui du modèle d'import) :
 
-| Position | Colonne | Contenu |
-|---|---|---|
-| 1 | NOM | Mis en majuscules |
-| 2 | PRENOM | |
-| 3 | SEXE | Voir ci-dessous |
-| 4 | DATE_NAISSANCE | Voir ci-dessous |
-| 5 | NATION | Vide : `FRA` |
-| 6 | LIGUE | |
-| 7 | CLUB | |
-| 8 | LICENCE | |
-| 9 | CLASSEMENT | |
+| Position | Colonne        | Contenu           |
+| -------- | -------------- | ----------------- |
+| 1        | NOM            | Mis en majuscules |
+| 2        | PRENOM         |                   |
+| 3        | SEXE           | Voir ci-dessous   |
+| 4        | DATE_NAISSANCE | Voir ci-dessous   |
+| 5        | NATION         | Vide : `FRA`      |
+| 6        | LIGUE          |                   |
+| 7        | CLUB           |                   |
+| 8        | LICENCE        |                   |
+| 9        | CLASSEMENT     |                   |
 
 Le séparateur est choisi parmi `;`, `,`, tabulation et `|`, d'après les dix premières lignes (nombre de colonnes, régularité, `;` favorisé). Les champs entre guillemets simples ou doubles sont respectés ; une apostrophe au milieu d'un nom (`N'GUYEN`) n'ouvre pas de citation.
 
@@ -118,20 +118,20 @@ Un fichier `.txt` ouvert par « Importer liste FFE » passe par le lecteur de te
 
 ### Valeurs du sexe
 
-| Valeur lue (casse ignorée) | Résultat |
-|---|---|
-| `M`, `H`, `HOMME`, `MALE`, `MASCULIN`, `HOM` | Homme |
-| `F`, `FEMME`, `FEMALE`, `FEMININ`, `DAME`, `FILLE`, `D` | Femme |
-| Vide ou autre valeur | Mixte (non renseigné) |
+| Valeur lue (casse ignorée)                              | Résultat              |
+| ------------------------------------------------------- | --------------------- |
+| `M`, `H`, `HOMME`, `MALE`, `MASCULIN`, `HOM`            | Homme                 |
+| `F`, `FEMME`, `FEMALE`, `FEMININ`, `DAME`, `FILLE`, `D` | Femme                 |
+| Vide ou autre valeur                                    | Mixte (non renseigné) |
 
 ### Dates de naissance (FFF et CSV)
 
-| Forme | Lecture |
-|---|---|
-| `15/03/1995`, `15-03-1995`, `1/3/2000` | Correcte |
-| `15-03-95` | Année sur deux chiffres : au-delà de 50, 19xx ; sinon 20xx |
-| `1995-03-15`, `1995/03/15` | À éviter : la date est lue de travers (le lecteur prend `95-03-15` pour jour, mois, année). Convertissez en `15/03/1995` |
-| `15.03.1995`, mois en lettres | Non reconnue : date vide, tireur importé quand même |
+| Forme                                  | Lecture                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `15/03/1995`, `15-03-1995`, `1/3/2000` | Correcte                                                                                                                 |
+| `15-03-95`                             | Année sur deux chiffres : au-delà de 50, 19xx ; sinon 20xx                                                               |
+| `1995-03-15`, `1995/03/15`             | À éviter : la date est lue de travers (le lecteur prend `95-03-15` pour jour, mois, année). Convertissez en `15/03/1995` |
+| `15.03.1995`, mois en lettres          | Non reconnue : date vide, tireur importé quand même                                                                      |
 
 Une date non reconnue n'empêche pas l'import du tireur. Le lecteur XML a ses propres règles (voir plus bas).
 
@@ -149,20 +149,20 @@ Le lecteur n'est pas un lecteur XML complet : il repère les balises `<Tireur ..
 
 Un tireur est retenu si `Nom` et `Prenom` sont renseignés.
 
-| Attribut | Lecture |
-|---|---|
-| `Nom` | Mis en majuscules |
-| `Prenom` | Tel quel |
-| `Sexe` | `M` homme, `F` femme, autre valeur : mixte |
-| `Nation` | Vide : `FRA` |
-| `Ligue` | Ligue (région) |
-| `Departement` | Code normalisé (`095` devient `95`) ; valeur brute si non reconnue |
-| `Club`, `Licence` | Tels quels |
+| Attribut                | Lecture                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Nom`                   | Mis en majuscules                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `Prenom`                | Tel quel                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `Sexe`                  | `M` homme, `F` femme, autre valeur : mixte                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `Nation`                | Vide : `FRA`                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `Ligue`                 | Ligue (région)                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `Departement`           | Code normalisé (`095` devient `95`) ; valeur brute si non reconnue                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `Club`, `Licence`       | Tels quels                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `Ranking`, `Classement` | Classement d'entrée, entier ; absent ou 0 : pas de classement. `Ranking` (`.cotcot` BellePoule 4, XML BPM - Escrime, Engarde) prime quand il est présent, même à 0 ; sinon `Classement`. Dans l'XML de l'extranet, `Classement` est le classement d'entrée (identique à `Ranking` dans les XML Engarde qui portent les deux) ; dans un `.cotcot` BellePoule et dans l'XML de résultats de BPM - Escrime, c'est la place finale, qui n'est jamais prise pour un classement |
-| `DateNaissance` | `jj.mm.aaaa` ou `jj/mm/aaaa` |
-| `Categorie` | Catégorie d'âge du tireur quand le fichier la porte |
-| `Lateralite` | `G` ou `L` : gaucher ; `D` ou `R` : droitier |
-| `Equipe` | Rattache le tireur à une équipe (voir ci-dessous) |
+| `DateNaissance`         | `jj.mm.aaaa` ou `jj/mm/aaaa`                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `Categorie`             | Catégorie d'âge du tireur quand le fichier la porte                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `Lateralite`            | `G` ou `L` : gaucher ; `D` ou `R` : droitier                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `Equipe`                | Rattache le tireur à une équipe (voir ci-dessous)                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 Tous les tireurs lus sont créés « non pointés ».
 
@@ -178,17 +178,17 @@ Lus seulement dans un bloc `<Arbitres>`. `Nom` ou `Prenom` requis. Attributs : `
 
 Lu sur l'élément racine (`BaseCompetitionIndividuelle`, `BaseCompetitionParEquipes`, `CompetitionIndividuelle`, `CompetitionParEquipes`). Les valeurs brutes sont conservées pour être restituées telles quelles dans le fichier de résultats.
 
-| Attribut | Usage |
-|---|---|
-| `ID`, `Annee`, `Championnat`, `Federation`, `Domaine` | Identification fédérale |
-| `Arme` | `E` épée, `F` fleuret, `S` sabre ; autre valeur : avertissement |
-| `Sexe` | `M` ou `H` homme ; `F` ou `D` femme ; `X` mixte |
-| `Categorie` | `M9` à `M23` ou `U9` à `U23`, `C` (cadet), `J` (junior), `S`, `SEN`, `SENIOR(S)`, `+35` ou `V35`, `V1` à `V4`, sans casse, accents ni espaces. Vétérans regroupés (`Vétéran 1 + 2`, `V12`, `V34`, `V1-V2`, `V3+V4`…) : la catégorie la plus jeune (V1, V3) ; `VET` ou regroupement V1 à V4 (`V1-V4`…) dames : `+35` ; `VET` hommes : V1 |
-| `Date`, `DateDebut`, `DateFin`, `DateFichierXML` | `jj.mm.aaaa` (ou `jj/mm/aaaa`) ; `DateDebut` prime sur `Date` |
-| `Type` | `I` individuel, `E` équipes ; sans `Type`, le nom de la racine décide |
-| `TitreLong`, `TitreCourt` (ou `Titre`), `Lieu`, `Organisateur`, `URLorganisateur` | Titre, lieu, organisateur |
-| `Niveau` | Niveau de publication GREG ; sinon proposé d'après `Domaine` |
-| `Appel`, `Scratch`, `Debut` | Heures (`H:MM`, `HhMM`, `HH:MM`) |
+| Attribut                                                                          | Usage                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ID`, `Annee`, `Championnat`, `Federation`, `Domaine`                             | Identification fédérale                                                                                                                                                                                                                                                                                                                 |
+| `Arme`                                                                            | `E` épée, `F` fleuret, `S` sabre ; autre valeur : avertissement                                                                                                                                                                                                                                                                         |
+| `Sexe`                                                                            | `M` ou `H` homme ; `F` ou `D` femme ; `X` mixte                                                                                                                                                                                                                                                                                         |
+| `Categorie`                                                                       | `M9` à `M23` ou `U9` à `U23`, `C` (cadet), `J` (junior), `S`, `SEN`, `SENIOR(S)`, `+35` ou `V35`, `V1` à `V4`, sans casse, accents ni espaces. Vétérans regroupés (`Vétéran 1 + 2`, `V12`, `V34`, `V1-V2`, `V3+V4`…) : la catégorie la plus jeune (V1, V3) ; `VET` ou regroupement V1 à V4 (`V1-V4`…) dames : `+35` ; `VET` hommes : V1 |
+| `Date`, `DateDebut`, `DateFin`, `DateFichierXML`                                  | `jj.mm.aaaa` (ou `jj/mm/aaaa`) ; `DateDebut` prime sur `Date`                                                                                                                                                                                                                                                                           |
+| `Type`                                                                            | `I` individuel, `E` équipes ; sans `Type`, le nom de la racine décide                                                                                                                                                                                                                                                                   |
+| `TitreLong`, `TitreCourt` (ou `Titre`), `Lieu`, `Organisateur`, `URLorganisateur` | Titre, lieu, organisateur                                                                                                                                                                                                                                                                                                               |
+| `Niveau`                                                                          | Niveau de publication GREG ; sinon proposé d'après `Domaine`                                                                                                                                                                                                                                                                            |
+| `Appel`, `Scratch`, `Debut`                                                       | Heures (`H:MM`, `HhMM`, `HH:MM`)                                                                                                                                                                                                                                                                                                        |
 
 Sans en-tête XML, l'arme, le sexe et la catégorie sont devinés d'après le nom du fichier de l'extranet (exemple : `EngardeFHM15.FFF` est un fleuret hommes M15).
 
@@ -218,13 +218,13 @@ Règles :
 
 Si la première ligne contient les colonnes nom, prénom et classement, les colonnes peuvent venir dans n'importe quel ordre. Accents, casse, ponctuation (`° . # _ -`) et guillemets sont ignorés.
 
-| Colonne | En-têtes reconnues |
-|---|---|
-| Nom | `NOM`, `NOM DE FAMILLE`, `LASTNAME`, `LAST NAME` |
-| Prénom | `PRENOM`, `FIRSTNAME`, `FIRST NAME` |
-| Classement | `CLASSEMENT`, `CLASST`, `RANG`, `RANK`, `RANKING`, `PLACE` |
+| Colonne               | En-têtes reconnues                                                               |
+| --------------------- | -------------------------------------------------------------------------------- |
+| Nom                   | `NOM`, `NOM DE FAMILLE`, `LASTNAME`, `LAST NAME`                                 |
+| Prénom                | `PRENOM`, `FIRSTNAME`, `FIRST NAME`                                              |
+| Classement            | `CLASSEMENT`, `CLASST`, `RANG`, `RANK`, `RANKING`, `PLACE`                       |
 | Licence (facultative) | `LICENCE`, `LICENSE`, `N LICENCE`, `NUMERO LICENCE`, `NO LICENCE`, `LICENCE FFE` |
-| Club (facultatif) | `CLUB` |
+| Club (facultatif)     | `CLUB`                                                                           |
 
 Séparateur : le premier parmi `;`, tabulation, `,` présent dans la ligne d'en-tête. Le tireur est identifié par la licence (espaces ignorés), sinon par nom et prénom exacts (accents et casse ignorés). Une ligne sans nom ou sans classement entier positif est ignorée.
 
@@ -245,14 +245,14 @@ Fichier de la gestion des arbitres (« Importer fichier Arbitres ») : `.txt` ou
 nom;prenom;sexe;categorie;club;ligue;nation;date_nais;licence_fie;licence
 ```
 
-| Position | Champ | Remarque |
-|---|---|---|
-| 1, 2 | nom, prénom | Au moins l'un des deux |
-| 3 | sexe | `M` : homme ; toute autre valeur, y compris vide : femme |
-| 4 à 6 | catégorie, club, ligue | |
-| 7 | nation | Vide : `FRA` |
-| 8 | date_nais | Ignorée |
-| 9, 10 | licence FIE, licence FFE | La licence FFE prime |
+| Position | Champ                    | Remarque                                                 |
+| -------- | ------------------------ | -------------------------------------------------------- |
+| 1, 2     | nom, prénom              | Au moins l'un des deux                                   |
+| 3        | sexe                     | `M` : homme ; toute autre valeur, y compris vide : femme |
+| 4 à 6    | catégorie, club, ligue   |                                                          |
+| 7        | nation                   | Vide : `FRA`                                             |
+| 8        | date_nais                | Ignorée                                                  |
+| 9, 10    | licence FIE, licence FFE | La licence FFE prime                                     |
 
 L'export produit `arbitres.csv` avec l'en-tête `NOM;Prenom;Sexe;Categorie;Club;Region;Nationalite` (sept colonnes, relisible par l'import). Les arbitres peuvent aussi venir du bloc `<Arbitres>` d'un XML ; dans ce cas, un arbitre déjà présent (même licence, ou même nom et prénom) n'est pas recréé.
 
@@ -295,21 +295,21 @@ Spécification FIE 3.3 et schéma XSD de référence : [docs/fie](fie/README.md)
 
 Deux profils, produits par le même écrivain ([ADR-0076](adr/0076-export-xml-profils-ffe-fie.md)) : `ffe`, décrit ci-dessous, et `fie` (plus bas). Le fichier est toujours construit par le moteur depuis la base : l'écran le demande par la requête `getResultsXml`, l'outil MCP `export_results` l'écrit, `publishResults` l'envoie (décision 5).
 
-Épreuve artistique : ni XML, ni FFF de résultats, ni GREG, ni FTP (`unsupported_format`, [ADR-0128](adr/0128-exports-ecran-public-artistique.md)). Aucun format fédéral ne porte ses notes ; ses résultats sortent en CSV, classeur `.xlsx` (mêmes lignes que les CSV, nombres natifs), JSON et feuilles PDF ou HTML depuis l'onglet Résultats, qui donne aussi la liste des tireurs (`.txt`, `.fff`) et le `.bpm`.
+Épreuve artistique : ni XML, ni FFF de résultats, ni GREG, ni FTP (`unsupported_format`, [ADR-0128](adr/0128-exports-ecran-public-artistique.md)). Aucun format fédéral ne porte ses notes ; ses résultats sortent en CSV, classeur `.xlsx` (mêmes lignes que les CSV, nombres natifs), JSON et feuilles PDF ou HTML (fiche d'une prestation et dossier complet compris) depuis l'onglet Résultats, qui donne aussi la liste des tireurs (`.txt`, `.fff`) et le `.bpm`.
 
 Attributs d'identification, restitués tels qu'ils ont été lus à l'import fédéral quand l'épreuve en vient :
 
-| Attribut | Valeur |
-|---|---|
-| `ID` | Identifiant fédéral ; vide sinon, jamais l'identifiant interne |
-| `Annee` | Saison d'origine ; sinon calculée (septembre à août), forme `2026 - 2027` |
-| `Championnat`, `Federation`, `Domaine`, `Arme`, `Sexe`, `Categorie`, `Date` | Valeurs d'origine si connues |
-| `Appel`, `Scratch`, `Debut` | Horaires de l'épreuve |
-| `Organisateur`, `TitreLong`, `Lieu`, `Niveau`, `URLorganisateur` | Informations de l'épreuve |
-| `Tireur/@Classement` | Rang final dans la compétition (pas le classement national) |
-| `Tireur/@LicenceNat`, `@IdOrigine` | Licence, zéros initiaux conservés |
-| `Tireur/@Statut` | Codes FIE / BellePoule : `Q` qualifié ou en lice (pointé compris), `N` non qualifié (éliminé), `A` abandon, `E` exclusion, `F` forfait ; absent pour un non pointé |
-| `Tireur/@Presence` | `1` pointé, `0` non pointé ou forfait à l'appel |
+| Attribut                                                                    | Valeur                                                                                                                                                             |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ID`                                                                        | Identifiant fédéral ; vide sinon, jamais l'identifiant interne                                                                                                     |
+| `Annee`                                                                     | Saison d'origine ; sinon calculée (septembre à août), forme `2026 - 2027`                                                                                          |
+| `Championnat`, `Federation`, `Domaine`, `Arme`, `Sexe`, `Categorie`, `Date` | Valeurs d'origine si connues                                                                                                                                       |
+| `Appel`, `Scratch`, `Debut`                                                 | Horaires de l'épreuve                                                                                                                                              |
+| `Organisateur`, `TitreLong`, `Lieu`, `Niveau`, `URLorganisateur`            | Informations de l'épreuve                                                                                                                                          |
+| `Tireur/@Classement`                                                        | Rang final dans la compétition (pas le classement national)                                                                                                        |
+| `Tireur/@LicenceNat`, `@IdOrigine`                                          | Licence, zéros initiaux conservés                                                                                                                                  |
+| `Tireur/@Statut`                                                            | Codes FIE / BellePoule : `Q` qualifié ou en lice (pointé compris), `N` non qualifié (éliminé), `A` abandon, `E` exclusion, `F` forfait ; absent pour un non pointé |
+| `Tireur/@Presence`                                                          | `1` pointé, `0` non pointé ou forfait à l'appel                                                                                                                    |
 
 Individuel : `<Tireurs>` (avant tout classement : tous les inscrits, sans les tireurs passés dans une branche ; ensuite : le classement des poules), `<Equipes/>`, `<Arbitres>`, puis `<Phases>` avec `<Pointage/>`, un `<TourDePoules>` par tour de poules joué (`<Poule>` et ses `<Match>` ; `PhaseID` 2, 3… et `ID="Tour n° N"` ; dans un tour clos, `Q` pour un tireur passé au tour suivant, sinon `N` (`A`, `E` ou `F` s'il est sorti), et son rang de clôture du tour, ADR-0076 décision 6), `<PhaseDeTableaux>` (`<SuiteDeTableaux>`, `<Tableau>`, `<Match>` ; tableau en cours, sinon tableau arrêté clos qu'aucun tour de poules ne suit) et `<ClassementGeneral/>`. Les matchs portent la piste, la date et l'heure quand elles sont connues, et les arbitres (`P` principal, `A` second). Un exempt n'a ni score ni statut.
 
@@ -332,14 +332,14 @@ Fichier valide contre `docs/fie/competitionSchema-v20.xsd` (vérifié en test). 
 
 Séparateur `;`, encodage UTF-8 sans BOM.
 
-| Export | Colonnes |
-|---|---|
-| Classement (CSV) | `Rg;Nom;Prénom;Club;V;M;V/M;TD;TR;Statut;Indice` (+ `Quest;Q/M` en sabre laser) ; statut `MED`, `F` ou `X` |
-| Classement (CSV Excel) | `Rang;Nom;Prénom;Club;Nationalité;V;D;TD;TR;Statut;Indice`, noms entre guillemets, indice calculé par formule (`=H-I`) |
-| Résultats finaux (CSV) | `Rang;Nom;Prénom;Club;Éliminé à` |
-| Classement ou résultats (JSON) | Objet avec `competition`, `date` et `ranking` ou `results` |
-| Statistiques détaillées (CSV) | Statistiques par tireur et par poule |
-| Résultats (HTML) | Page autonome du classement et des résultats |
+| Export                         | Colonnes                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Classement (CSV)               | `Rg;Nom;Prénom;Club;V;M;V/M;TD;TR;Statut;Indice` (+ `Quest;Q/M` en sabre laser) ; statut `MED`, `F` ou `X`             |
+| Classement (CSV Excel)         | `Rang;Nom;Prénom;Club;Nationalité;V;D;TD;TR;Statut;Indice`, noms entre guillemets, indice calculé par formule (`=H-I`) |
+| Résultats finaux (CSV)         | `Rang;Nom;Prénom;Club;Éliminé à`                                                                                       |
+| Classement ou résultats (JSON) | Objet avec `competition`, `date` et `ranking` ou `results`                                                             |
+| Statistiques détaillées (CSV)  | Statistiques par tireur et par poule                                                                                   |
+| Résultats (HTML)               | Page autonome du classement et des résultats                                                                           |
 
 ## Fichiers de données : .bpm, .bpf, .bpclub, ZIP de photos
 
@@ -402,27 +402,27 @@ Règlement artistique du poste ([ADR-0125](adr/0125-reglements-artistiques-gener
 
 ## Limites
 
-| Élément | Limite | Variable d'environnement |
-|---|---|---|
-| Fichier d'import ZIP ou classeur | 50 Mo | `BP_ZIP_MAX_FILE_BYTES` |
-| Entrées d'une archive | 5 000 | `BP_ZIP_MAX_ENTRIES` |
-| Taille décompressée d'une archive | 200 Mo | `BP_ZIP_MAX_UNCOMPRESSED_BYTES` |
-| Taille décompressée d'une entrée | 20 Mo | `BP_ZIP_MAX_ENTRY_BYTES` |
-| Tireurs d'un `.bpf` | 20 000 | `BP_IMPORT_MAX_FENCERS` |
-| Fichiers de la fédération | 5 choisis, 5 Mo chacun, 20 lus dans une archive | |
+| Élément                           | Limite                                          | Variable d'environnement        |
+| --------------------------------- | ----------------------------------------------- | ------------------------------- |
+| Fichier d'import ZIP ou classeur  | 50 Mo                                           | `BP_ZIP_MAX_FILE_BYTES`         |
+| Entrées d'une archive             | 5 000                                           | `BP_ZIP_MAX_ENTRIES`            |
+| Taille décompressée d'une archive | 200 Mo                                          | `BP_ZIP_MAX_UNCOMPRESSED_BYTES` |
+| Taille décompressée d'une entrée  | 20 Mo                                           | `BP_ZIP_MAX_ENTRY_BYTES`        |
+| Tireurs d'un `.bpf`               | 20 000                                          | `BP_IMPORT_MAX_FENCERS`         |
+| Fichiers de la fédération         | 5 choisis, 5 Mo chacun, 20 lus dans une archive |                                 |
 
 Les noms d'entrée dangereux d'une archive (chemins qui remontent, fichiers cachés) sont écartés.
 
 ## Erreurs fréquentes
 
-| Symptôme | Cause probable | Remède |
-|---|---|---|
-| Accents remplacés par `?` ou des carrés | Fichier ni UTF-8 ni Windows-1252 (par exemple ISO-8859-15) | Réenregistrer en UTF-8 depuis un éditeur de texte |
-| Aucun tireur trouvé dans un CSV | Nom ou prénom absent, ou nom d'un seul caractère | Vérifier les deux premières colonnes |
-| Dates de naissance vides | Format `15.03.1995`, mois en lettres, ou cellule Excel de type date | Saisir `15/03/1995` en texte |
-| Dates de naissance fausses | Format `1995-03-15` | Convertir en `15/03/1995` |
-| Un nombre de licence pris pour un classement | Colonne CLASSEMENT vide dans un CSV à un séparateur | Renseigner la colonne, ou la mettre en dernière position |
-| Classement non appliqué | Tireur absent de l'appel, ou nom différent | Importer d'abord la liste, ou ajouter la licence au CSV |
-| Tireurs en double | Fichier importé deux fois : les doublons sont signalés mais créés | Supprimer les doublons dans l'appel |
-| Aucun tireur trouvé dans un XML | Aucune balise `<Tireur>` avec `Nom` et `Prenom` (fichier tronqué ou d'une autre nature) | Ouvrir le fichier dans un éditeur de texte et vérifier ces attributs |
-| Archive refusée | Plus de 50 Mo, trop d'entrées, ou fichier d'une autre nature | Voir les limites ci-dessus |
+| Symptôme                                     | Cause probable                                                                          | Remède                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Accents remplacés par `?` ou des carrés      | Fichier ni UTF-8 ni Windows-1252 (par exemple ISO-8859-15)                              | Réenregistrer en UTF-8 depuis un éditeur de texte                    |
+| Aucun tireur trouvé dans un CSV              | Nom ou prénom absent, ou nom d'un seul caractère                                        | Vérifier les deux premières colonnes                                 |
+| Dates de naissance vides                     | Format `15.03.1995`, mois en lettres, ou cellule Excel de type date                     | Saisir `15/03/1995` en texte                                         |
+| Dates de naissance fausses                   | Format `1995-03-15`                                                                     | Convertir en `15/03/1995`                                            |
+| Un nombre de licence pris pour un classement | Colonne CLASSEMENT vide dans un CSV à un séparateur                                     | Renseigner la colonne, ou la mettre en dernière position             |
+| Classement non appliqué                      | Tireur absent de l'appel, ou nom différent                                              | Importer d'abord la liste, ou ajouter la licence au CSV              |
+| Tireurs en double                            | Fichier importé deux fois : les doublons sont signalés mais créés                       | Supprimer les doublons dans l'appel                                  |
+| Aucun tireur trouvé dans un XML              | Aucune balise `<Tireur>` avec `Nom` et `Prenom` (fichier tronqué ou d'une autre nature) | Ouvrir le fichier dans un éditeur de texte et vérifier ces attributs |
+| Archive refusée                              | Plus de 50 Mo, trop d'entrées, ou fichier d'une autre nature                            | Voir les limites ci-dessus                                           |

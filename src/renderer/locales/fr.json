@@ -6050,6 +6050,8 @@
     "sheet_detail": "Notes détaillées par juge",
     "sheet_deliberation": "PV des cartons",
     "sheet_ballot": "Bulletin d'un juge",
+    "sheet_book": "Dossier complet",
+    "all_performances": "Toutes les prestations",
     "sheet_print": "Imprimer",
     "sheet_pdf": "Exporter en PDF",
     "no_performances": "Aucune prestation inscrite pour le moment.",

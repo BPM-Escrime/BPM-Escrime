@@ -8,9 +8,10 @@ import {
   type ArtisticBallotLabels,
   type ArtisticReportData,
   exportArtisticToPDF,
+  outputArtisticBook,
   saveArtisticHTML,
 } from './artisticPdf';
-import { savePDF } from './output';
+import { printHTML, savePDF } from './output';
 
 vi.mock('./output', () => ({ savePDF: vi.fn(), printHTML: vi.fn() }));
 const saveFile = vi.hoisted(() => vi.fn(async (_request: unknown) => true));
@@ -548,5 +549,136 @@ describe('HTML et logo (docs/adr/0128 § 5)', () => {
   it('noms complets compris : document du DT', () => {
     for (const kind of ['order', 'ranking'] as const)
       expect(generateArtisticHTML(kind, report())).toContain('Léa Dupont');
+  });
+});
+
+describe('fiche d’une prestation (docs/adr/0092 § 3, 0128 § 7)', () => {
+  const data = report({
+    provisional: true,
+    rows: [
+      row({ title: 'Duel', rank: 3 }),
+      row({ performanceId: 'b', order: 5, title: 'Trio', rank: null }),
+    ],
+  });
+  const section = (html: string, title: string) =>
+    html.split('<section').find(s => s.includes(`. ${title}</h2>`))!;
+
+  it('une prestation seule, avec son rang dans la portée ; sans rang : un tiret', () => {
+    const html = generateArtisticHTML('detail', data, { now, performanceId: 'a' });
+    expect(html).toContain('2. Duel');
+    expect(html).not.toContain('Trio');
+    expect(html).toContain('Rang : <b>3</b>');
+    expect(html).toContain('Résultats publiés');
+    expect(html).toContain('Résultat provisoire');
+    expect(generateArtisticHTML('detail', data, { now, performanceId: 'b' })).toContain(
+      'Rang : <b>—</b>'
+    );
+  });
+
+  it('option : sans choix, toutes les prestations, feuille inchangée, sans rang', () => {
+    const all = generateArtisticHTML('detail', data, { now });
+    expect(all).toContain('2. Duel');
+    expect(all).toContain('5. Trio');
+    expect(all).not.toContain('Rang');
+    expect(generateArtisticHTML('detail', data, { now, performanceId: '' })).toBe(all);
+  });
+
+  it('secret des notes : rien de plus que la feuille `detail`, le rang excepté', () => {
+    const all = section(generateArtisticHTML('detail', data, { now }), 'Duel');
+    const one = section(generateArtisticHTML('detail', data, { now, performanceId: 'a' }), 'Duel');
+    const inner = (s: string) => s.split('</section>')[0];
+    expect(inner(one).replace('Rang : <b>3</b> — ', '')).toBe(inner(all));
+    expect(one).not.toContain('out_of_bounds');
+    expect(one).not.toContain('Léa Dupont');
+  });
+
+  it('prestation absente du rapport : aucune note d’une autre', () => {
+    const html = generateArtisticHTML('detail', data, { now, performanceId: 'x' });
+    expect(html).toContain('Aucune donnée à exporter');
+    expect(html).not.toContain('<section');
+  });
+
+  it('les autres feuilles ignorent le choix', () => {
+    for (const kind of ['order', 'ranking', 'deliberation'] as const)
+      expect(generateArtisticHTML(kind, data, { now, performanceId: 'a' })).toBe(
+        generateArtisticHTML(kind, data, { now })
+      );
+  });
+});
+
+describe('dossier complet (docs/adr/0092 § 3, 0128 § 7)', () => {
+  const logo = 'data:image/png;base64,AA';
+  const order = report({
+    scope: 'order',
+    rows: [row({ title: 'À venir', order: 9, status: 'planned' })],
+  });
+  const results = report({ provisional: true, rows: [row({ title: 'Duel' })] });
+  const optsOf = (kind: string) => ({
+    now,
+    logo,
+    programLabel: (p: string) => `${kind}:${p}`,
+  });
+  const bodyOf = (html: string) => html.split('<body>')[1].split('</body>')[0].trim();
+  const outputs = async (): Promise<string[]> => {
+    for (const fn of [savePDF, printHTML, saveFile]) vi.mocked(fn).mockClear();
+    for (const action of ['pdf', 'print', 'html'] as const)
+      await outputArtisticBook(action, order, results, optsOf);
+    return [
+      vi.mocked(savePDF).mock.calls[0][0],
+      vi.mocked(printHTML).mock.calls[0][0],
+      (saveFile.mock.calls[0][0] as { content: string }).content,
+    ];
+  };
+
+  it('réunit ordre, classement, notes détaillées et procès-verbal, dans cet ordre, tels quels', async () => {
+    for (const html of await outputs()) {
+      const positions = (['order', 'ranking', 'detail', 'deliberation'] as const).map(kind =>
+        html.indexOf(
+          bodyOf(generateArtisticHTML(kind, kind === 'order' ? order : results, optsOf(kind)))
+        )
+      );
+      expect(positions.every(p => p > 0)).toBe(true);
+      expect(positions).toEqual([...positions].sort((a, b) => a - b));
+      expect(html.split('class="doc-header"')).toHaveLength(5);
+    }
+  });
+
+  it('assembleur commun : page de garde, sommaire des quatre feuilles, une page chacune ; jamais un bulletin', async () => {
+    for (const html of await outputs()) {
+      expect(html).toContain('class="book-cover"');
+      expect(html).toContain(`<img class="book-logo" src="${logo}"`);
+      const toc = [...html.matchAll(/book-toc-title">([^<]*)</g)].map(m => m[1]);
+      expect(toc).toEqual([
+        'Ordre de passage',
+        'Classement artistique',
+        'Notes détaillées par juge',
+        'Procès-verbal des cartons',
+      ]);
+      expect(html.split('<div class="full-export-break">')).toHaveLength(5);
+      expect(html).not.toMatch(/https?:|<link|<script|@import|url\(/i);
+    }
+  });
+
+  it('l’ordre de passage vient de son rapport, les notes de la portée choisie', async () => {
+    const [, sheetOrder, ...notes] = (await outputs())[0].split('<div class="full-export-break">');
+    expect(sheetOrder).toContain('À venir');
+    expect(sheetOrder).not.toContain('Duel');
+    for (const sheet of notes) {
+      expect(sheet).toContain('Résultats publiés');
+      expect(sheet).toContain('Résultat provisoire');
+      expect(sheet).not.toContain('À venir');
+    }
+  });
+
+  it('nom proposé : dossier et épreuve, selon la sortie', async () => {
+    await outputs();
+    const name = vi.mocked(savePDF).mock.calls[0][1];
+    expect(name).toMatch(/^Dossier.complet.*preuve.*\.pdf$/);
+    expect(saveFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        suggestedName: name.replace(/\.pdf$/, '.html'),
+        mimeType: 'text/html;charset=utf-8',
+      })
+    );
   });
 });

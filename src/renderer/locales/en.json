@@ -6050,6 +6050,8 @@
     "sheet_detail": "Detailed scores by judge",
     "sheet_deliberation": "Card report",
     "sheet_ballot": "Judge ballot",
+    "sheet_book": "Full book",
+    "all_performances": "All performances",
     "sheet_print": "Print",
     "sheet_pdf": "Export as PDF",
     "no_performances": "No performance registered yet.",

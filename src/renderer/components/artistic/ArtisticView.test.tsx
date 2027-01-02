@@ -59,11 +59,13 @@ const reportData = vi.fn();
 const printArtisticHTML = vi.fn(async () => undefined);
 const exportArtisticToPDF = vi.fn(async () => undefined);
 const saveArtisticHTML = vi.fn(async () => undefined);
+const outputArtisticBook = vi.fn(async (..._a: unknown[]) => undefined);
 vi.mock('../../../shared/utils/pdfExport/artisticPdf', () => ({
   printArtisticHTML: (...a: unknown[]) => (printArtisticHTML as (...x: unknown[]) => unknown)(...a),
   exportArtisticToPDF: (...a: unknown[]) =>
     (exportArtisticToPDF as (...x: unknown[]) => unknown)(...a),
   saveArtisticHTML: (...a: unknown[]) => (saveArtisticHTML as (...x: unknown[]) => unknown)(...a),
+  outputArtisticBook: (...a: unknown[]) => outputArtisticBook(...a),
 }));
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
@@ -384,6 +386,86 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     const opts = optsOf(exportArtisticToPDF, 0);
     expect(opts.judgeId).toBe('J2');
     expect(opts.ballotLabels.criterion('story')).toBe('artistic.criterion_story');
+  });
+
+  it('fiche : une prestation de la portée choisie, toutes par défaut (docs/adr/0128 § 7)', async () => {
+    printArtisticHTML.mockClear();
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    useArtisticState.mockReturnValue(
+      stateOf({
+        performances: [
+          perf({ performanceId: 'p1', title: 'Validée', status: 'validated' }),
+          perf({ performanceId: 'p2', title: 'Publiée', order: 2, status: 'published' }),
+          perf({ performanceId: 'p3', title: 'Prévue', order: 3 }),
+        ],
+      })
+    );
+    renderOn('results');
+    // Le choix n'existe que pour les notes détaillées
+    expect(screen.queryByLabelText('artistic.performances')).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'detail' } });
+    const select = () => screen.getByLabelText('artistic.performances') as HTMLSelectElement;
+    const options = () => [...select().options].map(o => o.textContent);
+    expect(options()).toEqual(['artistic.all_performances', '1. Validée', '2. Publiée']);
+    const print = async (n: number) => {
+      fireEvent.click(screen.getByText('artistic.sheet_print'));
+      await waitFor(() => expect(printArtisticHTML).toHaveBeenCalledTimes(n));
+      const [kind, , opts] = printArtisticHTML.mock.calls[n - 1] as unknown as [string, any, any];
+      expect(kind).toBe('detail');
+      return opts.performanceId;
+    };
+    expect(await print(1)).toBe('');
+    fireEvent.change(select(), { target: { value: 'p1' } });
+    expect(await print(2)).toBe('p1');
+    expect(reportData).toHaveBeenLastCalledWith('validated');
+    // Hors de la nouvelle portée : retour à toutes, affiché
+    fireEvent.change(screen.getByLabelText('artistic.export_scope'), {
+      target: { value: 'published' },
+    });
+    expect(options()).toEqual(['artistic.all_performances', '2. Publiée']);
+    expect(select().value).toBe('');
+    expect(await print(3)).toBe('');
+    expect(reportData).toHaveBeenLastCalledWith('published');
+  });
+
+  it('dossier complet : ordre en portée « order », le reste dans la portée choisie (docs/adr/0128 §§ 6 et 7)', async () => {
+    outputArtisticBook.mockClear();
+    reportData.mockImplementation(async (scope: string) => ({ scope }));
+    renderOn('results');
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'book' } });
+    fireEvent.change(screen.getByLabelText('artistic.export_scope'), {
+      target: { value: 'published' },
+    });
+    for (const [n, [label, action]] of [
+      ['artistic.sheet_print', 'print'],
+      ['artistic.sheet_pdf', 'pdf'],
+      ['HTML', 'html'],
+    ].entries()) {
+      fireEvent.click(screen.getByText(label));
+      await waitFor(() => expect(outputArtisticBook).toHaveBeenCalledTimes(n + 1));
+      expect(outputArtisticBook).toHaveBeenLastCalledWith(
+        action,
+        { scope: 'order' },
+        { scope: 'published' },
+        expect.any(Function)
+      );
+    }
+    // Chaque feuille garde ses libellés : programmes nommés sur l'ordre de passage
+    const optsOf = outputArtisticBook.mock.calls[0][3] as (k: string) => any;
+    expect(optsOf('order').programLabel('free')).toBe('artistic.program_free');
+    expect(optsOf('detail').programLabel('free')).toBe('free');
+    expect(optsOf('detail')).not.toHaveProperty('performanceId');
+
+    // Un des deux rapports refusé : rien ne sort
+    for (const refused of ['order', 'published']) {
+      reportData.mockClear();
+      reportData.mockImplementation(async (s: string) => (s === refused ? null : { scope: s }));
+      fireEvent.click(screen.getByText('artistic.sheet_print'));
+      await waitFor(() => expect(reportData).toHaveBeenCalledWith(refused));
+      await act(async () => undefined);
+    }
+    expect(outputArtisticBook).toHaveBeenCalledTimes(3);
   });
 
   it('refus du contrat : rien n’est imprimé', async () => {

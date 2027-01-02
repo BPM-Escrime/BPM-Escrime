@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import {
   exportArtisticToPDF,
+  outputArtisticBook,
   printArtisticHTML,
   saveArtisticHTML,
   type ArtisticSheetKind,
@@ -57,7 +58,11 @@ import ArtisticTieBreak from './ArtisticTieBreak';
 import ArtisticFiles from './ArtisticFiles';
 import ArtisticRunningOrder from './ArtisticRunningOrder';
 import { statusBadge } from './statusBadge';
-import { canCorrectPerformance } from '../../../shared/domain/artistic/performanceStatus';
+import {
+  canCorrectPerformance,
+  SCOPE_STATUSES,
+  type ResultsScope,
+} from '../../../shared/domain/artistic/performanceStatus';
 import { canChangePassage, currentPerformanceOf } from '../../../shared/domain/artistic/passages';
 
 type Performance = ArtisticStateDTO['performances'][number];
@@ -104,8 +109,9 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const [judgeId, setJudgeId] = useState('');
   const [program, setProgram] = useState<Program | ''>('');
   const [penalty, setPenalty] = useState('');
-  const [scope, setScope] = useState<'validated' | 'published'>('validated');
-  const [sheet, setSheet] = useState<ArtisticSheetKind>('ranking');
+  const [scope, setScope] = useState<ResultsScope>('validated');
+  const [sheet, setSheet] = useState<ArtisticSheetKind | 'book'>('ranking');
+  const [sheetPerf, setSheetPerf] = useState('');
   const [sheetJudge, setSheetJudge] = useState('');
 
   const profile = useMemo(() => profileOf(state, profiles), [profiles, state]);
@@ -119,6 +125,9 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
     ...new Set([...judges, ...perfs.flatMap(p => p.ballots.map(b => b.judgeId))]),
   ];
   const ballotJudge = ballotJudges.includes(sheetJudge) ? sheetJudge : (ballotJudges[0] ?? '');
+  // Feuille « détail » : toutes les prestations de la portée, ou une seule
+  const sheetPerfs = perfs.filter(p => SCOPE_STATUSES[scope].includes(p.status));
+  const detailPerf = sheetPerfs.some(p => p.performanceId === sheetPerf) ? sheetPerf : '';
   // Jury à composer : les liens ne valent que pour les juges qui existent encore
   const newJury = juryOfCount(judgeCount, presidentScores);
   const newJudgeIds = newJury.judgeIds;
@@ -707,7 +716,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                     <select
                       aria-label={t('artistic.export_scope')}
                       value={scope}
-                      onChange={e => setScope(e.target.value as 'validated' | 'published')}
+                      onChange={e => setScope(e.target.value as ResultsScope)}
                     >
                       <option value="validated">{t('artistic.export_scope_validated')}</option>
                       <option value="published">{t('artistic.export_scope_published')}</option>
@@ -742,7 +751,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                     <select
                       aria-label={t('artistic.sheet_kind')}
                       value={sheet}
-                      onChange={e => setSheet(e.target.value as ArtisticSheetKind)}
+                      onChange={e => setSheet(e.target.value as typeof sheet)}
                     >
                       {SHEET_KINDS.map(k => (
                         <option key={k} value={k}>
@@ -751,6 +760,25 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       ))}
                     </select>
                   </div>
+                  {sheet === 'detail' && (
+                    <div className="artistic-field">
+                      <span className="artistic-field-label" aria-hidden="true">
+                        {t('artistic.performances')}
+                      </span>
+                      <select
+                        aria-label={t('artistic.performances')}
+                        value={detailPerf}
+                        onChange={e => setSheetPerf(e.target.value)}
+                      >
+                        <option value="">{t('artistic.all_performances')}</option>
+                        {sheetPerfs.map(p => (
+                          <option key={p.performanceId} value={p.performanceId}>
+                            {p.order}. {p.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   {sheet === 'ballot' && (
                     <div className="artistic-field">
                       <span className="artistic-field-label" aria-hidden="true">
@@ -774,24 +802,33 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       key={action}
                       icon={<Icon icon={action === 'print' ? Printer : FileDown} />}
                       onClick={async () => {
-                        const data = await reportData(sheet === 'order' ? 'order' : scope);
-                        if (!data) return;
-                        const opts = {
+                        const optsOf = (kind: ArtisticSheetKind) => ({
                           logo: localStorage.getItem('bellepoule-logo'),
                           reasonLabel: (c: string) => t(`artistic.reason_${c}`),
                           programLabel: (p: string) =>
-                            sheet === 'order' ? t(`artistic.program_${p}`) : programLabel(t, p),
+                            kind === 'order' ? t(`artistic.program_${p}`) : programLabel(t, p),
                           statusLabel: (s: string) => t(`artistic.status_${s}`),
-                          ...(sheet === 'ballot' && {
+                          ...(kind === 'ballot' && {
                             judgeId: ballotJudge,
                             ballotLabels: ballotLabelsOf(t, profile, perfs),
                           }),
-                        };
+                        });
+                        if (sheet === 'book') {
+                          const order = await reportData('order');
+                          const results = order && (await reportData(scope));
+                          if (results) await outputArtisticBook(action, order, results, optsOf);
+                          return;
+                        }
+                        const data = await reportData(sheet === 'order' ? 'order' : scope);
+                        if (!data) return;
                         await {
                           print: printArtisticHTML,
                           pdf: exportArtisticToPDF,
                           html: saveArtisticHTML,
-                        }[action](sheet, data, opts);
+                        }[action](sheet, data, {
+                          ...optsOf(sheet),
+                          ...(sheet === 'detail' && { performanceId: detailPerf }),
+                        });
                       }}
                     >
                       {action === 'html' ? 'HTML' : t(`artistic.sheet_${action}`)}
@@ -815,12 +852,13 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   );
 };
 
-const SHEET_KINDS: readonly ArtisticSheetKind[] = [
+const SHEET_KINDS: readonly (ArtisticSheetKind | 'book')[] = [
   'order',
   'ranking',
   'detail',
   'deliberation',
   'ballot',
+  'book',
 ];
 
 export default ArtisticView;

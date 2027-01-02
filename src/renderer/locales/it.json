@@ -6050,6 +6050,8 @@
     "sheet_detail": "Punteggi dettagliati per giudice",
     "sheet_deliberation": "Verbale dei cartellini",
     "sheet_ballot": "Scheda di un giudice",
+    "sheet_book": "Dossier completo",
+    "all_performances": "Tutte le prestazioni",
     "sheet_print": "Stampa",
     "sheet_pdf": "Esporta in PDF",
     "no_performances": "Nessuna prestazione ancora iscritta.",
