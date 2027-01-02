@@ -122,12 +122,12 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 307 | 3230 |
+| `src/main/` | 307 | 3236 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 265 | 1880 |
+| `src/renderer/components/` | 265 | 1881 |
 | E2E Playwright (`e2e/`) | 32 | 78 |
-| `src/remote/` | 78 | 608 |
+| `src/remote/` | 79 | 624 |
 | `src/renderer/api/` | 11 | 63 |
 | `src/renderer/contexts/` | 1 | 9 |
 | `src/renderer/dt/` | 2 | 7 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 226 | 2776 |
+| `src/shared/domain/` | 227 | 2790 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1208** | **10855** |
+| **Total** | **1210** | **10892** |
 
-Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1178 fichiers, 10814 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -7497,7 +7497,7 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/remote/routes/artisticPublic.test.ts</code> — 12 tests</summary>
 
 - **artisticPublicPayload**
   - résultat publié et prochaine prestation, participants limités à nom, prénom, club
@@ -7505,6 +7505,13 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
   - jury lié à des comptes : ni identifiant de compte ni nom de connexion (ADR-0097 § 5)
   - jury nommé : ni identifiant ni nom d’arbitre (ADR-0127 § 8)
   - épreuve sans profil artistique : artistic false ; inconnue : null
+- **réponse publique (docs/adr/0128 § 12)**
+  - clés exactes, rien de plus
+  - aucune note d’une prestation non publiée
+  - dernière note : les noms suivent le réglage RGPD, pas le titre
+- **état rejoué gardé par révision (docs/adr/0128 § 9)**
+  - même révision : journal relu une seule fois ; nouvelle révision : rejoué
+  - les noms, hors journal, sont relus à chaque fois
 - **route artistic-public**
   - identifiant invalide : 400 ; inconnu : 404 ; connu : charge utile
   - erreur interne : 500 sans détail
@@ -7853,7 +7860,7 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/remoteScoreServer.security.test.ts</code> — 41 tests</summary>
+<summary><code>src/main/remoteScoreServer.security.test.ts</code> — 42 tests</summary>
 
 - **RemoteScoreServer**
   - **route /api/auth/login/:arenaId**
@@ -7901,7 +7908,8 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
     - %s avec données nulles : aucune exception _(each)_
     - sanitizeAnnouncement : balises retirées, carton inconnu normalisé
     - journal : numéro de piste non numérique refusé (400)
-    - résultats : identifiant de compétition hors format refusé (400)
+    - ecran : identifiant valide, la page de l’écran public est servie
+    - %s : identifiant de compétition hors format refusé (400) _(each)_
   - **#989 : espace formateurs**
     - fermé tant que non activé / sans mot de passe
     - login puis commentaire enregistré ; sans cookie → 401
@@ -11446,10 +11454,11 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticRemoteJury.test.tsx</code> — 1 test</summary>
+<summary><code>src/renderer/components/artistic/ArtisticRemoteJury.test.tsx</code> — 2 tests</summary>
 
 - **saisie distante artistique (#2315)**
   - ouvre l’accès du jury depuis l’écran artistique
+  - l’adresse de l’écran de projecteur se copie depuis le volet (docs/adr/0128 § 9)
 
 </details>
 
@@ -14394,6 +14403,31 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/remote/js/artisticScreen.test.ts</code> — 16 tests</summary>
+
+- **écran de projecteur**
+  - une seule source, la route publique, relue toutes les 5 s, même après des échecs
+  - page chargée par le serveur, textes et cadence partagés
+  - aucun socket, aucune commande, aucun HTML interprété
+  - en haut la prestation en cours, sa catégorie, et la suivante
+  - en bas le classement publié, par pages de 10 lignes, 8 s chacune
+  - dix lignes : une seule page
+  - état de la connexion : celui de la dernière réponse ; l’affichage reste
+  - titres et noms posés en texte
+  - épreuve inconnue ou sportive : message, sans donnée
+- **dernière note**
+  - prend la place de la prestation en cours, avec la note maximale
+  - sans note maximale : la note seule
+  - provisoire : la mention, sans chiffre ni rang
+  - nouvelle note : animée une seule fois
+  - premier chargement : pas d’animation, même après des échecs
+  - jamais sous prefers-reduced-motion
+- **libellés**
+  - results.artistic\_\* présents dans les dix langues
+
+</details>
+
+<details>
 <summary><code>src/remote/js/icons.test.ts</code> — 10 tests</summary>
 
 - **icons.js**
@@ -16202,6 +16236,17 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/shared/domain/artistic/maxScore.test.ts</code> — 4 tests</summary>
+
+- **maxScoreOf**
+  - profil publié $id : la note d’un bulletin parfait _(each)_
+  - règlement officiel %s : sur %i _(each)_
+  - règlement personnalisé figé : son échelle, diviseur compris
+  - sans règlement connu : null
+
+</details>
+
+<details>
 <summary><code>src/shared/domain/artistic/participants.test.ts</code> — 9 tests</summary>
 
 - **silentPresidentOf (docs/adr/0127 § 8)**
@@ -16264,7 +16309,7 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/publicView.test.ts</code> — 10 tests</summary>
+<summary><code>src/shared/domain/artistic/publicView.test.ts</code> — 20 tests</summary>
 
 - **vue publique**
   - en cours : première prestation sur le praticable ; prochaine : première prévue
@@ -16274,9 +16319,21 @@ Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage st
   - en cours : appelée, prête, interrompue comptent ; première par ordre de passage
   - aucun signalement, carton non tranché ni décision dans la vue ; vue sans profil
   - un résultat provisoire parmi les publiés : aucun rang public, note masquée sur lui seul
+  - sans rang public, les lignes suivent l’ordre de passage, pas le classement provisoire
+  - sans rang public, à numéro égal : ordre de la liste, pas le classement caché
   - résultat définitif publié : rang et note
   - résultat provisoire (règle non confirmée) : ni rang ni note
   - épreuve sans prestation : vue vide
+- **dernière note (docs/adr/0128 § 10)**
+  - la dernière prestation publiée, avec sa ligne de résultat
+  - reste à l’appel et à la préparation de la suivante, tombe à son départ
+  - reprise après interruption : pas un départ
+  - fin de saisie et validation ne révèlent rien
+  - provisoire : ni note ni rang
+  - à deux programmes, le départ d’un passage compte, sa reprise non
+- **contexte de la note (docs/adr/0128 § 11)**
+  - catégorie de chaque prestation ; null sans catégorie
+  - note maximale du règlement
 
 </details>
 
