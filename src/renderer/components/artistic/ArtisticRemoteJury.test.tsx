@@ -64,6 +64,11 @@ describe('saisie distante artistique (#2315)', () => {
     const card = (await screen.findByTitle(url)).closest<HTMLElement>('.arena-url-card')!;
     fireEvent.click(within(card).getByText('rsm.copy_url_short'));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(url));
+    // QR code de la même carte : il ouvre la fenêtre du QR avec cette adresse
+    expect(within(card).getByText('themeEditor.l_public')).toBeTruthy();
+    expect(screen.queryByText(url)).toBeNull();
+    fireEvent.click(within(card).getByRole('button', { name: /rsm\.qr_code/ }));
+    expect(await screen.findByText(url)).toBeTruthy();
     vi.unstubAllGlobals();
   });
 });
