@@ -55,8 +55,15 @@ export function publicViewOf(state: ArtisticState): PublicArtisticView {
   // Un rang définitif compte aussi les prestations provisoires : tant qu'il en existe une, aucun rang
   const anyProvisional = report.rows.some(r => r.provisional);
   const categories = new Map(state.performances.map(p => [p.performanceId, p.category]));
-  // Sans rang public, l'ordre des lignes ne le dit pas non plus : ordre de passage
-  const rows = anyProvisional ? [...report.rows].sort((a, b) => a.order - b.order) : report.rows;
+  // Sans rang public, l'ordre des lignes ne le dit pas non plus : ordre de passage, et à numéro égal
+  // l'ordre de la liste (docs/adr/0127 § 5), jamais celui du classement
+  const listed = state.performances.map(p => p.performanceId);
+  const rows = anyProvisional
+    ? [...report.rows].sort(
+        (a, b) =>
+          a.order - b.order || listed.indexOf(a.performanceId) - listed.indexOf(b.performanceId)
+      )
+    : report.rows;
   const results = rows.map(r => ({
     ...pick({ ...r, category: categories.get(r.performanceId) ?? null }),
     rank: anyProvisional ? null : r.rank,

@@ -155,6 +155,17 @@ describe('vue publique', () => {
       titles(ev(E.penaltyDecided, { performanceId: 'b', decisionId: 'time:duration', points: 1 }))
     ).toEqual(['T-a', 'T-b']);
   });
+  it('sans rang public, à numéro égal : ordre de la liste, pas le classement caché', () => {
+    const view = publicViewOf(
+      projectArtistic([
+        ...head,
+        ...perf('a', 1, 4, 'published'),
+        ...perf('b', 1, 9, 'published'),
+        ev(E.penaltyDecided, { performanceId: 'b', decisionId: 'time:duration', points: 1 }),
+      ])
+    );
+    expect(view.results.map(r => r.title)).toEqual(['T-a', 'T-b']);
+  });
   it('résultat définitif publié : rang et note', () => {
     expect(view.results[0].final).not.toBeNull();
     expect(view.results[0].rank).toBe(1);
