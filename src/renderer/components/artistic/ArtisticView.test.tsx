@@ -468,6 +468,76 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     expect(outputArtisticBook).toHaveBeenCalledTimes(3);
   });
 
+  it('feuille papier : par prestation non sortie, ou sans prestation ; règlement seul, portée sans effet (docs/adr/0128 § 8)', async () => {
+    const outputs = [
+      ['artistic.sheet_print', printArtisticHTML],
+      ['artistic.sheet_pdf', exportArtisticToPDF],
+      ['HTML', saveArtisticHTML],
+    ] as const;
+    for (const [, output] of outputs) output.mockClear();
+    run.mockClear();
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    useArtisticState.mockReturnValue(
+      stateOf({
+        performances: [
+          perf({ performanceId: 'p1', title: 'Prévue' }),
+          perf({ performanceId: 'p2', title: 'Validée', order: 2, status: 'validated' }),
+          perf({ performanceId: 'p3', title: 'Sortie', order: 3, status: 'withdrawn' }),
+        ],
+      })
+    );
+    renderOn('results');
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'blank' } });
+    fireEvent.change(screen.getByLabelText('artistic.export_scope'), {
+      target: { value: 'published' },
+    });
+    const select = screen.getByLabelText('artistic.performances') as HTMLSelectElement;
+    expect([...select.options].map(o => o.textContent)).toEqual([
+      'artistic.all_performances',
+      '1. Prévue',
+      '2. Validée',
+      'artistic.no_performance',
+    ]);
+    for (const [label, output] of outputs) {
+      fireEvent.click(screen.getByText(label));
+      await waitFor(() => expect(output).toHaveBeenCalledTimes(1));
+      const [kind, sent, opts] = output.mock.calls[0] as unknown as [string, unknown, any];
+      expect([kind, sent]).toEqual(['blank', data]);
+      // Rapport sans note : portée « order », jamais celle des résultats
+      expect(reportData).toHaveBeenLastCalledWith('order');
+      expect(opts.performanceId).toBe('');
+      expect(opts.blank.withoutPerformance).toBe(false);
+      expect(opts.blank.programs).toMatchObject([{ program: 'single', phrases: { max: 10 } }]);
+      expect(opts.blank.programs[0].criteria[0]).toEqual({ id: 'story', max: 10 });
+      expect(opts.ballotLabels.criterion('story')).toBe('artistic.criterion_story');
+      expect(opts.programLabel('free')).toBe('artistic.program_free');
+      expect(opts).not.toHaveProperty('judgeId');
+    }
+    const printed = async (value: string, n: number) => {
+      fireEvent.change(select, { target: { value } });
+      fireEvent.click(screen.getByText('artistic.sheet_print'));
+      await waitFor(() => expect(printArtisticHTML).toHaveBeenCalledTimes(n));
+      return (printArtisticHTML.mock.calls[n - 1] as unknown as [string, unknown, any])[2];
+    };
+    expect(await printed('p2', 2)).toMatchObject({
+      performanceId: 'p2',
+      blank: { withoutPerformance: false },
+    });
+    expect((await printed(select.options[3].value, 3)).blank.withoutPerformance).toBe(true);
+    // Saisie par la feuille de juge du poste seulement : éditer n'écrit rien
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('feuille papier sans aucune prestation : « sans prestation » seul choix', () => {
+    useArtisticState.mockReturnValue(stateOf({ performances: [], ranking: [] }));
+    renderOn('results');
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'blank' } });
+    const select = screen.getByLabelText('artistic.performances') as HTMLSelectElement;
+    expect([...select.options].map(o => o.textContent)).toEqual(['artistic.no_performance']);
+    expect(select.selectedIndex).toBe(0);
+  });
+
   it('refus du contrat : rien n’est imprimé', async () => {
     printArtisticHTML.mockClear();
     reportData.mockResolvedValue(null);
