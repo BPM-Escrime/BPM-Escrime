@@ -12,11 +12,15 @@ import {
   saveArtisticHTML,
 } from './artisticPdf';
 import { setPdfTranslator } from './core';
+import { escapeHtml } from '../escapeHtml';
 import { printHTML, savePDF } from './output';
 
 vi.mock('./output', () => ({ savePDF: vi.fn(), printHTML: vi.fn() }));
 const saveFile = vi.hoisted(() => vi.fn(async (_request: unknown) => true));
-vi.mock('../../platform/platforms', () => ({ defaultPlatform: { saveFile } }));
+const desktop = vi.hoisted(() => ({
+  countHtmlPages: undefined as undefined | (() => Promise<number>),
+}));
+vi.mock('../../platform/platforms', () => ({ defaultPlatform: { saveFile, desktop } }));
 
 const NO_MARKS = { phrases: [], criteria: {} };
 const row = (over: Partial<ArtisticReportData['rows'][number]> = {}) => ({
@@ -666,6 +670,26 @@ describe('dossier complet (docs/adr/0092 § 3, 0128 § 7)', () => {
       expect(html.split('<div class="full-export-break">')).toHaveLength(5);
       expect(html).not.toMatch(/https?:|<link|<script|@import|url\(/i);
     }
+  });
+
+  it('PDF : le sommaire porte les numéros de page comptés par le bureau', async () => {
+    desktop.countHtmlPages = async () => 1;
+    vi.mocked(savePDF).mockClear();
+    await outputArtisticBook('pdf', order, results, optsOf);
+    desktop.countHtmlPages = undefined;
+    const html = vi.mocked(savePDF).mock.calls[0][0];
+    expect([...html.matchAll(/class="book-toc-page">Page (\d+)</g)].map(m => m[1])).toEqual([
+      '2',
+      '3',
+      '4',
+      '5',
+    ]);
+  });
+
+  it('page de garde : le titre de l’épreuve', async () => {
+    const [html] = await outputs();
+    const cover = html.split('class="book-cover">')[1].split('</div>')[0];
+    expect(cover).toContain(`<h1>${escapeHtml(results.competitionTitle)}</h1>`);
   });
 
   it('impression et HTML : sommaire sans numéros de page (le PDF seul les porte)', async () => {
