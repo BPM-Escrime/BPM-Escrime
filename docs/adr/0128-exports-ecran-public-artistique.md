@@ -1,6 +1,6 @@
 # ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
 
-- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre ») ; lot E4 livré (D1, D2, D3) ; amendée le 2027-01-02 (§§ 3 à 5 : groupes, classeur, logo et bouton HTML, lot E4 ; validée par l'utilisateur : « Valide les sept »)
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre ») ; lot E4 livré (D1, D2, D3) ; amendée le 2027-01-02 (§§ 3 à 5 : groupes, classeur, logo et bouton HTML, lot E4 ; validée par l'utilisateur : « Valide les sept ») ; lot E5 livré (D5)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de [ADR-0127](0127-conduite-epreuve-artistique.md) ; s'appuie sur [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -92,7 +92,7 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
    Chaque ligne n'y porte que le numéro, le titre, les participants, l'état et, à deux programmes, le
    programme _(Amendé le 2027-01-02 : remplace « le numéro, le titre, les participants et l'état »)_ ; tout champ de note, de rang, de pénalité ou d'incident est vide. La feuille `order`
    l'utilise toujours, quel que soit le choix de portée, et traduit l'état.
-7. **Fiche d'une prestation et dossier (suspendu : D5).** La feuille `detail` se limite en option à une
+7. **Fiche d'une prestation et dossier** _(Amendé le 2027-01-02 : remplace « Fiche d'une prestation et dossier (suspendu : D5) » ; D5 écrit avec le lot E5.)_**.** La feuille `detail` se limite en option à une
    prestation, avec son rang dans la portée : c'est la fiche individuelle ou d'équipe. Une sortie « Dossier
    complet » réunit `order`, `ranking`, `detail` et `deliberation` par l'assembleur existant
    (`bookAssembly.ts`), dans la portée choisie.
