@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 1014 |
+| `src/shared/utils/` | 96 | 1028 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -125,7 +125,7 @@ npm run e2e:debug                                 # mode debug
 | `src/main/` | 307 | 3236 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 265 | 1883 |
+| `src/renderer/components/` | 265 | 1885 |
 | E2E Playwright (`e2e/`) | 32 | 78 |
 | `src/remote/` | 79 | 624 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 227 | 2790 |
+| `src/shared/domain/` | 228 | 2797 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1210** | **10909** |
+| **Total** | **1212** | **10932** |
 
-Unitaires : 1178 fichiers, 10831 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1180 fichiers, 10854 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1117,6 +1117,27 @@ Unitaires : 1178 fichiers, 10831 tests. E2E : 32 fichiers, 78 tests (comptage st
 - **impression directe de l'appel (#2718)**
   - imprime la feuille avec le titre de l'épreuve
   - refuse une liste vide
+
+</details>
+
+<details>
+<summary><code>src/shared/utils/pdfExport/artisticBlankPdf.test.ts</code> — 14 tests</summary>
+
+- **feuille papier du juge**
+  - une par prestation, chacune avec son en-tête, son juge et sa signature
+  - une prestation choisie : elle seule ; sortie depuis : aucune feuille
+  - sans prestation : une seule feuille, prestation à écrire, même sans aucune inscrite
+  - phrases puis critères, maximum de chaque note, cases vides
+  - grille de phrase : une colonne par critère ; élément : niveau en %, sans difficulté
+  - Kata : cellules et passes, puis critères et connexion par cellule
+  - Kata sans connexion notée : pas de colonne
+  - deux programmes : même feuille, chaque programme avec son numéro, son juge et sa signature
+  - ni total, ni N1, ni N2 à remplir : les seuls tableaux et lignes sont ceux du juge
+  - aucune note ni donnée saisie, même si le rapport en porte ; ni mention, ni portée
+  - aucune règle dans le générateur : sans règlement fourni, rien à noter
+  - règlement : nom et révision sur chaque feuille ; logo du poste ; tout texte échappé
+  - impression et PDF : même feuille, nom proposé
+  - jamais dans le dossier complet, qui garde ses quatre feuilles
 
 </details>
 
@@ -11512,7 +11533,7 @@ Unitaires : 1178 fichiers, 10831 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 56 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 58 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11531,6 +11552,8 @@ Unitaires : 1178 fichiers, 10831 tests. E2E : 32 fichiers, 78 tests (comptage st
   - bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)
   - fiche : une prestation de la portée choisie, toutes par défaut (docs/adr/0128 § 7)
   - dossier complet : ordre en portée « order », le reste dans la portée choisie (docs/adr/0128 §§ 6 et 7)
+  - feuille papier : par prestation non sortie, ou sans prestation ; règlement seul, portée sans effet (docs/adr/0128 § 8)
+  - feuille papier sans aucune prestation : « sans prestation » seul choix
   - refus du contrat : rien n’est imprimé
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
@@ -16144,6 +16167,20 @@ Unitaires : 1178 fichiers, 10831 tests. E2E : 32 fichiers, 78 tests (comptage st
   - un signalement seul ne déduit rien ; la décision acceptée déduit une fois
   - décision orpheline (tous signalements retirés) : rien déduit ; rejetée : rien
   - réouverture : validée → en délibération
+
+</details>
+
+<details>
+<summary><code>src/shared/domain/artistic/blankSheet.test.ts</code> — 7 tests</summary>
+
+- **feuille papier du juge**
+  - Kata : cellules et passes au passage 1, critères par cellule et connexion au passage 2
+  - Kata sans connexion notée : aucune colonne de connexion
+  - classique : phrases au technique, phrases et critères au libre
+  - classique : maximum propre à chaque programme et à chaque critère
+  - chorégraphie : critères de chaque phrase, puis de la prestation
+  - laser publié et /20 : une note par phrase ou par élément, critères au maximum du profil
+  - chaque règlement a de quoi noter à chacun de ses programmes
 
 </details>
 
