@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 993 |
+| `src/shared/utils/` | 95 | 996 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 306 | 3221 |
+| `src/main/` | 306 | 3224 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 264 | 1867 |
+| `src/renderer/components/` | 264 | 1869 |
 | E2E Playwright (`e2e/`) | 32 | 78 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 226 | 2773 |
+| `src/shared/domain/` | 226 | 2776 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1206** | **10824** |
+| **Total** | **1206** | **10835** |
 
-Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1121,7 +1121,7 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 26 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 29 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1130,6 +1130,9 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
   - Kata : un tableau par passage, nom traduit, note de l’autre passage en tiret
   - aucun arrondi caché : deux décimales à l’affichage, valeur du calcul intacte
   - ordre de passage : trié par passage, sans note
+  - ordre de passage : état traduit par l’écran, échappé, jamais le code ; aucune portée annoncée (docs/adr/0092 § 5)
+  - ordre de passage à deux programmes : une liste par programme, nommée, dans l’ordre du rapport (docs/adr/0128 § 6)
+  - ordre de passage : une seule liste sans titre à un programme, ses en-têtes même vide
   - détail : note écartée et incomplète signalées, absent = tiret
   - PV : incident tranché avec libellé du motif, temps m:ss
   - PV vide : message
@@ -4025,7 +4028,7 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 31 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 32 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
@@ -4054,6 +4057,7 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
   - extrêmes retirés : un juge ne voit que les siens dans « dropped »
   - Direction technique : un compte dont tous les droits d’épreuve sont retirés est un compte ordinaire
   - rapport : un compte sans lien ne voit aucun juge, le DT tous
+  - ordre de passage : aucune note, à aucun lecteur, avant comme après validation (ADR-0128 § 6)
   - fichier de résultats publiés : permis à un compte lié
   - rapport et fichier de résultats non publiés refusés au juge, permis au DT
   - bulletins du rapport : chaque lecteur a les siens seuls, ni carton signalé ni voix (ADR-0127 § 14)
@@ -4169,7 +4173,7 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticOrder.test.ts</code> — 7 tests</summary>
+<summary><code>src/main/engine/commands/artisticOrder.test.ts</code> — 8 tests</summary>
 
 - droit de composer l’épreuve ; refus au catalogue
 - un fait au journal, identifiants seulement ; numéros partagés dans l’ordre de la liste
@@ -4178,6 +4182,7 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 - tirage : hasard injecté, même événement, ordre obtenu au journal
 - tirage par le contrat : hasard du moteur, jamais retiré à la lecture
 - tirage sans prestation prévue : refusé
+- rapport « order » : ordre fixé, état du moment, participants nommés, ni carton tranché ; jamais un fichier (docs/adr/0128 § 6)
 
 </details>
 
@@ -4193,9 +4198,10 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticPassages.test.ts</code> — 10 tests</summary>
+<summary><code>src/main/engine/commands/artisticPassages.test.ts</code> — 11 tests</summary>
 
 - droit de composer l’épreuve ; un fait, identifiants et codes seulement ; simulation muette
+- rapport « order » : une liste par programme, état du passage, aucune note (docs/adr/0128 § 6)
 - états du passage seuls : ni « prête », ni délibération, ni sortie
 - refus sans rien écrire : saut d’étape, programme hors règlement, prestation inconnue
 - règlement à un seul programme : aucun passage, aucun ordre par programme
@@ -11445,7 +11451,7 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 49 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 51 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11456,6 +11462,8 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
   - refus du contrat : rien n’est enregistré
 - **ArtisticView : feuilles imprimées et PDF**
   - imprime et exporte la feuille choisie, avec la portée choisie
+  - ordre de passage : portée « order » quel que soit le choix, état traduit (docs/adr/0128 § 6)
+  - ordre de passage : chaque état et chaque programme a son libellé dans les dix langues
   - bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)
   - refus du contrat : rien n’est imprimé
 - **ArtisticView**
@@ -16254,11 +16262,14 @@ Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 14 tests</summary>
+<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 17 tests</summary>
 
 - **portée du rapport**
   - publiée : seules les prestations publiées, reclassées entre elles
   - validée : validées et publiées, jamais en cours ; rang selon la portée
+  - ordre : toutes les prestations non sorties, dans l’ordre de passage (docs/adr/0092 § 1, 0128 § 6)
+  - ordre à deux programmes : un passage par ligne, premier programme puis second, chacun dans son ordre
+  - ordre : numéro, titre, participants et état seuls, même publiée, pénalisée, à règle non confirmée
   - détail par juge présent pour reconstruire la note
   - bulletin de chaque juge, version courante ; aucun pour un programme sans envoi (docs/adr/0092 § 1)
   - pénalité : seulement une décision appliquée figure et se soustrait
