@@ -5,7 +5,7 @@
  */
 import '@testing-library/jest-dom';
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BpmClientProvider } from '../../api/BpmClientContext';
 import ArtisticRemote from './ArtisticRemote';
@@ -29,7 +29,12 @@ const call = vi.fn(reply);
 const query = vi.fn(reply);
 const client = { call, query, subscribe: () => () => {} } as never;
 
-afterEach(cleanup);
+// L'état du serveur se lit en chaîne : on la laisse finir avant la fermeture de jsdom, sinon une
+// mise à jour tardive lève « window is not defined »
+afterEach(async () => {
+  cleanup();
+  await act(() => new Promise(resolve => setTimeout(resolve, 50)));
+});
 
 describe('saisie distante artistique (#2315)', () => {
   it('ouvre l’accès du jury depuis l’écran artistique', async () => {
