@@ -76,8 +76,7 @@ showToast('Impossible de sauvegarder', 'error', { title: 'Erreur' });
 **Solution:**
 
 - ✅ Composant Tooltip avec 4 positions (top, bottom, left, right)
-- ✅ IconButtonWithTooltip pour les boutons d'action
-- ✅ HelpTooltip pour les formulaires
+- ✅ TipButton pour les boutons d'action
 - ✅ Apparition au survol avec délai configurable
 
 **Usage:**
@@ -87,12 +86,9 @@ showToast('Impossible de sauvegarder', 'error', { title: 'Erreur' });
   <button>💾</button>
 </Tooltip>
 
-<IconButtonWithTooltip
-  icon="🗑️"
-  tooltip="Supprimer la compétition"
-  onClick={handleDelete}
-  variant="danger"
-/>
+<TipButton tip="Supprimer la compétition" onClick={handleDelete}>
+  🗑️
+</TipButton>
 ```
 
 ---

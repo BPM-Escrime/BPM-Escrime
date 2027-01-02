@@ -2595,14 +2595,7 @@
     "refresh": "Aggiorna la pagina",
     "comp_title": "Errore della competizione",
     "comp_desc": "Si è verificato un errore durante il caricamento della competizione.",
-    "reload_app": "Ricarica l'applicazione",
-    "pool_title": "Errore del girone",
-    "pool_desc": "Si è verificato un errore durante il calcolo dei gironi.",
-    "reload_page": "Ricarica la pagina",
-    "db_title": "Errore del database",
-    "db_desc": "Si è verificato un errore durante l'accesso ai dati.",
-    "db_corrupt": "I dati potrebbero essere danneggiati. Contatta il supporto.",
-    "restart_app": "Riavvia l'applicazione"
+    "reload_app": "Ricarica l'applicazione"
   },
   "resultsView": {
     "generating_pdf": "Generazione del PDF completo…",

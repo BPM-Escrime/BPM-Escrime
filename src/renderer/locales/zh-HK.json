@@ -2595,14 +2595,7 @@
     "refresh": "重新整理頁面",
     "comp_title": "賽事錯誤",
     "comp_desc": "載入賽事時發生錯誤。",
-    "reload_app": "重新載入應用程式",
-    "pool_title": "小組錯誤",
-    "pool_desc": "計算小組時發生錯誤。",
-    "reload_page": "重新載入頁面",
-    "db_title": "資料庫錯誤",
-    "db_desc": "存取資料時發生錯誤。",
-    "db_corrupt": "資料可能已損壞，請聯絡支援。",
-    "restart_app": "重新啟動應用程式"
+    "reload_app": "重新載入應用程式"
   },
   "resultsView": {
     "generating_pdf": "正在產生完整 PDF…",

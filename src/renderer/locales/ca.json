@@ -2595,14 +2595,7 @@
     "refresh": "Actualitza la pàgina",
     "comp_title": "Error de competició",
     "comp_desc": "S'ha produït un error en carregar la competició.",
-    "reload_app": "Recarrega l'aplicació",
-    "pool_title": "Error de poule",
-    "pool_desc": "S'ha produït un error en calcular les poules.",
-    "reload_page": "Recarrega la pàgina",
-    "db_title": "Error de base de dades",
-    "db_desc": "S'ha produït un error en accedir a les dades.",
-    "db_corrupt": "Les dades poden estar malmeses. Contacteu amb el suport.",
-    "restart_app": "Reinicia l'aplicació"
+    "reload_app": "Recarrega l'aplicació"
   },
   "resultsView": {
     "generating_pdf": "S'està generant el PDF complet…",

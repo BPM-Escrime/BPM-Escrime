@@ -2595,14 +2595,7 @@
     "refresh": "Adkargañ ar bajenn",
     "comp_title": "Fazi kevezadeg",
     "comp_desc": "Ur fazi a zo c'hoarvezet o kargañ ar gevezadeg.",
-    "reload_app": "Adkargañ an arload",
-    "pool_title": "Fazi poulenn",
-    "pool_desc": "Ur fazi a zo c'hoarvezet o jediñ ar poulennoù.",
-    "reload_page": "Adkargañ ar bajenn",
-    "db_title": "Fazi diaz roadennoù",
-    "db_desc": "Ur fazi a zo c'hoarvezet o tizhout ar roadennoù.",
-    "db_corrupt": "Gallout a ra ar roadennoù bezañ breinet. Kit e darempred gant ar skoazell.",
-    "restart_app": "Adloc'hañ an arload"
+    "reload_app": "Adkargañ an arload"
   },
   "resultsView": {
     "generating_pdf": "O c'henel ar PDF klok…",
