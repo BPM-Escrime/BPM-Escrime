@@ -122,11 +122,11 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 306 | 3219 |
+| `src/main/` | 306 | 3220 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 263 | 1856 |
-| E2E Playwright (`e2e/`) | 32 | 75 |
+| `src/renderer/components/` | 263 | 1861 |
+| E2E Playwright (`e2e/`) | 32 | 78 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
 | `src/renderer/contexts/` | 1 | 9 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 226 | 2767 |
+| `src/shared/domain/` | 226 | 2772 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1205** | **10791** |
+| **Total** | **1205** | **10805** |
 
-Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -4233,7 +4233,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticVote.test.ts</code> — 30 tests</summary>
+<summary><code>src/main/engine/commands/artisticVote.test.ts</code> — 31 tests</summary>
 
 - crée l’incident sans signalement : un fait, identifiants et codes seulement
 - hors phrase : même incident que le signalement hors phrase
@@ -4246,6 +4246,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 - la voix prime sur le signalement
 - voix pour seules : acceptée au seuil, déduite une fois ; jamais avant la décision
 - poste local : décompte même en regardant comme un juge ; procès-verbal : signalants seuls
+- état : vote attendu pour le juge qui lit et n’a pas voté, pour lui seul
 - signalements tous retirés : la déduction reste avec une voix pour, tombe sans
 - plus de voix après la décision, ni sans vote ouvert ; rejeter annule le vote
 - juges du jury seuls : ni inconnu, ni président qui ne note pas
@@ -11326,7 +11327,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 18 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 20 tests</summary>
 
 - **ArtisticJudgeView**
   - ouvre la prestation en cours pour le juge lié, avec l’envoi à son nom
@@ -11334,6 +11335,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
   - page du jury par code : le président a la délibération en variante « président », autorité à son nom
   - président qui ne note pas : la délibération sans feuille de notes (ADR-0127 § 8)
   - président qui ne note pas : choisit le programme où il ouvre un vote (ADR-0127 § 11)
+  - délibération : la tablette du président y reste, avec le panneau (ADR-0097 § 7)
   - pas de délibération : juré non président, ou compte du réseau (hors page du jury)
   - président : signalé ; rien à noter : message, aucune feuille
   - la prestation suivante s’ouvre seule ; un choix du juge n’est plus écrasé
@@ -11341,6 +11343,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
   - **deux programmes : suit le passage (ADR-0127 § 6, ADR-0097 § 7)**
     - la prestation et le programme du passage en cours, puis du suivant
     - un passage choisi par le juge n’est plus remplacé
+    - vote attendu en délibération : la feuille passe au programme du vote
     - sans passage conduit : le bulletin clos laisse la place à l’autre programme
     - sans passage conduit : le programme choisi reste quand la prestation suivante s’ouvre
 - **ArtisticGate : place dans le jury**
@@ -11353,7 +11356,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticParticipants.test.tsx</code> — 17 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticParticipants.test.tsx</code> — 18 tests</summary>
 
 - **tireurs**
   - inscription à la main par registerFencers, puis liste relue
@@ -11370,6 +11373,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
   - annulation : rien n’est écrit ; prestation publiée : aucune sortie
 - **chorégraphie déclarée (docs/adr/0127 § 4)**
   - prestation figée par le moteur : ni déclaration, ni fichier
+  - Kata, individuel : ni opposition ni combattants ; les valeurs d’un fichier sont gardées
   - fichier rattaché à la prestation de la ligne
   - durées, phrases, difficulté et programme ; participants envoyés seulement si demandé
   - participants remplacés par les tireurs cochés
@@ -11428,7 +11432,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 45 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 47 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11482,6 +11486,9 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
   - nom et révision figés avec l’épreuve, sans la bibliothèque, jamais « Officiel »
 - **ArtisticView : président qui ne note pas (ADR-0127 § 2)**
   - signalé à part, et recomposer le garde hors des juges
+- **ArtisticView : nombre de juges (ADR-0127 § 2)**
+  - montre la taille du jury en place ; une saisie reste jusqu’au changement de jury
+  - sans jury : cinq
 - **ArtisticView : jury nommé et présence (ADR-0127 § 8)**
   - un arbitre choisi est transmis par identifiant, pris par un seul juge
   - nom résolu par l’écran ; juge sans arbitre : sans nom ; arbitre désinscrit : ni nom ni renvoi
@@ -13872,10 +13879,13 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>e2e/electron/jury-tablet.spec.ts</code> — 2 tests</summary>
+<summary><code>e2e/electron/jury-tablet.spec.ts</code> — 5 tests</summary>
 
 - tablette du juge : ${c.title} sans défilement
 - poste : onglets artistiques en barre, case du président à côté du libellé
+- tablette du président : incidents sans défilement horizontal
+- poste 1280 : participants sans défilement horizontal
+- poste 1280 : conduite à deux programmes sans défilement horizontal
 
 </details>
 
@@ -16141,7 +16151,7 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/passages.test.ts</code> — 25 tests</summary>
+<summary><code>src/shared/domain/artistic/passages.test.ts</code> — 30 tests</summary>
 
 - **passages**
   - un par programme à deux programmes, aucun à un seul
@@ -16172,6 +16182,11 @@ Unitaires : 1173 fichiers, 10716 tests. E2E : 32 fichiers, 75 tests (comptage st
   - sinon le premier fini, puis l’appelé ; rien avant le premier appel
   - un passage fini dont ce juge a clos le bulletin passe après ceux qu’il doit noter
   - journal sans passage : le bulletin clos passe aussi après
+  - interrompu : gardé devant le fini ; prestation entière interrompue aussi
+  - délibération : président, ou juge attendu à un vote, dans le programme du vote
+  - ordre complet des états (ADR-0097 § 7), quel que soit l’ordre de passage
+  - à deux programmes : en cours devant interrompu, même ordre pour les passages
+  - à égalité d’état, l’ordre de passage : en délibération aussi ; bulletin clos : finis seuls
   - conduite : même passage en cours que l’écran public
 
 </details>
