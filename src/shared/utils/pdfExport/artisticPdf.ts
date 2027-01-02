@@ -12,7 +12,12 @@ import {
   type Mark,
   type PassMark,
 } from '../../domain/artistic/artistic.types';
-import type { ReportBallot, ReportJudge, ReportRow } from '../../domain/artistic/resultsReport';
+import type {
+  ReportBallot,
+  ReportJudge,
+  ReportRow,
+  ReportScope,
+} from '../../domain/artistic/resultsReport';
 import { exportFileName } from '../fileNames';
 import { escapeHtml } from '../escapeHtml';
 import { BASE_CSS, pdfLang, pdfT } from './core';
@@ -22,7 +27,7 @@ export type ArtisticSheetKind = 'order' | 'ranking' | 'detail' | 'deliberation' 
 
 export interface ArtisticReportData {
   readonly competitionTitle: string;
-  readonly scope: 'validated' | 'published';
+  readonly scope: ReportScope;
   readonly provisional: boolean;
   /** Règlement générique : nom, révision et libellés de motifs d'un règlement personnalisé */
   readonly rules?: {
@@ -52,6 +57,8 @@ export interface ArtisticSheetOptions {
   readonly reasonLabel?: (code: string) => string;
   /** Nom d'un programme (langue de l'interface) ; absent : son code */
   readonly programLabel?: (program: string) => string;
+  /** État d'une prestation, feuille `order` (langue de l'interface) ; absent : son code */
+  readonly statusLabel?: (status: string) => string;
   /** Feuille `ballot` : juge dont on édite le bulletin ; absent : aucun bulletin */
   readonly judgeId?: string;
   readonly ballotLabels?: ArtisticBallotLabels;
@@ -91,8 +98,23 @@ const noteHeads = ({ rules }: ArtisticReportData): [string, string] =>
 const th = (...labels: string[]) => `<tr>${labels.map(l => `<th>${e(l)}</th>`).join('')}</tr>`;
 const td = (v: string) => `<td>${e(v)}</td>`;
 
-function orderTable(report: ArtisticReportData): string {
+function orderTable(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
   const rows = [...report.rows].sort((a, b) => a.order - b.order);
+  // À deux programmes, une liste par programme, dans l'ordre rendu par le rapport
+  const programs = rows.length > 0 ? new Set(report.rows.map(r => r.program)) : [undefined];
+  return [...programs]
+    .map(
+      program =>
+        (program ? `<h2>${e(opts.programLabel?.(program) ?? program)}</h2>` : '') +
+        orderList(
+          rows.filter(r => r.program === program),
+          opts
+        )
+    )
+    .join('');
+}
+
+function orderList(rows: ArtisticReportData['rows'], opts: ArtisticSheetOptions): string {
   return `<table class="art"><thead>${th(
     pdfT('artistic_col_order', 'Passage'),
     pdfT('artistic_col_title', 'Prestation'),
@@ -101,7 +123,7 @@ function orderTable(report: ArtisticReportData): string {
   )}</thead><tbody>${rows
     .map(
       r =>
-        `<tr>${td(String(r.order))}${td(r.title)}${td(r.participants.join(' + '))}${td(r.status)}</tr>`
+        `<tr>${td(String(r.order))}${td(r.title)}${td(r.participants.join(' + '))}${td(opts.statusLabel?.(r.status) ?? r.status)}</tr>`
     )
     .join('')}</tbody></table>`;
 }
@@ -386,7 +408,7 @@ export function generateArtisticHTML(
       : pdfT('artistic_scope_validated', 'Résultats validés');
   const body =
     kind === 'order'
-      ? orderTable(report)
+      ? orderTable(report, opts)
       : kind === 'ranking'
         ? rankingTable(report)
         : kind === 'detail'

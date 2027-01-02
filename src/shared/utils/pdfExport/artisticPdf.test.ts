@@ -157,6 +157,55 @@ describe('feuilles artistiques', () => {
     expect(html.indexOf('>A<')).toBeLessThan(html.indexOf('>C<'));
     expect(html).not.toContain('14.5');
   });
+  it('ordre de passage : état traduit par l’écran, échappé, jamais le code ; aucune portée annoncée (docs/adr/0092 § 5)', () => {
+    const r = report({
+      scope: 'order',
+      rows: [row({ order: 1, status: 'planned' }), row({ order: 2, status: 'running' })],
+    });
+    const labels: Record<string, string> = { planned: 'Prévue', running: '<b>En cours' };
+    const html = generateArtisticHTML('order', r, { now, statusLabel: s => labels[s] });
+    expect(html).toContain('<td>Prévue</td>');
+    expect(html).toContain('<td>&lt;b&gt;En cours</td>');
+    expect(html).not.toMatch(/planned|running|Résultats validés|Résultats publiés/);
+  });
+  it('ordre de passage à deux programmes : une liste par programme, nommée, dans l’ordre du rapport (docs/adr/0128 § 6)', () => {
+    const at = (program: 'run1' | 'run2', order: number, title: string, status: string) =>
+      row({ program, order, title, status });
+    const r = report({
+      scope: 'order',
+      rows: [
+        at('run1', 1, 'A', 'finished'),
+        // Numéros égaux : le départage est celui du domaine
+        at('run1', 2, 'C', 'finished'),
+        at('run1', 2, 'B', 'finished'),
+        at('run2', 1, 'B', 'running'),
+        at('run2', 2, 'A', 'planned'),
+      ],
+    });
+    const html = generateArtisticHTML('order', r, { now, programLabel: p => `<i>${p}` });
+    const lists = html.split('<h2>').slice(1);
+    expect(lists.map(l => l.slice(0, l.indexOf('</h2>')))).toEqual([
+      '&lt;i&gt;run1',
+      '&lt;i&gt;run2',
+    ]);
+    const cells = lists.map(l =>
+      [...l.matchAll(/<tr><td>(.*?)<\/td><td>(.*?)<\/td><td>.*?<\/td><td>(.*?)<\/td><\/tr>/g)].map(
+        m => m.slice(1).join(' ')
+      )
+    );
+    expect(cells).toEqual([
+      ['1 A finished', '2 C finished', '2 B finished'],
+      ['1 B running', '2 A planned'],
+    ]);
+    expect(html).not.toContain('14.5');
+  });
+  it('ordre de passage : une seule liste sans titre à un programme, ses en-têtes même vide', () => {
+    for (const rows of [[row()], []]) {
+      const html = generateArtisticHTML('order', report({ scope: 'order', rows }), { now });
+      expect(html.match(/<table/g)).toHaveLength(1);
+      expect(html).not.toContain('<h2>');
+    }
+  });
   it('détail : note écartée et incomplète signalées, absent = tiret', () => {
     const html = generateArtisticHTML('detail', report(), { now });
     expect(html).toContain('Note écartée');

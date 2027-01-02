@@ -109,7 +109,7 @@ export function useArtisticState(competitionId: string) {
 
   /** Rapport typé pour les feuilles imprimées (docs/adr/0092) ; refus affiché, rend null */
   const reportData = useCallback(
-    async (scope: 'validated' | 'published') => {
+    async (scope: 'validated' | 'published' | 'order') => {
       try {
         return await client.query('getArtisticReport', { competitionId, scope });
       } catch (e) {

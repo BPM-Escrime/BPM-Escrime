@@ -280,6 +280,8 @@ const PerformanceStateSchema = z.object({
 const ReportRowSchema = z.object({
   rank: z.number().nullable(),
   performanceId: z.string(),
+  /** Portée « order », deux programmes : passage de la ligne (numéro et état) */
+  program: Program.optional(),
   order: z.number(),
   title: z.string(),
   fencerIds: z.array(z.string()),
@@ -300,7 +302,8 @@ const ReportRowSchema = z.object({
       color: z.enum(['yellow', 'red', 'black']).optional(),
     })
   ),
-  penaltyTotal: z.number(),
+  /** null : portée « order » */
+  penaltyTotal: z.number().nullable(),
   final: z.number().nullable(),
   tieReason: z.string().nullable(),
   juryRequired: z.boolean(),
@@ -342,15 +345,18 @@ const ReportRowSchema = z.object({
   ),
 });
 
+/** « order » : ordre de passage, propre au rapport (ADR-0092 § 1) ; jamais un fichier de résultats */
+const ReportScope = z.enum(['validated', 'published', 'order']);
+
 export const ARTISTIC_RESULTS_FORMATS = ['csv', 'csv_detail', 'json'] as const;
 
 export const artisticOperations = {
   getArtisticReport: query({
     description:
-      'Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée et bulletin de chaque juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.',
+      'Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée et bulletin de chaque juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Portée « order » : toutes les prestations non sorties, dans l’ordre de passage, sans note, rang, pénalité ni incident ; à deux programmes, une ligne par passage (« program »), le premier programme puis le second. Calcul du domaine, jamais de l’écran.',
     input: z.strictObject({
       competitionId: CompetitionId,
-      scope: z.enum(['validated', 'published']).optional(),
+      scope: ReportScope.optional(),
     }),
     output: z.object({
       competitionTitle: z.string(),
@@ -364,7 +370,7 @@ export const artisticOperations = {
           componentMax: ComponentMax.optional(),
         })
         .nullable(),
-      scope: z.enum(['validated', 'published']),
+      scope: ReportScope,
       provisional: z.boolean(),
       rows: z.array(ReportRowSchema),
     }),
