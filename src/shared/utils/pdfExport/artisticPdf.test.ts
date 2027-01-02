@@ -157,6 +157,17 @@ describe('feuilles artistiques', () => {
     expect(html.indexOf('>A<')).toBeLessThan(html.indexOf('>C<'));
     expect(html).not.toContain('14.5');
   });
+  it('ordre de passage : état traduit par l’écran, échappé, jamais le code ; aucune portée annoncée (docs/adr/0092 § 5)', () => {
+    const r = report({
+      scope: 'order',
+      rows: [row({ order: 1, status: 'planned' }), row({ order: 2, status: 'running' })],
+    });
+    const labels: Record<string, string> = { planned: 'Prévue', running: '<b>En cours' };
+    const html = generateArtisticHTML('order', r, { now, statusLabel: s => labels[s] });
+    expect(html).toContain('<td>Prévue</td>');
+    expect(html).toContain('<td>&lt;b&gt;En cours</td>');
+    expect(html).not.toMatch(/planned|running|Résultats validés|Résultats publiés/);
+  });
   it('détail : note écartée et incomplète signalées, absent = tiret', () => {
     const html = generateArtisticHTML('detail', report(), { now });
     expect(html).toContain('Note écartée');

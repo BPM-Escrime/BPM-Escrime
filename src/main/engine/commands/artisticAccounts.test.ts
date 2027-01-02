@@ -538,6 +538,34 @@ d('comptes du réseau liés aux juges (docs/adr/0097)', () => {
       );
     });
 
+    it('ordre de passage : aucune note, à aucun lecteur, avant comme après validation (ADR-0128 § 6)', async () => {
+      const rowsFor = async () =>
+        Promise.all(
+          [as('sans-lien'), as('juge1'), as('juge2'), as('dt'), local].map(
+            async ctx =>
+              (await call(ctx, 'getArtisticReport', { competitionId, scope: 'order' })).rows
+          )
+        );
+      for (const status of [
+        'called',
+        'ready',
+        'running',
+        'finished',
+        'deliberating',
+        'validated',
+      ]) {
+        await call(local, 'changeArtisticPerformanceStatus', {
+          competitionId,
+          performanceId: perf,
+          status,
+        });
+        for (const rows of await rowsFor())
+          expect(rows).toMatchObject([
+            { status, programs: [], final: null, meanTotal: null, rank: null, scoreStatus: 'none' },
+          ]);
+      }
+    });
+
     it('fichier de résultats publiés : permis à un compte lié', async () => {
       for (const status of [
         'called',

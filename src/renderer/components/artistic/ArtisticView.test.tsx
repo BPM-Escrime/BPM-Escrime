@@ -5,9 +5,12 @@
  */
 import '@testing-library/jest-dom';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import fs from 'fs';
+import path from 'path';
 import React from 'react';
 import { act, render, screen, fireEvent, waitFor, renderHook } from '@testing-library/react';
 import fr from '../../locales/fr.json';
+import { PERFORMANCE_STATUSES } from '../../../shared/domain/artistic/performanceStatus';
 
 vi.mock('../../hooks/useTranslation', () => ({
   useTranslation: () => ({
@@ -240,6 +243,40 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     // Passages d'un Kata : nom traduit fourni par l'écran (docs/adr/0092 § 3)
     expect(opts[2].programLabel('run1')).toBe(programLabel((k: string) => k, 'run1'));
     expect(opts[2].programLabel('run1')).not.toBe('run1');
+  });
+
+  it('ordre de passage : portée « order » quel que soit le choix, état traduit (docs/adr/0128 § 6)', async () => {
+    printArtisticHTML.mockClear();
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    renderOn('results');
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'order' } });
+    for (const [n, scope] of ['validated', 'published'].entries()) {
+      fireEvent.change(screen.getByLabelText('artistic.export_scope'), {
+        target: { value: scope },
+      });
+      fireEvent.click(screen.getByText('artistic.sheet_print'));
+      await waitFor(() => expect(printArtisticHTML).toHaveBeenCalledTimes(n + 1));
+      expect(reportData).toHaveBeenLastCalledWith('order');
+    }
+    expect(printArtisticHTML).toHaveBeenLastCalledWith('order', data, expect.any(Object));
+    const opts = (printArtisticHTML.mock.calls[1] as unknown as [string, unknown, any])[2];
+    expect(opts.statusLabel('planned')).toBe('artistic.status_planned');
+    // La feuille suivante reprend la portée choisie
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'detail' } });
+    fireEvent.click(screen.getByText('artistic.sheet_print'));
+    await waitFor(() => expect(reportData).toHaveBeenLastCalledWith('published'));
+  });
+
+  it('ordre de passage : chaque état a son libellé dans les dix langues', () => {
+    const dir = path.join(__dirname, '../../locales');
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
+    expect(files).toHaveLength(10);
+    for (const f of files) {
+      const { artistic } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      for (const s of PERFORMANCE_STATUSES)
+        expect(artistic[`status_${s}`], `${f} ${s}`).toBeTruthy();
+    }
   });
 
   it('bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)', async () => {

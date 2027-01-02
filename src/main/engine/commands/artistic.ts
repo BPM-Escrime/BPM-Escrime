@@ -19,7 +19,7 @@ import {
   resultsCsvOf,
   resultsDetailCsvOf,
   resultsReportOf,
-  type ResultsScope,
+  type ReportScope,
   penaltyTotalsOf,
   rulingPenaltyOf,
   viewerRestrictedOf,
@@ -243,7 +243,7 @@ const plainProgram = (r: ClassicalProgramResult) => ({
 });
 
 /** Rapport d'une portée avec participants nommés : source unique des fichiers et des feuilles. */
-function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: ResultsScope) {
+function reportOf(ctx: CommandContext, competitionId: string, scopeInput?: ReportScope) {
   const competition = getCompetitionOrThrow(ctx, competitionId);
   const scope = scopeInput ?? 'validated';
   const state = stateOf(ctx, competition.id);

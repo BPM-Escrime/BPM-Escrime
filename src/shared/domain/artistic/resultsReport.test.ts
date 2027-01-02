@@ -63,6 +63,73 @@ describe('portée du rapport', () => {
     ]);
   });
 
+  it('ordre : toutes les prestations non sorties, dans l’ordre de passage (docs/adr/0092 § 1, 0128 § 6)', () => {
+    const planned = ['planned', ...steps.slice(0, 5), 'interrupted', 'validated', 'published'];
+    const ended = ['withdrawn', 'excluded', 'cancelled'];
+    const ids = [...planned, ...ended];
+    const r = resultsReportOf(
+      projectArtistic([
+        ...head,
+        // Inscrites à l'envers : l'ordre rendu est celui des passages, pas de l'inscription
+        ...ids
+          .map((s, i) => perf(s, i + 1, 5, 'planned'))
+          .reverse()
+          .flat(),
+        ...ids.flatMap(s => {
+          const path = s === 'interrupted' ? ['called', 'ready', 'running', s] : [];
+          const through = path.length ? path : steps.slice(0, steps.indexOf(s) + 1);
+          return [...through, ...(ended.includes(s) ? [s] : [])].map(status =>
+            ev(E.statusChanged, { performanceId: s, status })
+          );
+        }),
+      ]),
+      'order'
+    );
+    expect(r.scope).toBe('order');
+    expect(r.rows.map(x => [x.order, x.performanceId, x.status])).toEqual(
+      planned.map((s, i) => [i + 1, s, s])
+    );
+  });
+
+  it('ordre : numéro, titre, participants et état seuls, même publiée, pénalisée, à règle non confirmée', () => {
+    for (const profileId of ['laser-asl-ffe-2026-2027', 'laser-art-proposal-2026']) {
+      const scored = projectArtistic([
+        ev(E.profileSet, { profileId }),
+        head[1],
+        ...perf('a', 1, 6, 'deliberating'),
+        ev(E.penaltyDecided, { performanceId: 'a', decisionId: 'd1', points: 1, eliminated: true }),
+        ...['validated', 'published'].map(status =>
+          ev(E.statusChanged, { performanceId: 'a', status })
+        ),
+      ]);
+      expect(resultsReportOf(scored, 'published').rows[0].scoreStatus).toBe('eliminated');
+      const r = resultsReportOf(scored, 'order');
+      expect(r.provisional).toBe(false);
+      expect(r.rows).toEqual([
+        {
+          performanceId: 'a',
+          order: 1,
+          title: 'T-a',
+          fencerIds: ['f1'],
+          status: 'published',
+          rank: null,
+          scoreStatus: 'none',
+          provisional: false,
+          meanN1: null,
+          meanN2: null,
+          meanTotal: null,
+          penalties: [],
+          penaltyTotal: null,
+          final: null,
+          tieReason: null,
+          juryRequired: false,
+          programs: [],
+          incidents: [],
+        },
+      ]);
+    }
+  });
+
   it('détail par juge présent pour reconstruire la note', () => {
     const row = resultsReportOf(state, 'validated').rows[0];
     expect(row.programs[0].program).toBe('single');
