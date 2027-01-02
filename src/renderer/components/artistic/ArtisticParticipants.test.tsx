@@ -233,13 +233,33 @@ describe('chorégraphie déclarée (docs/adr/0127 § 4)', () => {
       ...(profile ? { profile } : {}),
       performances: [perf({ canDeclareElements: true, ...over })],
     });
-    await click('artistic.declare_choreography Les Sabres');
+    const kata = profile !== undefined && 'kata' in (profile as object);
+    await click(`artistic.declare_${kata ? 'kata' : 'choreography'} Les Sabres`);
   };
   const sent = () => run.mock.calls[0][1] as { declared: object; fencerIds?: string[] };
 
   it('prestation figée par le moteur : ni déclaration, ni fichier', () => {
     view({ performances: [perf({ canDeclareElements: false })] });
     expect(screen.queryByRole('button', { name: /declare_choreography|attach_chore/ })).toBeNull();
+  });
+
+  it('Kata, individuel : ni opposition ni combattants ; les valeurs d’un fichier sont gardées', async () => {
+    const declared = { durationMs: null, oppositionMs: 5000, phrases: 3, fighters: 1 };
+    view({
+      profile: {
+        ...(KATA as object),
+        programs: ['run1'],
+        kata: { cells: [{ id: 'c1', label: 'C1' }] },
+      } as never,
+      performances: [perf({ canDeclareElements: true, fencerIds: ['a'], declared })],
+    });
+    await click('artistic.declare_kata Les Sabres');
+    expect(screen.getByRole('heading', { name: /artistic.declare_kata/ })).toBeInTheDocument();
+    expect(screen.queryByLabelText('artistic.time_manual_opposition')).toBeNull();
+    expect(screen.queryByLabelText('artistic.declared_fighters')).toBeNull();
+    expect(screen.getByLabelText('artistic.time_manual_duration')).toBeInTheDocument();
+    await click('artistic.declare_elements');
+    expect(sent().declared).toMatchObject(declared);
   });
 
   it('fichier rattaché à la prestation de la ligne', async () => {

@@ -121,17 +121,22 @@ const ChoreographyDeclaration: React.FC<{
       }}
     >
       <h4 id="artistic-declaration">
-        {t('artistic.declare_choreography')} — {performance.title}
+        {t(kata ? 'artistic.declare_kata' : 'artistic.declare_choreography')} — {performance.title}
       </h4>
       <div className="artistic-toolbar">
         {input(t('artistic.time_manual_duration'), times.durationMs, v =>
           setTimes({ ...times, durationMs: v })
         )}
-        {input(t('artistic.time_manual_opposition'), times.oppositionMs, v =>
-          setTimes({ ...times, oppositionMs: v })
+        {/* Kata : individuel, sans opposition ; les valeurs d'un fichier restent envoyées */}
+        {!kata && (
+          <>
+            {input(t('artistic.time_manual_opposition'), times.oppositionMs, v =>
+              setTimes({ ...times, oppositionMs: v })
+            )}
+            {input(t('artistic.declared_fighters'), fighters, setFighters, 'number')}
+            {input(t('artistic.declared_phrases'), phrases, setPhrases, 'number')}
+          </>
         )}
-        {input(t('artistic.declared_fighters'), fighters, setFighters, 'number')}
-        {!kata && input(t('artistic.declared_phrases'), phrases, setPhrases, 'number')}
       </div>
       {!kata &&
         rows.map((row, i) => (

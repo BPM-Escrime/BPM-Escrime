@@ -73,12 +73,16 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
   const { fencers, reload: reloadFencers } = useArtisticFencers(competition.id);
   const [judgeCount, setJudgeCount] = useState(5);
   const [presidentScores, setPresidentScores] = useState(true);
-  // Recomposer garde le choix du jury en place (président noteur ou non)
+  // Recomposer garde le jury en place : sa taille, et le président noteur ou non
   const jury = state?.jury;
   const juryPresidentScores = jury ? jury.judgeIds.includes(jury.presidentId ?? '') : true;
   useEffect(() => {
     setPresidentScores(juryPresidentScores);
   }, [juryPresidentScores]);
+  const jurySize = jury?.judgeIds.length;
+  useEffect(() => {
+    if (jurySize) setJudgeCount(jurySize);
+  }, [jurySize]);
   // Compte lié à chaque juge du jury à composer (ADR-0097 § 5) : numéro de juge → compte
   const [links, setLinks] = useState<Record<string, string>>({});
   const juryAccounts = state?.jury?.accounts;
@@ -366,8 +370,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                             {p.byPassage &&
                               p.passages.some(x => x.nextStatus) &&
                               p.passages.map(x => (
-                                <small key={x.program} className="artistic-muted">
-                                  {' '}
+                                <small key={x.program} className="artistic-muted artistic-line">
                                   {t(`artistic.program_${x.program}`)} :{' '}
                                   {t(`artistic.status_${x.status}`)}
                                 </small>

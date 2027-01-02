@@ -277,8 +277,13 @@
   white-space: nowrap;
 }
 
+/* Les actions passent à la ligne plutôt que de faire défiler le tableau ; un libellé reste entier */
 .artistic-table .artistic-actions {
   text-align: right;
+}
+
+.artistic-table .artistic-actions > * {
+  margin-block: var(--space-1);
   white-space: nowrap;
 }
 
@@ -292,6 +297,12 @@
 }
 
 .artistic-table .badge {
+  white-space: nowrap;
+}
+
+/* État de chaque passage sur sa ligne */
+.artistic-table .artistic-line {
+  display: block;
   white-space: nowrap;
 }
 
