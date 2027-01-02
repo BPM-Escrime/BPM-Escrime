@@ -14,6 +14,7 @@ import {
   type StoredBallot,
 } from './artisticState';
 import { incidentColorOf, penaltyReasonsOf, type CardColor } from './incidents';
+import { inPassageOrder } from './passages';
 import { hasLeft } from './performanceStatus';
 import { getArtisticProfile } from './profiles';
 import { rulesOf, rulesReasonsOf } from './rules/rulesScoring';
@@ -75,6 +76,8 @@ export interface ReportRow {
   /** Rang dans la portée ; null : non classée (incomplète ou éliminée) */
   readonly rank: number | null;
   readonly performanceId: string;
+  /** Portée « order », règlement à deux programmes : passage de la ligne (numéro et état) */
+  readonly program?: ArtisticProgram;
   readonly order: number;
   readonly title: string;
   readonly fencerIds: readonly string[];
@@ -103,30 +106,29 @@ export interface ResultsReport {
   readonly rows: readonly ReportRow[];
 }
 
-/** Ordre de passage : prestations non sorties ; ni note, ni rang, ni pénalité, ni incident */
+/** Ordre de passage : prestations non sorties, ou leurs passages programme par programme ; ni note, ni rang, ni pénalité, ni incident */
 const orderRowsOf = (state: ArtisticState): ReportRow[] =>
-  state.performances
-    .filter(p => !hasLeft(p.status))
-    .map(p => ({
-      rank: null,
-      performanceId: p.performanceId,
-      order: p.order,
-      title: p.title,
-      fencerIds: [...p.fencerIds],
-      status: p.status,
-      scoreStatus: 'none',
-      provisional: false,
-      meanN1: null,
-      meanN2: null,
-      meanTotal: null,
-      penalties: [],
-      penaltyTotal: null,
-      final: null,
-      tieReason: null,
-      juryRequired: false,
-      programs: [],
-      incidents: [],
-    }));
+  inPassageOrder(state.performances.filter(p => !hasLeft(p.status))).map(p => ({
+    rank: null,
+    performanceId: p.performanceId,
+    ...(p.program ? { program: p.program } : {}),
+    order: p.order,
+    title: p.title,
+    fencerIds: [...p.fencerIds],
+    status: p.status,
+    scoreStatus: 'none',
+    provisional: false,
+    meanN1: null,
+    meanN2: null,
+    meanTotal: null,
+    penalties: [],
+    penaltyTotal: null,
+    final: null,
+    tieReason: null,
+    juryRequired: false,
+    programs: [],
+    incidents: [],
+  }));
 
 /** Rapport d'une portée : prestations admises par la portée, classées entre elles. */
 export function resultsReportOf(state: ArtisticState, scope: ReportScope): ResultsReport {

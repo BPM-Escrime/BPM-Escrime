@@ -775,7 +775,8 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                         if (!data) return;
                         const opts = {
                           reasonLabel: (c: string) => t(`artistic.reason_${c}`),
-                          programLabel: (p: string) => programLabel(t, p),
+                          programLabel: (p: string) =>
+                            sheet === 'order' ? t(`artistic.program_${p}`) : programLabel(t, p),
                           statusLabel: (s: string) => t(`artistic.status_${s}`),
                           ...(sheet === 'ballot' && {
                             judgeId: ballotJudge,

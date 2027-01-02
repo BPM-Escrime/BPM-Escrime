@@ -113,6 +113,28 @@ d('changeArtisticPassageStatus et ordre par programme', () => {
     expect(facts(E.statusChanged)).toHaveLength(0);
   });
 
+  it('rapport « order » : une liste par programme, état du passage, aucune note (docs/adr/0128 § 6)', async () => {
+    await call('setArtisticRunningOrder', { performanceIds: [b, a], program: 'free' });
+    await play(a, 'technique');
+    await call('submitArtisticBallot', {
+      performanceId: a,
+      program: 'technique',
+      judgeId: 'j1',
+      phrases: [{ phraseId: 'p1', difficulty: 'simple', mark: 7 }],
+      criteria: {},
+    });
+    const report = await call('getArtisticReport', { scope: 'order' });
+    expect(artisticOperations.getArtisticReport.output.parse(report)).toEqual(report);
+    expect(report.rows.map((r: any) => [r.program, r.order, r.performanceId, r.status])).toEqual([
+      ['technique', 1, a, 'finished'],
+      ['technique', 2, b, 'planned'],
+      ['free', 1, b, 'planned'],
+      ['free', 2, a, 'planned'],
+    ]);
+    for (const r of report.rows)
+      expect(r).toMatchObject({ programs: [], meanTotal: null, final: null, penaltyTotal: null });
+  });
+
   it('états du passage seuls : ni « prête », ni délibération, ni sortie', async () => {
     for (const s of ['planned', 'ready', 'deliberating', 'validated', 'withdrawn'])
       await expect(passage(a, 'technique', s)).rejects.toMatchObject(code('invalid_input'));

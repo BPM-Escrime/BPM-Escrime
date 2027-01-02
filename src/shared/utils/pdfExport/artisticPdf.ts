@@ -100,6 +100,21 @@ const td = (v: string) => `<td>${e(v)}</td>`;
 
 function orderTable(report: ArtisticReportData, opts: ArtisticSheetOptions): string {
   const rows = [...report.rows].sort((a, b) => a.order - b.order);
+  // À deux programmes, une liste par programme, dans l'ordre rendu par le rapport
+  const programs = rows.length > 0 ? new Set(report.rows.map(r => r.program)) : [undefined];
+  return [...programs]
+    .map(
+      program =>
+        (program ? `<h2>${e(opts.programLabel?.(program) ?? program)}</h2>` : '') +
+        orderList(
+          rows.filter(r => r.program === program),
+          opts
+        )
+    )
+    .join('');
+}
+
+function orderList(rows: ArtisticReportData['rows'], opts: ArtisticSheetOptions): string {
   return `<table class="art"><thead>${th(
     pdfT('artistic_col_order', 'Passage'),
     pdfT('artistic_col_title', 'Prestation'),

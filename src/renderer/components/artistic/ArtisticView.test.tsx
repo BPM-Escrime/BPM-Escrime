@@ -262,18 +262,22 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     expect(printArtisticHTML).toHaveBeenLastCalledWith('order', data, expect.any(Object));
     const opts = (printArtisticHTML.mock.calls[1] as unknown as [string, unknown, any])[2];
     expect(opts.statusLabel('planned')).toBe('artistic.status_planned');
+    // Titre de chaque liste, classique compris
+    expect(opts.programLabel('free')).toBe('artistic.program_free');
     // La feuille suivante reprend la portée choisie
     fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'detail' } });
     fireEvent.click(screen.getByText('artistic.sheet_print'));
     await waitFor(() => expect(reportData).toHaveBeenLastCalledWith('published'));
   });
 
-  it('ordre de passage : chaque état a son libellé dans les dix langues', () => {
+  it('ordre de passage : chaque état et chaque programme a son libellé dans les dix langues', () => {
     const dir = path.join(__dirname, '../../locales');
     const files = fs.readdirSync(dir).filter(f => f.endsWith('.json'));
     expect(files).toHaveLength(10);
     for (const f of files) {
       const { artistic } = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      for (const x of ['technique', 'free', 'run1', 'run2'])
+        expect(artistic[`program_${x}`], `${f} ${x}`).toBeTruthy();
       for (const s of PERFORMANCE_STATUSES)
         expect(artistic[`status_${s}`], `${f} ${s}`).toBeTruthy();
     }

@@ -91,6 +91,57 @@ describe('portée du rapport', () => {
     );
   });
 
+  it('ordre à deux programmes : un passage par ligne, premier programme puis second, chacun dans son ordre', () => {
+    for (const [profileId, one, two] of [
+      ['classical-ffe-2024-v4.1', 'technique', 'free'],
+      ['kata-laser-2026-2027-r2', 'run1', 'run2'],
+    ]) {
+      const registered = [
+        ev(E.profileSet, { profileId }),
+        ...['a', 'b', 'c'].map((id, i) => perf(id, i + 1, 5, 'planned')[0]),
+      ];
+      const lines = (...events: ArtisticReplayEvent[]) =>
+        resultsReportOf(projectArtistic([...registered, ...events]), 'order').rows.map(
+          r => `${r.program} ${r.order} ${r.performanceId} ${r.status}`
+        );
+      const passage = (performanceId: string, status: string) =>
+        ev(E.passageStatusChanged, { performanceId, program: one, status });
+      // Ordre propre au second programme ; « a » conduite par passage, « c » sortie
+      expect(
+        lines(
+          ev(E.runningOrderSet, { performanceIds: ['c', 'b', 'a'], program: two }),
+          passage('a', 'called'),
+          passage('a', 'running'),
+          ev(E.statusChanged, { performanceId: 'c', status: 'withdrawn' })
+        )
+      ).toEqual([
+        `${one} 1 a running`,
+        `${one} 2 b planned`,
+        `${two} 2 b planned`,
+        `${two} 3 a planned`,
+      ]);
+      // Sans passage conduit : l'état de la prestation vaut pour les deux
+      expect(lines(ev(E.statusChanged, { performanceId: 'b', status: 'called' }))).toEqual([
+        `${one} 1 a planned`,
+        `${one} 2 b called`,
+        `${one} 3 c planned`,
+        `${two} 1 a planned`,
+        `${two} 2 b called`,
+        `${two} 3 c planned`,
+      ]);
+      // Les autres portées gardent une ligne par prestation, sans programme
+      const validated = resultsReportOf(
+        projectArtistic([
+          ...registered,
+          ...steps.slice(0, 6).map(status => ev(E.statusChanged, { performanceId: 'a', status })),
+        ]),
+        'validated'
+      );
+      expect(validated.rows).toHaveLength(1);
+      expect(validated.rows[0]).not.toHaveProperty('program');
+    }
+  });
+
   it('ordre : numéro, titre, participants et état seuls, même publiée, pénalisée, à règle non confirmée', () => {
     for (const profileId of ['laser-asl-ffe-2026-2027', 'laser-art-proposal-2026']) {
       const scored = projectArtistic([
