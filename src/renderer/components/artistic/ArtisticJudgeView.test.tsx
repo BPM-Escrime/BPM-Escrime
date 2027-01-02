@@ -173,6 +173,16 @@ describe('ArtisticJudgeView', () => {
       expect(shown()).toBe('b:free');
     });
 
+    it('vote attendu en délibération : la feuille passe au programme du vote', () => {
+      const a = two('a', 1, 'finished', 'finished', false);
+      const { rerender } = render(show({ ...a, status: 'running' }));
+      fireEvent.change(screen.getByLabelText('artistic.program'), {
+        target: { value: 'technique' },
+      });
+      rerender(show({ ...a, status: 'deliberating', awaitedProgram: 'free' }));
+      expect(shown()).toBe('a:free');
+    });
+
     it('sans passage conduit : le bulletin clos laisse la place à l’autre programme', () => {
       const done = two('a', 1, 'finished', 'finished', false);
       const ballots = [{ program: 'technique', judgeId: 'j2', closed: true }];

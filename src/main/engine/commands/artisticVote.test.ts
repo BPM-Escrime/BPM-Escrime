@@ -196,6 +196,8 @@ d('ouverture du vote (ADR-0127 § 11)', () => {
     expect(facts(E.voteOpened)[0].author).toBe('jury:j1');
     await compose({ presidentId: 'P' });
     await open({}, jury('P'));
+    const state = await callAs(jury('P'), 'getArtisticState');
+    expect(state.performances[0].awaitedProgram).toBeNull();
     await expect(open({}, jury('j1'))).rejects.toMatchObject(code('artistic_judge_forbidden'));
   });
 });
