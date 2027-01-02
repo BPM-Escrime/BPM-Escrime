@@ -23,5 +23,3 @@ export const SortButton: React.FC<SortButtonProps> = ({ active, asc, onClick, ch
     {active && <span aria-hidden="true">{asc ? ' ▲' : ' ▼'}</span>}
   </button>
 );
-
-export default SortButton;

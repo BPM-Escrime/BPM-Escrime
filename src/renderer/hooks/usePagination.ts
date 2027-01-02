@@ -85,5 +85,3 @@ export function usePagination<T>(
     endIndex,
   };
 }
-
-export default usePagination;

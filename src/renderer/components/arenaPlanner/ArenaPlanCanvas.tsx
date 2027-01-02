@@ -516,5 +516,3 @@ const DimensionLineView: React.FC<{ line: DimensionLine }> = ({ line }) => {
     </g>
   );
 };
-
-export default ArenaPlanCanvas;

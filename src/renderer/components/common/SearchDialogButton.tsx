@@ -106,5 +106,3 @@ export const SearchDialogButton = React.forwardRef<
   );
 });
 SearchDialogButton.displayName = 'SearchDialogButton';
-
-export default SearchDialogButton;

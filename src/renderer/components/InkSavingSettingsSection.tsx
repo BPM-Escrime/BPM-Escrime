@@ -60,5 +60,3 @@ export const InkSavingSettingsSection: React.FC = () => {
     </div>
   );
 };
-
-export default InkSavingSettingsSection;

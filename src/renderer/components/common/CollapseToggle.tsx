@@ -90,5 +90,3 @@ export const CollapsedRow: React.FC<CollapsedRowProps> = ({ colSpan, hiddenCount
     </tr>
   );
 };
-
-export default CollapseToggle;

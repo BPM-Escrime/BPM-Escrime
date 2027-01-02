@@ -6041,6 +6041,8 @@
     "export_scope_published": "Embannet hepken",
     "export_csv": "Ezporzhiañ ar renkadenn (CSV)",
     "export_csv_detail": "Ezporzhiañ ar munudoù dre varner (CSV)",
+    "export_xlsx": "Ezporzhiañ ar renkadenn (Excel)",
+    "export_xlsx_detail": "Ezporzhiañ ar munudoù dre varner (Excel)",
     "export_json": "Ezporzhiañ ar disoc'hoù (JSON)",
     "sheet_kind": "Paper da lakaat",
     "sheet_order": "Urzh ar perzhioù",

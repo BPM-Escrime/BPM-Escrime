@@ -822,12 +822,12 @@ Aucun argument.
 
 ### `get_artistic_results_file` — Fichier de résultats artistiques
 
-*lecture.* Fichier de résultats artistiques (CSV du classement, CSV du détail par juge, JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.
+*lecture.* Fichier de résultats artistiques (classement ou détail par juge, en CSV ou en classeur XLSX ; JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
 | `competitionId` | string | oui | Identifiant de la compétition (list_competitions) |
-| `format` | `csv`, `csv_detail`, `json` | oui |  |
+| `format` | `csv`, `csv_detail`, `xlsx`, `xlsx_detail`, `json` | oui |  |
 | `scope` | `validated`, `published` |  |  |
 
 ### `list_artistic_profiles` — Profils de notation artistique

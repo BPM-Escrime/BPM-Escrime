@@ -6041,6 +6041,8 @@
     "export_scope_published": "Nur veröffentlicht",
     "export_csv": "Rangliste exportieren (CSV)",
     "export_csv_detail": "Details pro Kampfrichter exportieren (CSV)",
+    "export_xlsx": "Rangliste exportieren (Excel)",
+    "export_xlsx_detail": "Details pro Kampfrichter exportieren (Excel)",
     "export_json": "Ergebnisse exportieren (JSON)",
     "sheet_kind": "Zu erstellendes Blatt",
     "sheet_order": "Startreihenfolge",

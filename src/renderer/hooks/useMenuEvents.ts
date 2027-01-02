@@ -150,5 +150,3 @@ export const useMenuEvents = ({
     handleExport,
   };
 };
-
-export default useMenuEvents;

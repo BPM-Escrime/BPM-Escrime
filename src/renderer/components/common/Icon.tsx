@@ -32,5 +32,3 @@ export const Icon: React.FC<IconProps> = ({ icon: Glyph, size = 16, label, class
     focusable="false"
   />
 );
-
-export default Icon;

@@ -197,5 +197,3 @@ export const MatchDurationsSettingsSection: React.FC = () => {
     </div>
   );
 };
-
-export default MatchDurationsSettingsSection;

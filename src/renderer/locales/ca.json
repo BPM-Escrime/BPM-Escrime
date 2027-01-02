@@ -6041,6 +6041,8 @@
     "export_scope_published": "Només publicades",
     "export_csv": "Exporta la classificació (CSV)",
     "export_csv_detail": "Exporta el detall per jutge (CSV)",
+    "export_xlsx": "Exporta la classificació (Excel)",
+    "export_xlsx_detail": "Exporta el detall per jutge (Excel)",
     "export_json": "Exporta els resultats (JSON)",
     "sheet_kind": "Full a generar",
     "sheet_order": "Ordre de presentació",

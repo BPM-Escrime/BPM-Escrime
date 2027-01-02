@@ -1,6 +1,6 @@
 # ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
 
-- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre »)
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf `order` » ; validée par l'utilisateur : « Valide les quatre ») ; lot E4 livré (D1, D2, D3) ; amendée le 2027-01-02 (§§ 3 à 5 : groupes, classeur, logo et bouton HTML, lot E4 ; validée par l'utilisateur : « Valide les sept »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de [ADR-0127](0127-conduite-epreuve-artistique.md) ; s'appuie sur [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -61,7 +61,7 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
    statut inventé. On rouvre le sujet avec une source : spécification fédérale, ou fichier artistique
    réel accepté par l'extranet. Le formulaire de métadonnées fédérales et la table de statuts
    attendent la même source : sans fichier fédéral, ils ne servent à rien.
-3. **Emplacement (suspendu : D1).** On garde les exports dans l'onglet Résultats, près du classement
+3. **Emplacement** _(Amendé le 2027-01-02 : remplace « Emplacement (suspendu : D1) » ; D1 écrit avec le lot E4.)_**.** On garde les exports dans l'onglet Résultats, près du classement
    (ADR-0127 § 1). On n'ouvre pas `ExportCenterModal` : ses données sont des poules, un tableau et un
    classement de poules. On réutilise ses fonctions et ses libellés (`exportCenter.*`).
    - Un groupe « Tireurs » donne la liste `.txt` et `.fff`, par les générateurs existants : c'est une liste
@@ -69,14 +69,21 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
      en classique.
    - On ajoute le bouton `.bpm`, par `saveCompetitionFile`, avec le même refus sur un poste client.
    - L'avertissement de données personnelles (`privacy.export_warning`) s'affiche comme en sportif.
-4. **Classeur (suspendu : D2).** `getArtisticResultsFile` reçoit deux formats, `xlsx` et `xlsx_detail` :
+   - _(Amendé le 2027-01-02 : ajout)_ `.bpm` reste inactif tant que l'état de connexion est inconnu ; il est
+     dans un groupe « Compétition » à part, le choix de portée ne s'y appliquant pas. Sans tireur, le groupe
+     « Tireurs » est masqué.
+4. **Classeur** _(Amendé le 2027-01-02 : remplace « Classeur (suspendu : D2) » ; D2 écrit avec le lot E4.)_**.** `getArtisticResultsFile` reçoit deux formats, `xlsx` et `xlsx_detail` :
    mêmes lignes que `csv` et `csv_detail`, écrites par `rowsToXlsx` dans le main. Nombres natifs, textes en
    ligne, donc sans formule. Une note absente est une cellule vide. Pas de « CSV Excel » : le CSV écrit
    `7.55`, qu'un tableur en français lit comme du texte ; le classeur règle ce point.
-5. **HTML et logo (suspendu : D3).** La feuille choisie s'enregistre aussi en HTML autonome, même
+   La feuille se nomme « Resultats », ses en-têtes sont ceux du CSV, en français. Un texte commençant par `=`
+   y reste tel quel, sans l'apostrophe du CSV _(Amendé le 2027-01-02 : ajout)_.
+5. **HTML et logo** _(Amendé le 2027-01-02 : remplace « HTML et logo (suspendu : D3) » ; D3 écrit avec le lot E4.)_**.** La feuille choisie s'enregistre aussi en HTML autonome, même
    générateur. Les feuilles portent le logo du poste, s'il existe, comme les autres documents. L'éditeur
    de modèles ne s'ouvre pas aux feuilles artistiques : ses colonnes décrivent poules, tableau et classement sportif.
    Le HTML est un document du DT, noms complets compris, pas une page à mettre en ligne.
+   Un logo qui n'est pas une image intégrée (`data:image/`) est ignoré : une feuille ne charge rien du
+   réseau. Le bouton « HTML » ne se traduit pas _(Amendé le 2027-01-02 : ajout)_.
 6. **Ordre de passage réel** _(Amendé le 2027-01-02 : remplace « Ordre de passage réel (suspendu : D4) » ; D4 écrit avec le lot E2.)_**.** `getArtisticReport` reçoit la portée `order` : toutes les
    prestations non sorties, dans l'ordre de passage. À deux programmes (Kata, classique), une liste par
    programme, le premier puis le second, chacune dans l'ordre de ce programme ; une ligne par passage

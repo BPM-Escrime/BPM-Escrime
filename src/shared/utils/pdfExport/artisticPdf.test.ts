@@ -8,10 +8,13 @@ import {
   type ArtisticBallotLabels,
   type ArtisticReportData,
   exportArtisticToPDF,
+  saveArtisticHTML,
 } from './artisticPdf';
 import { savePDF } from './output';
 
 vi.mock('./output', () => ({ savePDF: vi.fn(), printHTML: vi.fn() }));
+const saveFile = vi.hoisted(() => vi.fn(async (_request: unknown) => true));
+vi.mock('../../platform/platforms', () => ({ defaultPlatform: { saveFile } }));
 
 const NO_MARKS = { phrases: [], criteria: {} };
 const row = (over: Partial<ArtisticReportData['rows'][number]> = {}) => ({
@@ -500,5 +503,50 @@ describe('feuille « bulletin » (docs/adr/0092 § 3, 0127 § 14)', () => {
   it('nom de fichier : porte le juge', () => {
     expect(artisticFileName('ballot', report(), 'J1')).toMatch(/^Bulletin_J1_.*\.pdf$/);
     expect(artisticFileName('detail', report(), 'J1')).not.toContain('J1');
+  });
+});
+
+describe('HTML et logo (docs/adr/0128 § 5)', () => {
+  const KINDS = ['order', 'ranking', 'detail', 'deliberation', 'ballot'] as const;
+  const logo = 'data:image/png;base64,AA';
+  const now = new Date('2027-01-02T12:00:00Z');
+
+  it.each(KINDS)('%s : logo du poste, s’il existe', kind => {
+    const withLogo = generateArtisticHTML(kind, report(), { logo, now });
+    expect(withLogo).toContain(`<img class="doc-header-logo" src="${logo}"`);
+    for (const none of [
+      undefined,
+      null,
+      '',
+      'https://exemple.org/suivi.png',
+      'javascript:alert(1)',
+    ])
+      expect(generateArtisticHTML(kind, report(), { logo: none, now })).not.toContain('<img');
+    expect(generateArtisticHTML(kind, report(), { logo: 'data:image/png,"><b>' })).not.toContain(
+      '"><b>'
+    );
+  });
+
+  it.each(KINDS)(
+    '%s : même générateur, page autonome, rien à charger ni à exécuter',
+    async kind => {
+      saveFile.mockClear();
+      const opts = { logo, now, judgeId: 'j1' };
+      await saveArtisticHTML(kind, report(), opts);
+      const html = generateArtisticHTML(kind, report(), opts);
+      expect(saveFile).toHaveBeenCalledWith({
+        suggestedName: artisticFileName(kind, report(), 'j1').replace(/\.pdf$/, '.html'),
+        filters: [{ name: 'HTML', extensions: ['html'] }],
+        content: html,
+        mimeType: 'text/html;charset=utf-8',
+      });
+      expect(html).toContain('<meta charset="UTF-8">');
+      expect(html).not.toMatch(/https?:|<link|<script|@import|url\(/i);
+    }
+  );
+
+  it('noms complets compris : document du DT', () => {
+    for (const kind of ['order', 'ranking'] as const)
+      expect(generateArtisticHTML(kind, report())).toContain('Léa Dupont');
   });
 });

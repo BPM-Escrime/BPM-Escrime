@@ -28,5 +28,3 @@ export const ArenaPlanHelp: React.FC = () => {
     </details>
   );
 };
-
-export default ArenaPlanHelp;

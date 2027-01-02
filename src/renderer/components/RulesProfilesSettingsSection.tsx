@@ -243,5 +243,3 @@ export const RulesProfilesSettingsSection: React.FC = () => {
     </div>
   );
 };
-
-export default RulesProfilesSettingsSection;

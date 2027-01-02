@@ -139,5 +139,3 @@ export function useHistory(options: UseHistoryOptions = {}): UseHistoryReturn {
     getHistoryInfo,
   };
 }
-
-export default useHistory;

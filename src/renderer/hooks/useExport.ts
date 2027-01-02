@@ -437,5 +437,3 @@ export const useExport = ({ competition, showToast }: UseExportProps) => {
     exportDetailedStats,
   };
 };
-
-export default useExport;

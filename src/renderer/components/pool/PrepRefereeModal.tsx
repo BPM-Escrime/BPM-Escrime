@@ -58,5 +58,3 @@ export const PrepRefereeModal: React.FC<PrepRefereeModalProps> = ({
     />
   );
 };
-
-export default PrepRefereeModal;

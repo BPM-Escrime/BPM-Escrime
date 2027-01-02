@@ -133,5 +133,3 @@ export const FormulaTemplateHelpModal: React.FC<Props> = ({
     </Modal>
   );
 };
-
-export default FormulaTemplateHelpModal;

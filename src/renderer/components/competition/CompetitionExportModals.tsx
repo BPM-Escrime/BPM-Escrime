@@ -9,10 +9,7 @@ import type { FinalResult, TableauMatch } from '../../../shared/domain/tableau/t
 import type { FinalRankingEntry } from '../../../shared/domain/ranking/finalRanking';
 import type { Phase } from '../../hooks/useCompetitionSession';
 import type { useExport } from '../../hooks/useExport';
-import { useOperation } from '../common/OperationProgress';
-import { useToast } from '../Toast';
-import { saveCompetitionFile, useFilesApi } from '../../api/filesApi';
-import { usePlatform } from '../../platform/PlatformContext';
+import { useSaveCompetition } from '../../hooks/useSaveCompetition';
 import type { CompetitionModalFlags } from './modalFlags';
 import type { PrintedDocumentRef } from '../../../shared/domain/printing/printFingerprint';
 import type { PrintTracking } from '../../hooks/usePrintTracking';
@@ -60,10 +57,7 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
   exports,
   poolsPrint,
 }) => {
-  const { showToast, showActionableError } = useToast();
-  const { runOperation } = useOperation();
-  const files = useFilesApi();
-  const platform = usePlatform();
+  const saveCompetition = useSaveCompetition();
   const {
     exportFencersList,
     exportRanking,
@@ -118,14 +112,7 @@ const CompetitionExportModals: React.FC<CompetitionExportModalsProps> = ({
               setCurrentPhase('results');
               modals.setShowExportCenter(false);
             }}
-            onExportCompetition={() => {
-              // Contenu par le contrat, enregistré par la plateforme (ADR-0021)
-              void runOperation('export', () =>
-                saveCompetitionFile(files, platform, competition.id)
-              )
-                .then(saved => saved && showToast('Compétition exportée', 'success'))
-                .catch(err => showActionableError('messages.export_competition_failed', err));
-            }}
+            onExportCompetition={() => void saveCompetition(competition.id)}
           />
         </Suspense>
       )}
