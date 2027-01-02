@@ -1,6 +1,6 @@
 # ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public
 
-- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9)
+- **Statut** : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme »)
 - **Date** : 2027-01-01
 - **Tickets** : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de [ADR-0127](0127-conduite-epreuve-artistique.md) ; s'appuie sur [ADR-0091](0091-escrime-artistique-fichiers-resultats.md), [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), [ADR-0093](0093-escrime-artistique-affichage-public.md), [ADR-0076](0076-export-xml-profils-ffe-fie.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -78,8 +78,12 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
    de modèles ne s'ouvre pas aux feuilles artistiques : ses colonnes décrivent poules, tableau et classement sportif.
    Le HTML est un document du DT, noms complets compris, pas une page à mettre en ligne.
 6. **Ordre de passage réel** _(Amendé le 2027-01-02 : remplace « Ordre de passage réel (suspendu : D4) » ; D4 écrit avec le lot E2.)_**.** `getArtisticReport` reçoit la portée `order` : toutes les
-   prestations non sorties, dans l'ordre de passage. Chaque ligne n'y porte que le numéro, le titre, les
-   participants et l'état ; tout champ de note, de rang, de pénalité ou d'incident est vide. La feuille `order`
+   prestations non sorties, dans l'ordre de passage. À deux programmes (Kata, classique), une liste par
+   programme, le premier puis le second, chacune dans l'ordre de ce programme ; une ligne par passage
+   ([ADR-0127](0127-conduite-epreuve-artistique.md) § 6), avec l'état de ce passage, qui est celui de la
+   prestation tant qu'elle n'est pas conduite par passage _(Amendé le 2027-01-02 : remplace une ligne par prestation)_.
+   Chaque ligne n'y porte que le numéro, le titre, les participants, l'état et, à deux programmes, le
+   programme _(Amendé le 2027-01-02 : remplace « le numéro, le titre, les participants et l'état »)_ ; tout champ de note, de rang, de pénalité ou d'incident est vide. La feuille `order`
    l'utilise toujours, quel que soit le choix de portée, et traduit l'état.
 7. **Fiche d'une prestation et dossier (suspendu : D5).** La feuille `detail` se limite en option à une
    prestation, avec son rang dans la portée : c'est la fiche individuelle ou d'équipe. Une sortie « Dossier
