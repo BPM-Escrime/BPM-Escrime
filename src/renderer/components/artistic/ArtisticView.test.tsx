@@ -48,7 +48,8 @@ const openDataFile = vi.fn();
 const openDataFiles = vi.fn();
 const saveDataFile = vi.fn(async () => true);
 vi.mock('../../api/filesApi', () => ({
-  DATA_FILE_FILTERS: { chore: [], csv: [], json: [] },
+  DATA_FILE_FILTERS: { chore: [], csv: ['csv'], xlsx: ['xlsx'], json: ['json'] },
+  useFilesApi: () => ({}),
   openDataFile: (...a: unknown[]) => openDataFile(...a),
   openDataFiles: (...a: unknown[]) => openDataFiles(...a),
   saveDataFile: (...a: unknown[]) => (saveDataFile as (...x: unknown[]) => unknown)(...a),
@@ -57,10 +58,12 @@ const resultsFile = vi.fn();
 const reportData = vi.fn();
 const printArtisticHTML = vi.fn(async () => undefined);
 const exportArtisticToPDF = vi.fn(async () => undefined);
+const saveArtisticHTML = vi.fn(async () => undefined);
 vi.mock('../../../shared/utils/pdfExport/artisticPdf', () => ({
   printArtisticHTML: (...a: unknown[]) => (printArtisticHTML as (...x: unknown[]) => unknown)(...a),
   exportArtisticToPDF: (...a: unknown[]) =>
     (exportArtisticToPDF as (...x: unknown[]) => unknown)(...a),
+  saveArtisticHTML: (...a: unknown[]) => (saveArtisticHTML as (...x: unknown[]) => unknown)(...a),
 }));
 vi.mock('../Skeleton', () => ({ CompetitionViewSkeleton: () => <div>skeleton</div> }));
 
@@ -203,6 +206,41 @@ describe('ArtisticView : export des résultats', () => {
     await waitFor(() => expect(resultsFile).toHaveBeenLastCalledWith('json', 'published'));
   });
 
+  it.each([
+    ['csv', 'csv'],
+    ['csv_detail', 'csv'],
+    ['xlsx', 'xlsx'],
+    ['xlsx_detail', 'xlsx'],
+    ['json', 'json'],
+  ])(
+    'format %s : demandé au contrat, filtre « %s » (docs/adr/0128 § 4)',
+    async (format, filter) => {
+      saveDataFile.mockClear();
+      const file = { fileName: 'r', content: 'YQ==' };
+      resultsFile.mockResolvedValue(file);
+      renderOn('results');
+      fireEvent.click(screen.getByText(`artistic.export_${format}`));
+      await waitFor(() =>
+        expect(saveDataFile).toHaveBeenCalledWith(expect.anything(), file, {
+          title: `artistic.export_${format}`,
+          filters: [filter],
+        })
+      );
+      expect(resultsFile).toHaveBeenLastCalledWith(format, 'validated');
+    }
+  );
+
+  it('tireurs et .bpm près du classement ; ni centre d’export ni éditeur de modèles (docs/adr/0128 § 3, § 5)', () => {
+    renderOn('results');
+    const outputs = screen.getByText('competition.save_progress_bpm').closest('.artistic-outputs');
+    expect(outputs).toContainElement(screen.getByText('artistic.export_csv'));
+    expect(outputs).toContainElement(screen.getByText('privacy.export_warning'));
+    fireEvent.click(screen.getByText('competition.save_progress_bpm'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('exportCenter.title')).toBeNull();
+    expect(screen.queryByText(/template/i)).toBeNull();
+  });
+
   it('refus du contrat : rien n’est enregistré', async () => {
     saveDataFile.mockClear();
     resultsFile.mockResolvedValue(null);
@@ -243,6 +281,32 @@ describe('ArtisticView : feuilles imprimées et PDF', () => {
     // Passages d'un Kata : nom traduit fourni par l'écran (docs/adr/0092 § 3)
     expect(opts[2].programLabel('run1')).toBe(programLabel((k: string) => k, 'run1'));
     expect(opts[2].programLabel('run1')).not.toBe('run1');
+  });
+
+  it('HTML : feuille choisie, même rapport ; logo du poste sur les trois sorties (docs/adr/0128 § 5)', async () => {
+    for (const fn of [printArtisticHTML, exportArtisticToPDF, saveArtisticHTML]) fn.mockClear();
+    const logo = 'data:image/png;base64,AA';
+    localStorage.setItem('bellepoule-logo', logo);
+    const data = { competitionTitle: 'C', rows: [] };
+    reportData.mockResolvedValue(data);
+    renderOn('results');
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'detail' } });
+    for (const label of ['artistic.sheet_print', 'artistic.sheet_pdf', 'HTML'])
+      fireEvent.click(screen.getByText(label));
+    await waitFor(() => expect(saveArtisticHTML).toHaveBeenCalledTimes(1));
+    localStorage.removeItem('bellepoule-logo');
+    for (const fn of [printArtisticHTML, exportArtisticToPDF, saveArtisticHTML])
+      expect(fn).toHaveBeenCalledWith('detail', data, expect.objectContaining({ logo }));
+    // L'ordre de passage garde sa portée, en HTML aussi
+    fireEvent.change(screen.getByLabelText('artistic.sheet_kind'), { target: { value: 'order' } });
+    fireEvent.click(screen.getByText('HTML'));
+    await waitFor(() => expect(saveArtisticHTML).toHaveBeenCalledTimes(2));
+    expect(reportData).toHaveBeenLastCalledWith('order');
+    expect(saveArtisticHTML).toHaveBeenLastCalledWith(
+      'order',
+      data,
+      expect.objectContaining({ logo: null })
+    );
   });
 
   it('ordre de passage : portée « order » quel que soit le choix, état traduit (docs/adr/0128 § 6)', async () => {

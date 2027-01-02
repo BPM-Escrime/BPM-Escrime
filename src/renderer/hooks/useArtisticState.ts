@@ -94,7 +94,7 @@ export function useArtisticState(competitionId: string) {
   /** Fichier de résultats rendu par le contrat (docs/adr/0091) ; refus affiché, rend null */
   const resultsFile = useCallback(
     async (
-      format: 'csv' | 'csv_detail' | 'json',
+      format: Input<'getArtisticResultsFile'>['format'],
       scope: 'validated' | 'published'
     ): Promise<{ fileName: string; content: string } | null> => {
       try {

@@ -6041,6 +6041,8 @@
     "export_scope_published": "Publiées seulement",
     "export_csv": "Exporter le classement (CSV)",
     "export_csv_detail": "Exporter le détail par juge (CSV)",
+    "export_xlsx": "Exporter le classement (Excel)",
+    "export_xlsx_detail": "Exporter le détail par juge (Excel)",
     "export_json": "Exporter les résultats (JSON)",
     "sheet_kind": "Feuille à éditer",
     "sheet_order": "Ordre de passage",

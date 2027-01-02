@@ -8,8 +8,9 @@ import {
   ARTISTIC_EVENT as E,
   listArtisticProfiles,
   projectArtistic,
-  resultsCsvOf,
-  resultsDetailCsvOf,
+  csvOf,
+  resultsRowsOf,
+  resultsDetailRowsOf,
   resultsReportOf,
   type ArtisticReplayEvent,
 } from './index';
@@ -73,10 +74,10 @@ describe('EA-01 : laser, fixture chiffrée de l’annexe', () => {
   });
   it('les exports portent la valeur du calcul, sans arrondi intermédiaire', () => {
     const report = resultsReportOf(projectArtistic(annex), 'validated');
-    const csv = resultsCsvOf(report, () => '');
+    const csv = csvOf(resultsRowsOf(report, () => ''));
     expect(csv).toContain(String(row.meanN1));
     expect(csv).toContain(String(row.final));
-    expect(resultsDetailCsvOf(report)).toContain(String(row.meanN1));
+    expect(csvOf(resultsDetailRowsOf(report))).toContain(String(row.meanN1));
   });
   it('N3 refusé : aucun profil officiel ne l’autorise', () => {
     expect(listArtisticProfiles().every(p => p.allowsN3 === false)).toBe(true);
@@ -156,7 +157,7 @@ describe('EA-01 : classique FFE v4.1, deux programmes seulement', () => {
     expect(JSON.stringify(report)).not.toMatch(/NFJ|2×N1|"single"/);
   });
   it('les exports CSV ne proposent aucune formule 2×N1+N2', () => {
-    const text = resultsCsvOf(report, () => '') + resultsDetailCsvOf(report);
+    const text = csvOf(resultsRowsOf(report, () => '')) + csvOf(resultsDetailRowsOf(report));
     expect(text).not.toMatch(/NFJ|2×N1|2xN1/i);
     expect(text).toContain('technique');
     expect(text).toContain('free');

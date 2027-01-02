@@ -6041,6 +6041,8 @@
     "export_scope_published": "Только опубликованные",
     "export_csv": "Экспорт рейтинга (CSV)",
     "export_csv_detail": "Экспорт детализации по судьям (CSV)",
+    "export_xlsx": "Экспорт рейтинга (Excel)",
+    "export_xlsx_detail": "Экспорт детализации по судьям (Excel)",
     "export_json": "Экспорт результатов (JSON)",
     "sheet_kind": "Ведомость для формирования",
     "sheet_order": "Порядок выступлений",

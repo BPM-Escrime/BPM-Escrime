@@ -6041,6 +6041,8 @@
     "export_scope_published": "Published only",
     "export_csv": "Export ranking (CSV)",
     "export_csv_detail": "Export per-judge detail (CSV)",
+    "export_xlsx": "Export ranking (Excel)",
+    "export_xlsx_detail": "Export per-judge detail (Excel)",
     "export_json": "Export results (JSON)",
     "sheet_kind": "Sheet to produce",
     "sheet_order": "Running order",

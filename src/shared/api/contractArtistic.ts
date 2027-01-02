@@ -348,7 +348,13 @@ const ReportRowSchema = z.object({
 /** « order » : ordre de passage, propre au rapport (ADR-0092 § 1) ; jamais un fichier de résultats */
 const ReportScope = z.enum(['validated', 'published', 'order']);
 
-export const ARTISTIC_RESULTS_FORMATS = ['csv', 'csv_detail', 'json'] as const;
+export const ARTISTIC_RESULTS_FORMATS = [
+  'csv',
+  'csv_detail',
+  'xlsx',
+  'xlsx_detail',
+  'json',
+] as const;
 
 export const artisticOperations = {
   getArtisticReport: query({
@@ -379,7 +385,7 @@ export const artisticOperations = {
   }),
   getArtisticResultsFile: query({
     description:
-      'Fichier de résultats artistiques (CSV du classement, CSV du détail par juge, JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.',
+      'Fichier de résultats artistiques (classement ou détail par juge, en CSV ou en classeur XLSX ; JSON) : nom proposé et contenu base64. Portée « validated » (validées et publiées, défaut) ou « published » (publiées seulement, reclassées entre elles). Pénalités = décisions appliquées ; classement distinct par épreuve ; aucun XML sportif.',
     input: z.strictObject({
       competitionId: CompetitionId,
       format: z.enum(ARTISTIC_RESULTS_FORMATS),

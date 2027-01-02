@@ -454,7 +454,7 @@ export function assertSportResults(ctx: CommandContext, competitionId: string): 
   if (!isArtisticJournal(readJournal(ctx, competitionId))) return;
   throw new CommandError(
     'unsupported_format',
-    'Épreuve artistique : aucun format sportif ni fédéral ne porte ses notes. Fichiers CSV et JSON : getArtisticResultsFile ; feuilles : getArtisticReport'
+    'Épreuve artistique : aucun format sportif ni fédéral ne porte ses notes. Fichiers CSV, XLSX et JSON : getArtisticResultsFile ; feuilles : getArtisticReport'
   );
 }
 

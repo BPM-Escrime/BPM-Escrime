@@ -28,6 +28,7 @@ import {
 import {
   exportArtisticToPDF,
   printArtisticHTML,
+  saveArtisticHTML,
   type ArtisticSheetKind,
 } from '../../../shared/utils/pdfExport/artisticPdf';
 import { usePlatform } from '../../platform/PlatformContext';
@@ -53,6 +54,7 @@ import DeliberationPanel from './DeliberationPanel';
 import ArtisticNav, { type ArtisticTab } from './ArtisticNav';
 import ArtisticJournal from './ArtisticJournal';
 import ArtisticTieBreak from './ArtisticTieBreak';
+import ArtisticFiles from './ArtisticFiles';
 import ArtisticRunningOrder from './ArtisticRunningOrder';
 import { statusBadge } from './statusBadge';
 import { canCorrectPerformance } from '../../../shared/domain/artistic/performanceStatus';
@@ -694,6 +696,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
               run={run}
             />
             <div className="artistic-outputs">
+              <ArtisticFiles competition={competition} fencers={fencers} />
               <div className="artistic-group" role="group" aria-label={t('artistic.exports')}>
                 <h4>{t('artistic.exports')}</h4>
                 <div className="artistic-toolbar">
@@ -710,7 +713,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       <option value="published">{t('artistic.export_scope_published')}</option>
                     </select>
                   </div>
-                  {(['csv', 'csv_detail', 'json'] as const).map(format => (
+                  {(['csv', 'csv_detail', 'xlsx', 'xlsx_detail', 'json'] as const).map(format => (
                     <Button
                       key={format}
                       icon={<Icon icon={Download} />}
@@ -720,7 +723,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                         await saveDataFile(platform, file, {
                           title: t(`artistic.export_${format}`),
                           filters:
-                            format === 'json' ? DATA_FILE_FILTERS.json : DATA_FILE_FILTERS.csv,
+                            DATA_FILE_FILTERS[format.split('_')[0] as 'csv' | 'xlsx' | 'json'],
                         });
                       }}
                     >
@@ -766,7 +769,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                       </select>
                     </div>
                   )}
-                  {(['print', 'pdf'] as const).map(action => (
+                  {(['print', 'pdf', 'html'] as const).map(action => (
                     <Button
                       key={action}
                       icon={<Icon icon={action === 'print' ? Printer : FileDown} />}
@@ -774,6 +777,7 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                         const data = await reportData(sheet === 'order' ? 'order' : scope);
                         if (!data) return;
                         const opts = {
+                          logo: localStorage.getItem('bellepoule-logo'),
                           reasonLabel: (c: string) => t(`artistic.reason_${c}`),
                           programLabel: (p: string) =>
                             sheet === 'order' ? t(`artistic.program_${p}`) : programLabel(t, p),
@@ -783,14 +787,14 @@ const ArtisticView: React.FC<{ competition: Competition }> = ({ competition }) =
                             ballotLabels: ballotLabelsOf(t, profile, perfs),
                           }),
                         };
-                        await (action === 'print' ? printArtisticHTML : exportArtisticToPDF)(
-                          sheet,
-                          data,
-                          opts
-                        );
+                        await {
+                          print: printArtisticHTML,
+                          pdf: exportArtisticToPDF,
+                          html: saveArtisticHTML,
+                        }[action](sheet, data, opts);
                       }}
                     >
-                      {t(`artistic.sheet_${action}`)}
+                      {action === 'html' ? 'HTML' : t(`artistic.sheet_${action}`)}
                     </Button>
                   ))}
                 </div>

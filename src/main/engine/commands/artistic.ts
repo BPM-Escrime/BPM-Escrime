@@ -16,8 +16,9 @@ import {
   timingRulesOf,
   incidentColorOf,
   incidentsOf,
-  resultsCsvOf,
-  resultsDetailCsvOf,
+  csvOf,
+  resultsRowsOf,
+  resultsDetailRowsOf,
   resultsReportOf,
   type ReportScope,
   penaltyTotalsOf,
@@ -69,6 +70,7 @@ import {
 } from '../../../shared/domain/artistic';
 import { ChoreFormatError, readChoreFile } from '../../../shared/domain/choreography';
 import { exportFileName } from '../../../shared/utils/fileNames';
+import { rowsToXlsx } from '../../xlsxToCsv';
 import { getCompetitionOrThrow } from './competitions';
 import { judgeLinksOf, refereeLinksOf } from './artisticJuryLinks';
 import { CommandError, type CommandContext } from './context';
@@ -309,10 +311,10 @@ export function getArtisticReport(
   };
 }
 
-export function getArtisticResultsFile(
+export async function getArtisticResultsFile(
   ctx: CommandContext,
   input: In<'getArtisticResultsFile'>
-): Out<'getArtisticResultsFile'> {
+): Promise<Out<'getArtisticResultsFile'>> {
   const { competition, scope, report, namesOf } = reportOf(ctx, input.competitionId, input.scope);
   // Fichier complet (détail par juge) : poste et Direction ; un compte du réseau, seulement le publié
   const viewer = viewerOf(ctx, competition.id, stateOf(ctx, competition.id));
@@ -322,11 +324,10 @@ export function getArtisticResultsFile(
       'Fichier de résultats non publiés : réservé au poste et à la Direction technique'
     );
   }
-  let text: string;
-  let extension: string;
-  if (input.format === 'json') {
-    extension = 'json';
-    text = JSON.stringify(
+  const [extension, detail] = input.format.split('_');
+  let content: Buffer;
+  if (extension === 'json') {
+    const text = JSON.stringify(
       {
         profileId: report.profileId,
         scope: report.scope,
@@ -336,22 +337,24 @@ export function getArtisticResultsFile(
       null,
       2
     );
+    content = Buffer.from(text, 'utf8');
   } else {
-    extension = 'csv';
-    text =
-      '\uFEFF' +
-      (input.format === 'csv'
-        ? resultsCsvOf(report, ids => namesOf(ids).join(' + '))
-        : resultsDetailCsvOf(report));
+    // Mêmes lignes dans le CSV et le classeur (docs/adr/0128 § 4)
+    const rows = detail
+      ? resultsDetailRowsOf(report)
+      : resultsRowsOf(report, ids => namesOf(ids).join(' + '));
+    content =
+      extension === 'xlsx'
+        ? await rowsToXlsx(rows, 'Resultats')
+        : Buffer.from('\uFEFF' + csvOf(rows), 'utf8');
   }
-  const suffix = input.format === 'csv_detail' ? '-detail' : '';
   return {
     fileName: exportFileName(
-      ['Resultats', `artistique-${scope}${suffix}`, competition.title],
+      ['Resultats', `artistique-${scope}${detail ? '-detail' : ''}`, competition.title],
       extension,
       { fallback: 'Resultats-artistique' }
     ),
-    content: Buffer.from(text, 'utf8').toString('base64'),
+    content: content.toString('base64'),
   };
 }
 

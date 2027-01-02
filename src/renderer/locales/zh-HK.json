@@ -6041,6 +6041,8 @@
     "export_scope_published": "只限已發布",
     "export_csv": "匯出排名 (CSV)",
     "export_csv_detail": "匯出各裁判明細 (CSV)",
+    "export_xlsx": "匯出排名 (Excel)",
+    "export_xlsx_detail": "匯出各裁判明細 (Excel)",
     "export_json": "匯出結果 (JSON)",
     "sheet_kind": "待製作表格",
     "sheet_order": "出場次序",

@@ -295,7 +295,7 @@ Spécification FIE 3.3 et schéma XSD de référence : [docs/fie](fie/README.md)
 
 Deux profils, produits par le même écrivain ([ADR-0076](adr/0076-export-xml-profils-ffe-fie.md)) : `ffe`, décrit ci-dessous, et `fie` (plus bas). Le fichier est toujours construit par le moteur depuis la base : l'écran le demande par la requête `getResultsXml`, l'outil MCP `export_results` l'écrit, `publishResults` l'envoie (décision 5).
 
-Épreuve artistique : ni XML, ni FFF de résultats, ni GREG, ni FTP (`unsupported_format`, [ADR-0128](adr/0128-exports-ecran-public-artistique.md)). Aucun format fédéral ne porte ses notes ; ses résultats sortent en CSV, JSON et feuilles PDF depuis l'onglet Résultats.
+Épreuve artistique : ni XML, ni FFF de résultats, ni GREG, ni FTP (`unsupported_format`, [ADR-0128](adr/0128-exports-ecran-public-artistique.md)). Aucun format fédéral ne porte ses notes ; ses résultats sortent en CSV, classeur `.xlsx` (mêmes lignes que les CSV, nombres natifs), JSON et feuilles PDF ou HTML depuis l'onglet Résultats, qui donne aussi la liste des tireurs (`.txt`, `.fff`) et le `.bpm`.
 
 Attributs d'identification, restitués tels qu'ils ont été lus à l'import fédéral quand l'épreuve en vient :
 
