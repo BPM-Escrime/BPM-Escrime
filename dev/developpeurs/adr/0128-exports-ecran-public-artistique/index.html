@@ -3100,7 +3100,7 @@
 
 <h1 id="adr-0128--épreuve-artistique--exports-comme-les-épreuves-sportives-écran-public">ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public<a class="headerlink" href="#adr-0128--épreuve-artistique--exports-comme-les-épreuves-sportives-écran-public" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf <code>order</code> » ; validée par l'utilisateur : « Valide les quatre »)</li>
+<li><strong>Statut</strong> : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; lot E2 livré (D4, D9) ; amendée le 2027-01-02 (§ 6 : à deux programmes, une liste par programme ; validée par l'utilisateur : « Une liste par programme ») ; amendée le 2027-01-02 (rangée D3 : texte courant d'ADR-0092 § 6, « sauf <code>order</code> » ; validée par l'utilisateur : « Valide les quatre ») ; lot E4 livré (D1, D2, D3) ; amendée le 2027-01-02 (§§ 3 à 5 : groupes, classeur, logo et bouton HTML, lot E4 ; validée par l'utilisateur : « Valide les sept »)</li>
 <li><strong>Date</strong> : 2027-01-01</li>
 <li><strong>Tickets</strong> : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> ; s'appuie sur <a href="../0091-escrime-artistique-fichiers-resultats/">ADR-0091</a>, <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, <a href="../0076-export-xml-profils-ffe-fie/">ADR-0076</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3198,7 +3198,7 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
    statut inventé. On rouvre le sujet avec une source : spécification fédérale, ou fichier artistique
    réel accepté par l'extranet. Le formulaire de métadonnées fédérales et la table de statuts
    attendent la même source : sans fichier fédéral, ils ne servent à rien.</li>
-<li><strong>Emplacement (suspendu : D1).</strong> On garde les exports dans l'onglet Résultats, près du classement
+<li><strong>Emplacement</strong> <em>(Amendé le 2027-01-02 : remplace « Emplacement (suspendu : D1) » ; D1 écrit avec le lot E4.)</em><strong>.</strong> On garde les exports dans l'onglet Résultats, près du classement
    (ADR-0127 § 1). On n'ouvre pas <code>ExportCenterModal</code> : ses données sont des poules, un tableau et un
    classement de poules. On réutilise ses fonctions et ses libellés (<code>exportCenter.*</code>).</li>
 <li>Un groupe « Tireurs » donne la liste <code>.txt</code> et <code>.fff</code>, par les générateurs existants : c'est une liste
@@ -3206,14 +3206,21 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
      en classique.</li>
 <li>On ajoute le bouton <code>.bpm</code>, par <code>saveCompetitionFile</code>, avec le même refus sur un poste client.</li>
 <li>L'avertissement de données personnelles (<code>privacy.export_warning</code>) s'affiche comme en sportif.</li>
-<li><strong>Classeur (suspendu : D2).</strong> <code>getArtisticResultsFile</code> reçoit deux formats, <code>xlsx</code> et <code>xlsx_detail</code> :
+<li><em>(Amendé le 2027-01-02 : ajout)</em> <code>.bpm</code> reste inactif tant que l'état de connexion est inconnu ; il est
+     dans un groupe « Compétition » à part, le choix de portée ne s'y appliquant pas. Sans tireur, le groupe
+     « Tireurs » est masqué.</li>
+<li><strong>Classeur</strong> <em>(Amendé le 2027-01-02 : remplace « Classeur (suspendu : D2) » ; D2 écrit avec le lot E4.)</em><strong>.</strong> <code>getArtisticResultsFile</code> reçoit deux formats, <code>xlsx</code> et <code>xlsx_detail</code> :
    mêmes lignes que <code>csv</code> et <code>csv_detail</code>, écrites par <code>rowsToXlsx</code> dans le main. Nombres natifs, textes en
    ligne, donc sans formule. Une note absente est une cellule vide. Pas de « CSV Excel » : le CSV écrit
-   <code>7.55</code>, qu'un tableur en français lit comme du texte ; le classeur règle ce point.</li>
-<li><strong>HTML et logo (suspendu : D3).</strong> La feuille choisie s'enregistre aussi en HTML autonome, même
+   <code>7.55</code>, qu'un tableur en français lit comme du texte ; le classeur règle ce point.
+   La feuille se nomme « Resultats », ses en-têtes sont ceux du CSV, en français. Un texte commençant par <code>=</code>
+   y reste tel quel, sans l'apostrophe du CSV <em>(Amendé le 2027-01-02 : ajout)</em>.</li>
+<li><strong>HTML et logo</strong> <em>(Amendé le 2027-01-02 : remplace « HTML et logo (suspendu : D3) » ; D3 écrit avec le lot E4.)</em><strong>.</strong> La feuille choisie s'enregistre aussi en HTML autonome, même
    générateur. Les feuilles portent le logo du poste, s'il existe, comme les autres documents. L'éditeur
    de modèles ne s'ouvre pas aux feuilles artistiques : ses colonnes décrivent poules, tableau et classement sportif.
-   Le HTML est un document du DT, noms complets compris, pas une page à mettre en ligne.</li>
+   Le HTML est un document du DT, noms complets compris, pas une page à mettre en ligne.
+   Un logo qui n'est pas une image intégrée (<code>data:image/</code>) est ignoré : une feuille ne charge rien du
+   réseau. Le bouton « HTML » ne se traduit pas <em>(Amendé le 2027-01-02 : ajout)</em>.</li>
 <li><strong>Ordre de passage réel</strong> <em>(Amendé le 2027-01-02 : remplace « Ordre de passage réel (suspendu : D4) » ; D4 écrit avec le lot E2.)</em><strong>.</strong> <code>getArtisticReport</code> reçoit la portée <code>order</code> : toutes les
    prestations non sorties, dans l'ordre de passage. À deux programmes (Kata, classique), une liste par
    programme, le premier puis le second, chacune dans l'ordre de ce programme ; une ligne par passage

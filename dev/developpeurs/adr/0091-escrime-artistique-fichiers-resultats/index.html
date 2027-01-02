@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0091--escrime-artistique--fichiers-de-résultats-csv-json-portée-validée-ou-publiée">ADR-0091 — Escrime artistique : fichiers de résultats (CSV, JSON), portée validée ou publiée<a class="headerlink" href="#adr-0091--escrime-artistique--fichiers-de-résultats-csv-json-portée-validée-ou-publiée" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 par l'<a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a> (§ 5 : un compte du réseau n'obtient pas de fichier hors portée <code>published</code> ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée) ; amendée le 2027-01-01 (§ 5 et § 8 : bulletins dans le rapport et en PDF, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; confirmée le 2027-01-02 (§ 5 : ajouts de la feuille <code>ballot</code>, lot C11 ; validée par l'utilisateur : « Valide tout »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 par l'<a href="../0097-escrime-artistique-comptes-juges/">ADR-0097</a> (§ 5 : un compte du réseau n'obtient pas de fichier hors portée <code>published</code> ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, sous la même validation d'ADR déléguée) ; amendée le 2027-01-01 (§ 5 et § 8 : bulletins dans le rapport et en PDF, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; confirmée le 2027-01-02 (§ 5 : ajouts de la feuille <code>ballot</code>, lot C11 ; validée par l'utilisateur : « Valide tout ») ; amendée le 2027-01-02 (§ 5, § 7 et Conséquences : classeur, liste des tireurs et <code>.bpm</code>, <a href="../0128-exports-ecran-public-artistique/">ADR-0128</a> § 3 et § 4, amendements D1 et D2, lot E4 ; validée par l'utilisateur : « Valide tout », ADR-0128, D0 à D9)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-13 #2316 (classements, exports, affichage public : première tranche, fichiers CSV et JSON) ; épique #2302 ; s'appuie sur <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0090-escrime-artistique-deliberation-cartons/">ADR-0090</a>, <a href="../0021-services-plateforme/">ADR-0021</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3076,6 +3076,8 @@ format : il n'est pas utilisé.</p>
    discipline et son arme) ; deux épreuves ne fusionnent jamais leur classement.</li>
 <li><strong>Requête</strong> <code>getArtisticResultsFile</code> (ADR-0008, ADR-0022 ; <code>competition:read</code>) : <code>competitionId</code>,
    <code>format</code> (<code>csv</code> : une ligne par prestation ; <code>csv_detail</code> : une ligne par juge et programme ;
+   <code>xlsx</code> et <code>xlsx_detail</code> : mêmes lignes, en classeur <em>(Amendé le 2027-01-02 : ajout,
+   <a href="../0128-exports-ecran-public-artistique/">ADR-0128</a> § 4)</em> ;
    <code>json</code> : rapport complet, bulletins compris <em>(Amendé le 2027-01-01 : remplace « rapport complet »)</em> ; <em>amendé le 2026-12-17, ADR-0097 : complet pour le poste local et la Direction technique, notes par juge limitées au juge lié pour un compte du réseau</em>) et <code>scope</code> optionnelle. Elle rend un fichier <code>{ fileName, content }</code> en
    base64, enregistré côté écran par <code>usePlatform()</code> (ADR-0021) ; jamais un chemin. Format inconnu :
    <code>invalid_input</code> (catalogue existant).
@@ -3088,7 +3090,9 @@ format : il n'est pas utilisé.</p>
    cellule vide (ADR-0087). Les
    participants sont nommés par le moteur à partir de l'épreuve ; le domaine ne reçoit que des
    identifiants.</li>
-<li><strong>Interface</strong> : choix de la portée et trois boutons d'export près du classement. Aucune règle dans
+<li><strong>Interface</strong> : choix de la portée, fichiers de résultats, liste des tireurs (<code>.txt</code>, <code>.fff</code>) et <code>.bpm</code>,
+   près du classement. <em>(Amendé le 2027-01-02 : remplace « choix de la portée et trois boutons d'export
+   près du classement. », <a href="../0128-exports-ecran-public-artistique/">ADR-0128</a> § 3)</em> Aucune règle dans
    l'écran.</li>
 <li><strong>Hors lot</strong> : PDF de la fiche de prestation et du rapport d'assesseurs <em>(Amendé le 2027-01-01 : remplace « PDF de la fiche de prestation, des bulletins et du rapport d'assesseurs » : les bulletins sont livrés, ADR-0092 § 3)</em> <em>(Amendé le 2026-12-17 : remplace « PDF (fiche de prestation, bulletins, rapport d'assesseurs, procès-verbal de délibération, classement final) » : le procès-verbal de délibération et le classement final sont livrés par ADR-0092)</em>, reconstruction automatique d'un fichier à partir d'un autre,
    cas de référence EA-01 en test d'acceptation <em>(Amendé le 2026-12-17 : remplace « écran public et action de publication (aujourd'hui <code>published</code> est un état de la prestation) » : l'écran public est livré par ADR-0093, la publication reste l'état <code>published</code>)</em>.</li>
@@ -3096,7 +3100,7 @@ format : il n'est pas utilisé.</p>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Aucune migration ; aucun événement nouveau ; journaux existants inchangés.</li>
-<li>Coût : 1 requête, 1 module pur, 3 formats.</li>
+<li>Coût : 1 requête, 1 module pur, 5 formats <em>(Amendé le 2027-01-02 : remplace « 3 formats »)</em>.</li>
 <li>Limite : le JSON d'un export du poste contient les noms des participants ; il est destiné au DT, pas
   à la publication (la portée « publiée » ne change que les prestations, pas les noms).</li>
 </ul>
