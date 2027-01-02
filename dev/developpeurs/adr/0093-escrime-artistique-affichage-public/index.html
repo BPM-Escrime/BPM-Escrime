@@ -3050,7 +3050,7 @@
 
 <h1 id="adr-0093--escrime-artistique--affichage-public-prestation-en-cours-suivante-résultats-publiés">ADR-0093 — Escrime artistique : affichage public (prestation en cours, suivante, résultats publiés)<a class="headerlink" href="#adr-0093--escrime-artistique--affichage-public-prestation-en-cours-suivante-résultats-publiés" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2027-01-01 (§ 1 : passage en cours et passage suivant d'un règlement à deux programmes, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 6, amendement B3, lot C10 ; validée par l'utilisateur : « Valide tout »)</li>
+<li><strong>Statut</strong> : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Fais tout ») ; amendée le 2027-01-01 (§ 1 : passage en cours et passage suivant d'un règlement à deux programmes, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 6, amendement B3, lot C10 ; validée par l'utilisateur : « Valide tout ») ; amendée le 2027-01-02 (§ 1 : dernière note, catégorie, note maximale ; § 5, § 6 et Limite : écran de projecteur ; <a href="../0128-exports-ecran-public-artistique/">ADR-0128</a> § 9 à § 11, amendements D7 et D8, lot E3 ; validée par l'utilisateur : « Valide tout », ADR-0128, D0 à D9) ; amendée le 2027-01-02 (§ 2 : ordre de passage tant qu'un résultat publié est provisoire, lot E3 ; validée par l'utilisateur : « Valide ») ; amendée le 2027-01-02 (Conséquences : coût avec la page d'écran, ADR-0128 D7 ; validée par l'utilisateur : « Valide tout »)</li>
 <li><strong>Date</strong> : 2026-12-17</li>
 <li><strong>Tickets</strong> : EA-13 #2316 (troisième tranche : écran public) ; épique #2302 ; s'appuie sur <a href="../0087-escrime-artistique-domaine-profils/">ADR-0087</a>, <a href="../0088-escrime-artistique-journal-contrat/">ADR-0088</a>, <a href="../0091-escrime-artistique-fichiers-resultats/">ADR-0091</a>, <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a></li>
 </ul>
@@ -3067,12 +3067,16 @@ publication, distincte de la clôture interne (<code>validated</code>).</p>
    <em>(Amendé le 2027-01-01 : ajout ; <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 6)</em> ;
    <code>next</code> = première prestation prévue ; à deux programmes, premier passage non appelé
    <em>(Amendé le 2027-01-01 : ajout)</em> ; <code>results</code> = rapport de portée <code>published</code> (ADR-0091 §2),
-   reclassé entre prestations publiées. Aucune autre donnée n'en sort.</li>
+   reclassé entre prestations publiées ; <code>revealed</code> = dernière prestation publiée, jusqu'au
+   prochain départ ; catégorie de chaque prestation ; note maximale du règlement. Aucune autre
+   donnée n'en sort. <em>(Amendé le 2027-01-02 : remplace « reclassé entre prestations publiées.
+   Aucune autre donnée n'en sort. » ; <a href="../0128-exports-ecran-public-artistique/">ADR-0128</a> § 10, § 11)</em></li>
 <li><strong>Résultat provisoire</strong> : une prestation publiée dont le résultat est provisoire (règle non
    confirmée, ADR-0087) figure dans la liste sans note, avec l'indicateur <code>provisional</code> que la
    page affiche à la place de la note ; le public ne voit jamais un résultat provisoire chiffré.
    Un rang définitif compterait aussi les prestations provisoires : tant qu'une prestation publiée
-   est provisoire, aucune ligne ne porte de rang public.</li>
+   est provisoire, aucune ligne ne porte de rang public. La liste suit alors l'ordre de
+   passage : un tri par note cachée trahirait le rang <em>(Amendé le 2027-01-02 : ajout)</em>.</li>
 <li><strong>Confidentialité</strong> : la vue ne contient ni bulletin, ni identifiant ou nom de juge, ni signalement,
    ni carton non tranché, ni note d'une prestation non publiée, ni identifiant de profil ; la vue du domaine garde l'identifiant de prestation (clé de rang et d'ordre), que la route retire avant toute sortie. Les cartons ne sortent que dans la
    note finale (déjà déduite des décisions).</li>
@@ -3084,14 +3088,19 @@ publication, distincte de la clôture interne (<code>validated</code>).</p>
    canal <code>ipcMain</code> ni d'écriture.</li>
 <li><strong>Page</strong> : <code>results.html</code> (<code>/competition/:id/results</code>) affiche cette vue quand l'épreuve est
    artistique, rafraîchie par la même interrogation que les autres épreuves ; libellés
-   <code>results.artistic_*</code> des dix langues, toute donnée dynamique est posée par <code>textContent</code> (jamais interprétée comme HTML), à défaut par <code>escHtml</code>.</li>
-<li><strong>Hors lot</strong> : kiosque et projecteur dédiés, notification de passage, cas de référence EA-01.</li>
+   <code>results.artistic_*</code> des dix langues, toute donnée dynamique est posée par <code>textContent</code> (jamais interprétée comme HTML), à défaut par <code>escHtml</code> ;
+   et <code>/competition/:id/ecran</code>, page de projecteur <em>(Amendé le 2027-01-02 : ajout ;
+   <a href="../0128-exports-ecran-public-artistique/">ADR-0128</a> § 9)</em>.</li>
+<li><strong>Hors lot</strong> : kiosque, notification de passage, cas de référence EA-01. <em>(Amendé le 2027-01-02 :
+   remplace « kiosque et projecteur dédiés, notification de passage, cas de référence EA-01. »)</em></li>
 </ol>
 <h2 id="conséquences">Conséquences<a class="headerlink" href="#conséquences" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Aucune migration ; aucun événement nouveau ; aucune écriture.</li>
-<li>Coût : 1 module pur, 1 route, 8 clés ×10 langues.</li>
-<li>Limite : la vue se rafraîchit par interrogation (30 s), pas par diffusion.</li>
+<li>Coût : 2 modules purs, 2 routes, 1 page, 16 clés ×10 langues <em>(Amendé le 2027-01-02 : remplace « 1 module pur, 1 route, 8 clés ×10 langues »)</em>.</li>
+<li>Limite : la vue se rafraîchit par interrogation, 30 s sur <code>results.html</code>, 5 s sur l'écran ; jamais
+  par diffusion. <em>(Amendé le 2027-01-02 : remplace « la vue se rafraîchit par interrogation (30 s),
+  pas par diffusion. »)</em></li>
 </ul>
 <h2 id="alternatives-écartées">Alternatives écartées<a class="headerlink" href="#alternatives-écartées" title="Permanent link">&para;</a></h2>
 <ul>
