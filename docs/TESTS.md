@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 982 |
+| `src/shared/utils/` | 95 | 993 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 306 | 3220 |
+| `src/main/` | 306 | 3221 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 263 | 1861 |
+| `src/renderer/components/` | 264 | 1867 |
 | E2E Playwright (`e2e/`) | 32 | 78 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -140,13 +140,13 @@ npm run e2e:debug                                 # mode debug
 | `src/renderer/utils/` | 2 | 4 |
 | `src/renderer/web/` | 3 | 4 |
 | `src/shared/api/` | 9 | 54 |
-| `src/shared/domain/` | 226 | 2772 |
+| `src/shared/domain/` | 226 | 2773 |
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1205** | **10805** |
+| **Total** | **1206** | **10824** |
 
-Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1174 fichiers, 10746 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1121,7 +1121,7 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 15 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 26 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1139,6 +1139,18 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
   - Chorégraphie r2 : N1 /20, N2 /10, pénalité de durée décidée au procès-verbal
   - PV : les pénalités de durée décidées viennent après les incidents
   - officiel générique : nom sans révision ; profil publié : aucune ligne ajoutée
+- **feuille « bulletin » (docs/adr/0092 § 3, 0127 § 14)**
+  - une ligne par phrase, puis les critères et le total ; absent = tiret, manquante signalée
+  - un seul juge : rien de ses pairs, ni carton, ni note finale de la prestation
+  - note écartée et bulletin incomplet signalés
+  - règlement à grille de phrase : une colonne par critère, la note en est la somme rendue
+  - éléments annoncés : nom de l’élément et niveau en %, sans difficulté
+  - Kata, passage 1 : une ligne par cellule, une colonne par passe
+  - Kata, passage 2 : critères et connexion ; non évalué, pas encore notée, rien à noter
+  - juge non choisi ou absent du rapport : aucun bulletin
+  - mention provisoire, règlement, portée ; toute donnée échappée, sans libellés aussi
+  - export : le nom proposé porte le numéro du juge
+  - nom de fichier : porte le juge
 
 </details>
 
@@ -4013,7 +4025,7 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 30 tests</summary>
+<summary><code>src/main/engine/commands/artisticAccounts.test.ts</code> — 31 tests</summary>
 
 - lie les juges aux comptes, refuse doublon et juge étranger
 - un compte écrit et clôt son bulletin, jamais celui d’un autre juge
@@ -4044,6 +4056,7 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
   - rapport : un compte sans lien ne voit aucun juge, le DT tous
   - fichier de résultats publiés : permis à un compte lié
   - rapport et fichier de résultats non publiés refusés au juge, permis au DT
+  - bulletins du rapport : chaque lecteur a les siens seuls, ni carton signalé ni voix (ADR-0127 § 14)
   - délibération : le viewerJudgeId d’un compte est ignoré, seul le président clos voit ses pairs
   - le poste local garde la règle de l’ADR-0090 (juge clos voit ses pairs)
 
@@ -11432,7 +11445,7 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 47 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 49 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11443,6 +11456,7 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
   - refus du contrat : rien n’est enregistré
 - **ArtisticView : feuilles imprimées et PDF**
   - imprime et exporte la feuille choisie, avec la portée choisie
+  - bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)
   - refus du contrat : rien n’est imprimé
 - **ArtisticView**
   - affiche profil, prestation, note et classement du moteur
@@ -11490,6 +11504,7 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
   - montre la taille du jury en place ; une saisie reste jusqu’au changement de jury
   - sans jury : cinq
 - **ArtisticView : jury nommé et présence (ADR-0127 § 8)**
+  - bulletin : le juge par son numéro, jamais son nom (ADR-0092 § 3)
   - un arbitre choisi est transmis par identifiant, pris par un seul juge
   - nom résolu par l’écran ; juge sans arbitre : sans nom ; arbitre désinscrit : ni nom ni renvoi
   - présence : jurés connectés signalés, président silencieux compris, relue sans action
@@ -11651,6 +11666,17 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
   - lit M:SS, centièmes et secondes ; refuse le reste
   - annule le dernier relevé ; la remise à zéro demande deux clics
   - saisit les temps à la main quand les deux champs sont lisibles
+
+</details>
+
+<details>
+<summary><code>src/renderer/components/artistic/ballotLabels.test.ts</code> — 4 tests</summary>
+
+- **ballotLabelsOf**
+  - profil publié : libellés traduits
+  - règlement personnalisé : ses libellés, de chaque grille
+  - élément annoncé : type, cellules et valeur de base de cette prestation
+  - Kata : cellule suivante dans l’ordre déclaré, aucune après la dernière
 
 </details>
 
@@ -16228,12 +16254,13 @@ Unitaires : 1173 fichiers, 10727 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 13 tests</summary>
+<summary><code>src/shared/domain/artistic/resultsReport.test.ts</code> — 14 tests</summary>
 
 - **portée du rapport**
   - publiée : seules les prestations publiées, reclassées entre elles
   - validée : validées et publiées, jamais en cours ; rang selon la portée
   - détail par juge présent pour reconstruire la note
+  - bulletin de chaque juge, version courante ; aucun pour un programme sans envoi (docs/adr/0092 § 1)
   - pénalité : seulement une décision appliquée figure et se soustrait
   - retirée, exclue, annulée : jamais dans un fichier, même validée avant
   - sans profil : rapport vide
