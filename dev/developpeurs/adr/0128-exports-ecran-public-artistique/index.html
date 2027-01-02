@@ -3100,7 +3100,7 @@
 
 <h1 id="adr-0128--épreuve-artistique--exports-comme-les-épreuves-sportives-écran-public">ADR-0128 — Épreuve artistique : exports comme les épreuves sportives, écran public<a class="headerlink" href="#adr-0128--épreuve-artistique--exports-comme-les-épreuves-sportives-écran-public" title="Permanent link">&para;</a></h1>
 <ul>
-<li><strong>Statut</strong> : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré</li>
+<li><strong>Statut</strong> : Acceptée (2027-01-01, validée par l'utilisateur : « Valide tout », réponse à la question « ADR-0128 […] Tu valides ? » qui citait D0 à D9), lot E1 livré ; amendée le 2027-01-01 (D5 et D6 : ADR-0092 § 3 compte cinq sortes, <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout »)</li>
 <li><strong>Date</strong> : 2027-01-01</li>
 <li><strong>Tickets</strong> : #3081 (suite publiée par l'auteur, § 4.8 et § 7 ; recette E-01, E-02, E-04, E-05) ; épique #2302 ; suite de <a href="../0127-conduite-epreuve-artistique/">ADR-0127</a> ; s'appuie sur <a href="../0091-escrime-artistique-fichiers-resultats/">ADR-0091</a>, <a href="../0092-escrime-artistique-feuilles-pdf/">ADR-0092</a>, <a href="../0093-escrime-artistique-affichage-public/">ADR-0093</a>, <a href="../0076-export-xml-profils-ffe-fie/">ADR-0076</a>, <a href="../0022-fonctions-du-poste-contrat/">ADR-0022</a></li>
 </ul>
@@ -3325,15 +3325,15 @@ le lot qui livre cet amendement ; la phrase en vigueur s'applique jusque-là. Ni
 <tr>
 <td>D5</td>
 <td>0092 § 3</td>
-<td>« générateurs HTML purs, quatre sortes »</td>
-<td>Ajout : « <code>detail</code> se limite en option à une prestation ; un dossier réunit les quatre »</td>
+<td>« générateurs HTML purs, cinq sortes » <em>(Amendé le 2027-01-01 : remplace « quatre sortes »)</em></td>
+<td>Ajout : « <code>detail</code> se limite en option à une prestation ; un dossier réunit <code>order</code>, <code>ranking</code>, <code>detail</code> et <code>deliberation</code> » <em>(Amendé le 2027-01-01 : remplace « les quatre »)</em></td>
 <td>Environ 2 Kio de code et 2 clés</td>
 <td>Accepter</td>
 </tr>
 <tr>
 <td>D6</td>
 <td>0092 § 3</td>
-<td>« générateurs HTML purs, quatre sortes »</td>
+<td>« générateurs HTML purs, cinq sortes » <em>(Amendé le 2027-01-01 : remplace « quatre sortes »)</em></td>
 <td>Une sorte de plus, <code>blank</code>, feuille papier du juge ; compte à accorder avec <code>ballot</code> (ADR-0127, B11)</td>
 <td>Le plus lourd : générateur et 8 à 10 clés, budget du bundle</td>
 <td>Accepter, après C11</td>
