@@ -111,7 +111,7 @@ npm run e2e:debug                                 # mode debug
 
 | Domaine | Fichiers | Tests |
 |---|---:|---:|
-| `src/shared/utils/` | 95 | 996 |
+| `src/shared/utils/` | 95 | 999 |
 | `src/shared/services/` | 5 | 34 |
 | Feature `analytics` (`src/features/analytics/`) | 3 | 13 |
 | Feature `dayRoom` (`src/features/dayRoom/`) | 2 | 29 |
@@ -122,10 +122,10 @@ npm run e2e:debug                                 # mode debug
 | Feature `teamEntry` (`src/features/teamEntry/`) | 5 | 26 |
 | Feature `teams` (`src/features/teams/`) | 1 | 7 |
 | `src/database/` | 49 | 417 |
-| `src/main/` | 306 | 3224 |
+| `src/main/` | 307 | 3230 |
 | `src/renderer/services/` | 15 | 62 |
 | `src/renderer/hooks/` | 72 | 393 |
-| `src/renderer/components/` | 264 | 1869 |
+| `src/renderer/components/` | 265 | 1880 |
 | E2E Playwright (`e2e/`) | 32 | 78 |
 | `src/remote/` | 78 | 608 |
 | `src/renderer/api/` | 11 | 63 |
@@ -144,9 +144,9 @@ npm run e2e:debug                                 # mode debug
 | `src/shared/platform/` | 3 | 33 |
 | `src/shared/types/` | 1 | 1 |
 | `src/web/` | 2 | 9 |
-| **Total** | **1206** | **10835** |
+| **Total** | **1208** | **10855** |
 
-Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
+Unitaires : 1176 fichiers, 10777 tests. E2E : 32 fichiers, 78 tests (comptage statique ; `it.each` / `describe.each` comptent pour 1).
 
 ## Inventaire détaillé
 
@@ -1121,7 +1121,7 @@ Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 29 tests</summary>
+<summary><code>src/shared/utils/pdfExport/artisticPdf.test.ts</code> — 32 tests</summary>
 
 - **feuilles artistiques**
   - échappe titres et épreuve, jamais de balise injectée
@@ -1154,6 +1154,10 @@ Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage st
   - mention provisoire, règlement, portée ; toute donnée échappée, sans libellés aussi
   - export : le nom proposé porte le numéro du juge
   - nom de fichier : porte le juge
+- **HTML et logo (docs/adr/0128 § 5)**
+  - %s : logo du poste, s’il existe _(each)_
+  - %s : même générateur, page autonome, rien à charger ni à exécuter _(each)_
+  - noms complets compris : document du DT
 
 </details>
 
@@ -4098,6 +4102,21 @@ Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage st
 - Kata : une connexion saisie à la main ouvre sa note
 - valeurs déclarées à la main : ni note, ni pénalité
 - désinscription refusée pour un tireur d’une prestation non sortie, permise ensuite
+
+</details>
+
+<details>
+<summary><code>src/main/engine/commands/artisticFiles.test.ts</code> — 6 tests</summary>
+
+- **classeur des résultats (docs/adr/0128 § 4)**
+  - %s et %s : mêmes lignes _(each)_
+  - feuille nommée « Resultats »
+  - nombres natifs, textes en ligne, aucune formule ; note absente : aucune valeur
+  - portée « published » : ni prestation ni note validée seulement
+- **.bpm d’une épreuve artistique (docs/adr/0128 § 3)**
+  - règlement et journal compris, rouverts à l’identique ; rien d’une autre épreuve
+- **.bpm et secret des notes (docs/adr/0097 § 3)**
+  - %s : voix et refereeIds compris, servi à l’admin en --server _(each)_
 
 </details>
 
@@ -11346,6 +11365,22 @@ Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
+<summary><code>src/renderer/components/artistic/ArtisticFiles.test.tsx</code> — 8 tests</summary>
+
+- .bpm dans un groupe « Compétition » à part
+- avertissement de données personnelles affiché
+- **liste des tireurs**
+  - .fff : arme « %s », liste d’engagés sans résultat _(each)_
+  - .txt : tireurs de l’épreuve, sans note ni rang de l’épreuve
+  - aucun tireur : pas de groupe, comme en sportif
+- **sauvegarde .bpm**
+  - contenu du contrat, enregistré par la plateforme
+  - refus du contrat : annoncé, rien d’enregistré
+  - %s : même refus qu’en sportif, rien ne part _(each)_
+
+</details>
+
+<details>
 <summary><code>src/renderer/components/artistic/ArtisticJudgeView.test.tsx</code> — 20 tests</summary>
 
 - **ArtisticJudgeView**
@@ -11451,7 +11486,7 @@ Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage st
 </details>
 
 <details>
-<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 51 tests</summary>
+<summary><code>src/renderer/components/artistic/ArtisticView.test.tsx</code> — 54 tests</summary>
 
 - **ArtisticView : liaison des juges aux comptes (ADR-0097 § 5)**
   - sans compte du réseau : aucun sélecteur, la composition reste inchangée
@@ -11459,9 +11494,12 @@ Unitaires : 1174 fichiers, 10757 tests. E2E : 32 fichiers, 78 tests (comptage st
   - le jury en place affiche le login du compte lié
 - **ArtisticView : export des résultats**
   - demande le fichier au contrat avec la portée choisie puis l’enregistre
+  - format %s : demandé au contrat, filtre « %s » (docs/adr/0128 § 4) _(each)_
+  - tireurs et .bpm près du classement ; ni centre d’export ni éditeur de modèles (docs/adr/0128 § 3, § 5)
   - refus du contrat : rien n’est enregistré
 - **ArtisticView : feuilles imprimées et PDF**
   - imprime et exporte la feuille choisie, avec la portée choisie
+  - HTML : feuille choisie, même rapport ; logo du poste sur les trois sorties (docs/adr/0128 § 5)
   - ordre de passage : portée « order » quel que soit le choix, état traduit (docs/adr/0128 § 6)
   - ordre de passage : chaque état et chaque programme a son libellé dans les dix langues
   - bulletin : un juge choisi, noms du règlement fournis (docs/adr/0127 § 14)
