@@ -1,6 +1,6 @@
 # ADR-0091 — Escrime artistique : fichiers de résultats (CSV, JSON), portée validée ou publiée
 
-- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 5 : un compte du réseau n'obtient pas de fichier hors portée `published` ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée)
+- **Statut** : Acceptée (2026-12-17, validation déléguée par le mainteneur : « j'autorise la validation d'ADR », message du 2026-12-17 qui lance l'épique #2302 ; lot demandé par le mainteneur : « Continue ») ; amendée le 2026-12-17 par l'[ADR-0097](0097-escrime-artistique-comptes-juges.md) (§ 5 : un compte du réseau n'obtient pas de fichier hors portée `published` ; validée par le mainteneur : « ADR autorisé ») ; amendée le 2026-12-17 (§8 : feuilles PDF livrées par [ADR-0092](0092-escrime-artistique-feuilles-pdf.md), sous la même validation d'ADR déléguée) ; amendée une seconde fois le 2026-12-17 (§8 : écran public livré par [ADR-0093](0093-escrime-artistique-affichage-public.md), sous la même validation d'ADR déléguée) ; amendée le 2027-01-01 (§ 5 et § 8 : bulletins dans le rapport et en PDF, [ADR-0127](0127-conduite-epreuve-artistique.md) § 14, amendement B11, lot C11 ; validée par l'utilisateur : « Valide tout ») ; confirmée le 2027-01-02 (§ 5 : ajouts de la feuille `ballot`, lot C11 ; validée par l'utilisateur : « Valide tout »)
 - **Date** : 2026-12-17
 - **Tickets** : EA-13 #2316 (classements, exports, affichage public : première tranche, fichiers CSV et JSON) ; épique #2302 ; s'appuie sur [ADR-0087](0087-escrime-artistique-domaine-profils.md), [ADR-0088](0088-escrime-artistique-journal-contrat.md), [ADR-0090](0090-escrime-artistique-deliberation-cartons.md), [ADR-0021](0021-services-plateforme.md), [ADR-0022](0022-fonctions-du-poste-contrat.md)
 
@@ -28,7 +28,7 @@ format : il n'est pas utilisé.
    discipline et son arme) ; deux épreuves ne fusionnent jamais leur classement.
 5. **Requête** `getArtisticResultsFile` (ADR-0008, ADR-0022 ; `competition:read`) : `competitionId`,
    `format` (`csv` : une ligne par prestation ; `csv_detail` : une ligne par juge et programme ;
-   `json` : rapport complet ; _amendé le 2026-12-17, ADR-0097 : complet pour le poste local et la Direction technique, notes par juge limitées au juge lié pour un compte du réseau_) et `scope` optionnelle. Elle rend un fichier `{ fileName, content }` en
+   `json` : rapport complet, bulletins compris _(Amendé le 2027-01-01 : remplace « rapport complet »)_ ; _amendé le 2026-12-17, ADR-0097 : complet pour le poste local et la Direction technique, notes par juge limitées au juge lié pour un compte du réseau_) et `scope` optionnelle. Elle rend un fichier `{ fileName, content }` en
    base64, enregistré côté écran par `usePlatform()` (ADR-0021) ; jamais un chemin. Format inconnu :
    `invalid_input` (catalogue existant).
    _(Amendé le 2026-12-17, ADR-0097)_ Un compte du réseau (acteur `station`) hors Direction technique
@@ -42,7 +42,7 @@ format : il n'est pas utilisé.
    identifiants.
 7. **Interface** : choix de la portée et trois boutons d'export près du classement. Aucune règle dans
    l'écran.
-8. **Hors lot** : PDF de la fiche de prestation, des bulletins et du rapport d'assesseurs _(Amendé le 2026-12-17 : remplace « PDF (fiche de prestation, bulletins, rapport d'assesseurs, procès-verbal de délibération, classement final) » : le procès-verbal de délibération et le classement final sont livrés par ADR-0092)_, reconstruction automatique d'un fichier à partir d'un autre,
+8. **Hors lot** : PDF de la fiche de prestation et du rapport d'assesseurs _(Amendé le 2027-01-01 : remplace « PDF de la fiche de prestation, des bulletins et du rapport d'assesseurs » : les bulletins sont livrés, ADR-0092 § 3)_ _(Amendé le 2026-12-17 : remplace « PDF (fiche de prestation, bulletins, rapport d'assesseurs, procès-verbal de délibération, classement final) » : le procès-verbal de délibération et le classement final sont livrés par ADR-0092)_, reconstruction automatique d'un fichier à partir d'un autre,
    cas de référence EA-01 en test d'acceptation _(Amendé le 2026-12-17 : remplace « écran public et action de publication (aujourd'hui `published` est un état de la prestation) » : l'écran public est livré par ADR-0093, la publication reste l'état `published`)_.
 
 ## Conséquences

@@ -70,6 +70,38 @@ describe('portée du rapport', () => {
     expect(row.final).not.toBeNull();
   });
 
+  it('bulletin de chaque juge, version courante ; aucun pour un programme sans envoi (docs/adr/0092 § 1)', () => {
+    const validated = steps
+      .slice(0, 6)
+      .map(status => ev(E.statusChanged, { performanceId: 'a', status }));
+    const sent = (program: string, mark: number) =>
+      ev(E.ballotSubmitted, {
+        performanceId: 'a',
+        program,
+        judgeId: 'j1',
+        phrases: ph(mark),
+        criteria: crit,
+      });
+    const ballots = (profileId: string, events: ArtisticReplayEvent[]) =>
+      resultsReportOf(
+        projectArtistic([
+          ev(E.profileSet, { profileId }),
+          head[1],
+          ev(E.performanceRegistered, { performanceId: 'a', title: 'A', order: 1, fencerIds: [] }),
+          ...events,
+          ...validated,
+        ]),
+        'validated'
+      ).rows[0].programs.map(p => [p.program, p.judges.map(j => j.ballot)]);
+    expect(ballots('laser-asl-ffe-2026-2027', [sent('single', 6), sent('single', 7)])).toEqual([
+      ['single', [{ phrases: ph(7), criteria: crit }]],
+    ]);
+    expect(ballots('classical-ffe-2024-v4.1', [sent('technique', 6)])).toEqual([
+      ['technique', [{ phrases: ph(6), criteria: crit }]],
+      ['free', []],
+    ]);
+  });
+
   it('pénalité : seulement une décision appliquée figure et se soustrait', () => {
     const s = projectArtistic([
       ...head,

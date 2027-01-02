@@ -119,13 +119,13 @@ quelles, sans les 5 s de respiration. Une pénalité déjà décidée ne change 
 
 ## Résultats, impressions, exports
 
-| Besoin                    | Action                                                                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Classement et note finale | Section **Classement** : rang, moyenne, pénalités, note finale, départage                                                              |
-| Feuilles papier / PDF     | **Impressions** : ordre de passage, classement, notes détaillées par juge, procès-verbal des cartons ; _Imprimer_ ou _Exporter en PDF_ |
-| Fichiers                  | **Exports** : classement (CSV), détail par juge (CSV), résultats (JSON)                                                                |
-| Portée                    | _Validées et publiées_ (défaut) ou _Publiées seulement_                                                                                |
-| Public                    | Page de résultats de l'épreuve (`/competition/<id>/results` sur le serveur distant) : prestation en cours, suivante, résultats publiés |
+| Besoin                    | Action                                                                                                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Classement et note finale | Section **Classement** : rang, moyenne, pénalités, note finale, départage                                                                                                    |
+| Feuilles papier / PDF     | **Impressions** : ordre de passage, classement, notes détaillées par juge, procès-verbal des cartons, bulletin d'un juge (choisir le juge) ; _Imprimer_ ou _Exporter en PDF_ |
+| Fichiers                  | **Exports** : classement (CSV), détail par juge (CSV), résultats (JSON)                                                                                                      |
+| Portée                    | _Validées et publiées_ (défaut) ou _Publiées seulement_                                                                                                                      |
+| Public                    | Page de résultats de l'épreuve (`/competition/<id>/results` sur le serveur distant) : prestation en cours, suivante, résultats publiés                                       |
 
 Règles de classement : une prestation incomplète ou éliminée n'est pas classée ; en laser, le départage
 suit, dans l'ordre : absence de pénalité, meilleur N1, meilleur N2, puis décision du jury (« décision du
@@ -190,7 +190,7 @@ téléphone ne sont pas livrés.
 | Tablette d'un juge perdue          | Retirer ou changer le compte du juge dans l'écran des comptes ; ses bulletins restent au journal                                                                                      |
 | Poste redémarré                    | Rien n'est perdu : l'état est rejoué depuis le journal de l'épreuve                                                                                                                   |
 | Résultat contesté après validation | _Rouvrir la délibération_ avec un motif, corriger, valider de nouveau                                                                                                                 |
-| Besoin d'un justificatif           | Exporter les PDF (_PV des cartons_, _Notes détaillées par juge_) et le JSON des résultats                                                                                             |
+| Besoin d'un justificatif           | Exporter les PDF (_PV des cartons_, _Notes détaillées par juge_, _Bulletin d'un juge_) et le JSON des résultats                                                                       |
 | Doute sur un calcul                | Comparer aux [cas de référence](ESCRIME_ARTISTIQUE_REGLES.md#cas-de-référence-ea-01-2304) ; contacter le référent de la discipline                                                    |
 
 ## Limites connues

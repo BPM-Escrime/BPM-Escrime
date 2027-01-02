@@ -813,7 +813,7 @@ Aucun argument.
 
 ### `get_artistic_report` — Rapport artistique
 
-*lecture.* Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée par juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.
+*lecture.* Rapport artistique typé pour les feuilles imprimées et PDF (ordre de passage, classement, note détaillée et bulletin de chaque juge, décisions de cartons) : lignes classées de la portée « validated » (défaut) ou « published », participants nommés, incidents tranchés seulement. Calcul du domaine, jamais de l’écran.
 
 | Argument | Type | Requis | Description |
 |---|---|---|---|
