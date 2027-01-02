@@ -89,6 +89,10 @@ export function canChangeStatus(from: PerformanceStatus, to: PerformanceStatus):
   return i >= 0 && FORWARD[i + 1] === to;
 }
 
+/** Départ d'une prestation ou d'un passage : en cours, hors reprise (docs/adr/0128 § 10). */
+export const isDeparture = (from: PerformanceStatus, to: PerformanceStatus): boolean =>
+  to === 'running' && from !== 'interrupted';
+
 /** Étape suivante de la chaîne d'états (reprise à `running` après une interruption) ; null au bout, hors chaîne ou pour une prestation sortie. */
 export function nextStatusOf(from: PerformanceStatus): PerformanceStatus | null {
   if (from === 'interrupted') return 'running';

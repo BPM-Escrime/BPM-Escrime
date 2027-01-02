@@ -803,14 +803,17 @@ describe('RemoteScoreServer', () => {
       expect(res.status).toHaveBeenCalledWith(400);
     });
 
-    it('résultats : identifiant de compétition hors format refusé (400)', () => {
-      const res = makeRes();
-      findHandler('get', '/competition/:competitionId/results')(
-        makeReq({ params: { competitionId: '</script><script>alert(1)</script>' } }),
-        res
-      );
-      expect(res.status).toHaveBeenCalledWith(400);
-    });
+    it.each(['results', 'ecran'])(
+      '%s : identifiant de compétition hors format refusé (400)',
+      page => {
+        const res = makeRes();
+        findHandler('get', `/competition/:competitionId/${page}`)(
+          makeReq({ params: { competitionId: '</script><script>alert(1)</script>' } }),
+          res
+        );
+        expect(res.status).toHaveBeenCalledWith(400);
+      }
+    );
   });
 
   describe('#989 : espace formateurs', () => {

@@ -239,7 +239,12 @@ d('changeArtisticPassageStatus et ordre par programme', () => {
     await passage(b, 'technique', 'called');
     const shown = artisticPublicPayload(db, competitionId) as any;
     expect([shown.current.title, shown.next.title]).toEqual(['B', 'A']);
-    expect(Object.keys(shown.current).sort()).toEqual(['order', 'participants', 'title']);
+    expect(Object.keys(shown.current).sort()).toEqual([
+      'category',
+      'order',
+      'participants',
+      'title',
+    ]);
     expect(JSON.stringify(shown)).not.toMatch(/technique|free|called|passage|j1/);
   });
 

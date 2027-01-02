@@ -31,13 +31,14 @@ par les guides.
 
 Origine : `docs/REMOTE_SCORE_GUIDE.md` § 3, `docs/ARBITRAGE.md` § 1 et § 6.
 
-| URL                        | Accès technique                                                             |
-| -------------------------- | --------------------------------------------------------------------------- |
-| `/`                        | redirige vers `/lobby`                                                      |
-| `/formateur`               | mot de passe formateur, option `trainerCommentsEnabled`                     |
-| `/competition/:id/checkin` | libre ; échecs limités par IP (blocage progressif, comme les mots de passe) |
-| `/poule-ocr`               | authentifié                                                                 |
-| `/appel` (`/checkin`)      | mot de passe d'appel obligatoire                                            |
+| URL                        | Accès technique                                                                |
+| -------------------------- | ------------------------------------------------------------------------------ |
+| `/`                        | redirige vers `/lobby`                                                         |
+| `/formateur`               | mot de passe formateur, option `trainerCommentsEnabled`                        |
+| `/competition/:id/checkin` | libre ; échecs limités par IP (blocage progressif, comme les mots de passe)    |
+| `/competition/:id/ecran`   | libre, lecture seule ; route `artistic-public` relue toutes les 5 s (ADR-0128) |
+| `/poule-ocr`               | authentifié                                                                    |
+| `/appel` (`/checkin`)      | mot de passe d'appel obligatoire                                               |
 
 Alias :
 
